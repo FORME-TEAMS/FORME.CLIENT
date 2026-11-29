@@ -2433,7 +2433,6 @@ void LLViewerWindow::initBase()
                 {
                     LLGestureMgr::instance().playGesture(item_id);
                 }
-                const LLSD refresh("refresh");
                 // Refresh the visible list after the gesture manager changes state.
                 list->deleteAllItems();
                 const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
