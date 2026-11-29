@@ -132,14 +132,14 @@
           text_color="White">✦ ForMe World</text>
     <button name="forme_workspace_home" layout="topleft" left="260" top="7"
             width="116" height="40" label="Главная" image_overlay="ForMe_Icon_Home" image_overlay_max_size="20"
-            image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent"
-            image_pressed="Forme_Round_Selection">
+            image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent"
+            image_pressed="Forme_Round_Selection" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1">
       <button.commit_callback function="ForMe.Navigate" parameter="home"/>
     </button>
     <button name="forme_workspace_world" layout="topleft" left="384" top="7"
             width="116" height="40" label="Мир" image_overlay="ForMe_Icon_Globe" image_overlay_max_size="20"
             image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent"
-            image_pressed="Forme_Round_Selection">
+            image_pressed="Forme_Round_Selection" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1">
       <button.commit_callback function="ForMe.Navigate" parameter="world"/>
     </button>
   </panel>
