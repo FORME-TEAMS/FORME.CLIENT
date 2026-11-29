@@ -88,7 +88,7 @@
     </panel>
   </panel>
 
-  <!-- Bottom action dock. Controls stay disabled until their native action handlers are wired. -->
+  <!-- Bottom action dock. Buttons open the integrated ForMe HUD drawer, never legacy floaters. -->
   <panel name="forme_hud_action_dock" layout="topleft" left="232" right="-232" bottom="18"
          width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
