@@ -74,6 +74,16 @@ assert close_action is not None and close_action.get("function") == "ForMe.HudAc
 assert close_action.get("parameter") == "close"
 assert "ForMe.HudAction" in viewer
 assert 'drawer->setVisible(true);' in viewer
+assert "ForMe.GestureAction" in viewer
+assert "LLGestureMgr::instance().getActiveGestures()" in viewer
+assert "LLGestureMgr::instance().playGesture(item_id)" in viewer
+assert "LLGestureMgr::instance().stopGesture(item_id)" in viewer
+assert 'getChild<LLScrollListCtrl>("forme_hud_gesture_list", false)' in viewer
+gesture_list = drawer.find(".//scroll_list[@name='forme_hud_gesture_list']")
+assert gesture_list is not None
+assert drawer.find(".//button[@name='forme_hud_gesture_play']/button.commit_callback[@function='ForMe.GestureAction'][@parameter='toggle']") is not None
+assert drawer.find(".//button[@name='forme_hud_gesture_refresh']/button.commit_callback[@function='ForMe.GestureAction'][@parameter='refresh']") is not None
+
 assert 'drawer->setVisible(false);' in viewer
 assert 'Floater.Toggle" parameter="gestures' not in hud_text
 assert 'Floater.Show" parameter="snapshot' not in hud_text
