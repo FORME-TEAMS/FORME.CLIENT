@@ -1300,6 +1300,22 @@ with the same filename but different name
   <texture name="Forme_Round_Selection" file_name="forme_round/Selection.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
   <texture name="Forme_Round_Clear" file_name="forme_round/Clear.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
   <texture name="Forme_WMap_More" file_name="forme_round/More.png" />
+  <texture name="ForMe_Icon_Home" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="0" clip.right="64" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Globe" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="64" clip.right="128" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Users" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="128" clip.right="192" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Backpack" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="192" clip.right="256" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Shirt" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="256" clip.right="320" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_UsersRound" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="320" clip.right="384" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Store" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="384" clip.right="448" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_Settings" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="448" clip.right="512" clip.top="128" clip.bottom="64" />
+  <texture name="ForMe_Icon_MessageCircle" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="0" clip.right="64" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Smile" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="64" clip.right="128" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_PersonStanding" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="128" clip.right="192" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Camera" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="192" clip.right="256" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Music" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="256" clip.right="320" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Maximize" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="320" clip.right="384" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Eye" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="384" clip.right="448" clip.top="64" clip.bottom="0" />
+  <texture name="ForMe_Icon_Map" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="448" clip.right="512" clip.top="64" clip.bottom="0" />
   <texture name="Forme_UI_Window" file_name="forme_ui/Icons.png" preload="true" clip.left="836" clip.right="858" clip.top="444" clip.bottom="422" />
   <texture name="Forme_UI_Inventory" file_name="forme_ui/Icons.png" preload="true" clip.left="644" clip.right="666" clip.top="764" clip.bottom="742" />
   <texture name="Forme_UI_Folder" file_name="forme_ui/Icons.png" preload="true" clip.left="836" clip.right="858" clip.top="828" clip.bottom="806" />
