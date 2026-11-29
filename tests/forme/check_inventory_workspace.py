@@ -266,6 +266,7 @@ for locale in ("en", "ru"):
     home = ET.parse(XUI / locale / "panel_sidetray_home_tab.xml").getroot()
     assert child(sidebar, "forme_sidebar_fitting_room") is not None
     assert child(home, "forme_home_open_fitting_room") is not None
-assert child(ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot(), "forme_sidebar_fitting_room").find("button.commit_callback").get("parameter") == "forme_fitting_room"
+fitting_route = child(ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot(), "forme_sidebar_fitting_room").find("button.commit_callback")
+assert fitting_route.get("function") == "ForMe.Navigate" and fitting_route.get("parameter") == "style"
 assert child(ET.parse(XUI / "en/panel_sidetray_home_tab.xml").getroot(), "forme_home_open_fitting_room").find("button.commit_callback").get("parameter") == "forme_fitting_room"
 print("PASS independent ForMe fitting room: live COF observer, take-off, inventory handoff, outfit save, locales and navigation")
