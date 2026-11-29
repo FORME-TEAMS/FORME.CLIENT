@@ -42,6 +42,26 @@
     <text name="forme_launcher_earn_copy">Создавай ценность и получай награды</text>
     <text name="forme_launcher_footer">Исследуй новые места • Встречай друзей • Создавай собственный мир</text>
   </panel>
+  <panel name="forme_launcher_stats">
+    <text name="forme_launcher_online">Онлайн: —</text>
+    <text name="forme_launcher_servers">Серверов: —</text>
+    <text name="forme_launcher_world">В мире: —</text>
+    <text name="forme_launcher_season">Сезон: —</text>
+  </panel>
+  <panel name="forme_launcher_event">
+    <text name="forme_launcher_event_tag">АКТУАЛЬНОЕ СОБЫТИЕ</text>
+    <text name="forme_launcher_event_title">Фестиваль весны</text>
+    <text name="forme_launcher_event_copy">Праздничные активности, новые знакомства и особые впечатления.</text>
+  </panel>
+  <panel name="forme_launcher_news">
+    <text name="forme_launcher_news_tag">НОВОСТИ МИРА</text>
+    <text name="forme_launcher_news_title">Мир ForMe развивается</text>
+    <text name="forme_launcher_news_copy">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
+  </panel>
+  <panel name="forme_launcher_quick">
+    <text name="forme_launcher_quick_tag">БЫСТРЫЙ ДОСТУП</text>
+    <text name="forme_launcher_quick_copy">Играй • Друзья • Чаты • Задания • Стиль • Коллекции • Достижения • Кланы</text>
+  </panel>
   <button name="forme_login_back" label="←   Назад"/>
   <panel name="forme_welcome_hub" visible="false">
     <text name="forme_hub_eyebrow">ТВОЙ МИР — ТВОИ ПРАВИЛА</text>
