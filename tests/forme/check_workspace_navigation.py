@@ -19,6 +19,12 @@ sidebar = main.find("./panel[@name='forme_workspace_sidebar']")
 assert topbar is not None and topbar.get("visible") == "false"
 assert sidebar is not None and sidebar.get("visible") == "false"
 assert main.find(".//*[@name='world_view_rect']") is not None
+hud = main.find("./panel[@name='forme_inworld_hud']")
+assert hud is not None and hud.get("filename") == "panel_forme_inworld_hud.xml"
+hud_xml = ET.parse(XUI / "panel_forme_inworld_hud.xml").getroot()
+assert hud_xml.get("name") == "forme_inworld_hud"
+assert hud_xml.find(".//*[@name='forme_hud_chat_history']") is not None
+assert hud_xml.find(".//*[@name='forme_hud_action_dock']") is not None
 
 home_page = ET.parse(XUI / "panel_forme_home_page.xml").getroot()
 assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_page"
@@ -44,5 +50,8 @@ assert 'mWorldViewPlaceholder = main_view->getChildView("world_view_rect")->getH
 assert 'new_world_rect = mWorldViewPlaceholder.get()->calcScreenRect();' in viewer
 assert 'const bool show_world = route == "world";' in viewer
 assert 'content_host->setVisible(!show_world);' in viewer
+assert 'if (top_bar) top_bar->setVisible(!show_world);' in viewer
+assert 'if (sidebar) sidebar->setVisible(!show_world);' in viewer
+assert 'if (inworld_hud) inworld_hud->setVisible(show_world);' in viewer
 
 print("PASS native ForMe workspace shell, embedded Home, route callbacks and world placeholder contract")
