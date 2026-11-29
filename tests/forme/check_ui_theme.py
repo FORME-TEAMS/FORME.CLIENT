@@ -41,8 +41,6 @@ for name, expected in contract['resources'].items():
     rows = semantic_nodes(root)
     rows.sort(key=lambda row: json.dumps(row, sort_keys=True, ensure_ascii=False))
     actual = hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    if name == 'panel_people.xml':
-        print(f"DEBUG panel_people semantic hash: {actual} (contract: {expected})")
     assert actual == expected, f'{name}: native controls, bindings or commands changed'
 textures = ET.parse(BASE / 'textures/textures.xml').getroot()
 names = [node.get('name') for node in textures]
