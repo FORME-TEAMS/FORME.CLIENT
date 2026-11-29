@@ -62,12 +62,34 @@ sidebar_callbacks = sidebar_xml.findall(".//button.commit_callback")
 assert sidebar_callbacks, "sidebar has no navigation callbacks"
 assert all(node.get("function") == "ForMe.Navigate" for node in sidebar_callbacks), \
     "primary sidebar actions must stay in the workspace"
+# Sidebar destinations have unique semantic glyphs and native toggle states.
+expected_sidebar_icons = {
+    "forme_sidebar_home": "ForMe_Icon_Home",
+    "forme_sidebar_world": "ForMe_Icon_Globe",
+    "forme_sidebar_people": "ForMe_Icon_Users",
+    "forme_sidebar_inventory": "ForMe_Icon_Backpack",
+    "forme_sidebar_fitting_room": "ForMe_Icon_Shirt",
+    "forme_sidebar_community": "ForMe_Icon_UsersRound",
+    "forme_sidebar_market": "ForMe_Icon_Store",
+    "forme_sidebar_preferences": "ForMe_Icon_Settings",
+}
+for button_name, icon_name in expected_sidebar_icons.items():
+    button = sidebar_xml.find(f".//button[@name='{button_name}']")
+    assert button is not None and button.get("image_overlay") == icon_name
+    assert button.get("is_toggle") == "true"
+    assert button.get("image_overlay_selected_color") == "0.98 0.88 1 1"
+
 assert not any(node.get("function") == "Floater.Toggle" for node in sidebar_callbacks)
 
 viewer = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
 header = (ROOT / "indra/newview/llviewerwindow.h").read_text()
 assert "void navigateTo(const std::string& route);" in header
 assert "void MainPanel::navigateTo(const std::string& route)" in viewer
+assert "button->setToggleState(selected);" in viewer
+assert 'forme_sidebar_community", route == "community"' in viewer
+assert 'forme_workspace_home", show_home' in viewer
+assert 'forme_workspace_world", show_world' in viewer
+
 assert '"ForMe.Navigate"' in viewer
 assert "ctrl->getParentByType<MainPanel>()" in viewer
 assert viewer.index('"ForMe.Navigate"') < viewer.index('buildFromFile("main_view.xml")'), \
