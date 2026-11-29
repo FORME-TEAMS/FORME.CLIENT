@@ -12,7 +12,7 @@
   <button name="forme_sidebar_home" layout="topleft" left="10" top="76" width="56" height="48"
           image_overlay="Forme_UI_Window" image_overlay_max_size="22" image_unselected="Forme_Round_Accent"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection" tool_tip="Home">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_home"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="home"/>
   </button>
   <text name="forme_sidebar_home_label" layout="topleft" left="0" top="122" width="76" height="16"
         halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Home</text>
@@ -20,7 +20,7 @@
           image_overlay="Forme_UI_Map" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
           tool_tip="World map">
-    <button.commit_callback function="Floater.Toggle" parameter="world_map"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="world"/>
     <button.enable_callback function="RLV.EnableIfNot" parameter="showworldmap"/>
   </button>
   <text name="forme_sidebar_world_label" layout="topleft" left="0" top="192" width="76" height="16"
@@ -29,7 +29,7 @@
           image_overlay="Forme_UI_People" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
           tool_tip="People">
-    <button.commit_callback function="Floater.Toggle" parameter="people"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="people"/>
   </button>
   <text name="forme_sidebar_people_label" layout="topleft" left="0" top="270" width="76" height="16"
         halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">People</text>
@@ -37,21 +37,21 @@
           image_overlay="Forme_UI_Inventory" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
           tool_tip="Inventory">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_inventory"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="inventory"/>
   </button>
   <text name="forme_sidebar_inventory_label" layout="topleft" left="0" top="348" width="76" height="16"
         halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Inventory</text>
   <button name="forme_sidebar_fitting_room" layout="topleft" left="10" top="380" width="56" height="48"
           image_overlay="Forme_UI_Inventory" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent" tool_tip="Fitting Room">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_fitting_room"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="style"/>
   </button>
   <text name="forme_sidebar_fitting_room_label" layout="topleft" left="0" top="426" width="76" height="16" halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Style</text>
   <button name="forme_sidebar_community" layout="topleft" left="10" top="458" width="56" height="48"
           image_overlay="Forme_UI_People" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
           tool_tip="Groups and community">
-    <button.commit_callback function="Floater.Toggle" parameter="groups"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="community"/>
   </button>
   <text name="forme_sidebar_community_label" layout="topleft" left="0" top="504" width="76" height="16"
         halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Community</text>
@@ -59,7 +59,7 @@
           image_overlay="Forme_HUD_Market" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
           tool_tip="Marketplace">
-    <button.commit_callback function="Avatar.OpenMarketplace" parameter=""/>
+    <button.commit_callback function="ForMe.Navigate" parameter="market"/>
   </button>
   <text name="forme_sidebar_market_label" layout="topleft" left="0" top="582" width="76" height="16"
         halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Market</text>
@@ -70,6 +70,6 @@
           follows="left|bottom" image_overlay="Forme_UI_Settings" image_overlay_max_size="22"
           image_unselected="Forme_WMap_Clear" image_hover_unselected="Forme_Round_Field"
           image_pressed="Forme_Round_Accent" tool_tip="Preferences">
-    <button.commit_callback function="Floater.Toggle" parameter="preferences"/>
+    <button.commit_callback function="ForMe.Navigate" parameter="settings"/>
   </button>
 </panel>
