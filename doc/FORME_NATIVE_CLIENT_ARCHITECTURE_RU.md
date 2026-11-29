@@ -273,3 +273,12 @@ TransientOverlayLayer
 - Preflight дополнен проверками регистрации всех 16 texture entries, наличия atlas/notice и использования нового набора на Workspace sidebar и In-world HUD.
 
 Пока это единый outline pack с мягким светлым оттенком для тёмной фиолетовой темы. В дальнейшем можно добавить отдельные active/disabled цветовые состояния, не смешивая наборы разных стилей.
+
+
+### Icon states and route selection follow-up (29 ноября 2026)
+
+- Confirmed native `LLButton` support for `image_overlay_color`, `image_overlay_selected_color`, `image_overlay_disabled_color` and `is_toggle` directly in the viewer source.
+- Workspace navigation buttons now use distinct semantic glyphs: Home, Globe, Users, Backpack, Shirt, UsersRound, Store and Settings.
+- Sidebar and topbar buttons use native toggle state. `MainPanel::navigateTo` synchronizes all route buttons so only the current destination is highlighted; no parallel UI-only state is introduced.
+- Selected glyphs use a brighter lavender tint; default and disabled states use reduced contrast. Existing hover background textures remain in place.
+- Preflight checks each sidebar button's icon identity, toggle contract, selected tint and C++ route synchronization.
