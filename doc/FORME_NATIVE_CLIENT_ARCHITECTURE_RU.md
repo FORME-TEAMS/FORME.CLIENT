@@ -354,3 +354,11 @@ TransientOverlayLayer
 - World Map пока остаётся отдельным viewer floater; его безопасное встраивание требует отдельной работы с lifecycle `LLFloaterWorldMap` и world-map view. Другие незавершённые разделы также пока показывают workspace placeholder.
 - Это подтверждение структуры и source-level contract, не подтверждение успешной полной сборки или runtime поведения. Требуются CI, viewer build и интерактивная проверка реального инвентаря/списка друзей/групп.
 
+
+
+## Переключение People из in-world HUD (29 ноября 2026)
+
+- Кнопка «Люди» в `panel_forme_inworld_hud.xml` больше не вызывает legacy `Floater.Toggle(floater_people)`.
+- Она использует общий маршрут `ForMe.Navigate(people)` и открывает уже встроенную ленивую страницу People внутри Workspace.
+- Preflight проверяет callback и запрещает возврат к `floater_people` в HUD.
+- Кнопка карты пока сохраняет штатный `worldmap` floater: `LLWorldMapView` напрямую обращается к `gFloaterWorldMap` при выборе объектов, а двойной щелчок использует существующие map/floater transitions. Полноценное встраивание карты требует переноса map-controller lifecycle, а не только XUI-разметки.
