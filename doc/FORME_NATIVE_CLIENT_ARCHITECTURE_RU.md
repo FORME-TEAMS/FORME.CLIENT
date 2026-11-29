@@ -282,3 +282,12 @@ TransientOverlayLayer
 - Sidebar and topbar buttons use native toggle state. `MainPanel::navigateTo` synchronizes all route buttons so only the current destination is highlighted; no parallel UI-only state is introduced.
 - Selected glyphs use a brighter lavender tint; default and disabled states use reduced contrast. Existing hover background textures remain in place.
 - Preflight checks each sidebar button's icon identity, toggle contract, selected tint and C++ route synchronization.
+
+
+### Встроенная панель действий игрового HUD (29 ноября 2026)
+
+- Нижние кнопки «Эмоции», «Действия», «Позы», «Танцы» и «Фото» больше не вызывают legacy floater-окна.
+- Зарегистрирован callback `ForMe.HudAction`: он переключает встроенную панель внутри `forme_inworld_hud`, не создавая отдельные окна.
+- Для каждой категории добавлена собственная внутренняя страница-заглушка и кнопка закрытия.
+- Это завершает навигационную оболочку нижнего action dock, но не означает, что каталоги жестов/поз/танцев или камера уже подключены к backend-командам аватара. Эти контроллеры остаются следующим этапом.
+- Preflight проверяет callback каждой кнопки, наличие страниц, открытие/закрытие панели и отсутствие вызовов legacy floater для этих действий.
