@@ -59,8 +59,21 @@
     <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">Эмоции и жесты</text>
-      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная библиотека эмоций и жестов. Подключение каталога и запуска жестов — следующий этап.</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="32" width="470" height="24"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Активные жесты из вашего инвентаря</text>
+      <scroll_list name="forme_hud_gesture_list" layout="topleft" left="0" top="58" width="330" height="58"
+                   follows="left|right|top|bottom" multi_select="false">
+        <scroll_list.columns label="Жест" name="name" width="245" />
+        <scroll_list.columns label="Статус" name="status" width="-1" />
+      </scroll_list>
+      <button name="forme_hud_gesture_play" layout="topleft" left="342" top="60" width="126" height="28"
+              label="Играть" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.GestureAction" parameter="toggle" />
+      </button>
+      <button name="forme_hud_gesture_refresh" layout="topleft" left="342" top="94" width="126" height="28"
+              label="Обновить" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.GestureAction" parameter="refresh" />
+      </button>
     </panel>
     <panel name="forme_hud_page_actions" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
