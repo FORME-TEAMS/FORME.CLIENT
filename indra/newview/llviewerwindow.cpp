@@ -2354,6 +2354,29 @@ void LLViewerWindow::initBase()
                 }
             }
             drawer->setVisible(true);
+            if (action == "emotes")
+            {
+                LLPanel* page = drawer->getChild<LLPanel>("forme_hud_page_emotes", false);
+                LLScrollListCtrl* list = page ? page->getChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
+                if (list)
+                {
+                    list->deleteAllItems();
+                    const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
+                    for (const auto& entry : active)
+                    {
+                        LLInventoryItem* item = gInventory.getItem(entry.first);
+                        if (!item) continue;
+                        LLSD row;
+                        row["id"] = entry.first;
+                        row["columns"][0]["column"] = "name";
+                        row["columns"][0]["value"] = item->getName();
+                        row["columns"][1]["column"] = "status";
+                        row["columns"][1]["value"] =
+                            LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
+                        list->addElement(row, ADD_BOTTOM);
+                    }
+                }
+            }
         });
 
     // Native gesture controls inside the ForMe in-world HUD.
