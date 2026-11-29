@@ -140,3 +140,38 @@ TransientOverlayLayer
 - часть dashboard content — demo/placeholder;
 - генерация нового комплекта изображений и полная визуальная приёмка не подтверждены;
 - полная сборка viewer и end-to-end проверка этой архитектуры не подтверждены.
+
+## Дополнительный аудит точек интеграции (29 ноября 2026)
+
+### Подтверждённая структура main view
+
+- Тип `MainPanel` в `llviewerwindow.h` сейчас объявлен как пустой наследник `LLPanel`. Это потенциальная точка для workspace controller, но сам по себе класс пока не реализует маршрутизацию.
+- `LLViewerWindow::getMainView()` возвращает `MainPanel*`; это доступ к корневой панели viewer, а не к отдельному floater.
+- `LLViewerWindow` отдельно публикует `getWorldViewRectScaled/Raw()`, `updateWorldViewRect()` и сигнал `mOnWorldViewRectUpdated`. Следовательно, геометрия 3D viewport является частью контракта viewer window. Нельзя просто накрыть или переместить `world_view_rect` и считать интеграцию законченной: необходимо согласовать layout центрального host с вычислением world rect и viewport.
+- В XUI `main_view.xml` элемент `world_view_rect` находится внутри `world_panel`, вместе с login holder, DebugView и Floater View. Это не независимый виджет 3D-движка, который можно без проверки переподчинить произвольной панели.
+- В той же XUI боковая панель подключена отдельным sibling-элементом после `menu_stack` и позиционируется поверх содержимого. Текущий комментарий в файле прямо описывает её как слой над миром.
+
+### Следствие для реализации
+
+Первая кодовая миграция должна быть двухфазной:
+
+1. Создать workspace root и центральный page host как обычные дочерние элементы `MainPanel`, не меняя родителя `world_view_rect` и не трогая рендер-пайплайн.
+2. Перевести навигацию и layout на единый controller. Только после проверки пересчёта world rect и ввода можно менять режим World так, чтобы 3D viewport занимал центральный content region.
+
+Не следует в первой итерации переносить сам `world_view_rect` в новый XML host: это создаёт риск рассинхронизации GL viewport, mouse picking, координат UI и размеров мира.
+
+### Разделение миграции
+
+- **Слой A — workspace chrome:** top bar, sidebar, content host, выбранный route, состояния загрузки/ошибки/пустого раздела.
+- **Слой B — встроенные страницы:** сначала Home, затем страницы существующих разделов.
+- **Слой C — world integration:** согласование world rect, resize/DPI, мыши/клавиатуры, tool focus, camera/mouselook, picking и переходов в/из 3D.
+- **Слой D — legacy floaters:** сохранять только как временные адаптеры или transient dialogs; не оставлять их первичным пользовательским способом навигации.
+
+### Следующие безопасные задачи
+
+- [ ] Найти и описать все вызовы вычисления `mWorldViewRectRaw` и изменение world viewport при resize.
+- [ ] Зафиксировать точный lifecycle создания `MainPanel` в `LLViewerWindow::initWorldUI`.
+- [ ] Проверить, какие существующие XUI страницы можно безопасно встроить через `LLUICtrlFactory` как дочерние `LLPanel`, не создавая `LLFloater`.
+- [ ] Добавить native workspace shell как отдельный XUI ресурс после подтверждения lifecycle и маршрута загрузки.
+- [ ] Только после этого добавлять C++ controller и менять sidebar callbacks.
+
