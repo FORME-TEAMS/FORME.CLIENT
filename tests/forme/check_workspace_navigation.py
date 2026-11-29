@@ -73,7 +73,9 @@ assert (TEXTURES / "forme_ui" / "ICON_ATTRIBUTION.txt").is_file()
 map_action = hud_xml.find(".//*[@name='forme_hud_map']/button.commit_callback")
 people_action = hud_xml.find(".//*[@name='forme_hud_people']/button.commit_callback")
 assert map_action is not None and map_action.get("parameter") == "worldmap"
-assert people_action is not None and people_action.get("parameter") == "floater_people"
+assert people_action is not None and people_action.get("function") == "ForMe.Navigate"
+assert people_action.get("parameter") == "people"
+assert 'parameter="floater_people"' not in hud_text
 action_dock = hud_xml.find(".//*[@name='forme_hud_action_dock']")
 assert action_dock is not None and action_dock.get("left") == "232"
 assert action_dock.get("right") == "-232" and action_dock.get("follows") == "left|right|bottom"
