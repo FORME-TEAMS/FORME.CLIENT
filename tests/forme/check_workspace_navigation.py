@@ -38,8 +38,6 @@ for icon_name in icon_names:
     assert texture.get("file_name") == "forme_ui/ForMe_Lucide_Icons.png"
     assert texture.get("clip.right") and texture.get("clip.bottom") is not None
 
-sidebar_icons = sidebar_xml.findall(".//button[@image_overlay]")
-assert sidebar_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in sidebar_icons)
 hud_icons = hud_xml.findall(".//button[@image_overlay]")
 assert hud_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in hud_icons)
 assert (TEXTURES / "forme_ui" / "ForMe_Lucide_Icons.png").is_file()
@@ -58,6 +56,8 @@ assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_pag
 assert home_page.find(".//*[@name='workspace_home_enter_world']/button.commit_callback[@function='ForMe.Navigate'][@parameter='world']") is not None
 
 sidebar_xml = ET.parse(XUI / "panel_forme_sidebar.xml").getroot()
+sidebar_icons = sidebar_xml.findall(".//button[@image_overlay]")
+assert sidebar_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in sidebar_icons)
 sidebar_callbacks = sidebar_xml.findall(".//button.commit_callback")
 assert sidebar_callbacks, "sidebar has no navigation callbacks"
 assert all(node.get("function") == "ForMe.Navigate" for node in sidebar_callbacks), \
