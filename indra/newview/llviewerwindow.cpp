@@ -2195,12 +2195,15 @@ void MainPanel::navigateTo(const std::string& route)
     LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;
     LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
     LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
-
-    if (top_bar) top_bar->setVisible(true);
-    if (sidebar) sidebar->setVisible(true);
+    LLPanel* inworld_hud = getChild<LLPanel>("forme_inworld_hud", false);
 
     const bool show_home = route.empty() || route == "home";
     const bool show_world = route == "world";
+
+    // Workspace chrome and in-world HUD are separate UI states.
+    if (top_bar) top_bar->setVisible(!show_world);
+    if (sidebar) sidebar->setVisible(!show_world);
+    if (inworld_hud) inworld_hud->setVisible(show_world);
 
     if (content_host) content_host->setVisible(!show_world);
     if (home_page) home_page->setVisible(show_home);
