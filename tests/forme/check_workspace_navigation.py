@@ -225,7 +225,7 @@ for name, label in {
     "forme_people_tab_4": "Заблокированные",
     "forme_people_tab_5": "Списки контактов",
     "forme_people_find": "Поиск",
-    "forme_people_groups_window": "Окно групп",
+    "forme_people_groups_window": "Группы",
 }.items():
     assert people_xml.find(f".//button[@name='{name}']").get("label") == label
 inventory_xml = ET.parse(XUI / "panel_main_inventory.xml").getroot()
