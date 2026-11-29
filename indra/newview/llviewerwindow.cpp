@@ -2196,12 +2196,17 @@ void MainPanel::navigateTo(const std::string& route)
 {
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
     LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;
+    LLPanel* people_page = content_host ? content_host->getChild<LLPanel>("workspace_people_page", false) : nullptr;
+    LLPanel* inventory_page = content_host ? content_host->getChild<LLPanel>("workspace_inventory_page", false) : nullptr;
     LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
     LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
     LLPanel* inworld_hud = getChild<LLPanel>("forme_inworld_hud", false);
 
     const bool show_home = route.empty() || route == "home";
     const bool show_world = route == "world";
+    const bool show_people = route == "people";
+    const bool show_inventory = route == "inventory";
+    const bool known_workspace_page = show_home || show_people || show_inventory;
 
     // Keep navigation selection in sync with the active embedded route.
     // XUI toggle visuals are updated here so only one destination is highlighted.
@@ -2223,8 +2228,8 @@ void MainPanel::navigateTo(const std::string& route)
         if (!nav) nav = sidebar;
         set_route_toggle(nav, "forme_sidebar_home", show_home);
         set_route_toggle(nav, "forme_sidebar_world", show_world);
-        set_route_toggle(nav, "forme_sidebar_people", route == "people");
-        set_route_toggle(nav, "forme_sidebar_inventory", route == "inventory");
+        set_route_toggle(nav, "forme_sidebar_people", show_people);
+        set_route_toggle(nav, "forme_sidebar_inventory", show_inventory);
         set_route_toggle(nav, "forme_sidebar_fitting_room", route == "style");
         set_route_toggle(nav, "forme_sidebar_community", route == "community");
         set_route_toggle(nav, "forme_sidebar_market", route == "market");
@@ -2238,22 +2243,23 @@ void MainPanel::navigateTo(const std::string& route)
 
     if (content_host) content_host->setVisible(!show_world);
     if (home_page) home_page->setVisible(show_home);
+    if (people_page) people_page->setVisible(show_people);
+    if (inventory_page) inventory_page->setVisible(show_inventory);
 
-    // Keep unfinished destinations inside the workspace instead of opening
-    // legacy floaters. Each route can be replaced as its native page lands.
-    if (!show_home && !show_world && content_host)
+    // Reuse the native panel lifecycle so observers, filters and inventory focus
+    // are refreshed exactly as they are when these panels are opened traditionally.
+    if (show_people && people_page) people_page->onOpen(LLSD());
+    if (show_inventory && inventory_page) inventory_page->onOpen(LLSD());
+
+    // Destinations not yet migrated remain inside the workspace rather than
+    // opening legacy floaters.
+    if (content_host)
     {
         LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
         if (status)
         {
-            status->setText("This section is being moved into the ForMe workspace.");
-            status->setVisible(true);
+            status->setVisible(!show_home && !show_world && !known_workspace_page);
         }
-    }
-    else if (content_host)
-    {
-        LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
-        if (status) status->setVisible(false);
     }
 }
 
