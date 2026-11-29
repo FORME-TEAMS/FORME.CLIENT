@@ -50,19 +50,31 @@ action_dock = hud_xml.find(".//*[@name='forme_hud_action_dock']")
 assert action_dock is not None and action_dock.get("left") == "232"
 assert action_dock.get("right") == "-232" and action_dock.get("follows") == "left|right|bottom"
 expected_hud_actions = {
-    "forme_hud_emotes": ("Floater.Toggle", "gestures"),
-    "forme_hud_actions": ("Floater.Toggle", "fs_poser"),
-    "forme_hud_poses": ("Floater.Show", "fs_posestand"),
-    "forme_hud_dances": ("Floater.Toggle", "animation_explorer"),
-    "forme_hud_photo": ("Floater.Show", "snapshot"),
+    "forme_hud_emotes": "emotes",
+    "forme_hud_actions": "actions",
+    "forme_hud_poses": "poses",
+    "forme_hud_dances": "dances",
+    "forme_hud_photo": "photo",
 }
-for button_name, (callback_name, target_name) in expected_hud_actions.items():
+drawer = hud_xml.find("./panel[@name='forme_hud_action_panel']")
+assert drawer is not None and drawer.get("visible") == "false"
+for button_name, action_name in expected_hud_actions.items():
     button = action_dock.find(f"./button[@name='{button_name}']")
     assert button is not None and button.get("enabled") != "false"
     callback = button.find("./button.commit_callback")
     assert callback is not None
-    assert callback.get("function") == callback_name
-    assert callback.get("parameter") == target_name
+    assert callback.get("function") == "ForMe.HudAction"
+    assert callback.get("parameter") == action_name
+    page = drawer.find(f"./panel[@name='forme_hud_page_{action_name}']")
+    assert page is not None and page.get("visible") == "false"
+close_action = drawer.find("./button[@name='forme_hud_action_close']/button.commit_callback")
+assert close_action is not None and close_action.get("function") == "ForMe.HudAction"
+assert close_action.get("parameter") == "close"
+assert "ForMe.HudAction" in viewer
+assert 'drawer->setVisible(true);' in viewer
+assert 'drawer->setVisible(false);' in viewer
+assert 'Floater.Toggle" parameter="gestures' not in hud_text
+assert 'Floater.Show" parameter="snapshot' not in hud_text
 
 home_page = ET.parse(XUI / "panel_forme_home_page.xml").getroot()
 assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_page"
@@ -95,6 +107,7 @@ for button_name, icon_name in expected_sidebar_icons.items():
 assert not any(node.get("function") == "Floater.Toggle" for node in sidebar_callbacks)
 
 viewer = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
+hud_text = (XUI / "panel_forme_inworld_hud.xml").read_text()
 header = (ROOT / "indra/newview/llviewerwindow.h").read_text()
 assert "void navigateTo(const std::string& route);" in header
 assert "void MainPanel::navigateTo(const std::string& route)" in viewer
