@@ -139,7 +139,7 @@
   <!-- Legacy welcome hub is hidden; the launcher and login are separate stages. -->
   <panel name="forme_welcome_hub" layout="topleft" left="438" top="132" width="526" height="456"
          follows="right|top" visible="false" background_visible="false" background_opaque="false"
-         bg_opaque_image="Forme_Round_Window" bg_opaque_image_overlay="White"
+         bg_opaque_image="Forme_Round_Window" bg_opaque_image_overlay="White">
     <text name="forme_hub_eyebrow" layout="topleft" left="28" top="28" width="450" height="18"
           font="SansSerifSmall" font.style="BOLD" text_color="FormeLoginLink">YOUR WORLD, YOUR WAY</text>
     <text name="forme_hub_title" layout="topleft" left="28" top="54" width="460" height="42"
