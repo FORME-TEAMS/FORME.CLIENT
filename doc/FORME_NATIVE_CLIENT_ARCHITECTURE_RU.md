@@ -341,3 +341,15 @@ TransientOverlayLayer
 - «Обновить» перечитывает текущий набор активных жестов.
 - Список пока намеренно показывает только уже активированные жесты. Поиск по всему Gesture inventory, активация/деактивация, редактор жестов и live observer refresh ещё не перенесены в ForMe UI.
 - Preflight проверяет наличие списка, кнопок и использование настоящих API gesture manager. Runtime проверка и полный viewer build обязательны до объявления функции готовой.
+
+
+## Встраивание People и Inventory в Workspace (29 ноября 2026)
+
+- В `main_view.xml` добавлены отдельные дочерние страницы `workspace_people_page` и `workspace_inventory_page` внутри `workspace_content_host`.
+- People создаётся штатным XUI-классом `panel_people` из `panel_people.xml`; Inventory — штатным `sidepanel_inventory` из `sidepanel_inventory.xml`. Тем самым повторно используются существующие контроллеры `LLPanelPeople`, `LLSidepanelInventory`, `LLPanelMainInventory`, наблюдатели, фильтры, callbacks и модели данных.
+- `MainPanel::navigateTo` теперь переключает Home/People/Inventory внутри центрального host. При активации вызывается штатный `onOpen(LLSD())`, чтобы сохранить lifecycle и обновление представления.
+- Кнопка перехода к группам внутри People теперь переключает вкладку `groups_panel` этого же экземпляра People, а не вызывает отдельный `forme_groups` floater.
+- Добавлены preflight assertions для embedded XUI pages, route visibility, lifecycle hooks и отсутствия legacy groups-floater вызова из этой кнопки.
+- World Map пока остаётся отдельным viewer floater; его безопасное встраивание требует отдельной работы с lifecycle `LLFloaterWorldMap` и world-map view. Другие незавершённые разделы также пока показывают workspace placeholder.
+- Это подтверждение структуры и source-level contract, не подтверждение успешной полной сборки или runtime поведения. Требуются CI, viewer build и интерактивная проверка реального инвентаря/списка друзей/групп.
+
