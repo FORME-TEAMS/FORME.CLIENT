@@ -103,6 +103,13 @@
     <text name="forme_launcher_title" layout="topleft" left="354" top="112" width="920" height="66" font="SansSerifHuge" font.style="BOLD" text_color="White">Реальный мир без границ</text>
     <text name="forme_launcher_copy" layout="topleft" left="356" top="190" width="650" height="56" wrap="true" font="SansSerif" text_color="0.94 0.91 1 1">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
     <button name="forme_launch_play" layout="topleft" left="354" top="270" width="232" height="58" label="▷   Начать игру" font="SansSerifLarge" font.style="BOLD" image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" label_color="White"/>
+
+    <panel name="forme_launcher_stats" layout="topleft" left="354" top="350" width="1220" height="54" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+      <text name="forme_launcher_online" layout="topleft" left="24" top="16" width="240" height="24" font="SansSerifMedium" text_color="White">Онлайн: —</text>
+      <text name="forme_launcher_servers" layout="topleft" left="330" top="16" width="220" height="24" font="SansSerifMedium" text_color="White">Серверов: —</text>
+      <text name="forme_launcher_world" layout="topleft" left="650" top="16" width="250" height="24" font="SansSerifMedium" text_color="White">В мире: —</text>
+      <text name="forme_launcher_season" layout="topleft" left="970" top="16" width="220" height="24" font="SansSerifMedium" text_color="White">Сезон: —</text>
+    </panel>
     <text name="forme_launcher_subtitle" layout="topleft" left="354" top="372" width="700" height="30" font="SansSerifLarge" font.style="BOLD" text_color="White">Твой мир. Твои возможности.</text>
     <panel name="forme_launcher_features" layout="topleft" left="354" top="420" width="1220" height="188" background_visible="false">
       <panel name="forme_launcher_explore" layout="topleft" left="0" top="0" width="232" height="176" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card"><icon name="forme_launcher_explore_art" layout="topleft" left="0" top="0" width="232" height="86" image_name="Forme_Home_Explore"/><text name="forme_launcher_explore_title" layout="topleft" left="16" top="98" width="200" height="28" font="SansSerifLarge" font.style="BOLD" text_color="White">Исследуй</text><text name="forme_launcher_explore_copy" layout="topleft" left="16" top="130" width="200" height="34" wrap="true" font="SansSerifSmall" text_color="White">Открывай локации и миры</text></panel>
@@ -110,6 +117,21 @@
       <panel name="forme_launcher_create" layout="topleft" left="492" top="0" width="232" height="176" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card"><icon name="forme_launcher_create_art" layout="topleft" left="0" top="0" width="232" height="86" image_name="Forme_Home_Create"/><text name="forme_launcher_create_title" layout="topleft" left="16" top="98" width="200" height="28" font="SansSerifLarge" font.style="BOLD" text_color="White">Создавай</text><text name="forme_launcher_create_copy" layout="topleft" left="16" top="130" width="200" height="34" wrap="true" font="SansSerifSmall" text_color="White">Строй и создавай уникальный контент</text></panel>
       <panel name="forme_launcher_progress" layout="topleft" left="738" top="0" width="232" height="176" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card"><icon name="forme_launcher_progress_art" layout="topleft" left="0" top="0" width="232" height="86" image_name="Forme_Home_Progress"/><text name="forme_launcher_progress_title" layout="topleft" left="16" top="98" width="200" height="28" font="SansSerifLarge" font.style="BOLD" text_color="White">Развивайся</text><text name="forme_launcher_progress_copy" layout="topleft" left="16" top="130" width="200" height="34" wrap="true" font="SansSerifSmall" text_color="White">Прокачивай персонажа и навыки</text></panel>
       <panel name="forme_launcher_earn" layout="topleft" left="984" top="0" width="232" height="176" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card"><icon name="forme_launcher_earn_art" layout="topleft" left="0" top="0" width="232" height="86" image_name="Forme_Home_Earn"/><text name="forme_launcher_earn_title" layout="topleft" left="16" top="98" width="200" height="28" font="SansSerifLarge" font.style="BOLD" text_color="White">Зарабатывай</text><text name="forme_launcher_earn_copy" layout="topleft" left="16" top="130" width="200" height="34" wrap="true" font="SansSerifSmall" text_color="White">Создавай ценность и получай награды</text></panel>
+    </panel>
+
+    <panel name="forme_launcher_event" layout="topleft" left="354" top="700" width="390" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
+      <text name="forme_launcher_event_tag" layout="topleft" left="20" top="18" width="340" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">АКТУАЛЬНОЕ СОБЫТИЕ</text>
+      <text name="forme_launcher_event_title" layout="topleft" left="20" top="48" width="350" height="32" font="SansSerifLarge" font.style="BOLD" text_color="White">Фестиваль весны</text>
+      <text name="forme_launcher_event_copy" layout="topleft" left="20" top="88" width="350" height="58" wrap="true" font="SansSerifSmall" text_color="White">Праздничные активности, новые знакомства и особые впечатления.</text>
+    </panel>
+    <panel name="forme_launcher_news" layout="topleft" left="762" top="700" width="390" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
+      <text name="forme_launcher_news_tag" layout="topleft" left="20" top="18" width="340" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">НОВОСТИ МИРА</text>
+      <text name="forme_launcher_news_title" layout="topleft" left="20" top="48" width="350" height="32" font="SansSerifLarge" font.style="BOLD" text_color="White">Мир ForMe развивается</text>
+      <text name="forme_launcher_news_copy" layout="topleft" left="20" top="88" width="350" height="58" wrap="true" font="SansSerifSmall" text_color="White">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
+    </panel>
+    <panel name="forme_launcher_quick" layout="topleft" left="1170" top="700" width="404" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
+      <text name="forme_launcher_quick_tag" layout="topleft" left="20" top="18" width="350" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">БЫСТРЫЙ ДОСТУП</text>
+      <text name="forme_launcher_quick_copy" layout="topleft" left="20" top="52" width="350" height="92" wrap="true" font="SansSerifMedium" text_color="White">Играй • Друзья • Чаты • Задания • Стиль • Коллекции • Достижения • Кланы</text>
     </panel>
     <text name="forme_launcher_footer" layout="topleft" left="354" top="654" width="820" height="28" font="SansSerifSmall" text_color="0.91 0.86 1 1">Исследуй новые места • Встречай друзей • Создавай собственный мир</text>
   </panel>
@@ -155,6 +177,6 @@
     <text name="forme_hub_footer" layout="topleft" left="28" top="386" width="460" height="34"
           font="SansSerifMedium" text_color="White">One world. Many ways to belong.</text>
   </panel>
-  <text name="forme_coast_caption" layout="topleft" left="784" top="726" width="216" height="23"
+  <text name="forme_coast_caption" visible="false" layout="topleft" left="784" top="726" width="216" height="23"
         follows="right|bottom" halign="right" text_color="White">Azure Coast</text>
 </panel>
