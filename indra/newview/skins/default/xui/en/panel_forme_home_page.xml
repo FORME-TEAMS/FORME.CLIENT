@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <!-- Embedded ForMe Home page. Values remain neutral until backed by live services. -->
-<panel name="workspace_home" layout="topleft" left="0" top="0" width="900" height="680"
+<panel name="workspace_home" layout="topleft" left="0" top="0" width="912" height="656"
        follows="all" background_visible="false" mouse_opaque="false">
   <text name="workspace_home_eyebrow" layout="topleft" left="32" top="28" width="760" height="20"
         font="SansSerifSmall" font.style="BOLD" text_color="0.78 0.66 0.92 1">FORME WORLD</text>
