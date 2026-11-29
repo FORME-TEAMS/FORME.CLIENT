@@ -23,7 +23,7 @@
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
             label="Люди" image_overlay="ForMe_Icon_Users" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Люди">
-      <button.commit_callback function="Floater.Toggle" parameter="floater_people"/>
+      <button.commit_callback function="ForMe.Navigate" parameter="people"/>
     </button>
     <button name="forme_hud_view" layout="topleft" left="112" top="0" width="48" height="46"
             label="Вид" image_overlay="ForMe_Icon_Eye" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
