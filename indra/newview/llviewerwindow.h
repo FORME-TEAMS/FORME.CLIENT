@@ -148,6 +148,7 @@ private:
 
 struct MainPanel : public LLPanel
 {
+    void navigateTo(const std::string& route);
 };
 
 static const U32 MAX_SNAPSHOT_IMAGE_SIZE = 7680; // max snapshot image size 7680 * 7680 UHDTV2
