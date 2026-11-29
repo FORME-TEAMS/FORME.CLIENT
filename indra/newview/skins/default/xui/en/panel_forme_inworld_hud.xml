@@ -51,19 +51,29 @@
          width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <button name="forme_hud_emotes" layout="topleft" left="10" top="8" width="104" height="54"
-            label="Эмоции" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
-            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+            label="Эмоции" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="Floater.Toggle" parameter="gestures" />
+    </button>
     <button name="forme_hud_actions" layout="topleft" left="120" top="8" width="104" height="54"
-            label="Действия" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
-            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+            label="Действия" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="Floater.Toggle" parameter="fs_poser" />
+    </button>
     <button name="forme_hud_poses" layout="topleft" left="230" top="8" width="104" height="54"
-            label="Позы" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
-            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+            label="Позы" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="Floater.Show" parameter="fs_posestand" />
+    </button>
     <button name="forme_hud_dances" layout="topleft" left="340" top="8" width="104" height="54"
-            label="Танцы" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
-            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+            label="Танцы" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="Floater.Toggle" parameter="animation_explorer" />
+    </button>
     <button name="forme_hud_photo" layout="topleft" left="450" top="8" width="100" height="54"
-            label="Фото" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
-            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+            label="Фото" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="Floater.Show" parameter="snapshot" />
+    </button>
   </panel>
 </panel>
