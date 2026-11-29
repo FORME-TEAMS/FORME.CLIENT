@@ -206,6 +206,14 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 
     buildFromFile("panel_forme_login.xml");
 
+    // Present the immersive ForMe launcher first; keep native login controls
+    // and saved credentials loaded, but reveal them only after the Play action.
+    getChildView("login_widgets")->setVisible(false);
+    getChildView("forme_launcher")->setVisible(true);
+    getChildView("forme_login_back")->setVisible(false);
+    getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
+    getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
+
     reshape(rect.getWidth(), rect.getHeight());
 
     LLUICtrl& mode_combo = getChildRef<LLUICtrl>("mode_combo");
@@ -457,10 +465,33 @@ void FSPanelLogin::showLoginWidgets()
 {
     if (sInstance)
     {
+        sInstance->getChildView("forme_launcher")->setVisible(false);
         sInstance->getChildView("login_widgets")->setVisible(true);
+        sInstance->getChildView("forme_login_back")->setVisible(true);
         LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
         username_combo->setFocus(true);
     }
+}
+
+void FSPanelLogin::showLauncher()
+{
+    if (sInstance)
+    {
+        sInstance->getChildView("login_widgets")->setVisible(false);
+        sInstance->getChildView("forme_login_back")->setVisible(false);
+        sInstance->getChildView("forme_launcher")->setVisible(true);
+        sInstance->getChildView("forme_launch_play")->setFocus(true);
+    }
+}
+
+void FSPanelLogin::onClickLaunch(void*)
+{
+    showLoginWidgets();
+}
+
+void FSPanelLogin::onClickLoginBack(void*)
+{
+    showLauncher();
 }
 
 // static
@@ -487,15 +518,8 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
 
-    LLView* card = findChildView("login_widgets");
-    const LLView* header = findChildView("forme_login_header");
-    if (card && header)
-    {
-        const S32 content_top = header->getRect().mBottom;
-        const S32 free_height = llmax(0, content_top - card->getRect().getHeight());
-        const S32 card_top = content_top - free_height / 2;
-        card->translate(0, card_top - card->getRect().mTop);
-    }
+    // The launcher and login card use right/top anchored reference geometry.
+    // Avoid re-centering the credential card over the artwork during resize.
 }
 
 //static
