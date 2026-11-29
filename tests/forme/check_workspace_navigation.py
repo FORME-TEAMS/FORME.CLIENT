@@ -88,6 +88,15 @@ assert 'drawer->setVisible(false);' in viewer
 assert 'Floater.Toggle" parameter="gestures' not in hud_text
 assert 'Floater.Show" parameter="snapshot' not in hud_text
 
+login_xml = ET.parse(XUI / "panel_forme_login.xml").getroot()
+assert login_xml.find(".//*[@name='forme_login_title']") is not None
+assert login_xml.find(".//*[@name='forme_login_title']").text == "Авторизация"
+assert login_xml.find(".//*[@name='username_text']").text == "Email или логин"
+assert login_xml.find(".//*[@name='password_text']").text == "Пароль"
+assert login_xml.find(".//*[@name='start_location_combo']/combo_box.item[@value='last']") is not None
+assert login_xml.find(".//*[@name='start_location_combo']/combo_box.item[@value='last']").get("label") == "Последнее место"
+assert login_xml.find(".//*[@name='connect_btn']") is not None
+
 home_page = ET.parse(XUI / "panel_forme_home_page.xml").getroot()
 assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_page"
 assert home_page.find(".//*[@name='workspace_home_enter_world']/button.commit_callback[@function='ForMe.Navigate'][@parameter='world']") is not None
