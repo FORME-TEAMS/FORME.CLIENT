@@ -92,6 +92,25 @@ home_page = ET.parse(XUI / "panel_forme_home_page.xml").getroot()
 assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_page"
 assert home_page.find(".//*[@name='workspace_home_enter_world']/button.commit_callback[@function='ForMe.Navigate'][@parameter='world']") is not None
 
+# Embedded Home follows the approved ForMe launcher composition and uses only real-data placeholders.
+assert home_page.find("./panel[@name='workspace_home_hero']") is not None
+assert home_page.find(".//*[@name='workspace_home_hero_art'][@image_name='ForMe_Home_Hero']") is not None
+for name, route in {
+    "workspace_home_explore_open": "world",
+    "workspace_home_social_open": "people",
+    "workspace_home_create_open": "inventory",
+    "workspace_home_style_open": "style",
+    "workspace_home_market_open": "market",
+    "workspace_home_shortcut_community": "community",
+    "workspace_home_shortcut_settings": "settings",
+}.items():
+    assert home_page.find(f".//button[@name='{name}']/button.commit_callback[@function='ForMe.Navigate'][@parameter='{route}']") is not None
+assert home_page.find(".//*[@name='workspace_home_online']") is not None
+assert home_page.find(".//*[@name='workspace_home_regions']") is not None
+assert "47 392" not in (XUI / "panel_forme_home_page.xml").read_text()
+assert "12 641 208" not in (XUI / "panel_forme_home_page.xml").read_text()
+
+
 sidebar_xml = ET.parse(XUI / "panel_forme_sidebar.xml").getroot()
 sidebar_icons = sidebar_xml.findall(".//button[@image_overlay]")
 assert sidebar_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in sidebar_icons)
