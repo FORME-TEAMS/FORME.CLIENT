@@ -49,6 +49,8 @@ assert people_action is not None and people_action.get("parameter") == "floater_
 action_dock = hud_xml.find(".//*[@name='forme_hud_action_dock']")
 assert action_dock is not None and action_dock.get("left") == "232"
 assert action_dock.get("right") == "-232" and action_dock.get("follows") == "left|right|bottom"
+viewer = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
+hud_text = (XUI / "panel_forme_inworld_hud.xml").read_text()
 expected_hud_actions = {
     "forme_hud_emotes": "emotes",
     "forme_hud_actions": "actions",
