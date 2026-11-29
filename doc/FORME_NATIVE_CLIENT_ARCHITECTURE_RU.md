@@ -345,9 +345,10 @@ TransientOverlayLayer
 
 ## Встраивание People и Inventory в Workspace (29 ноября 2026)
 
-- В `main_view.xml` добавлены отдельные дочерние страницы `workspace_people_page` и `workspace_inventory_page` внутри `workspace_content_host`.
+- Добавлены XUI-обёртки `panel_forme_workspace_people.xml` и `panel_forme_workspace_inventory.xml`; они создаются по требованию внутри `workspace_content_host`, а не во время ранней загрузки `main_view.xml`.
 - People создаётся штатным XUI-классом `panel_people` из `panel_people.xml`; Inventory — штатным `sidepanel_inventory` из `sidepanel_inventory.xml`. Тем самым повторно используются существующие контроллеры `LLPanelPeople`, `LLSidepanelInventory`, `LLPanelMainInventory`, наблюдатели, фильтры, callbacks и модели данных.
-- `MainPanel::navigateTo` теперь переключает Home/People/Inventory внутри центрального host. При активации вызывается штатный `onOpen(LLSD())`, чтобы сохранить lifecycle и обновление представления.
+- `MainPanel::navigateTo` лениво создаёт страницу только при первом переходе после входа в мир, затем переключает Home/People/Inventory внутри центрального host и вызывает `onOpen(LLSD())` на вложенной нативной панели.
+- Ленивое создание принципиально: `main_view.xml` строится до создания `gMenuHolder`, а `LLPanelMainInventory::postBuild` создаёт native menus через этот holder. Инвентарь не должен конструироваться до инициализации viewer UI и завершения входа.
 - Кнопка перехода к группам внутри People теперь переключает вкладку `groups_panel` этого же экземпляра People, а не вызывает отдельный `forme_groups` floater.
 - Добавлены preflight assertions для embedded XUI pages, route visibility, lifecycle hooks и отсутствия legacy groups-floater вызова из этой кнопки.
 - World Map пока остаётся отдельным viewer floater; его безопасное встраивание требует отдельной работы с lifecycle `LLFloaterWorldMap` и world-map view. Другие незавершённые разделы также пока показывают workspace placeholder.
