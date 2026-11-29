@@ -14,6 +14,13 @@ assert host is not None, "workspace content host is missing"
 assert host.get("visible") == "false", "workspace must not cover startup/login"
 home = host.find("./panel[@name='workspace_home_page']")
 assert home is not None and home.get("filename") == "panel_forme_home_page.xml"
+people_page = host.find("./panel[@name='workspace_people_page']")
+inventory_page = host.find("./panel[@name='workspace_inventory_page']")
+assert people_page is not None and people_page.get("class") == "panel_people"
+assert people_page.get("filename") == "panel_people.xml"
+assert inventory_page is not None and inventory_page.get("class") == "sidepanel_inventory"
+assert inventory_page.get("filename") == "sidepanel_inventory.xml"
+assert people_page.get("visible") == "false" and inventory_page.get("visible") == "false"
 topbar = main.find("./panel[@name='forme_workspace_topbar']")
 sidebar = main.find("./panel[@name='forme_workspace_sidebar']")
 assert topbar is not None and topbar.get("visible") == "false"
@@ -191,6 +198,15 @@ assert 'mMainView->navigateTo("home");' in viewer
 assert 'mWorldViewPlaceholder = main_view->getChildView("world_view_rect")->getHandle();' in viewer
 assert 'new_world_rect = mWorldViewPlaceholder.get()->calcScreenRect();' in viewer
 assert 'const bool show_world = route == "world";' in viewer
+assert 'const bool show_people = route == "people";' in viewer
+assert 'const bool show_inventory = route == "inventory";' in viewer
+assert 'people_page->setVisible(show_people);' in viewer
+assert 'inventory_page->setVisible(show_inventory);' in viewer
+assert 'people_page->onOpen(LLSD());' in viewer
+assert 'inventory_page->onOpen(LLSD());' in viewer
+people_source = (ROOT / "indra/newview/llpanelpeople.cpp").read_text()
+assert 'onOpen(key); });' in people_source
+assert 'LLFloaterReg::showInstance("forme_groups", key)' not in people_source
 assert 'content_host->setVisible(!show_world);' in viewer
 assert 'if (top_bar) top_bar->setVisible(!show_world);' in viewer
 assert 'if (sidebar) sidebar->setVisible(!show_world);' in viewer
