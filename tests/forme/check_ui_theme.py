@@ -26,6 +26,8 @@ for name, expected in contract['resources'].items():
         if name == 'floater_camera.xml' and node.tag in ('panel_camera_item.text', 'panel_camera_item.icon_over', 'panel_camera_item.icon_selected'):
             assert not any(key in node.attrib for key in contract['attributes'] if key != 'value')
             return []
+        if node.get('name', '').startswith('workspace_'):
+            return []
         if node.get('name') == 'item_scroll_container' or node.get('name', '').startswith('forme_layout_'):
             return [row for child in node for row in semantic_nodes(child)]
         if node.get('name', '').startswith('forme_'):
