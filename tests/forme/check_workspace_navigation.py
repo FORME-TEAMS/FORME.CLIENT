@@ -82,11 +82,22 @@ for panel_name, texture_name in {
     "workspace_home_feature_style": "ForMe_Home_Progress",
     "workspace_home_feature_market": "ForMe_Home_Earn",
 }.items():
-    assert home_art.find(f"./panel[@name='{panel_name}']/icon[@image_name='{texture_name}']") is not None
+for panel_name, texture_name in {
+    "workspace_home_feature_explore": "ForMe_Home_Explore",
+    "workspace_home_feature_social": "ForMe_Home_Connect",
+    "workspace_home_feature_create": "ForMe_Home_Create",
+    "workspace_home_feature_style": "ForMe_Home_Progress",
+    "workspace_home_feature_market": "ForMe_Home_Earn",
+}.items():
+    art = home_art.find(f"./panel[@name='{panel_name}']/icon[@image_name='{texture_name}']")
+    assert art is not None
+    assert art.get("width") == "164" and art.get("height") == "92", f"{panel_name}: artwork must preserve atlas aspect ratio"
 login_art = ET.parse(XUI / "panel_forme_login.xml").getroot()
 assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Azure_Coast']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_art'][@image_name='ForMe_Home_Hero']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Home_Event']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Home_Event'][@width='108'][@height='61']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Home_News_Riverside'][@width='64'][@height='36']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Home_News_Housing'][@width='64'][@height='36']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Home_News_Riverside']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Home_News_Housing']") is not None
 icon_names = [
