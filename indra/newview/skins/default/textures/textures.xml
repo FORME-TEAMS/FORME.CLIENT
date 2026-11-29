@@ -1225,6 +1225,14 @@ with the same filename but different name
 <texture name="LagStatus_Critical" file_name="icons/red_square.png" preload="false" />
   <texture name="ForMe_Azure_Coast" file_name="forme_azure_coast.jpg" preload="true"/>
   <texture name="ForMe_Home_Hero" file_name="forme_home/home_hero.jpg" preload="true" />
+  <texture name="ForMe_Home_Explore" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="225" clip.bottom="150" />
+  <texture name="ForMe_Home_Connect" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="225" clip.bottom="150" />
+  <texture name="ForMe_Home_Create" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.top="225" clip.bottom="150" />
+  <texture name="ForMe_Home_Progress" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="150" clip.bottom="75" />
+  <texture name="ForMe_Home_Earn" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="150" clip.bottom="75" />
+  <texture name="ForMe_Home_Event" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.top="150" clip.bottom="75" />
+  <texture name="ForMe_Home_News_Riverside" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="75" clip.bottom="0" />
+  <texture name="ForMe_Home_News_Housing" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="75" clip.bottom="0" />
   <texture name="Forme_Home_Explore" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.bottom="150" clip.top="225" />
   <texture name="Forme_Home_Connect" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.bottom="150" clip.top="225" />
   <texture name="Forme_Home_Create" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.bottom="150" clip.top="225" />
