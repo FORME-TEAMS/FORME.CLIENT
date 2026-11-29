@@ -131,13 +131,13 @@
           width="220" height="28" font="SansSerifLarge" font.style="BOLD"
           text_color="White">✦ ForMe World</text>
     <button name="forme_workspace_home" layout="topleft" left="260" top="7"
-            width="116" height="40" label="Главная"
+            width="116" height="40" label="Главная" image_overlay="ForMe_Icon_Home" image_overlay_max_size="20"
             image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.Navigate" parameter="home"/>
     </button>
     <button name="forme_workspace_world" layout="topleft" left="384" top="7"
-            width="116" height="40" label="Мир"
+            width="116" height="40" label="Мир" image_overlay="ForMe_Icon_Globe" image_overlay_max_size="20"
             image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.Navigate" parameter="world"/>
