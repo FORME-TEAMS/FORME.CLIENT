@@ -25,6 +25,21 @@ hud_xml = ET.parse(XUI / "panel_forme_inworld_hud.xml").getroot()
 assert hud_xml.get("name") == "forme_inworld_hud"
 assert hud_xml.find(".//*[@name='forme_hud_chat_history']") is not None
 assert hud_xml.find(".//*[@name='forme_hud_action_dock']") is not None
+
+assert hud_xml.find(".//*[@name='forme_hud_region_name']").text == "МИР FORME"
+assert hud_xml.find(".//*[@name='forme_hud_chat_title']").text == "ЛОКАЛЬНЫЙ ЧАТ"
+sidebar_labels = ET.parse(XUI / "panel_forme_sidebar.xml").getroot()
+for name, label in {
+    "forme_sidebar_home_label": "Главная",
+    "forme_sidebar_world_label": "Мир",
+    "forme_sidebar_people_label": "Люди",
+    "forme_sidebar_inventory_label": "Инвентарь",
+    "forme_sidebar_fitting_room_label": "Стиль",
+    "forme_sidebar_community_label": "Сообщества",
+    "forme_sidebar_market_label": "Магазин",
+}.items():
+    assert sidebar_labels.find(f".//*[@name='{name}']").text == label
+
 # All ForMe surfaces use the new 64px-cell icon atlas, not legacy 22px sprite crops.
 TEXTURES = ROOT / "indra/newview/skins/default/textures"
 textures = ET.parse(TEXTURES / "textures.xml").getroot()
