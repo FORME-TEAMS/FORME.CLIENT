@@ -261,3 +261,15 @@ TransientOverlayLayer
 - Контрактный preflight дополнен проверками точных floater targets, якорей action dock и того, что пока не подключённые avatar action controls остаются disabled.
 - Это повышает предсказуемость XUI, но не заменяет проверку на реальных разрешениях и runtime. Нижний dock ещё требует пересмотра при минимальной ширине окна меньше базовой 1024 px.
 - Не добавляли неподтверждённый callback для отправки чата: существующая nearby chat history panel не содержит composer. Интеграция поля ввода должна использовать настоящий nearby chat controller, а не новый фальшивый обработчик.
+
+
+## ForMe icon pack refresh (29 ноября 2026)
+
+- Добавлен отдельный texture atlas `forme_ui/ForMe_Lucide_Icons.png`: 512×128 px, 16 квадратных ячеек 64×64 px, прозрачный фон, единый светлый outline.
+- Иконки подготовлены под native viewer texture pipeline как PNG, а не SVG в runtime: так сохраняется совместимость с XUI/LLTexture и нет необходимости растягивать старые мелкие 22×22 sprite crops.
+- Зарегистрированы текстуры `ForMe_Icon_*` в `textures.xml`: Home, Globe, Users, Backpack, Shirt, UsersRound, Store, Settings, MessageCircle, Smile, PersonStanding, Camera, Music, Maximize, Eye, Map.
+- Обновлены иконки боковой навигации, верхнего workspace navigation и in-world HUD. Иконки имеют отдельные квадратные 64px atlas cells и отображаются через `image_overlay_max_size`.
+- Добавлен `forme_ui/ICON_ATTRIBUTION.txt` с attribution/license notice.
+- Preflight дополнен проверками регистрации всех 16 texture entries, наличия atlas/notice и использования нового набора на Workspace sidebar и In-world HUD.
+
+Пока это единый outline pack с мягким светлым оттенком для тёмной фиолетовой темы. В дальнейшем можно добавить отдельные active/disabled цветовые состояния, не смешивая наборы разных стилей.
