@@ -18,12 +18,12 @@
     <button name="forme_hud_map" layout="topleft" left="0" top="0" width="48" height="46"
             label="Карта" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Карта мира">
-      <button.commit_callback function="Floater.Toggle" parameter="world_map"/>
+      <button.commit_callback function="Floater.Toggle" parameter="worldmap"/>
     </button>
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
             label="Люди" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Люди рядом">
-      <button.commit_callback function="Floater.Toggle" parameter="people"/>
+      <button.commit_callback function="Floater.Toggle" parameter="floater_people"/>
     </button>
     <button name="forme_hud_view" layout="topleft" left="112" top="0" width="48" height="46"
             label="Вид" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
@@ -47,8 +47,8 @@
   </panel>
 
   <!-- Bottom action dock. Controls stay disabled until their native action handlers are wired. -->
-  <panel name="forme_hud_action_dock" layout="topleft" left="50%" bottom="18"
-         width="560" height="70" follows="bottom" background_visible="true"
+  <panel name="forme_hud_action_dock" layout="topleft" left="232" right="-232" bottom="18"
+         width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <button name="forme_hud_emotes" layout="topleft" left="10" top="8" width="104" height="54"
             label="Эмоции" enabled="false" image_unselected="Forme_Round_Field"
