@@ -117,12 +117,6 @@
     <panel name="workspace_home_page" filename="panel_forme_home_page.xml"
            layout="topleft" left="0" top="0" width="912" height="656"
            follows="all" mouse_opaque="false" visible="true"/>
-    <panel name="workspace_people_page" class="panel_people" filename="panel_people.xml"
-           layout="topleft" left="0" top="0" right="-1" bottom="-1"
-           follows="all" mouse_opaque="true" visible="false"/>
-    <panel name="workspace_inventory_page" class="sidepanel_inventory" filename="sidepanel_inventory.xml"
-           layout="topleft" left="0" top="0" right="-1" bottom="-1"
-           follows="all" mouse_opaque="true" visible="false"/>
     <text name="workspace_page_status" layout="topleft" left="32" top="40"
           width="820" height="48" follows="left|top|right" wrap="true"
           font="SansSerifLarge" text_color="White" visible="false">
