@@ -70,6 +70,7 @@ hud_icons = hud_xml.findall(".//button[@image_overlay]")
 assert hud_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in hud_icons)
 assert (TEXTURES / "forme_ui" / "ForMe_Lucide_Icons.png").is_file()
 assert (TEXTURES / "forme_ui" / "ICON_ATTRIBUTION.txt").is_file()
+hud_text = (XUI / "panel_forme_inworld_hud.xml").read_text()
 map_action = hud_xml.find(".//*[@name='forme_hud_map']/button.commit_callback")
 people_action = hud_xml.find(".//*[@name='forme_hud_people']/button.commit_callback")
 assert map_action is not None and map_action.get("parameter") == "worldmap"
