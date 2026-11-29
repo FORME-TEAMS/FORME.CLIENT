@@ -46,6 +46,48 @@
            follows="all" mouse_opaque="true"/>
   </panel>
 
+  <!-- Integrated in-world action drawer: remains inside the client, never opens a legacy floater. -->
+  <panel name="forme_hud_action_panel" layout="topleft" left="232" right="-232" bottom="100"
+         width="560" height="154" follows="left|right|bottom" visible="false"
+         background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window"
+         mouse_opaque="true">
+    <button name="forme_hud_action_close" layout="topleft" right="-10" top="10" width="32" height="30"
+            label="×" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent"
+            tool_tip="Закрыть панель">
+      <button.commit_callback function="ForMe.HudAction" parameter="close" />
+    </button>
+    <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">Эмоции и жесты</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная библиотека эмоций и жестов. Подключение каталога и запуска жестов — следующий этап.</text>
+    </panel>
+    <panel name="forme_hud_page_actions" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">Действия аватара</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Панель действий будет работать прямо поверх мира. Система команд аватара ещё подключается.</text>
+    </panel>
+    <panel name="forme_hud_page_poses" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">Позы</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Здесь будет встроенный выбор поз с предпросмотром на аватаре.</text>
+    </panel>
+    <panel name="forme_hud_page_dances" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">Танцы</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная библиотека танцев и управление воспроизведением будут добавлены сюда.</text>
+    </panel>
+    <panel name="forme_hud_page_photo" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">Фотостудия</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Съёмка останется частью игрового интерфейса. Встроенный режим камеры и кадрирования ещё предстоит перенести.</text>
+    </panel>
+  </panel>
+
   <!-- Bottom action dock. Controls stay disabled until their native action handlers are wired. -->
   <panel name="forme_hud_action_dock" layout="topleft" left="232" right="-232" bottom="18"
          width="560" height="70" follows="left|right|bottom" background_visible="true"
@@ -53,27 +95,27 @@
     <button name="forme_hud_emotes" layout="topleft" left="10" top="8" width="104" height="54"
             label="Эмоции" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="Floater.Toggle" parameter="gestures" />
+      <button.commit_callback function="ForMe.HudAction" parameter="emotes" />
     </button>
     <button name="forme_hud_actions" layout="topleft" left="120" top="8" width="104" height="54"
             label="Действия" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="Floater.Toggle" parameter="fs_poser" />
+      <button.commit_callback function="ForMe.HudAction" parameter="actions" />
     </button>
     <button name="forme_hud_poses" layout="topleft" left="230" top="8" width="104" height="54"
             label="Позы" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="Floater.Show" parameter="fs_posestand" />
+      <button.commit_callback function="ForMe.HudAction" parameter="poses" />
     </button>
     <button name="forme_hud_dances" layout="topleft" left="340" top="8" width="104" height="54"
             label="Танцы" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="Floater.Toggle" parameter="animation_explorer" />
+      <button.commit_callback function="ForMe.HudAction" parameter="dances" />
     </button>
     <button name="forme_hud_photo" layout="topleft" left="450" top="8" width="100" height="54"
             label="Фото" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="Floater.Show" parameter="snapshot" />
+      <button.commit_callback function="ForMe.HudAction" parameter="photo" />
     </button>
   </panel>
 </panel>
