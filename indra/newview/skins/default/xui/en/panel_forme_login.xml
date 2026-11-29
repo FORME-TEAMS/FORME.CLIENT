@@ -120,13 +120,18 @@
 
     <panel name="forme_launcher_event" layout="topleft" left="354" top="700" width="390" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
       <text name="forme_launcher_event_tag" layout="topleft" left="20" top="18" width="340" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">АКТУАЛЬНОЕ СОБЫТИЕ</text>
-      <text name="forme_launcher_event_title" layout="topleft" left="20" top="48" width="350" height="32" font="SansSerifLarge" font.style="BOLD" text_color="White">Фестиваль весны</text>
-      <text name="forme_launcher_event_copy" layout="topleft" left="20" top="88" width="350" height="58" wrap="true" font="SansSerifSmall" text_color="White">Праздничные активности, новые знакомства и особые впечатления.</text>
+      <icon name="forme_launcher_event_art" layout="topleft" left="20" top="48" width="108" height="108" image_name="ForMe_Home_Event" mouse_opaque="false"/>
+      <text name="forme_launcher_event_title" layout="topleft" left="144" top="48" width="226" height="32" font="SansSerifLarge" font.style="BOLD" text_color="White">Фестиваль весны</text>
+      <text name="forme_launcher_event_copy" layout="topleft" left="144" top="88" width="226" height="64" wrap="true" font="SansSerifSmall" text_color="White">Праздничные активности, новые знакомства и особые впечатления.</text>
     </panel>
     <panel name="forme_launcher_news" layout="topleft" left="762" top="700" width="390" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
       <text name="forme_launcher_news_tag" layout="topleft" left="20" top="18" width="340" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">НОВОСТИ МИРА</text>
-      <text name="forme_launcher_news_title" layout="topleft" left="20" top="48" width="350" height="32" font="SansSerifLarge" font.style="BOLD" text_color="White">Мир ForMe развивается</text>
-      <text name="forme_launcher_news_copy" layout="topleft" left="20" top="88" width="350" height="58" wrap="true" font="SansSerifSmall" text_color="White">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
+      <icon name="forme_launcher_news_art_riverside" layout="topleft" left="20" top="48" width="64" height="48" image_name="ForMe_Home_News_Riverside" mouse_opaque="false"/>
+      <text name="forme_launcher_news_title" layout="topleft" left="98" top="48" width="270" height="22" font="SansSerifMedium" font.style="BOLD" text_color="White">Новая зона: Риверсайд</text>
+      <text name="forme_launcher_news_copy" layout="topleft" left="98" top="72" width="270" height="24" wrap="true" font="SansSerifSmall" text_color="White">Современный район у воды</text>
+      <icon name="forme_launcher_news_art_housing" layout="topleft" left="20" top="108" width="64" height="48" image_name="ForMe_Home_News_Housing" mouse_opaque="false"/>
+      <text name="forme_launcher_news_title_housing" layout="topleft" left="98" top="108" width="270" height="22" font="SansSerifMedium" font.style="BOLD" text_color="White">Система жилья</text>
+      <text name="forme_launcher_news_copy_housing" layout="topleft" left="98" top="132" width="270" height="28" wrap="true" font="SansSerifSmall" text_color="White">Покупка и обустройство пространства</text>
     </panel>
     <panel name="forme_launcher_quick" layout="topleft" left="1170" top="700" width="404" height="174" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
       <text name="forme_launcher_quick_tag" layout="topleft" left="20" top="18" width="350" height="20" font="SansSerifSmall" text_color="0.82 0.60 1 1">БЫСТРЫЙ ДОСТУП</text>
