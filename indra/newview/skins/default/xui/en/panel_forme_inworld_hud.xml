@@ -7,9 +7,9 @@
          follows="left|top" background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <text name="forme_hud_region_name" layout="topleft" left="18" top="10" width="250" height="26"
-          font="SansSerifLarge" font.style="BOLD" text_color="White">Общий мир ForMe</text>
+          font="SansSerifLarge" font.style="BOLD" text_color="White">МИР FORME</text>
     <text name="forme_hud_region_presence" layout="topleft" left="272" top="12" width="130" height="22"
-          font="SansSerifSmall" text_color="0.80 0.75 0.88 1">Онлайн: —</text>
+          font="SansSerifSmall" text_color="0.80 0.75 0.88 1">Жители: —</text>
   </panel>
 
   <!-- Contextual tools; map and people keep their existing native viewer actions. -->
@@ -22,17 +22,17 @@
     </button>
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
             label="Люди" image_overlay="ForMe_Icon_Users" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
-            image_pressed="Forme_Round_Selection" tool_tip="Люди рядом">
+            image_pressed="Forme_Round_Selection" tool_tip="Люди">
       <button.commit_callback function="Floater.Toggle" parameter="floater_people"/>
     </button>
     <button name="forme_hud_view" layout="topleft" left="112" top="0" width="48" height="46"
             label="Вид" image_overlay="ForMe_Icon_Eye" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" enabled="false"
-            tool_tip="Переключение вида — подключается отдельно"/>
+            tool_tip="Изменить вид камеры"/>
     <button name="forme_hud_fullscreen" layout="topleft" left="168" top="0" width="48" height="46"
             label=" " image_overlay="ForMe_Icon_Maximize" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" enabled="false"
-            tool_tip="Полноэкранный режим — подключается отдельно"/>
+            tool_tip="Полноэкранный режим"/>
   </panel>
 
   <!-- Nearby chat dock: history is a native chat-history view; composer wiring is a follow-up. -->
@@ -40,7 +40,7 @@
          follows="left|bottom" background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <text name="forme_hud_chat_title" layout="topleft" left="18" top="12" width="340" height="24"
-          font="SansSerifLarge" font.style="BOLD" text_color="White">Общий чат</text>
+          font="SansSerifLarge" font.style="BOLD" text_color="White">ЛОКАЛЬНЫЙ ЧАТ</text>
     <panel name="forme_hud_chat_history" filename="panel_nearby_chat.xml"
            layout="topleft" left="12" top="42" width="366" height="170"
            follows="all" mouse_opaque="true"/>
@@ -53,14 +53,14 @@
          mouse_opaque="true">
     <button name="forme_hud_action_close" layout="topleft" right="-10" top="10" width="32" height="30"
             label="×" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent"
-            tool_tip="Закрыть панель">
+            tool_tip="Закрыть">
       <button.commit_callback function="ForMe.HudAction" parameter="close" />
     </button>
     <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">Эмоции и жесты</text>
       <text name="forme_hud_page_description" layout="topleft" left="0" top="32" width="470" height="24"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Активные жесты из вашего инвентаря</text>
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Выберите активный жест из списка</text>
       <scroll_list name="forme_hud_gesture_list" layout="topleft" left="0" top="58" width="330" height="58"
                    follows="left|right|top|bottom" multi_select="false">
         <scroll_list.columns label="Жест" name="name" width="245" />
@@ -77,25 +77,25 @@
     </panel>
     <panel name="forme_hud_page_actions" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Действия аватара</text>
+            font="SansSerifLarge" font.style="BOLD" text_color="White">ДЕЙСТВИЯ АВАТАРА</text>
       <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
             font="SansSerif" text_color="0.82 0.78 0.88 1">Панель действий будет работать прямо поверх мира. Система команд аватара ещё подключается.</text>
     </panel>
     <panel name="forme_hud_page_poses" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Позы</text>
+            font="SansSerifLarge" font.style="BOLD" text_color="White">ПОЗЫ</text>
       <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
             font="SansSerif" text_color="0.82 0.78 0.88 1">Здесь будет встроенный выбор поз с предпросмотром на аватаре.</text>
     </panel>
     <panel name="forme_hud_page_dances" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Танцы</text>
+            font="SansSerifLarge" font.style="BOLD" text_color="White">ТАНЦЫ</text>
       <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
             font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная библиотека танцев и управление воспроизведением будут добавлены сюда.</text>
     </panel>
     <panel name="forme_hud_page_photo" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Фотостудия</text>
+            font="SansSerifLarge" font.style="BOLD" text_color="White">ФОТОСТУДИЯ</text>
       <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
             font="SansSerif" text_color="0.82 0.78 0.88 1">Съёмка останется частью игрового интерфейса. Встроенный режим камеры и кадрирования ещё предстоит перенести.</text>
     </panel>
@@ -116,12 +116,12 @@
       <button.commit_callback function="ForMe.HudAction" parameter="actions" />
     </button>
     <button name="forme_hud_poses" layout="topleft" left="230" top="8" width="104" height="54"
-            label="Позы" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            label="ПОЗЫ" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="poses" />
     </button>
     <button name="forme_hud_dances" layout="topleft" left="340" top="8" width="104" height="54"
-            label="Танцы" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            label="ТАНЦЫ" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="dances" />
     </button>
