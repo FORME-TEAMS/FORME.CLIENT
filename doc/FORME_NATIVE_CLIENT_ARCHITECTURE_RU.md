@@ -252,3 +252,12 @@ TransientOverlayLayer
 - Новый preflight contract проверяет наличие HUD и разделение видимости Workspace/HUD.
 
 Это структурный UI-срез, а не визуально принятая финальная версия: требуется собрать viewer, проверить z-order, размеры, DPI, ввод мыши/клавиатуры и работу nearby chat в runtime.
+
+
+## HUD integration follow-up (29 ноября 2026)
+
+- Проверены реальные имена XUI floater-ресурсов: карта — `worldmap`, список людей — `floater_people`. HUD callbacks приведены к этим именам.
+- Нижний action dock больше не использует процентное значение в координате `left`; применены базовые боковые якоря `left=232/right=-232` с `follows=left|right|bottom`.
+- Контрактный preflight дополнен проверками точных floater targets, якорей action dock и того, что пока не подключённые avatar action controls остаются disabled.
+- Это повышает предсказуемость XUI, но не заменяет проверку на реальных разрешениях и runtime. Нижний dock ещё требует пересмотра при минимальной ширине окна меньше базовой 1024 px.
+- Не добавляли неподтверждённый callback для отправки чата: существующая nearby chat history panel не содержит composer. Интеграция поля ввода должна использовать настоящий nearby chat controller, а не новый фальшивый обработчик.
