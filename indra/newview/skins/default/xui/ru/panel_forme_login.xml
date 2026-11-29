@@ -2,8 +2,8 @@
 <panel name="panel_login">
   <panel name="login_widgets">
     <panel name="login">
-      <text name="forme_login_title">Вход в ForMe.World</text>
-      <text name="username_text">Имя аватара</text>
+      <text name="forme_login_title">Авторизация</text>
+      <text name="username_text">Email или логин</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
       <button name="password_show_btn" tool_tip="Показать пароль"/>
@@ -13,7 +13,7 @@
     </panel>
     <layout_stack name="forme_start_stack">
       <layout_panel name="start_location_panel">
-        <text name="start_location_text">Начальная локация</text>
+        <text name="start_location_text">Место входа</text>
         <combo_box name="start_location_combo">
           <combo_box.item name="MyLastLocation" label="Последнее место"/>
           <combo_box.item name="MyHome" label="Дом"/>
@@ -21,10 +21,49 @@
         </combo_box>
       </layout_panel>
     </layout_stack>
-    <button name="connect_btn" label="Войти в мир"/>
+    <button name="connect_btn" label="Войти"/>
     <text name="create_new_account_text">Создать аккаунт</text>
   </panel>
-  <panel name="forme_welcome_hub">
+  <panel name="forme_launcher">
+    <text name="forme_launcher_brand">ForMe World</text>
+    <text name="forme_launcher_title">Реальный мир без границ</text>
+    <text name="forme_launcher_copy">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
+    <button name="forme_launch_play" label="▷   Начать игру"/>
+    <text name="forme_launcher_subtitle">Твой мир. Твои возможности.</text>
+    <text name="forme_launcher_explore_title">Исследуй</text>
+    <text name="forme_launcher_explore_copy">Открывай локации и миры</text>
+    <text name="forme_launcher_connect_title">Общайся</text>
+    <text name="forme_launcher_connect_copy">Находи друзей и единомышленников</text>
+    <text name="forme_launcher_create_title">Создавай</text>
+    <text name="forme_launcher_create_copy">Строй и создавай уникальный контент</text>
+    <text name="forme_launcher_progress_title">Развивайся</text>
+    <text name="forme_launcher_progress_copy">Прокачивай персонажа и навыки</text>
+    <text name="forme_launcher_earn_title">Зарабатывай</text>
+    <text name="forme_launcher_earn_copy">Создавай ценность и получай награды</text>
+    <text name="forme_launcher_footer">Исследуй новые места • Встречай друзей • Создавай собственный мир</text>
+  </panel>
+  <panel name="forme_launcher_stats">
+    <text name="forme_launcher_online">Онлайн: —</text>
+    <text name="forme_launcher_servers">Серверов: —</text>
+    <text name="forme_launcher_world">В мире: —</text>
+    <text name="forme_launcher_season">Сезон: —</text>
+  </panel>
+  <panel name="forme_launcher_event">
+    <text name="forme_launcher_event_tag">АКТУАЛЬНОЕ СОБЫТИЕ</text>
+    <text name="forme_launcher_event_title">Фестиваль весны</text>
+    <text name="forme_launcher_event_copy">Праздничные активности, новые знакомства и особые впечатления.</text>
+  </panel>
+  <panel name="forme_launcher_news">
+    <text name="forme_launcher_news_tag">НОВОСТИ МИРА</text>
+    <text name="forme_launcher_news_title">Мир ForMe развивается</text>
+    <text name="forme_launcher_news_copy">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
+  </panel>
+  <panel name="forme_launcher_quick">
+    <text name="forme_launcher_quick_tag">БЫСТРЫЙ ДОСТУП</text>
+    <text name="forme_launcher_quick_copy">Играй • Друзья • Чаты • Задания • Стиль • Коллекции • Достижения • Кланы</text>
+  </panel>
+  <button name="forme_login_back" label="←   Назад"/>
+  <panel name="forme_welcome_hub" visible="false">
     <text name="forme_hub_eyebrow">ТВОЙ МИР — ТВОИ ПРАВИЛА</text>
     <text name="forme_hub_title">Место, где можно исследовать и быть собой</text>
     <text name="forme_hub_intro">Открывай новые места, знакомься с людьми и создавай собственную историю в мире его жителей.</text>

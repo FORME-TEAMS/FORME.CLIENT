@@ -70,6 +70,9 @@ public:
     static void closePanel();
 
     void showLoginWidgets();
+    void showLauncher();
+    static void onClickLaunch(void*);
+    static void onClickLoginBack(void*);
 
     static void giveFocus();
 

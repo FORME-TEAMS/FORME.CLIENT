@@ -94,6 +94,32 @@ for name in ("forme_tools_map", "forme_tools_people", "forme_tools_inventory",
              "forme_tools_rotate", "forme_tools_settings"):
     child(toolbar_ru, name)
 
+# Startup is a two-stage flow: the world launcher first, native credentials after Play.
+login_en = ET.parse(XUI / "en/panel_forme_login.xml").getroot()
+login_ru = ET.parse(XUI / "ru/panel_forme_login.xml").getroot()
+launcher = child(login_en, "forme_launcher")
+login_card = child(login_en, "login_widgets")
+assert login_card.get("visible") == "false"
+assert login_card.get("follows") == "right|top"
+assert login_card.get("left") == "878"
+assert login_card.get("width") == "588"
+assert child(login_en, "forme_login_back").get("visible") == "false"
+assert child(launcher, "forme_launch_play") is not None
+assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
+for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
+             "forme_launcher_explore_title", "forme_launcher_connect_title",
+             "forme_launcher_create_title", "forme_launcher_progress_title",
+             "forme_launcher_earn_title", "forme_login_back"):
+    child(login_en, name)
+    child(login_ru, name)
+login_source = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
+assert 'getChildView("login_widgets")->setVisible(false)' in login_source
+assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
+assert 'setClickedCallback(onClickLaunch, this)' in login_source
+assert 'setClickedCallback(onClickLoginBack, this)' in login_source
+assert 'void FSPanelLogin::showLauncher()' in login_source
+assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
+
 # Full ForMe home dashboard mirrors the supplied 1672x941 desktop composition.
 home_dashboard_en = ET.parse(XUI / "en/floater_forme_home.xml").getroot()
 home_dashboard_ru = ET.parse(XUI / "ru/floater_forme_home.xml").getroot()
