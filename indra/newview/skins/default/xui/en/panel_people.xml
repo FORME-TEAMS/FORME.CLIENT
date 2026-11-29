@@ -39,10 +39,10 @@ Learn about [https://community.secondlife.com/knowledgebase/joining-and-particip
   <panel.string name="pseudonyms">
     Aliases
     </panel.string>
-  <panel.string name="AllДрузьяTitle">
+  <panel.string name="AllFriendsTitle">
     Все ([ALL])
     </panel.string>
-  <panel.string name="OnlineДрузьяTitle">
+  <panel.string name="OnlineFriendsTitle">
     В сети ([ONLINE])
     </panel.string>
   <tab_container follows="all" layout="topleft" name="tabs" tab_min_width="105" tab_height="34" tab_position="top" halign="center" tab_max_width="180" use_ellipses="true" hide_tabs="true" left="0" top="98" right="-1" bottom="-1">
@@ -137,11 +137,11 @@ Learn about [https://community.secondlife.com/knowledgebase/joining-and-particip
       <button.commit_callback function="ForMePeople.SelectTab" parameter="blocked_panel" />
       <button.is_toggled_callback function="ForMePeople.SelectedTab" parameter="blocked_panel" />
     </button>
-    <button name="forme_people_tab_5" label="Списки контактов" tool_tip="Списки контактов" layout="topleft" width="128" height="28" image_overlay="Forme_UI_Профиль" image_overlay_alignment="left" pad_left="6" halign="left" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" use_ellipses="true" left="260" top="30" follows="left|top" image_overlay_max_size="16">
+    <button name="forme_people_tab_5" label="Списки контактов" tool_tip="Списки контактов" layout="topleft" width="128" height="28" image_overlay="Forme_UI_Profile" image_overlay_alignment="left" pad_left="6" halign="left" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" use_ellipses="true" left="260" top="30" follows="left|top" image_overlay_max_size="16">
       <button.commit_callback function="ForMePeople.SelectTab" parameter="contact_sets_panel" />
       <button.is_toggled_callback function="ForMePeople.SelectedTab" parameter="contact_sets_panel" />
     </button>
     <button name="forme_people_find" layout="topleft" label="Поиск" width="190" height="28" left="0" top="62" follows="left|top" />
-    <button name="forme_people_groups_window" layout="topleft" label="Группы window" width="190" height="28" left="198" top="62" follows="left|top" />
+    <button name="forme_people_groups_window" layout="topleft" label="Группы" width="190" height="28" left="198" top="62" follows="left|top" />
   </panel>
 </panel>
