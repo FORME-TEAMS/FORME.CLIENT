@@ -37,6 +37,7 @@
 #include <boost/regex.hpp>
 
 #include "llagent.h"
+#include "llbutton.h"
 #include "llagentcamera.h"
 #include "llcommandhandler.h"
 #include "llcommunicationchannel.h"
@@ -2199,6 +2200,34 @@ void MainPanel::navigateTo(const std::string& route)
 
     const bool show_home = route.empty() || route == "home";
     const bool show_world = route == "world";
+
+    // Keep navigation selection in sync with the active embedded route.
+    // XUI toggle visuals are updated here so only one destination is highlighted.
+    auto set_route_toggle = [](LLPanel* parent, const char* name, bool selected)
+    {
+        if (parent)
+        {
+            if (LLButton* button = parent->getChild<LLButton>(name, false))
+            {
+                button->setToggleState(selected);
+            }
+        }
+    };
+    set_route_toggle(top_bar, "forme_workspace_home", show_home);
+    set_route_toggle(top_bar, "forme_workspace_world", show_world);
+    if (sidebar)
+    {
+        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
+        if (!nav) nav = sidebar;
+        set_route_toggle(nav, "forme_sidebar_home", show_home);
+        set_route_toggle(nav, "forme_sidebar_world", show_world);
+        set_route_toggle(nav, "forme_sidebar_people", route == "people");
+        set_route_toggle(nav, "forme_sidebar_inventory", route == "inventory");
+        set_route_toggle(nav, "forme_sidebar_fitting_room", route == "style");
+        set_route_toggle(nav, "forme_sidebar_community", route == "community");
+        set_route_toggle(nav, "forme_sidebar_market", route == "market");
+        set_route_toggle(nav, "forme_sidebar_preferences", route == "settings");
+    }
 
     // Workspace chrome and in-world HUD are separate UI states.
     if (top_bar) top_bar->setVisible(!show_world);
