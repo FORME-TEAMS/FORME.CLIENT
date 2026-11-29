@@ -2417,6 +2417,12 @@ void LLViewerWindow::initWorldUI()
         return;
     }
 
+    // Reveal the native ForMe workspace only after the authenticated world UI is initialized.
+    if (mMainView)
+    {
+        mMainView->navigateTo("home");
+    }
+
     S32 height = mRootView->getRect().getHeight();
     S32 width = mRootView->getRect().getWidth();
     LLRect full_window(0, height, width, 0);
