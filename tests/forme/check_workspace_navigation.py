@@ -197,3 +197,38 @@ assert 'if (sidebar) sidebar->setVisible(!show_world);' in viewer
 assert 'if (inworld_hud) inworld_hud->setVisible(show_world);' in viewer
 
 print("PASS native ForMe workspace shell, embedded Home, route callbacks and world placeholder contract")
+
+
+# Social and inventory surfaces retain their native controls while presenting Russian UI labels.
+people_xml = ET.parse(XUI / "panel_people.xml").getroot()
+for name, label in {
+    "forme_people_tab_0": "Рядом",
+    "forme_people_tab_1": "Друзья",
+    "forme_people_tab_2": "Группы",
+    "forme_people_tab_3": "Недавние",
+    "forme_people_tab_4": "Заблокированные",
+    "forme_people_tab_5": "Списки контактов",
+    "forme_people_find": "Поиск",
+    "forme_people_groups_window": "Окно групп",
+}.items():
+    assert people_xml.find(f".//button[@name='{name}']").get("label") == label
+inventory_xml = ET.parse(XUI / "panel_main_inventory.xml").getroot()
+assert inventory_xml.find(".//filter_editor[@name='inventory search editor']").get("label") == "Поиск в инвентаре"
+assert inventory_xml.find(".//combo_box[@name='forme_inventory_view']/combo_box.item[@value='All Items']").get("label") == "Всё"
+for name, label in {
+    "forme_category_all": "Все типы",
+    "forme_category_clothing": "Одежда",
+    "forme_category_objects": "Объекты",
+    "forme_category_textures": "Текстуры",
+    "forme_category_materials": "Материалы",
+    "forme_category_scripts": "Скрипты",
+    "forme_category_sounds": "Звуки",
+    "forme_category_animations": "Анимации",
+    "forme_category_gestures": "Жесты",
+    "forme_category_landmarks": "Места",
+    "forme_category_notecards": "Заметки",
+    "forme_category_snapshots": "Снимки",
+    "forme_category_settings": "Настройки",
+    "forme_category_folders": "Папки",
+}.items():
+    assert inventory_xml.find(f".//button[@name='{name}']").get("label") == label
