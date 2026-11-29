@@ -103,6 +103,18 @@ assert 'drawer->setVisible(false);' in viewer
 assert 'Floater.Toggle" parameter="gestures' not in hud_text
 assert 'Floater.Show" parameter="snapshot' not in hud_text
 
+world_map_xml = ET.parse(XUI / "floater_world_map.xml").getroot()
+assert world_map_xml.get("title") == "Карта мира"
+assert world_map_xml.find(".//*[@name='forme_map_title']").text == "Карта мира"
+assert world_map_xml.find(".//*[@name='forme_region_query']").get("label") == "Найти регион"
+assert world_map_xml.find(".//*[@name='forme_region_map']").get("label") == "Карта"
+assert world_map_xml.find(".//*[@name='forme_region_cards']").get("label") == "Карточки"
+assert world_map_xml.find(".//*[@name='forme_region_detail_tp']").get("label") == "Телепорт"
+assert world_map_xml.find(".//*[@name='forme_region_detail_copy']").get("label") == "Копировать ссылку"
+assert world_map_xml.find(".//*[@name='forme_region_close']").get("image_unselected") == "Forme_WMap_Clear"
+assert world_map_xml.find(".//*[@name='forme_region_map']").get("image_overlay") == "Forme_WMap_Map"
+assert world_map_xml.find(".//*[@name='Clear']/button.commit_callback").get("function") == "WMap.Clear"
+
 login_xml = ET.parse(XUI / "panel_forme_login.xml").getroot()
 assert login_xml.find(".//*[@name='forme_login_title']") is not None
 assert login_xml.find(".//*[@name='forme_login_title']").text == "Авторизация"
