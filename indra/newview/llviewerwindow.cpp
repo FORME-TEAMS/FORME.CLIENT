@@ -2276,9 +2276,10 @@ void LLViewerWindow::initBase()
         "ForMe.Navigate",
         [](LLUICtrl* ctrl, const LLSD& param)
         {
-            if (gViewerWindow && gViewerWindow->getMainView())
+            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            if (main_view)
             {
-                gViewerWindow->getMainView()->navigateTo(param.asString());
+                main_view->navigateTo(param.asString());
             }
         });
 
