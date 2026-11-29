@@ -24,6 +24,25 @@
     <button name="connect_btn" label="Войти"/>
     <text name="create_new_account_text">Создать аккаунт</text>
   </panel>
+  <panel name="forme_launcher">
+    <text name="forme_launcher_brand">ForMe World</text>
+    <text name="forme_launcher_title">Реальный мир без границ</text>
+    <text name="forme_launcher_copy">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
+    <button name="forme_launch_play" label="▷   Начать игру"/>
+    <text name="forme_launcher_subtitle">Твой мир. Твои возможности.</text>
+    <text name="forme_launcher_explore_title">Исследуй</text>
+    <text name="forme_launcher_explore_copy">Открывай локации и миры</text>
+    <text name="forme_launcher_connect_title">Общайся</text>
+    <text name="forme_launcher_connect_copy">Находи друзей и единомышленников</text>
+    <text name="forme_launcher_create_title">Создавай</text>
+    <text name="forme_launcher_create_copy">Строй и создавай уникальный контент</text>
+    <text name="forme_launcher_progress_title">Развивайся</text>
+    <text name="forme_launcher_progress_copy">Прокачивай персонажа и навыки</text>
+    <text name="forme_launcher_earn_title">Зарабатывай</text>
+    <text name="forme_launcher_earn_copy">Создавай ценность и получай награды</text>
+    <text name="forme_launcher_footer">Исследуй новые места • Встречай друзей • Создавай собственный мир</text>
+  </panel>
+  <button name="forme_login_back" label="←   Назад"/>
   <panel name="forme_welcome_hub" visible="false">
     <text name="forme_hub_eyebrow">ТВОЙ МИР — ТВОИ ПРАВИЛА</text>
     <text name="forme_hub_title">Место, где можно исследовать и быть собой</text>
