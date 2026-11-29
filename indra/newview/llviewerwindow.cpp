@@ -2206,7 +2206,6 @@ void MainPanel::navigateTo(const std::string& route)
     const bool show_world = route == "world";
     const bool show_people = route == "people";
     const bool show_inventory = route == "inventory";
-    const bool known_workspace_page = show_home || show_people || show_inventory;
 
     // Keep navigation selection in sync with the active embedded route.
     // XUI toggle visuals are updated here so only one destination is highlighted.
@@ -2240,25 +2239,47 @@ void MainPanel::navigateTo(const std::string& route)
     if (top_bar) top_bar->setVisible(!show_world);
     if (sidebar) sidebar->setVisible(!show_world);
     if (inworld_hud) inworld_hud->setVisible(show_world);
-
     if (content_host) content_host->setVisible(!show_world);
     if (home_page) home_page->setVisible(show_home);
+
+    // Construct heavy legacy panels only after the user enters the section.
+    // main_view.xml is built before gMenuHolder exists and before login completes;
+    // inventory's postBuild creates native menus that require the initialized holder.
+    if (show_people && !people_page && content_host)
+    {
+        people_page = LLUICtrlFactory::getInstance()->createFromFile<LLPanel>(
+            "panel_forme_workspace_people.xml", content_host, LLPanel::child_registry_t::instance());
+        if (people_page)
+            people_page->setShape(content_host->getLocalRect());
+    }
+    if (show_inventory && !inventory_page && content_host)
+    {
+        inventory_page = LLUICtrlFactory::getInstance()->createFromFile<LLPanel>(
+            "panel_forme_workspace_inventory.xml", content_host, LLPanel::child_registry_t::instance());
+        if (inventory_page)
+            inventory_page->setShape(content_host->getLocalRect());
+    }
+
     if (people_page) people_page->setVisible(show_people);
     if (inventory_page) inventory_page->setVisible(show_inventory);
 
     // Reuse the native panel lifecycle so observers, filters and inventory focus
     // are refreshed exactly as they are when these panels are opened traditionally.
-    if (show_people && people_page) people_page->onOpen(LLSD());
-    if (show_inventory && inventory_page) inventory_page->onOpen(LLSD());
+    LLPanel* people_content = people_page ? people_page->getChild<LLPanel>("workspace_people_content", false) : nullptr;
+    LLPanel* inventory_content = inventory_page ? inventory_page->getChild<LLPanel>("workspace_inventory_content", false) : nullptr;
+    if (show_people && people_content) people_content->onOpen(LLSD());
+    if (show_inventory && inventory_content) inventory_content->onOpen(LLSD());
 
     // Destinations not yet migrated remain inside the workspace rather than
-    // opening legacy floaters.
+    // opening legacy floaters. Failed lazy page creation also gets a visible fallback.
     if (content_host)
     {
         LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
         if (status)
         {
-            status->setVisible(!show_home && !show_world && !known_workspace_page);
+            const bool missing_page = (show_people && !people_page) || (show_inventory && !inventory_page);
+            const bool unfinished_route = !show_home && !show_world && !show_people && !show_inventory;
+            status->setVisible(missing_page || unfinished_route);
         }
     }
 }
