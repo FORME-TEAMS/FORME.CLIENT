@@ -49,7 +49,20 @@ assert people_action is not None and people_action.get("parameter") == "floater_
 action_dock = hud_xml.find(".//*[@name='forme_hud_action_dock']")
 assert action_dock is not None and action_dock.get("left") == "232"
 assert action_dock.get("right") == "-232" and action_dock.get("follows") == "left|right|bottom"
-assert all(node.get("enabled") == "false" for node in action_dock.findall("./button"))
+expected_hud_actions = {
+    "forme_hud_emotes": ("Floater.Toggle", "gestures"),
+    "forme_hud_actions": ("Floater.Toggle", "fs_poser"),
+    "forme_hud_poses": ("Floater.Show", "fs_posestand"),
+    "forme_hud_dances": ("Floater.Toggle", "animation_explorer"),
+    "forme_hud_photo": ("Floater.Show", "snapshot"),
+}
+for button_name, (callback_name, target_name) in expected_hud_actions.items():
+    button = action_dock.find(f"./button[@name='{button_name}']")
+    assert button is not None and button.get("enabled") != "false"
+    callback = button.find("./button.commit_callback")
+    assert callback is not None
+    assert callback.get("function") == callback_name
+    assert callback.get("parameter") == target_name
 
 home_page = ET.parse(XUI / "panel_forme_home_page.xml").getroot()
 assert home_page.tag == "panel" and home_page.get("name") == "workspace_home_page"
