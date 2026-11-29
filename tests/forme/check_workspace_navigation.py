@@ -26,7 +26,8 @@ assert hud_xml.get("name") == "forme_inworld_hud"
 assert hud_xml.find(".//*[@name='forme_hud_chat_history']") is not None
 assert hud_xml.find(".//*[@name='forme_hud_action_dock']") is not None
 # All ForMe surfaces use the new 64px-cell icon atlas, not legacy 22px sprite crops.
-textures = ET.parse(XUI.parent / "textures" / "textures.xml").getroot()
+TEXTURES = ROOT / "indra/newview/skins/default/textures"
+textures = ET.parse(TEXTURES / "textures.xml").getroot()
 icon_names = [
     "Home", "Globe", "Users", "Backpack", "Shirt", "UsersRound", "Store", "Settings",
     "MessageCircle", "Smile", "PersonStanding", "Camera", "Music", "Maximize", "Eye", "Map",
@@ -41,8 +42,8 @@ sidebar_icons = sidebar_xml.findall(".//button[@image_overlay]")
 assert sidebar_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in sidebar_icons)
 hud_icons = hud_xml.findall(".//button[@image_overlay]")
 assert hud_icons and all(node.get("image_overlay", "").startswith("ForMe_Icon_") for node in hud_icons)
-assert (XUI.parent / "textures" / "forme_ui" / "ForMe_Lucide_Icons.png").is_file()
-assert (XUI.parent / "textures" / "forme_ui" / "ICON_ATTRIBUTION.txt").is_file()
+assert (TEXTURES / "forme_ui" / "ForMe_Lucide_Icons.png").is_file()
+assert (TEXTURES / "forme_ui" / "ICON_ATTRIBUTION.txt").is_file()
 map_action = hud_xml.find(".//*[@name='forme_hud_map']/button.commit_callback")
 people_action = hud_xml.find(".//*[@name='forme_hud_people']/button.commit_callback")
 assert map_action is not None and map_action.get("parameter") == "worldmap"
