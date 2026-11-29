@@ -5,8 +5,7 @@
   <icon name="forme_coast_background" image_name="ForMe_Azure_Coast" layout="topleft"
         left="0" top="0" width="1672" height="941" follows="all" mouse_opaque="false"/>
   <panel name="forme_login_header" layout="topleft" left="0" top="18" width="1024" height="30"
-         follows="left|top|right" background_visible="true" background_opaque="true"
-         visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
+         follows="left|top|right" visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
     <text name="forme_wordmark" layout="topleft" left="22" top="5" width="220" height="20"
           font="SansSerifMedium" font.style="BOLD" text_color="White">ForMe.World</text>
   </panel>
