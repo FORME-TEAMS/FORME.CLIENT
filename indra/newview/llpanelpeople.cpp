@@ -726,7 +726,7 @@ bool LLPanelPeople::postBuild()
             radar->setShape(list->getRect());
         });
         getChild<LLButton>("forme_people_find")->setClickedCallback([](LLUICtrl*, const LLSD&) { LLFloaterAvatarPicker::show([](const uuid_vec_t& ids, const std::vector<LLAvatarName>&) { if (!ids.empty()) LLAvatarActions::showProfile(ids.front()); }, false, true); });
-        getChild<LLButton>("forme_people_groups_window")->setClickedCallback([](LLUICtrl*, const LLSD&) { LLSD key; key["people_panel_tab_name"] = "groups_panel"; LLFloaterReg::showInstance("forme_groups", key); });
+        getChild<LLButton>("forme_people_groups_window")->setClickedCallback([this](LLUICtrl*, const LLSD&) { LLSD key; key["people_panel_tab_name"] = "groups_panel"; onOpen(key); });
     }
 
     // <FS:Ansariel> Don't bother with "want more?" advertisement
