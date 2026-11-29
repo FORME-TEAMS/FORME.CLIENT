@@ -175,3 +175,14 @@ TransientOverlayLayer
 - [ ] Добавить native workspace shell как отдельный XUI ресурс после подтверждения lifecycle и маршрута загрузки.
 - [ ] Только после этого добавлять C++ controller и менять sidebar callbacks.
 
+
+
+### Уточнение после чтения реального lifecycle в `llviewerwindow.cpp`
+
+- В инициализации viewer создаётся `MainPanel* main_view = new MainPanel()`, вызывается `buildFromFile("main_view.xml")`, затем панель добавляется в root view и сохраняется в `mMainView`.
+- Сразу после этого `mWorldViewPlaceholder` получает handle именно от `main_view->getChildView("world_view_rect")`.
+- `LLViewerWindow::updateWorldViewRect()` вычисляет прямоугольник мира через `mWorldViewPlaceholder.get()->calcScreenRect()`, ограничивает размеры минимумом 1×1, переводит координаты в raw display pixels, обновляет camera height/aspect, screen texture и публикует `mOnWorldViewRectUpdated`.
+- Это подтверждает, что текущий `world_view_rect` — геометрический placeholder для world renderer. Его screen rect управляет не только декоративным layout, но и реальным размером рендер-поверхности.
+
+**Архитектурное решение для первой реализации:** сохранить текущий placeholder как отдельный управляемый view и организовать workspace layout вокруг него. Для режима Home/People/Inventory центральная область должна иметь собственный page host; для режима World layout должен отдавать центральную область placeholder-у, после чего штатный `updateWorldViewRect()` продолжит работать через его handle. Не переносить renderer и не менять сам GL pipeline.
+
