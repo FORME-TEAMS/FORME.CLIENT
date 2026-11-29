@@ -2315,6 +2315,45 @@ void LLViewerWindow::initBase()
             }
         });
 
+    // In-world HUD actions open embedded client panels, not legacy floating windows.
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.HudAction",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            LLPanel* hud = main_view ? main_view->getChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+            LLPanel* drawer = hud ? hud->getChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+            if (!drawer)
+            {
+                return;
+            }
+
+            const std::string action = param.asString();
+            if (action == "close")
+            {
+                drawer->setVisible(false);
+                return;
+            }
+
+            const std::string page_name = "forme_hud_page_" + action;
+            LLPanel* selected_page = drawer->getChild<LLPanel>(page_name, false);
+            if (!selected_page)
+            {
+                return;
+            }
+
+            for (const char* page : { "emotes", "actions", "poses", "dances", "photo" })
+            {
+                LLPanel* page_panel = drawer->getChild<LLPanel>(
+                    std::string("forme_hud_page_") + page, false);
+                if (page_panel)
+                {
+                    page_panel->setVisible(page_panel == selected_page);
+                }
+            }
+            drawer->setVisible(true);
+        });
+
     // Create the floater view at the start so that other views can add children to it.
     // (But wait to add it as a child of the root view so that it will be in front of the
     // other views.)
