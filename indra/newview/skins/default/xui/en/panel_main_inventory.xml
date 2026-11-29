@@ -16,8 +16,8 @@
   <panel.string name="single_folder_mode_btn">Single_Folder_Mode</panel.string>
   <layout_stack follows="left|right|top" animate="false" orientation="horizontal" name="top_stack" left="12" top="12" layout="topleft" height="34" right="-12">
     <layout_panel border="false" bevel_style="in" user_resize="false" auto_resize="false" height="34" width="62" name="nav_buttons" visible="false">
-      <button follows="top|left" height="23" image_selected="Single_Folder_Назад" image_pressed="Single_Folder_Назад" image_unselected="Single_Folder_Назад" scale_image="false" layout="topleft" left="0" top="2" name="back_btn" tool_tip="Назад" width="20" />
-      <button follows="top|left" height="23" image_selected="Single_Folder_Вперёд" image_pressed="Single_Folder_Вперёд" image_unselected="Single_Folder_Вперёд" scale_image="false" layout="topleft" left_pad="1" name="forward_btn" tool_tip="Вперёд" width="20" />
+      <button follows="top|left" height="23" image_selected="Single_Folder_Back" image_pressed="Single_Folder_Back" image_unselected="Single_Folder_Back" scale_image="false" layout="topleft" left="0" top="2" name="back_btn" tool_tip="Назад" width="20" />
+      <button follows="top|left" height="23" image_selected="Single_Folder_Forward" image_pressed="Single_Folder_Forward" image_unselected="Single_Folder_Forward" scale_image="false" layout="topleft" left_pad="1" name="forward_btn" tool_tip="Вперёд" width="20" />
       <button follows="top|left" height="23" image_selected="Single_Folder_Up" image_pressed="Single_Folder_Up" image_unselected="Single_Folder_Up" scale_image="false" layout="topleft" left_pad="1" name="up_btn" tool_tip="На уровень выше" width="20" />
     </layout_panel>
     <layout_panel border="false" bevel_style="in" user_resize="false" height="34" width="280" name="filter_panel" visible="true">
