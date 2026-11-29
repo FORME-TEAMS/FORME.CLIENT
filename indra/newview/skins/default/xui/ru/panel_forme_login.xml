@@ -2,8 +2,8 @@
 <panel name="panel_login">
   <panel name="login_widgets">
     <panel name="login">
-      <text name="forme_login_title">Вход в ForMe.World</text>
-      <text name="username_text">Имя аватара</text>
+      <text name="forme_login_title">Авторизация</text>
+      <text name="username_text">Email или логин</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
       <button name="password_show_btn" tool_tip="Показать пароль"/>
@@ -13,7 +13,7 @@
     </panel>
     <layout_stack name="forme_start_stack">
       <layout_panel name="start_location_panel">
-        <text name="start_location_text">Начальная локация</text>
+        <text name="start_location_text">Место входа</text>
         <combo_box name="start_location_combo">
           <combo_box.item name="MyLastLocation" label="Последнее место"/>
           <combo_box.item name="MyHome" label="Дом"/>
@@ -21,10 +21,10 @@
         </combo_box>
       </layout_panel>
     </layout_stack>
-    <button name="connect_btn" label="Войти в мир"/>
+    <button name="connect_btn" label="Войти"/>
     <text name="create_new_account_text">Создать аккаунт</text>
   </panel>
-  <panel name="forme_welcome_hub">
+  <panel name="forme_welcome_hub" visible="false">
     <text name="forme_hub_eyebrow">ТВОЙ МИР — ТВОИ ПРАВИЛА</text>
     <text name="forme_hub_title">Место, где можно исследовать и быть собой</text>
     <text name="forme_hub_intro">Открывай новые места, знакомься с людьми и создавай собственную историю в мире его жителей.</text>
