@@ -16,21 +16,21 @@
   <panel name="forme_hud_tools" layout="topleft" right="-20" top="18" width="224" height="46"
          follows="right|top" background_visible="false" mouse_opaque="false">
     <button name="forme_hud_map" layout="topleft" left="0" top="0" width="48" height="46"
-            label="Карта" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
+            label="Карта" image_overlay="ForMe_Icon_Map" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Карта мира">
       <button.commit_callback function="Floater.Toggle" parameter="worldmap"/>
     </button>
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
-            label="Люди" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
+            label="Люди" image_overlay="ForMe_Icon_Users" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Люди рядом">
       <button.commit_callback function="Floater.Toggle" parameter="floater_people"/>
     </button>
     <button name="forme_hud_view" layout="topleft" left="112" top="0" width="48" height="46"
-            label="Вид" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
+            label="Вид" image_overlay="ForMe_Icon_Eye" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" enabled="false"
             tool_tip="Переключение вида — подключается отдельно"/>
     <button name="forme_hud_fullscreen" layout="topleft" left="168" top="0" width="48" height="46"
-            label="⛶" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
+            label=" " image_overlay="ForMe_Icon_Maximize" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" enabled="false"
             tool_tip="Полноэкранный режим — подключается отдельно"/>
   </panel>
@@ -51,19 +51,19 @@
          width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <button name="forme_hud_emotes" layout="topleft" left="10" top="8" width="104" height="54"
-            label="Эмоции" enabled="false" image_unselected="Forme_Round_Field"
+            label="Эмоции" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
     <button name="forme_hud_actions" layout="topleft" left="120" top="8" width="104" height="54"
-            label="Действия" enabled="false" image_unselected="Forme_Round_Field"
+            label="Действия" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
     <button name="forme_hud_poses" layout="topleft" left="230" top="8" width="104" height="54"
-            label="Позы" enabled="false" image_unselected="Forme_Round_Field"
+            label="Позы" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
     <button name="forme_hud_dances" layout="topleft" left="340" top="8" width="104" height="54"
-            label="Танцы" enabled="false" image_unselected="Forme_Round_Field"
+            label="Танцы" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
     <button name="forme_hud_photo" layout="topleft" left="450" top="8" width="100" height="54"
-            label="Фото" enabled="false" image_unselected="Forme_Round_Field"
+            label="Фото" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" enabled="false" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
   </panel>
 </panel>
