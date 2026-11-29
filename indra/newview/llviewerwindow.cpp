@@ -2189,6 +2189,40 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
+void MainPanel::navigateTo(const std::string& route)
+{
+    LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
+    LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;
+    LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
+    LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
+
+    if (top_bar) top_bar->setVisible(true);
+    if (sidebar) sidebar->setVisible(true);
+
+    const bool show_home = route.empty() || route == "home";
+    const bool show_world = route == "world";
+
+    if (content_host) content_host->setVisible(!show_world);
+    if (home_page) home_page->setVisible(show_home);
+
+    // Keep unfinished destinations inside the workspace instead of opening
+    // legacy floaters. Each route can be replaced as its native page lands.
+    if (!show_home && !show_world && content_host)
+    {
+        LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
+        if (status)
+        {
+            status->setText("This section is being moved into the ForMe workspace.");
+            status->setVisible(true);
+        }
+    }
+    else if (content_host)
+    {
+        LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
+        if (status) status->setVisible(false);
+    }
+}
+
 void LLViewerWindow::initBase()
 {
     S32 height = getWindowHeightScaled();
@@ -2236,6 +2270,17 @@ void LLViewerWindow::initBase()
     //<FS:KC> Centralize a some of these volume panel callbacks
     initialize_volume_controls_callbacks();
     //</FS:KC>
+
+    // Register the ForMe route callback before main_view.xml resolves button callbacks.
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.Navigate",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            if (gViewerWindow && gViewerWindow->getMainView())
+            {
+                gViewerWindow->getMainView()->navigateTo(param.asString());
+            }
+        });
 
     // Create the floater view at the start so that other views can add children to it.
     // (But wait to add it as a child of the root view so that it will be in front of the
