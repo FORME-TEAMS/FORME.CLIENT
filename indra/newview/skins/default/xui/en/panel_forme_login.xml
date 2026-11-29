@@ -53,7 +53,7 @@
               tool_tip="Скрыть пароль" visible="false"/>
       <check_box name="remember_username_check" control_name="FSRememberUsername" layout="topleft"
                  left="0" top="254" width="230" height="24" label="Запомнить меня"/>
-      <check_box name="remember_check" control_name="RememberПароль" layout="topleft"
+      <check_box name="remember_check" control_name="RememberPassword" layout="topleft"
                  left="246" top="254" width="250" height="24" label="Запомнить пароль"/>
     </panel>
     <layout_stack name="forme_start_stack" orientation="vertical" animate="false" border_size="0"
@@ -74,7 +74,7 @@
                    combo_editor.text_pad_left="10"
                    combo_button.image_color="FormeLoginControl">
           <combo_box.item name="MyLastLocation" label="Последнее место" value="last"/>
-          <combo_box.item name="MyДомой" label="Домой" value="home"/>
+          <combo_box.item name="MyHome" label="Домой" value="home"/>
           <combo_box.item name="Typeregionname" label="Указать регион" value=""/>
         </combo_box>
       </layout_panel>
