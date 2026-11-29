@@ -97,7 +97,7 @@
   </panel>
 
   <panel name="forme_launcher" layout="topleft" left="0" top="0" width="1672" height="941" follows="all" background_visible="false" mouse_opaque="false">
-    <icon name="forme_launcher_art" layout="topleft" left="0" top="0" width="1672" height="941" follows="all" image_name="ForMe_Домой_Hero" mouse_opaque="false"/>
+    <icon name="forme_launcher_art" layout="topleft" left="0" top="0" width="1672" height="941" follows="all" image_name="Forme_Home_Hero" mouse_opaque="false"/>
     <text name="forme_launcher_brand" layout="topleft" left="354" top="72" width="420" height="30" font="SansSerifMedium" text_color="0.88 0.76 1 1">ForMe World</text>
     <text name="forme_launcher_title" layout="topleft" left="354" top="112" width="920" height="66" font="SansSerifHuge" font.style="BOLD" text_color="White">Реальный мир без границ</text>
     <text name="forme_launcher_copy" layout="topleft" left="356" top="190" width="650" height="56" wrap="true" font="SansSerif" text_color="0.94 0.91 1 1">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
