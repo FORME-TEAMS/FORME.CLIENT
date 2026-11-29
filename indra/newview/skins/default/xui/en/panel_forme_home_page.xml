@@ -47,6 +47,7 @@
   <!-- Five feature destinations -->
   <panel name="workspace_home_feature_explore" layout="topleft" left="20" top="296" width="164" height="126"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+    <icon name="workspace_home_feature_explore_art" layout="topleft" left="0" top="0" width="164" height="126" follows="all" image_name="ForMe_Home_Explore" color="0.78 0.72 0.88 0.30" mouse_opaque="false" />
     <text name="workspace_home_explore_title" layout="topleft" left="14" top="14" width="136" height="26"
           font="SansSerifLarge" font.style="BOLD" text_color="White">Исследуй</text>
     <text name="workspace_home_explore_copy" layout="topleft" left="14" top="46" width="136" height="42"
@@ -59,6 +60,7 @@
   </panel>
   <panel name="workspace_home_feature_social" layout="topleft" left="197" top="296" width="164" height="126"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+    <icon name="workspace_home_feature_social_art" layout="topleft" left="0" top="0" width="164" height="126" follows="all" image_name="ForMe_Home_Connect" color="0.78 0.72 0.88 0.30" mouse_opaque="false" />
     <text name="workspace_home_social_title" layout="topleft" left="14" top="14" width="136" height="26"
           font="SansSerifLarge" font.style="BOLD" text_color="White">Общайся</text>
     <text name="workspace_home_social_copy" layout="topleft" left="14" top="46" width="136" height="42"
@@ -71,6 +73,7 @@
   </panel>
   <panel name="workspace_home_feature_create" layout="topleft" left="374" top="296" width="164" height="126"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+    <icon name="workspace_home_feature_create_art" layout="topleft" left="0" top="0" width="164" height="126" follows="all" image_name="ForMe_Home_Create" color="0.78 0.72 0.88 0.30" mouse_opaque="false" />
     <text name="workspace_home_create_title" layout="topleft" left="14" top="14" width="136" height="26"
           font="SansSerifLarge" font.style="BOLD" text_color="White">Создавай</text>
     <text name="workspace_home_create_copy" layout="topleft" left="14" top="46" width="136" height="42"
@@ -83,6 +86,7 @@
   </panel>
   <panel name="workspace_home_feature_style" layout="topleft" left="551" top="296" width="164" height="126"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+    <icon name="workspace_home_feature_style_art" layout="topleft" left="0" top="0" width="164" height="126" follows="all" image_name="ForMe_Home_Progress" color="0.78 0.72 0.88 0.30" mouse_opaque="false" />
     <text name="workspace_home_style_title" layout="topleft" left="14" top="14" width="136" height="26"
           font="SansSerifLarge" font.style="BOLD" text_color="White">Развивайся</text>
     <text name="workspace_home_style_copy" layout="topleft" left="14" top="46" width="136" height="42"
@@ -95,6 +99,7 @@
   </panel>
   <panel name="workspace_home_feature_market" layout="topleft" left="728" top="296" width="164" height="126"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window">
+    <icon name="workspace_home_feature_market_art" layout="topleft" left="0" top="0" width="164" height="126" follows="all" image_name="ForMe_Home_Earn" color="0.78 0.72 0.88 0.30" mouse_opaque="false" />
     <text name="workspace_home_market_title" layout="topleft" left="14" top="14" width="136" height="26"
           font="SansSerifLarge" font.style="BOLD" text_color="White">Открывай</text>
     <text name="workspace_home_market_copy" layout="topleft" left="14" top="46" width="136" height="42"
