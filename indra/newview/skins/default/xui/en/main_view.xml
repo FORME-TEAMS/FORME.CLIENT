@@ -109,10 +109,43 @@
     </layout_panel>
   </layout_stack>
 
-  <!-- ForMe workspace navigation, layered over the 3D world without replacing it. -->
+  <!-- ForMe native workspace. It is revealed after login; the world renderer remains in its existing placeholder. -->
+  <panel name="workspace_content_host" layout="topleft" left="100" top="100"
+         width="912" height="656" follows="all" mouse_opaque="true"
+         background_visible="true" background_opaque="true"
+         bg_opaque_image="Forme_Round_Window" visible="false">
+    <panel name="workspace_home_page" filename="panel_forme_home_page.xml"
+           layout="topleft" left="0" top="0" width="912" height="656"
+           follows="all" mouse_opaque="false" visible="true"/>
+    <text name="workspace_page_status" layout="topleft" left="32" top="40"
+          width="820" height="48" follows="left|top|right" wrap="true"
+          font="SansSerifLarge" text_color="White" visible="false">
+      This section is being moved into the ForMe workspace.
+    </text>
+  </panel>
+  <panel name="forme_workspace_topbar" layout="topleft" left="0" top="38"
+         width="1024" height="54" follows="left|top|right" mouse_opaque="true"
+         background_visible="true" background_opaque="true"
+         bg_opaque_image="Forme_Round_Window" visible="false">
+    <text name="forme_workspace_brand" layout="topleft" left="24" top="13"
+          width="220" height="28" font="SansSerifLarge" font.style="BOLD"
+          text_color="White">✦ ForMe World</text>
+    <button name="forme_workspace_home" layout="topleft" left="260" top="7"
+            width="116" height="40" label="Главная"
+            image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent"
+            image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="home"/>
+    </button>
+    <button name="forme_workspace_world" layout="topleft" left="384" top="7"
+            width="116" height="40" label="Мир"
+            image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent"
+            image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="world"/>
+    </button>
+  </panel>
   <panel name="forme_workspace_sidebar" filename="panel_forme_sidebar.xml"
-         layout="topleft" left="12" top="58" width="76" height="620"
-         follows="left|top|bottom" mouse_opaque="false" visible="true"/>
+         layout="topleft" left="12" top="100" width="76" height="620"
+         follows="left|top|bottom" mouse_opaque="false" visible="false"/>
   <panel top="0"
         follows="all"
         mouse_opaque="false"
