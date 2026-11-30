@@ -29,13 +29,20 @@ The login background is 2576×640 and its portrait is 1215×1270.
 ## Runtime integration status
 
 The original WebP files remain unchanged. The build preparation script
-`scripts/forme_prepare_artwork.py` generates twelve lossless PNG derivatives
-under `forme_home/generated/` and verifies decoded RGBA pixels and dimensions
-against each WebP master. The generated PNGs are recreated during client
-configuration and are not committed.
+`scripts/forme_prepare_artwork.py` generates twelve lossless source PNGs and
+eleven deterministic CSS-matched display derivatives under
+`forme_home/generated/`. It verifies decoded RGBA pixels and dimensions for
+the source PNGs, and re-renders each crop/mask/overlay to verify every display
+derivative. The generated PNGs are recreated during client configuration and
+are not committed.
+
+The display derivatives reproduce the source CSS behavior that XUI image
+controls do not provide themselves: city fade mask, character crop and fade,
+centered `background-size:cover` crops for feature/event/news images, and the
+left-anchored, darkened cover crop for the login background.
 
 The native launcher in `xui/en/panel_forme_login.xml` now uses the generated
-city, portrait, feature-card, event, and news artwork via distinct
+city, masked portrait, feature-card, event, and news display crops via distinct
 `ForMe_Reference_*` texture names. Its 2048×1148 composition follows the
 source JavaScript's uniform `clientWidth / 2048` scale.
 
