@@ -85,20 +85,34 @@
         </combo_box>
       </layout_panel>
     </layout_stack>
-    <button name="connect_btn" layout="topleft" left="42" top="500" width="504" height="58"
+    <button name="connect_btn" layout="topleft" left="42" top="580" width="504" height="58"
             label="Войти" font="SansSerifLarge" font.style="BOLD"
             image_unselected="Rounded_Rect" image_pressed="Rounded_Rect" image_disabled="Rounded_Rect"
             image_color="FormeLoginAccent" image_color_disabled="FormeLoginDisabled"
             label_color="White" enabled="false"/>
-    <text name="create_new_account_text" layout="topleft" left="42" top="578" width="504" height="28"
+    <text name="create_new_account_text" layout="topleft" left="42" top="646" width="504" height="28"
           text_color="FormeLoginLink" halign="center">Создать аккаунт</text>
-    <text name="forme_login_support" layout="topleft" left="42" top="636" width="504" height="24"
+    <text name="forme_login_support" layout="topleft" left="42" top="700" width="504" height="24"
           font="SansSerifSmall" halign="center" text_color="0.78 0.72 0.86 1">Безопасный вход  •  Поддержка 24/7</text>
-    <layout_stack name="forme_hidden_grid" orientation="vertical" layout="topleft" left="0" top="0"
-                  width="1" height="1" visible="false">
-      <layout_panel name="grid_panel" layout="topleft" width="1" height="1" visible="false">
-        <combo_box name="server_combo" layout="topleft" left="0" top="0" width="1" height="1" enabled="false" visible="false"/>
-        <text name="grid_builder_text" layout="topleft" left="0" top="0" width="1" height="1" visible="false"/>
+    <layout_stack name="forme_hidden_grid" orientation="vertical" animate="false" border_size="0"
+                  layout="topleft" left="42" top="482" width="504" height="90" visible="true">
+      <layout_panel name="grid_panel" layout="topleft" width="504" height="90" visible="true">
+        <text name="forme_login_server_label" layout="topleft" left="0" top="0" width="504" height="20"
+              text_color="White">Сервер</text>
+        <combo_box name="server_combo" layout="topleft" left="0" top="24" width="504" height="42"
+                   allow_text_entry="false" visible="true"
+                   combo_editor.background_image="Forme_Login_Field"
+                   combo_editor.background_image_focused="Forme_Login_Field_Focus"
+                   combo_editor.background_image_disabled="Forme_Login_Field"
+                   combo_editor.text_color="White"
+                   combo_editor.text_readonly_color="White"
+                   combo_editor.text_tentative_color="White"
+                   combo_editor.highlight_color="FormeLoginAccent"
+                   combo_editor.highlight_text_color="White"
+                   combo_editor.text_pad_left="10"
+                   combo_button.image_color="FormeLoginControl"/>
+        <text name="grid_builder_text" layout="topleft" left="0" top="70" width="504" height="20"
+              visible="false" text_color="FormeLoginLink"/>
       </layout_panel>
     </layout_stack>
     <combo_box name="mode_combo" layout="topleft" left="0" top="0" width="1" height="1" visible="false"/>
