@@ -254,43 +254,43 @@
             font="SansSerifLarge" font.style="BOLD" text_color="White">Быстрый доступ</text>
       <panel name="forme_launcher_quick_play" layout="topleft" left="17" top="56" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_play_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_Home"/>
-        <text name="forme_launcher_quick_play_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Играть</text>
+        <icon name="forme_launcher_quick_play_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_Home"/>
+        <text name="forme_launcher_quick_play_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Играть</text>
       </panel>
       <panel name="forme_launcher_quick_friends" layout="topleft" left="125" top="56" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_friends_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_Users"/>
-        <text name="forme_launcher_quick_friends_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Друзья</text>
+        <icon name="forme_launcher_quick_friends_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_Users"/>
+        <text name="forme_launcher_quick_friends_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Друзья</text>
       </panel>
       <panel name="forme_launcher_quick_chat" layout="topleft" left="233" top="56" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_chat_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_MessageCircle"/>
-        <text name="forme_launcher_quick_chat_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Чаты</text>
+        <icon name="forme_launcher_quick_chat_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_MessageCircle"/>
+        <text name="forme_launcher_quick_chat_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Чаты</text>
       </panel>
       <panel name="forme_launcher_quick_tasks" layout="topleft" left="340" top="56" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_tasks_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_Backpack"/>
-        <text name="forme_launcher_quick_tasks_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Задания</text>
+        <icon name="forme_launcher_quick_tasks_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_Backpack"/>
+        <text name="forme_launcher_quick_tasks_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Задания</text>
       </panel>
       <panel name="forme_launcher_quick_style" layout="topleft" left="17" top="168" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_style_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_Shirt"/>
-        <text name="forme_launcher_quick_style_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Стиль</text>
+        <icon name="forme_launcher_quick_style_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_Shirt"/>
+        <text name="forme_launcher_quick_style_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Стиль</text>
       </panel>
       <panel name="forme_launcher_quick_collection" layout="topleft" left="125" top="168" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_collection_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_Store"/>
-        <text name="forme_launcher_quick_collection_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Коллекции</text>
+        <icon name="forme_launcher_quick_collection_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_Store"/>
+        <text name="forme_launcher_quick_collection_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Коллекции</text>
       </panel>
       <panel name="forme_launcher_quick_achievements" layout="topleft" left="233" top="168" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_achievements_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="Forme_UI_Star"/>
-        <text name="forme_launcher_quick_achievements_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Достижения</text>
+        <icon name="forme_launcher_quick_achievements_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="Forme_UI_Star"/>
+        <text name="forme_launcher_quick_achievements_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Достижения</text>
       </panel>
       <panel name="forme_launcher_quick_clans" layout="topleft" left="340" top="168" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_clans_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_Icon_UsersRound"/>
-        <text name="forme_launcher_quick_clans_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Кланы</text>
+        <icon name="forme_launcher_quick_clans_icon" layout="topleft" left="35" top="18" width="23" height="23" image_name="ForMe_Icon_UsersRound"/>
+        <text name="forme_launcher_quick_clans_label" layout="topleft" left="4" top="49" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Кланы</text>
       </panel>
     </panel>
   </panel>
