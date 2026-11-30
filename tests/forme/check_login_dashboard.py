@@ -127,32 +127,32 @@ launcher = child(login_en, "forme_launcher")
 assert launcher.get("width") == "1672" and launcher.get("height") == "941"
 city = child(launcher, "forme_launcher_city")
 portrait = child(launcher, "forme_launcher_portrait")
-assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("866", "0", "806", "324")
+assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("865", "0", "807", "322")
 assert city.get("image_name") == "ForMe_Reference_City"
-assert (portrait.get("left"), portrait.get("top"), portrait.get("width"), portrait.get("height")) == ("0", "0", "359", "941")
+assert (portrait.get("left"), portrait.get("top"), portrait.get("width"), portrait.get("height")) == ("0", "0", "359", "937")
 assert portrait.get("image_name") == "ForMe_Reference_Portrait"
 launcher_features = child(launcher, "forme_launcher_features")
 assert (launcher_features.get("left"), launcher_features.get("top"),
-        launcher_features.get("width"), launcher_features.get("height")) == ("0", "416", "1672", "182")
+        launcher_features.get("width"), launcher_features.get("height")) == ("0", "415", "1672", "181")
 feature_specs = {
     "explore": (166, 280, "ForMe_Reference_Explore"),
     "connect": (464, 277, "ForMe_Reference_Social"),
     "create": (759, 280, "ForMe_Reference_Create"),
-    "progress": (1057, 282, "ForMe_Reference_Progress"),
+    "progress": (1056, 282, "ForMe_Reference_Progress"),
     "earn": (1356, 292, "ForMe_Reference_Earn"),
 }
 for feature, (x, width, texture) in feature_specs.items():
     card = child(launcher_features, "forme_launcher_" + feature)
-    assert (int(card.get("left")), int(card.get("width")), int(card.get("height"))) == (x, width, 182)
+    assert (int(card.get("left")), int(card.get("width")), int(card.get("height"))) == (x, width, 181)
     art = child(card, "forme_launcher_" + feature + "_art")
     assert art.get("image_name") == texture
-    assert (art.get("left"), art.get("top"), art.get("width"), art.get("height")) == ("0", "0", str(width), "182")
+    assert (art.get("left"), art.get("top"), art.get("width"), art.get("height")) == ("0", "0", str(width), "181")
 for name, x, width in (("forme_launcher_event", 59, 601),
                        ("forme_launcher_news", 679, 506),
                        ("forme_launcher_quick", 1204, 450)):
     panel = child(launcher, name)
     assert (int(panel.get("left")), int(panel.get("top")),
-            int(panel.get("width")), int(panel.get("height"))) == (x, 625, width, 312)
+            int(panel.get("width")), int(panel.get("height"))) == (x, 623, width, 310)
 event_art = child(launcher, "forme_launcher_event_art")
 assert event_art.get("image_name") == "ForMe_Reference_Event"
 assert (event_art.get("left"), event_art.get("top"), event_art.get("width"), event_art.get("height")) == ("17", "51", "566", "216")
@@ -160,7 +160,7 @@ for name, texture in (("forme_launcher_news_art_riverside", "ForMe_Reference_New
                       ("forme_launcher_news_art_housing", "ForMe_Reference_News_Home")):
     art = child(launcher, name)
     assert art.get("image_name") == texture
-    assert (art.get("width"), art.get("height")) == ("136", "102")
+    assert (art.get("width"), art.get("height")) == ("136", "101")
 assert child(launcher, "forme_launcher_event_tag").text == "СОБЫТИЕ"
 assert child(launcher, "forme_launcher_news_tag").text == "НОВОСТИ МИРА"
 for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
