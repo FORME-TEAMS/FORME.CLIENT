@@ -95,3 +95,29 @@ texture names. Existing production aliases are deliberately not switched yet:
 the XUI geometry and portrait layering still need to be matched to the HTML
 reference first. This avoids stretching the source photographs into the current
 placeholder rectangles and falsely calling that a completed visual match.
+
+## Native launcher geometry update
+
+The public two-stage startup launcher in `xui/en/panel_forme_login.xml` now
+uses the HTML source composition rather than the earlier invented hero/stats
+layout. At the 1672×941 target viewport, the 2048×1148 source rectangles are
+scaled independently on X/Y and rounded to native integer coordinates:
+
+- City: (866, 0), 806×324; portrait: (0, 0), 359×941.
+- Five feature cards: top 416, height 182; X/width pairs
+  (166,280), (464,277), (759,280), (1057,282), (1356,292).
+- Lower event/news/quick panels: (59,625,601,312),
+  (679,625,506,312), (1204,625,450,312).
+- Event artwork: (17,51), 566×216; news thumbnails: 136×102.
+
+The launcher now consumes the individually generated reference PNG textures
+(city, portrait, five feature artworks, event, and two news images). The
+Russian locale overlay has been updated to remove demo-only copy. The native
+credential form, login callbacks, and login stage visibility code were not
+changed.
+
+A geometry-and-texture contract was added to
+`tests/forme/check_login_dashboard.py`. The source CSS additionally defines
+feature-card overlays, icon badges, rounded borders and shadows; XUI approximates
+the image dimming and rounded native panels, but a launched-client screenshot
+and pixel-difference review are still required before visual acceptance.
