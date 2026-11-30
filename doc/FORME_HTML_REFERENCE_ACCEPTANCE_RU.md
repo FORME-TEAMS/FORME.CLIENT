@@ -1,0 +1,78 @@
+# ForMe HTML reference — native visual acceptance audit
+
+Status: **not visually accepted**. The supplied HTML is the source of truth. This
+file records source measurements and the concrete remaining integration work;
+it does not certify the current XUI output.
+
+## Reference files
+
+- Main page: `main(1).html`, fixed design canvas **2048×1148**.
+- Login page: `login.html`, viewport-based full-screen layout.
+- The 12 embedded WebP payloads are preserved byte-for-byte in
+  `indra/newview/skins/default/textures/forme_home/source_*.webp`.
+- `tests/forme/check_html_reference_assets.py` checks the Git blob hashes of
+  all 12 payloads. A lossy recompression or byte change fails the test.
+
+## Main page source measurements
+
+The main page CSS defines:
+
+- City panorama: `left:1060; top:0; width:988; height:395`.
+- Character portrait: `left:0; top:0; width:440; height:1148`.
+- Feature cards: `top:508; height:222`, with (left,width):
+  `(203,343)`, `(568,339)`, `(929,343)`, `(1294,345)`, `(1661,358)`.
+- Lower panels: `top:763; height:380`, with (left,width):
+  event `(72,736)`, news `(832,619)`, quick access `(1475,551)`.
+- Event artwork: `left:21; top:62; width:693; height:264` inside the event
+  panel.
+- News thumbnails: `166×124` source CSS pixels.
+
+For a 1672×941 client viewport, the reference canvas scale is approximately
+`sx=1672/2048=0.81640625` and `sy=941/1148=0.81968641`. These values are
+used to derive XUI coordinates; do not independently re-space cards.
+
+## Login page source measurements
+
+- Background artwork is the first WebP payload: **2576×640**.
+- Foreground character artwork is the second WebP payload: **1215×1270**.
+- The source CSS layers the background and character separately; do not flatten
+  them into a single page screenshot.
+- The login card is a real translucent form panel. Username, password, remember
+  checkbox, password visibility toggle, sign-in and create-account actions must
+  remain native controls.
+
+## Verified runtime blocker
+
+The viewer's `indra/llimage/llimage.cpp` currently registers JPEG, PNG and
+JPEG2000 codecs, but not WebP. Directly changing XUI texture paths to
+`source_*.webp` would therefore not make the images render. The original WebP
+files must remain the immutable masters; add a supported lossless conversion
+pipeline (prefer PNG) or add and package a WebP decoder before remapping active
+texture aliases.
+
+Current `textures.xml` aliases for `ForMe_Home_*` still point at
+`cards_atlas.jpg`; `ForMe_Home_Hero` still points at `home_hero.jpg`, and
+the login background still uses `forme_azure_coast.jpg`. Those are not the
+supplied HTML artwork and must not be used for final visual acceptance.
+
+## Remaining implementation / acceptance checklist
+
+- [ ] Provide lossless, viewer-readable textures derived from the 12 original
+      WebP payloads, with a reproducible conversion command and integrity test.
+- [ ] Register each image as its own texture; remove atlas aliases from the
+      accepted main/login views.
+- [ ] Layer the main city and character separately, matching source coordinates,
+      crop, opacity, masks and z-order.
+- [ ] Match all five feature-card bounds and all three lower-panel bounds to the
+      scaled source measurements above.
+- [ ] Rebuild the login background and foreground character as separate layers;
+      match the source login-card geometry, typography, field spacing, buttons,
+      gradients, transparency, borders and shadows.
+- [ ] Keep all controls native XUI/C++; no WebView and no flattened screenshot.
+- [ ] Build and launch the viewer at the target resolution; capture both screens.
+- [ ] Compare captures against browser renders of the two exact HTML files at the
+      same viewport and device scale; record overlays/difference images.
+- [ ] Verify login, password visibility, remember options and account creation
+      remain functional.
+- [ ] Keep PR Draft until both screenshots pass visual review and the full viewer
+      build/runtime checks succeed.
