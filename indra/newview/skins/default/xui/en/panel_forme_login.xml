@@ -231,19 +231,19 @@
       <icon name="forme_launcher_news_art_riverside" layout="topleft" left="17" top="57" width="136" height="101"
             image_name="ForMe_Reference_News_City" mouse_opaque="false"/>
       <text name="forme_launcher_news_meta" layout="topleft" left="154" top="59" width="330" height="18"
-            font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Обновление · 12 апреля 2026</text>
+            font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Обновления мира</text>
       <text name="forme_launcher_news_title" layout="topleft" left="154" top="88" width="330" height="24"
-            font="SansSerifMedium" font.style="BOLD" text_color="White">Новая зона: Риверсайд</text>
+            font="SansSerifMedium" font.style="BOLD" text_color="White">Открытия в мире</text>
       <text name="forme_launcher_news_copy" layout="topleft" left="154" top="114" width="330" height="32"
-            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Открой для себя современный район на берегу реки.</text>
+            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Узнавай о новых местах и возможностях ForMe World.</text>
       <icon name="forme_launcher_news_art_housing" layout="topleft" left="17" top="180" width="136" height="101"
             image_name="ForMe_Reference_News_Home" mouse_opaque="false"/>
       <text name="forme_launcher_news_meta_housing" layout="topleft" left="154" top="182" width="330" height="18"
-            font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Разработка · 5 апреля 2026</text>
+            font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Возможности</text>
       <text name="forme_launcher_news_title_housing" layout="topleft" left="154" top="211" width="330" height="24"
-            font="SansSerifMedium" font.style="BOLD" text_color="White">Система жилья</text>
+            font="SansSerifMedium" font.style="BOLD" text_color="White">Жизнь сообщества</text>
       <text name="forme_launcher_news_copy_housing" layout="topleft" left="154" top="237" width="330" height="32"
-            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Скоро: покупка, обустройство и кастомизация личного пространства.</text>
+            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Следи за событиями и обновлениями ForMe World.</text>
     </panel>
 
     <panel name="forme_launcher_quick" layout="topleft" left="1204" top="623" width="450" height="310"
