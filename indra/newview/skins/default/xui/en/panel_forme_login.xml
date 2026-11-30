@@ -112,7 +112,7 @@
                    combo_editor.text_pad_left="10"
                    combo_button.image_color="FormeLoginControl"/>
         <text name="grid_builder_text" layout="topleft" left="0" top="70" width="504" height="20"
-              visible="false" text_color="FormeLoginLink"/>
+              visible="false" text_color="FormeLoginLink">Add server</text>
       </layout_panel>
     </layout_stack>
     <combo_box name="mode_combo" layout="topleft" left="0" top="0" width="1" height="1" visible="false"/>
