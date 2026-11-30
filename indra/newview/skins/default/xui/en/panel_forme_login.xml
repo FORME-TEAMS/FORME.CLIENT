@@ -2,17 +2,17 @@
 <panel name="panel_login" follows="all" layout="topleft" width="1672" height="941"
        focus_root="true" background_visible="true" background_opaque="true" bg_opaque_color="FormeLoginBackdrop">
   <string name="ServerComboTooltip">ForMe.World</string>
-  <icon name="forme_coast_background" image_name="ForMe_Azure_Coast" layout="topleft"
-        left="0" top="0" width="1672" height="941" follows="all" mouse_opaque="false"/>
+  <icon name="forme_coast_background" image_name="ForMe_Reference_Login_Backdrop" layout="topleft"
+        left="0" top="0" width="1672" height="941" follows="all" visible="false" mouse_opaque="false"/>
   <panel name="forme_login_header" layout="topleft" left="0" top="18" width="1024" height="30"
          follows="left|top|right" visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
     <text name="forme_wordmark" layout="topleft" left="22" top="5" width="220" height="20"
           font="SansSerifMedium" font.style="BOLD" text_color="White">ForMe.World</text>
   </panel>
-  <panel name="login_widgets" layout="topleft" left="878" top="88" width="588" height="742"
+  <panel name="login_widgets" layout="topleft" left="898" top="99" width="588" height="742"
          follows="right|top" visible="false" background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Login_Card" bg_opaque_image_overlay="White">
-    <panel name="login" layout="topleft" left="42" top="42" width="504" height="340" background_visible="false">
+    <panel name="login" layout="topleft" left="42" top="34" width="504" height="348" background_visible="false">
       <text name="forme_login_brand" layout="topleft" left="0" top="0" width="504" height="22"
             font="SansSerifSmall" font.style="BOLD" text_color="0.84 0.70 1 1">ForMe World</text>
       <text name="forme_login_title" layout="topleft" left="0" top="28" width="504" height="44"
