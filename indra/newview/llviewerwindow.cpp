@@ -2371,7 +2371,7 @@ void LLViewerWindow::initBase()
                 return;
             }
 
-            for (const char* page : { "emotes", "actions", "poses", "dances", "photo" })
+            for (const char* page : { "map", "emotes", "actions", "poses", "dances", "photo" })
             {
                 LLPanel* page_panel = drawer->getChild<LLPanel>(
                     std::string("forme_hud_page_") + page, false);
