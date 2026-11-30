@@ -1,14 +1,12 @@
-# ForMe World home and login artwork
+# ForMe World home demo artwork
 
-The source_*.webp files are the original image assets embedded in the supplied main(1).html and login.html references. They are bundled locally and loaded through native viewer texture registrations; no remote image requests or HTML runtime are used.
+These are bundled, generated placeholder assets for the in-client home dashboard.
 
-- source_city.webp: launcher city panorama.
-- source_portrait.webp: launcher foreground portrait.
-- source_event.webp: event artwork.
-- source_explore.webp, source_social.webp, source_create.webp, source_progress.webp, source_earn.webp: five feature-card images.
-- source_news_city.webp and source_news_home.webp: news thumbnails.
-- source_login_backdrop.webp and source_login_portrait.webp: login backdrop and foreground portrait.
+- home_hero.jpg: panoramic hero artwork with the ForMe avatar and neon waterfront city.
+- cards_atlas.jpg: 3 x 3 atlas (402 x 225 px; each cell is 134 x 75 px) for the five feature cards, spring event, and two news thumbnails.
 
-The earlier home_hero.jpg and cards_atlas.jpg assets remain in the tree for compatibility with existing surfaces. Named ForMe_Home_* and Forme_Home_* registrations now point to the corresponding original standalone assets.
+The named atlas clips are registered in ../textures.xml. Keep the texture names stable when replacing the images so the XUI layout does not need to change.
 
-Static event/news copy is illustrative demo content and is labelled as such in the launcher. Do not treat it as live world content. Live counts remain neutral placeholders until a real provider is connected.
+The source_*.webp files are retained as reference exports from the supplied HTML. The current viewer image loader does not register WebP as a supported texture format, so the active XUI continues to use the bundled JPEG hero and atlas until these originals are converted to a supported format.
+
+All copy and dates shown with these images are demo content. Do not treat the displayed event/news details as live world content.
