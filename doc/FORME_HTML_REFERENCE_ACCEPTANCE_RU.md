@@ -140,3 +140,9 @@ panels have their own native XUI children; quick-access tiles are deliberately
 presentational until their destinations can be wired to the authenticated
 workspace router. The news copy is neutral rather than showing the old
 reference dates as if they were current.
+
+The login stage also exposes the existing `server_combo` inside the credential
+card rather than leaving it at the former hidden 1×1 layout. Its existing
+`onSelectServer` callback and grid-manager behavior are retained; the
+"Выбрать сервер" launcher action opens this stage. In SINGLEGRID builds the
+existing C++ policy still disables the selector.
