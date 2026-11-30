@@ -122,3 +122,21 @@ A geometry-and-texture contract was added to
 feature-card overlays, icon badges, rounded borders and shadows; XUI approximates
 the image dimming and rounded native panels, but a launched-client screenshot
 and pixel-difference review are still required before visual acceptance.
+
+## Image fitting and launcher content pass
+
+The XUI texture pipeline now also reproduces the source CSS image-fitting rules.
+It generates deterministic viewport-sized derivatives for the city fade mask,
+the 60%-positioned character crop and right fade, five centered feature-card
+cover crops, the event cover crop, two news-thumbnail cover crops, and the
+left-anchored darkened login-background cover crop. The source WebP masters and
+their exact lossless PNG conversions remain unchanged.
+
+The launcher hero now uses the HTML source positions for the brand, heading,
+lead and both primary actions. The second action opens the same native login
+stage so the user can choose the server in the existing grid selector. Feature
+cards now have icon badges and source-aligned text. Event/news/quick-access
+panels have their own native XUI children; quick-access tiles are deliberately
+presentational until their destinations can be wired to the authenticated
+workspace router. The news copy is neutral rather than showing the old
+reference dates as if they were current.
