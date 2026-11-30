@@ -1253,7 +1253,7 @@ with the same filename but different name
   <texture name="ForMe_Reference_News_City" file_name="forme_home/generated/reference_news_city.png" preload="true"/>
   <texture name="ForMe_Reference_News_Home" file_name="forme_home/generated/reference_news_home.png" preload="true"/>
   <texture name="ForMe_Reference_Login_Backdrop" file_name="forme_home/generated/reference_login_backdrop.png" preload="true"/>
-  <texture name="ForMe_Reference_Login_Portrait" file_name="forme_home/generated/source_login_portrait.png" preload="true"/>
+  <texture name="ForMe_Reference_Login_Portrait" file_name="forme_home/generated/reference_login_portrait.png" preload="true"/>
   <texture name="Forme_Login_Card" file_name="widgets/Forme_Login_Card.png" preload="true"
            scale.left="16" scale.top="32" scale.right="32" scale.bottom="16" />
   <texture name="Forme_Login_Field" file_name="widgets/Forme_Login_Field.png" preload="true"
