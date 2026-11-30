@@ -13,8 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate source before build
         run: python3 scripts/forme_preflight.py
-      - name: Check lossless ForMe reference artwork pipeline
-        run: python3 tests/forme/check_artwork_pipeline.py
+      - name: Check lossless ForMe artwork and native launcher geometry
+        run: |
+          python3 tests/forme/check_artwork_pipeline.py
+          python3 tests/forme/check_login_dashboard.py
       - name: Compile and execute production policy tests
         run: |
           g++ -std=c++20 -Wall -Wextra -Werror -pedantic -Iindra/llcommon tests/forme/grid_policy_test.cpp -o "$RUNNER_TEMP/grid-policy-test"
