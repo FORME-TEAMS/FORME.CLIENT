@@ -177,6 +177,20 @@ for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
              "forme_launcher_quick_style", "forme_launcher_quick_collection",
              "forme_launcher_quick_achievements", "forme_launcher_quick_clans"):
     child(launcher, name)
+for name, x, y, icon_name in (
+    ("forme_launcher_quick_play", 17, 56, "ForMe_Icon_Home"),
+    ("forme_launcher_quick_friends", 125, 56, "ForMe_Icon_Users"),
+    ("forme_launcher_quick_chat", 233, 56, "ForMe_Icon_MessageCircle"),
+    ("forme_launcher_quick_tasks", 340, 56, "ForMe_Icon_Backpack"),
+    ("forme_launcher_quick_style", 17, 168, "ForMe_Icon_Shirt"),
+    ("forme_launcher_quick_collection", 125, 168, "ForMe_Icon_Store"),
+    ("forme_launcher_quick_achievements", 233, 168, "Forme_UI_Star"),
+    ("forme_launcher_quick_clans", 340, 168, "ForMe_Icon_UsersRound"),
+):
+    tile = child(launcher, name)
+    assert (tile.get("left"), tile.get("top"), tile.get("width"), tile.get("height")) == (str(x), str(y), "93", "98")
+    assert child(tile, name + "_icon").get("image_name") == icon_name
+    child(tile, name + "_label")
 # Locale overlay preserves the public launcher text and native login actions.
 for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
              "forme_launcher_explore_title", "forme_launcher_connect_title",
@@ -318,6 +332,11 @@ for name in ("home_online_stat", "home_server_stat", "home_world_stat",
 texture_root = ROOT / "indra/newview/skins/default/textures"
 textures = ET.parse(texture_root / "textures.xml").getroot()
 texture_names = {node.get("name"): node for node in textures.findall("texture")}
+for name in ("ForMe_Icon_Home", "ForMe_Icon_Users", "ForMe_Icon_MessageCircle",
+             "ForMe_Icon_Backpack", "ForMe_Icon_Shirt", "ForMe_Icon_Store",
+             "ForMe_Icon_UsersRound", "Forme_UI_Star", "Forme_UI_Cube",
+             "Forme_UI_Graphics", "ForMe_Icon_Globe"):
+    assert name in texture_names, name
 for name in ("ForMe_Home_Hero", "Forme_Home_Explore", "Forme_Home_Connect",
              "Forme_Home_Create", "Forme_Home_Progress", "Forme_Home_Earn",
              "Forme_Home_Event", "Forme_Home_News_Riverside",
