@@ -344,6 +344,10 @@ for name in ("home_news_riverside_title", "home_news_riverside_copy",
 login_backdrop = child(login_en, "forme_coast_background")
 assert login_backdrop.get("image_name") == "ForMe_Reference_Login_Backdrop"
 assert login_backdrop.get("visible") == "false"
+login_portrait = child(login_en, "forme_login_portrait")
+assert login_portrait.get("image_name") == "ForMe_Reference_Login_Portrait"
+assert login_portrait.get("visible") == "false"
+assert (login_portrait.get("width"), login_portrait.get("height")) == ("900", "941")
 login_widgets = child(login_en, "login_widgets")
 assert (login_widgets.get("left"), login_widgets.get("top"),
         login_widgets.get("width"), login_widgets.get("height")) == ("898", "99", "588", "742")
@@ -352,6 +356,8 @@ assert login_panel.get("top") == "34"
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
+assert 'sInstance->getChildView("forme_login_portrait")->setVisible(true);' in login_cpp
+assert 'sInstance->getChildView("forme_login_portrait")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 
 print("PASS ForMe ForMe login hub and in-world navigation: layout, locale, theme surfaces and native controls")
