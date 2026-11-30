@@ -328,4 +328,20 @@ for name in ("home_news_riverside_title", "home_news_riverside_copy",
     child(home_dashboard_en, name)
     child(home_dashboard_ru, name)
 
+
+# The separate login reference uses its own panoramic backdrop, shown only while
+# native login widgets are active; returning to the launcher hides that layer.
+login_backdrop = child(login_en, "forme_coast_background")
+assert login_backdrop.get("image_name") == "ForMe_Reference_Login_Backdrop"
+assert login_backdrop.get("visible") == "false"
+login_widgets = child(login_en, "login_widgets")
+assert (login_widgets.get("left"), login_widgets.get("top"),
+        login_widgets.get("width"), login_widgets.get("height")) == ("898", "99", "588", "742")
+login_panel = child(login_widgets, "login")
+assert login_panel.get("top") == "34"
+login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
+assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
+assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
+assert 'sInstance->getChildView("forme_coast_background")->setVisible(false);' in login_cpp
+
 print("PASS ForMe ForMe login hub and in-world navigation: layout, locale, theme surfaces and native controls")
