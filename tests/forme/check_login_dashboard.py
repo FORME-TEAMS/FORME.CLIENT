@@ -134,7 +134,7 @@ for index, feature in enumerate(launcher_cards):
     assert card.get("width") == "280"
     assert card.get("height") == "160"
     art = child(card, "forme_launcher_" + feature + "_art")
-    assert art.get("width") == "280" and art.get("height") == "86"
+    assert art.get("width") == "280" and art.get("height") == "160"
 for name, left, width in (("forme_launcher_event", 59, 601),
                           ("forme_launcher_news", 679, 505),
                           ("forme_launcher_quick", 1204, 450)):
