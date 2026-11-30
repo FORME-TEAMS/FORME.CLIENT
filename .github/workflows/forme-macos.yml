@@ -3,6 +3,7 @@ on:
   pull_request:
     branches:
       - fix/forme-no-voice-preflight-missing-asset
+      - fix/client-followup-audit-20261126
   workflow_dispatch:
     inputs:
       grid_url:
