@@ -120,6 +120,33 @@ for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
              "forme_launcher_earn_title", "forme_login_back"):
     child(login_en, name)
     child(login_ru, name)
+# The public launcher follows the 2048x1148 source composition at the viewer's 1672x941 aspect.
+launcher_cards = ("explore", "connect", "create", "progress", "earn")
+launcher_features = child(login_en, "forme_launcher_features")
+assert launcher_features.get("left") == "166"
+assert launcher_features.get("top") == "438"
+assert launcher_features.get("width") == "1484"
+for index, feature in enumerate(launcher_cards):
+    card = child(launcher_features, "forme_launcher_" + feature)
+    assert int(card.get("left")) == index * 298
+    assert card.get("width") == "280"
+    assert card.get("height") == "160"
+    art = child(card, "forme_launcher_" + feature + "_art")
+    assert art.get("width") == "280" and art.get("height") == "86"
+for name, left, width in (("forme_launcher_event", 59, 601),
+                          ("forme_launcher_news", 679, 505),
+                          ("forme_launcher_quick", 1204, 450)):
+    panel = child(login_en, name)
+    assert int(panel.get("left")) == left and int(panel.get("width")) == width
+    assert panel.get("top") == "632" and panel.get("height") == "250"
+assert "ДЕМО" in child(login_en, "forme_launcher_event_tag").text
+assert "ДЕМО" in child(login_en, "forme_launcher_news_tag").text
+for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
+             "forme_launcher_quick_chat", "forme_launcher_quick_tasks",
+             "forme_launcher_quick_style", "forme_launcher_quick_collection",
+             "forme_launcher_quick_achievements", "forme_launcher_quick_clans"):
+    child(login_en, name)
+
 login_source = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("login_widgets")->setVisible(false)' in login_source
 assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
