@@ -1242,17 +1242,17 @@ with the same filename but different name
   <texture name="Forme_Home_News_Housing" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.bottom="0" clip.top="75" />
 
   <!-- Lossless reference artwork generated from immutable WebP masters during configure. -->
-  <texture name="ForMe_Reference_City" file_name="forme_home/generated/source_city.png" preload="true"/>
-  <texture name="ForMe_Reference_Portrait" file_name="forme_home/generated/source_portrait.png" preload="true"/>
-  <texture name="ForMe_Reference_Event" file_name="forme_home/generated/source_event.png" preload="true"/>
-  <texture name="ForMe_Reference_Explore" file_name="forme_home/generated/source_explore.png" preload="true"/>
-  <texture name="ForMe_Reference_Social" file_name="forme_home/generated/source_social.png" preload="true"/>
-  <texture name="ForMe_Reference_Create" file_name="forme_home/generated/source_create.png" preload="true"/>
-  <texture name="ForMe_Reference_Progress" file_name="forme_home/generated/source_progress.png" preload="true"/>
-  <texture name="ForMe_Reference_Earn" file_name="forme_home/generated/source_earn.png" preload="true"/>
-  <texture name="ForMe_Reference_News_City" file_name="forme_home/generated/source_news_city.png" preload="true"/>
-  <texture name="ForMe_Reference_News_Home" file_name="forme_home/generated/source_news_home.png" preload="true"/>
-  <texture name="ForMe_Reference_Login_Backdrop" file_name="forme_home/generated/source_login_backdrop.png" preload="true"/>
+  <texture name="ForMe_Reference_City" file_name="forme_home/generated/reference_city.png" preload="true"/>
+  <texture name="ForMe_Reference_Portrait" file_name="forme_home/generated/reference_portrait.png" preload="true"/>
+  <texture name="ForMe_Reference_Event" file_name="forme_home/generated/reference_event.png" preload="true"/>
+  <texture name="ForMe_Reference_Explore" file_name="forme_home/generated/reference_explore.png" preload="true"/>
+  <texture name="ForMe_Reference_Social" file_name="forme_home/generated/reference_social.png" preload="true"/>
+  <texture name="ForMe_Reference_Create" file_name="forme_home/generated/reference_create.png" preload="true"/>
+  <texture name="ForMe_Reference_Progress" file_name="forme_home/generated/reference_progress.png" preload="true"/>
+  <texture name="ForMe_Reference_Earn" file_name="forme_home/generated/reference_earn.png" preload="true"/>
+  <texture name="ForMe_Reference_News_City" file_name="forme_home/generated/reference_news_city.png" preload="true"/>
+  <texture name="ForMe_Reference_News_Home" file_name="forme_home/generated/reference_news_home.png" preload="true"/>
+  <texture name="ForMe_Reference_Login_Backdrop" file_name="forme_home/generated/reference_login_backdrop.png" preload="true"/>
   <texture name="ForMe_Reference_Login_Portrait" file_name="forme_home/generated/source_login_portrait.png" preload="true"/>
   <texture name="Forme_Login_Card" file_name="widgets/Forme_Login_Card.png" preload="true"
            scale.left="16" scale.top="32" scale.right="32" scale.bottom="16" />
