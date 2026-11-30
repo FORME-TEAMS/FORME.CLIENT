@@ -60,7 +60,7 @@ def prepare(check: bool = False) -> None:
                         raise SystemExit(f"Generated PNG pixels differ from WebP master: {target}")
                 continue
 
-            mode = "RGBA" if "A" in image.getbands() else "RGB"
+            mode = "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
             converted = image.convert(mode)
             with tempfile.NamedTemporaryFile(
                 prefix=target.stem + ".", suffix=".png", dir=OUTPUT_DIR, delete=False
