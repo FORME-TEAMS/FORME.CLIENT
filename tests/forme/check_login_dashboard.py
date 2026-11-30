@@ -111,14 +111,14 @@ launcher = child(login_en, "forme_launcher")
 login_card = child(login_en, "login_widgets")
 assert login_card.get("visible") == "false"
 assert login_card.get("follows") == "right|top"
-assert login_card.get("left") == "898"
-assert login_card.get("width") == "588"
+assert login_card.get("left") == "926"
+assert login_card.get("width") == "570"
 assert child(login_en, "forme_login_back").get("visible") == "false"
 assert child(launcher, "forme_launch_play") is not None
 assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
 server_combo = child(login_en, "server_combo")
 assert server_combo.get("visible") == "true"
-assert (server_combo.get("width"), server_combo.get("height")) == ("504", "42")
+assert (server_combo.get("width"), server_combo.get("height")) == ("494", "42")
 assert child(login_en, "forme_login_server_label").text == "Сервер"
 assert child(login_ru, "forme_login_server_label").text == "Сервер"
 assert child(login_en, "forme_hidden_grid").get("visible") == "true"
@@ -379,9 +379,9 @@ assert login_portrait.get("visible") == "false"
 assert (login_portrait.get("width"), login_portrait.get("height")) == ("900", "941")
 login_widgets = child(login_en, "login_widgets")
 assert (login_widgets.get("left"), login_widgets.get("top"),
-        login_widgets.get("width"), login_widgets.get("height")) == ("898", "99", "588", "742")
+        login_widgets.get("width"), login_widgets.get("height")) == ("926", "99", "570", "742")
 login_panel = child(login_widgets, "login")
-assert login_panel.get("top") == "34"
+assert (login_panel.get("left"), login_panel.get("top"), login_panel.get("width")) == ("38", "34", "494")
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
