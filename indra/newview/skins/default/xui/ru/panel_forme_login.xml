@@ -52,12 +52,12 @@
     <text name="forme_launcher_season">Сезон: —</text>
   </panel>
   <panel name="forme_launcher_event">
-    <text name="forme_launcher_event_tag">АКТУАЛЬНОЕ СОБЫТИЕ</text>
+    <text name="forme_launcher_event_tag">СОБЫТИЕ · ДЕМО</text>
     <text name="forme_launcher_event_title">Фестиваль весны</text>
     <text name="forme_launcher_event_copy">Праздничные активности, новые знакомства и особые впечатления.</text>
   </panel>
   <panel name="forme_launcher_news">
-    <text name="forme_launcher_news_tag">НОВОСТИ МИРА</text>
+    <text name="forme_launcher_news_tag">НОВОСТИ · ДЕМО</text>
     <text name="forme_launcher_news_title">Мир ForMe развивается</text>
     <text name="forme_launcher_news_copy">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
   </panel>
