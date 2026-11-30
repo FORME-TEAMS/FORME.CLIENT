@@ -27,9 +27,10 @@ The main page CSS defines:
   panel.
 - News thumbnails: `166×124` source CSS pixels.
 
-For a 1672×941 client viewport, the reference canvas scale is approximately
-`sx=1672/2048=0.81640625` and `sy=941/1148=0.81968641`. These values are
-used to derive XUI coordinates; do not independently re-space cards.
+The source JavaScript uses one uniform scale, `k=clientWidth/2048`, rather
+than independent X/Y scaling. At 1672 px wide, `k=0.81640625` and the design
+canvas is 937.25 px high; the remaining viewport height is not stretched. Derive
+both axes from this same factor and do not independently re-space cards.
 
 ## Login page source measurements
 
@@ -100,15 +101,15 @@ placeholder rectangles and falsely calling that a completed visual match.
 
 The public two-stage startup launcher in `xui/en/panel_forme_login.xml` now
 uses the HTML source composition rather than the earlier invented hero/stats
-layout. At the 1672×941 target viewport, the 2048×1148 source rectangles are
-scaled independently on X/Y and rounded to native integer coordinates:
+layout. At the 1672 px target width, the source JavaScript's uniform scale is
+`k=0.81640625`; XUI integer bounds approximate that same factor:
 
-- City: (866, 0), 806×324; portrait: (0, 0), 359×941.
-- Five feature cards: top 416, height 182; X/width pairs
-  (166,280), (464,277), (759,280), (1057,282), (1356,292).
-- Lower event/news/quick panels: (59,625,601,312),
-  (679,625,506,312), (1204,625,450,312).
-- Event artwork: (17,51), 566×216; news thumbnails: 136×102.
+- City: (865, 0), 807×322; portrait: (0, 0), 359×937.
+- Five feature cards: top 415, height 181; X/width pairs
+  (166,280), (464,277), (759,280), (1056,282), (1356,292).
+- Lower event/news/quick panels: (59,623,601,310),
+  (679,623,505,310), (1204,623,450,310).
+- Event artwork: (17,51), 566×216; news thumbnails: 136×101.
 
 The launcher now consumes the individually generated reference PNG textures
 (city, portrait, five feature artworks, event, and two news images). The
