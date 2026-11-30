@@ -29,7 +29,7 @@ EXPECTED = {
 
 
 def git_blob_sha1(data: bytes) -> str:
-    header = b"blob " + str(len(data)).encode("ascii") + b"\\0"
+    header = b"blob " + str(len(data)).encode("ascii") + b"\0"
     return hashlib.sha1(header + data).hexdigest()
 
 
@@ -44,7 +44,7 @@ def main() -> None:
         if actual != expected:
             failures.append(f"{name}: expected exact source blob {expected}, got {actual}")
     if failures:
-        raise SystemExit("\\n".join(failures))
+        raise SystemExit("\n".join(failures))
     print(f"PASS exact HTML reference artwork: {len(EXPECTED)} original WebP files")
 
 
