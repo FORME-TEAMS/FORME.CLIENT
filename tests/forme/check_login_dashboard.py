@@ -180,8 +180,8 @@ for name, texture in (("forme_launcher_news_art_riverside", "ForMe_Reference_New
     assert art.get("top") == expected_top
 assert child(launcher, "forme_launcher_event_tag").text == "СОБЫТИЕ"
 assert child(launcher, "forme_launcher_event_heading").text == "Актуальное событие"
-assert child(launcher, "forme_launcher_news_tag").text == "НОВОСТИ МИРА"
-assert child(launcher, "forme_launcher_quick_tag").text == "БЫСТРЫЙ ДОСТУП"
+assert child(launcher, "forme_launcher_news_tag").text == "Новости мира"
+assert child(launcher, "forme_launcher_quick_tag").text == "Быстрый доступ"
 for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
              "forme_launcher_quick_chat", "forme_launcher_quick_tasks",
              "forme_launcher_quick_style", "forme_launcher_quick_collection",
