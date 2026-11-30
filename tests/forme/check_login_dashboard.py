@@ -217,6 +217,7 @@ assert 'getChildView("login_widgets")->setVisible(false)' in login_source
 assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
 assert 'setClickedCallback(onClickLaunch, this)' in login_source
 assert 'getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);' in login_source
+assert 'server_choice_combo->setCommitCallback(boost::bind(&FSPanelLogin::onSelectServer, this));' in login_source
 assert 'setClickedCallback(onClickLoginBack, this)' in login_source
 assert 'void FSPanelLogin::showLauncher()' in login_source
 assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
