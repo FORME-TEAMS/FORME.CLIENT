@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate lossless, viewer-readable PNGs from immutable ForMe WebP masters."""
+"""Generate verified viewer PNGs and HTML-matched image crops from WebP masters."""
 from __future__ import annotations
 
 import argparse
@@ -25,64 +25,157 @@ SOURCES = (
     "source_login_portrait.webp",
 )
 
+# The reference CSS uses a mixture of stretched backgrounds, object-fit:cover,
+# and alpha masks. Prepare those exact viewports here because XUI image controls
+# stretch textures rather than implementing CSS background-position/object-fit.
+DERIVATIVES = {
+    "reference_city.png": ("source_city.webp", 807, 322, "stretch-mask-left"),
+    "reference_portrait.png": ("source_portrait.webp", 359, 937, "cover-mask-right-60"),
+    "reference_event.png": ("source_event.webp", 566, 216, "cover-center"),
+    "reference_explore.png": ("source_explore.webp", 280, 181, "cover-center"),
+    "reference_social.png": ("source_social.webp", 277, 181, "cover-center"),
+    "reference_create.png": ("source_create.webp", 280, 181, "cover-center"),
+    "reference_progress.png": ("source_progress.webp", 282, 181, "cover-center"),
+    "reference_earn.png": ("source_earn.webp", 292, 181, "cover-center"),
+    "reference_news_city.png": ("source_news_city.webp", 136, 101, "cover-center"),
+    "reference_news_home.png": ("source_news_home.webp", 136, 101, "cover-center"),
+    "reference_login_backdrop.png": ("source_login_backdrop.webp", 1672, 941, "cover-left-darken"),
+}
+
 
 def load_pillow():
     try:
-        from PIL import Image
+        from PIL import Image, ImageDraw
     except ImportError as error:
         raise SystemExit(
             "Pillow is required to prepare ForMe artwork. "
             "Install project requirements with: python -m pip install -r requirements.txt"
         ) from error
-    return Image
+    return Image, ImageDraw
+
+
+def save_verified(image, target, check):
+    if check:
+        if not target.is_file():
+            raise SystemExit(f"Missing generated artwork: {target}; run scripts/forme_prepare_artwork.py")
+        Image, _ = load_pillow()
+        with Image.open(target) as generated:
+            generated.load()
+            if generated.format != "PNG" or generated.size != image.size:
+                raise SystemExit(f"Invalid generated PNG dimensions/format: {target}")
+            if generated.convert("RGBA").tobytes() != image.convert("RGBA").tobytes():
+                raise SystemExit(f"Generated PNG pixels differ from expected reference transform: {target}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        prefix=target.stem + ".", suffix=".png", dir=target.parent, delete=False
+    ) as temporary:
+        temporary_path = Path(temporary.name)
+    try:
+        image.save(temporary_path, format="PNG", optimize=False, compress_level=9)
+        temporary_path.replace(target)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+    Image, _ = load_pillow()
+    with Image.open(target) as generated:
+        generated.load()
+        if generated.size != image.size or generated.convert("RGBA").tobytes() != image.convert("RGBA").tobytes():
+            raise SystemExit(f"Generated PNG verification failed: {target}")
+
+
+def render_derivative(Image, source, width, height, mode):
+    source = source.convert("RGBA")
+    if mode == "stretch-mask-left":
+        result = source.resize((width, height), Image.Resampling.LANCZOS)
+        alpha = Image.new("L", (width, height), 255)
+        pixels = alpha.load()
+        fade_end = round(130 * width / 988)
+        for x in range(width):
+            value = 0 if x == 0 else (255 if x >= fade_end else round(255 * x / fade_end))
+            for y in range(height):
+                pixels[x, y] = value
+        result.putalpha(alpha)
+        return result
+
+    scale = max(width / source.width, height / source.height)
+    resized = source.resize(
+        (round(source.width * scale), round(source.height * scale)),
+        Image.Resampling.LANCZOS,
+    )
+    extra_x = resized.width - width
+    extra_y = resized.height - height
+    if mode == "cover-center":
+        anchor_x, anchor_y = 0.5, 0.5
+    elif mode == "cover-mask-right-60":
+        anchor_x, anchor_y = 0.6, 0.0
+    elif mode == "cover-left-darken":
+        anchor_x, anchor_y = 0.0, 0.5
+    else:
+        raise ValueError(f"Unknown artwork transform: {mode}")
+    left = round(extra_x * anchor_x)
+    top = round(extra_y * anchor_y)
+    result = resized.crop((left, top, left + width, top + height))
+
+    if mode == "cover-mask-right-60":
+        alpha = Image.new("L", (width, height), 255)
+        pixels = alpha.load()
+        fade_start = round(width * 360 / 440)
+        for x in range(fade_start, width):
+            value = round(255 * (width - x) / max(1, width - fade_start))
+            for y in range(height):
+                pixels[x, y] = value
+        result.putalpha(alpha)
+    elif mode == "cover-left-darken":
+        pixels = result.load()
+        for x in range(width):
+            progress = x / max(1, width - 1)
+            if progress <= 0.35:
+                opacity = 0.0
+            elif progress <= 0.52:
+                opacity = 0.15 * (progress - 0.35) / 0.17
+            else:
+                opacity = 0.15 + 0.30 * (progress - 0.52) / 0.48
+            overlay = opacity
+            for y in range(height):
+                red, green, blue, alpha = pixels[x, y]
+                pixels[x, y] = (
+                    round(red * (1 - overlay) + 13 * overlay),
+                    round(green * (1 - overlay) + 8 * overlay),
+                    round(blue * (1 - overlay) + 27 * overlay),
+                    alpha,
+                )
+    return result
 
 
 def prepare(check: bool = False) -> None:
-    Image = load_pillow()
+    Image, _ = load_pillow()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for filename in SOURCES:
-        source = ASSET_DIR / filename
-        target = OUTPUT_DIR / (source.stem + ".png")
-        if not source.is_file():
-            raise SystemExit(f"Missing immutable ForMe artwork master: {source}")
-        with Image.open(source) as image:
-            image.load()
-            expected_size = image.size
-            expected_pixels = image.convert("RGBA")
-            if check:
-                if not target.is_file():
-                    raise SystemExit(f"Missing generated artwork: {target}; run scripts/forme_prepare_artwork.py")
-                with Image.open(target) as generated:
-                    generated.load()
-                    if generated.format != "PNG" or generated.size != expected_size:
-                        raise SystemExit(f"Invalid generated PNG dimensions/format: {target}")
-                    if generated.convert("RGBA").tobytes() != expected_pixels.tobytes():
-                        raise SystemExit(f"Generated PNG pixels differ from WebP master: {target}")
-                continue
 
-            mode = "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
-            converted = image.convert(mode)
-            with tempfile.NamedTemporaryFile(
-                prefix=target.stem + ".", suffix=".png", dir=OUTPUT_DIR, delete=False
-            ) as temporary:
-                temporary_path = Path(temporary.name)
-            try:
-                converted.save(
-                    temporary_path,
-                    format="PNG",
-                    optimize=False,
-                    compress_level=9,
-                    icc_profile=image.info.get("icc_profile"),
-                )
-                temporary_path.replace(target)
-            finally:
-                temporary_path.unlink(missing_ok=True)
-            with Image.open(target) as generated:
-                generated.load()
-                if generated.size != expected_size or generated.convert("RGBA").tobytes() != expected_pixels.tobytes():
-                    raise SystemExit(f"Lossless PNG verification failed: {target}")
-        print(f"Prepared {target.relative_to(ROOT)} ({expected_size[0]}×{expected_size[1]})")
-    print(f"ForMe artwork: {len(SOURCES)} lossless PNG assets verified.")
+    for filename in SOURCES:
+        source_path = ASSET_DIR / filename
+        target = OUTPUT_DIR / (source_path.stem + ".png")
+        if not source_path.is_file():
+            raise SystemExit(f"Missing immutable ForMe artwork master: {source_path}")
+        with Image.open(source_path) as source:
+            source.load()
+            mode = "RGBA" if "A" in source.getbands() or "transparency" in source.info else "RGB"
+            original = source.convert(mode)
+            save_verified(original, target, check)
+            print(f"Prepared {target.relative_to(ROOT)} ({original.width}×{original.height})")
+
+    for filename, (source_name, width, height, mode) in DERIVATIVES.items():
+        source_path = ASSET_DIR / source_name
+        target = OUTPUT_DIR / filename
+        with Image.open(source_path) as source:
+            source.load()
+            derivative = render_derivative(Image, source, width, height, mode)
+            save_verified(derivative, target, check)
+        print(f"Prepared {target.relative_to(ROOT)} ({width}×{height}; {mode})")
+
+    print(
+        f"ForMe artwork: {len(SOURCES)} immutable source PNGs and "
+        f"{len(DERIVATIVES)} HTML-matched derivatives verified."
+    )
 
 
 def main() -> int:
