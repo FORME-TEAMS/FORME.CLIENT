@@ -86,17 +86,19 @@ for panel_name, texture_name in {
     assert art is not None
     assert art.get("width") == "164" and art.get("height") == "92", f"{panel_name}: artwork must preserve atlas aspect ratio"
 login_art = ET.parse(XUI / "panel_forme_login.xml").getroot()
-assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Azure_Coast']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_art'][@image_name='ForMe_Home_Hero']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Home_Event'][@width='561'][@height='118']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Home_News_Riverside'][@width='88'][@height='70']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Home_News_Housing'][@width='88'][@height='70']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_features'][@left='166'][@top='438'][@width='1484']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_event'][@left='59'][@width='601'][@top='632']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_news'][@left='679'][@width='505'][@top='632']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_quick'][@left='1204'][@width='450'][@top='632']") is not None
-assert "ДЕМО" in login_art.find(".//*[@name='forme_launcher_event_tag']").text
-assert "ДЕМО" in login_art.find(".//*[@name='forme_launcher_news_tag']").text
+assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Reference_Login_Backdrop']") is not None
+assert login_art.find(".//icon[@name='forme_login_portrait'][@image_name='ForMe_Reference_Login_Portrait']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_city'][@image_name='ForMe_Reference_City']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_portrait'][@image_name='ForMe_Reference_Portrait']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Reference_Event'][@width='566'][@height='216']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Reference_News_City'][@width='136'][@height='101']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Reference_News_Home'][@width='136'][@height='101']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_features'][@left='0'][@top='415'][@width='1672'][@height='181']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_event'][@left='59'][@width='601'][@top='623']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_news'][@left='679'][@width='505'][@top='623']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_quick'][@left='1204'][@width='450'][@top='623']") is not None
+assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
+assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text
 
 icon_names = [
     "Home", "Globe", "Users", "Backpack", "Shirt", "UsersRound", "Store", "Settings",
