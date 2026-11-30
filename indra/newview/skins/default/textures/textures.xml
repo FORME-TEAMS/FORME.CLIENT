@@ -1223,23 +1223,26 @@ with the same filename but different name
 <texture name="LagStatus_Good" file_name="icons/green_square.png" preload="false" />
 <texture name="LagStatus_Warning" file_name="icons/yellow_square.png" preload="false" />
 <texture name="LagStatus_Critical" file_name="icons/red_square.png" preload="false" />
-  <texture name="ForMe_Azure_Coast" file_name="forme_azure_coast.jpg" preload="true"/>
-  <texture name="ForMe_Home_Hero" file_name="forme_home/home_hero.jpg" preload="true" />  <texture name="ForMe_Home_Explore" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="225" clip.bottom="150" />
-  <texture name="ForMe_Home_Connect" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="225" clip.bottom="150" />
-  <texture name="ForMe_Home_Create" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.top="225" clip.bottom="150" />
-  <texture name="ForMe_Home_Progress" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="150" clip.bottom="75" />
-  <texture name="ForMe_Home_Earn" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="150" clip.bottom="75" />
-  <texture name="ForMe_Home_Event" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.top="150" clip.bottom="75" />
-  <texture name="ForMe_Home_News_Riverside" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.top="75" clip.bottom="0" />
-  <texture name="ForMe_Home_News_Housing" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.top="75" clip.bottom="0" />
-  <texture name="Forme_Home_Explore" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.bottom="150" clip.top="225" />
-  <texture name="Forme_Home_Connect" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.bottom="150" clip.top="225" />
-  <texture name="Forme_Home_Create" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.bottom="150" clip.top="225" />
-  <texture name="Forme_Home_Progress" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.bottom="75" clip.top="150" />
-  <texture name="Forme_Home_Earn" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.bottom="75" clip.top="150" />
-  <texture name="Forme_Home_Event" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="268" clip.right="402" clip.bottom="93" clip.top="132" />
-  <texture name="Forme_Home_News_Riverside" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="0" clip.right="134" clip.bottom="0" clip.top="75" />
-  <texture name="Forme_Home_News_Housing" file_name="forme_home/cards_atlas.jpg" preload="true" clip.left="134" clip.right="268" clip.bottom="0" clip.top="75" />
+  <texture name="ForMe_Azure_Coast" file_name="forme_home/generated/source_login_backdrop.png" preload="true"/>
+  <texture name="ForMe_Home_Hero" file_name="forme_home/generated/source_city.png" preload="true"/>
+  <texture name="ForMe_Home_Portrait" file_name="forme_home/generated/source_portrait.png" preload="true"/>
+  <texture name="ForMe_Login_Portrait" file_name="forme_home/generated/source_login_portrait.png" preload="true"/>
+  <texture name="ForMe_Home_Explore" file_name="forme_home/generated/source_explore.png" preload="true"/>
+  <texture name="ForMe_Home_Connect" file_name="forme_home/generated/source_social.png" preload="true"/>
+  <texture name="ForMe_Home_Create" file_name="forme_home/generated/source_create.png" preload="true"/>
+  <texture name="ForMe_Home_Progress" file_name="forme_home/generated/source_progress.png" preload="true"/>
+  <texture name="ForMe_Home_Earn" file_name="forme_home/generated/source_earn.png" preload="true"/>
+  <texture name="ForMe_Home_Event" file_name="forme_home/generated/source_event.png" preload="true"/>
+  <texture name="ForMe_Home_News_Riverside" file_name="forme_home/generated/source_news_city.png" preload="true"/>
+  <texture name="ForMe_Home_News_Housing" file_name="forme_home/generated/source_news_home.png" preload="true"/>
+  <texture name="Forme_Home_Explore" file_name="forme_home/generated/source_explore.png" preload="true"/>
+  <texture name="Forme_Home_Connect" file_name="forme_home/generated/source_social.png" preload="true"/>
+  <texture name="Forme_Home_Create" file_name="forme_home/generated/source_create.png" preload="true"/>
+  <texture name="Forme_Home_Progress" file_name="forme_home/generated/source_progress.png" preload="true"/>
+  <texture name="Forme_Home_Earn" file_name="forme_home/generated/source_earn.png" preload="true"/>
+  <texture name="Forme_Home_Event" file_name="forme_home/generated/source_event.png" preload="true"/>
+  <texture name="Forme_Home_News_Riverside" file_name="forme_home/generated/source_news_city.png" preload="true"/>
+  <texture name="Forme_Home_News_Housing" file_name="forme_home/generated/source_news_home.png" preload="true"/>
   <texture name="Forme_Login_Card" file_name="widgets/Forme_Login_Card.png" preload="true"
            scale.left="16" scale.top="32" scale.right="32" scale.bottom="16" />
   <texture name="Forme_Login_Field" file_name="widgets/Forme_Login_Field.png" preload="true"
