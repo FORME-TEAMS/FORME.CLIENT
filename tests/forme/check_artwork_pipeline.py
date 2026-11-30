@@ -36,8 +36,8 @@ def main():
     assert "Pillow>=10,<13" in (ROOT / "requirements.txt").read_text()
     assert "RGBA" in pipeline and "transparency" in pipeline
     assert "generated/" in (ROOT / ".gitignore").read_text()
-    # Existing production aliases stay unchanged until source-matched XUI geometry
-    # and portrait layering are implemented and visually reviewed.
+    # Legacy dashboard aliases remain untouched; the launcher consumes the
+    # separate reference textures until the embedded dashboard is migrated.
     assert "forme_home/home_hero.jpg" in aliases["ForMe_Home_Hero"]
     assert "forme_azure_coast.jpg" in aliases["ForMe_Azure_Coast"]
     print(f"PASS lossless artwork pipeline contract: {len(EXPECTED)} source assets")
