@@ -45,6 +45,8 @@ for name in ("forme_login_brand", "forme_login_title", "forme_login_lead",
 for name in ("username_combo", "password_edit", "start_location_combo", "connect_btn"):
     child(en, name)
 assert child(en, "forme_login_lead").get("wrap") == "true"
+assert "Поддержка 24/7" in child(en, "forme_login_support").text
+assert "Поддержка 24/7" in child(ru, "forme_login_support").text
 assert int(child(en, "forme_login_lead").get("top")) < int(child(en, "username_text").get("top"))
 assert int(child(en, "password_edit").get("top")) > int(child(en, "password_text").get("top"))
 assert int(child(en, "forme_login_support").get("top")) > int(child(en, "create_new_account_text").get("top"))
