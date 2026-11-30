@@ -2,9 +2,8 @@
 <panel name="panel_login" follows="all" layout="topleft" width="1672" height="941"
        focus_root="true" background_visible="true" background_opaque="true" bg_opaque_color="FormeLoginBackdrop">
   <string name="ServerComboTooltip">ForMe.World</string>
-  <icon name="forme_coast_background" image_name="ForMe_Login_Backdrop" layout="topleft"
+  <icon name="forme_coast_background" image_name="ForMe_Azure_Coast" layout="topleft"
         left="0" top="0" width="1672" height="941" follows="all" mouse_opaque="false"/>
-  <icon name="forme_login_portrait" image_name="ForMe_Login_Portrait" layout="topleft" left="0" top="0" width="900" height="941" follows="all" mouse_opaque="false" color="0.82 0.78 0.90 1"/>
   <panel name="forme_login_header" layout="topleft" left="0" top="18" width="1024" height="30"
          follows="left|top|right" visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
     <text name="forme_wordmark" layout="topleft" left="22" top="5" width="220" height="20"
@@ -104,8 +103,7 @@
   </panel>
 
   <panel name="forme_launcher" layout="topleft" left="0" top="0" width="1672" height="941" follows="all" background_visible="false" mouse_opaque="false">
-    <icon name="forme_launcher_art" layout="topleft" left="865" top="0" width="807" height="322" image_name="ForMe_Launcher_City" mouse_opaque="false"/>
-    <icon name="forme_launcher_portrait" layout="topleft" left="0" top="0" width="652" height="941" image_name="ForMe_Launcher_Portrait" mouse_opaque="false" color="0.72 0.68 0.80 1"/>
+    <icon name="forme_launcher_art" layout="topleft" left="0" top="0" width="1672" height="941" follows="all" image_name="ForMe_Home_Hero" mouse_opaque="false"/>
     <text name="forme_launcher_brand" layout="topleft" left="358" top="52" width="420" height="30" font="SansSerifMedium" text_color="0.88 0.76 1 1">ForMe World</text>
     <text name="forme_launcher_title" layout="topleft" left="358" top="92" width="1120" height="66" font="SansSerifHuge" font.style="BOLD" text_color="White">Реальный мир без границ</text>
     <text name="forme_launcher_copy" layout="topleft" left="360" top="168" width="650" height="56" wrap="true" font="SansSerif" text_color="0.94 0.91 1 1">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
@@ -121,27 +119,27 @@
     <text name="forme_launcher_subtitle" layout="topleft" left="358" top="398" width="700" height="30" font="SansSerifLarge" font.style="BOLD" text_color="White">Твой мир. Твои возможности.</text>
     <panel name="forme_launcher_features" layout="topleft" left="166" top="438" width="1484" height="166" background_visible="false">
       <panel name="forme_launcher_explore" layout="topleft" left="0" top="0" width="280" height="160" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
-        <icon name="forme_launcher_explore_art" layout="topleft" left="0" top="0" width="280" height="160" color="0.76 0.72 0.82 1" image_name="Forme_Home_Explore" mouse_opaque="false"/>
+        <icon name="forme_launcher_explore_art" layout="topleft" left="0" top="0" width="280" height="86" image_name="Forme_Home_Explore" mouse_opaque="false"/>
         <text name="forme_launcher_explore_title" layout="topleft" left="18" top="96" width="244" height="26" font="SansSerifLarge" font.style="BOLD" text_color="White">Исследуй</text>
         <text name="forme_launcher_explore_copy" layout="topleft" left="18" top="126" width="244" height="30" wrap="true" font="SansSerifSmall" text_color="White">Открывай локации и миры</text>
       </panel>
       <panel name="forme_launcher_connect" layout="topleft" left="298" top="0" width="280" height="160" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
-        <icon name="forme_launcher_connect_art" layout="topleft" left="0" top="0" width="280" height="160" color="0.76 0.72 0.82 1" image_name="Forme_Home_Connect" mouse_opaque="false"/>
+        <icon name="forme_launcher_connect_art" layout="topleft" left="0" top="0" width="280" height="86" image_name="Forme_Home_Connect" mouse_opaque="false"/>
         <text name="forme_launcher_connect_title" layout="topleft" left="18" top="96" width="244" height="26" font="SansSerifLarge" font.style="BOLD" text_color="White">Общайся</text>
         <text name="forme_launcher_connect_copy" layout="topleft" left="18" top="126" width="244" height="30" wrap="true" font="SansSerifSmall" text_color="White">Находи друзей и единомышленников</text>
       </panel>
       <panel name="forme_launcher_create" layout="topleft" left="596" top="0" width="280" height="160" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
-        <icon name="forme_launcher_create_art" layout="topleft" left="0" top="0" width="280" height="160" color="0.76 0.72 0.82 1" image_name="Forme_Home_Create" mouse_opaque="false"/>
+        <icon name="forme_launcher_create_art" layout="topleft" left="0" top="0" width="280" height="86" image_name="Forme_Home_Create" mouse_opaque="false"/>
         <text name="forme_launcher_create_title" layout="topleft" left="18" top="96" width="244" height="26" font="SansSerifLarge" font.style="BOLD" text_color="White">Создавай</text>
         <text name="forme_launcher_create_copy" layout="topleft" left="18" top="126" width="244" height="30" wrap="true" font="SansSerifSmall" text_color="White">Строй и создавай уникальный контент</text>
       </panel>
       <panel name="forme_launcher_progress" layout="topleft" left="894" top="0" width="280" height="160" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
-        <icon name="forme_launcher_progress_art" layout="topleft" left="0" top="0" width="280" height="160" color="0.76 0.72 0.82 1" image_name="Forme_Home_Progress" mouse_opaque="false"/>
+        <icon name="forme_launcher_progress_art" layout="topleft" left="0" top="0" width="280" height="86" image_name="Forme_Home_Progress" mouse_opaque="false"/>
         <text name="forme_launcher_progress_title" layout="topleft" left="18" top="96" width="244" height="26" font="SansSerifLarge" font.style="BOLD" text_color="White">Развивайся</text>
         <text name="forme_launcher_progress_copy" layout="topleft" left="18" top="126" width="244" height="30" wrap="true" font="SansSerifSmall" text_color="White">Прокачивай персонажа и навыки</text>
       </panel>
       <panel name="forme_launcher_earn" layout="topleft" left="1192" top="0" width="280" height="160" background_visible="true" background_opaque="true" bg_opaque_image="Forme_Login_Card">
-        <icon name="forme_launcher_earn_art" layout="topleft" left="0" top="0" width="280" height="160" color="0.76 0.72 0.82 1" image_name="Forme_Home_Earn" mouse_opaque="false"/>
+        <icon name="forme_launcher_earn_art" layout="topleft" left="0" top="0" width="280" height="86" image_name="Forme_Home_Earn" mouse_opaque="false"/>
         <text name="forme_launcher_earn_title" layout="topleft" left="18" top="96" width="244" height="26" font="SansSerifLarge" font.style="BOLD" text_color="White">Зарабатывай</text>
         <text name="forme_launcher_earn_copy" layout="topleft" left="18" top="126" width="244" height="30" wrap="true" font="SansSerifSmall" text_color="White">Создавай ценность и получай награды</text>
       </panel>
