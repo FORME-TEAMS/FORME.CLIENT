@@ -21,21 +21,29 @@ replacement, recompression, or modification of the originals.
 | main(1).html image 9 | source_news_city.webp | Riverside news thumbnail |
 | main(1).html image 10 | source_news_home.webp | Housing news thumbnail |
 | login.html image 1 | source_login_backdrop.webp | Login background |
-| login.html image 2 | source_login_portrait.webp | Login character portrait |
+| login.html image 2 | source_login_portrait.webp | Dashboard hero character portrait |
 
 All main-page WebP assets are 900×540 except the portrait (824×1188).
 The login background is 2576×640 and its portrait is 1215×1270.
 
 ## Runtime integration status
 
-The originals are preserved unchanged. They are **not yet the active XUI textures**:
-the current texture registry still points at the earlier JPEG hero and atlas.
-The viewer texture loader in this branch does not currently consume WebP files.
-Do not silently substitute those JPEGs/atlas for the reference artwork during
-visual acceptance. A lossless conversion to a viewer-supported format (or native
-WebP decoder support) and explicit XUI texture remapping remain required.
+The original WebP files remain unchanged. The build preparation script
+`scripts/forme_prepare_artwork.py` generates twelve lossless PNG derivatives
+under `forme_home/generated/` and verifies decoded RGBA pixels and dimensions
+against each WebP master. The generated PNGs are recreated during client
+configuration and are not committed.
 
-The approved native UI must keep controls as XUI widgets; images are textures,
-not a flattened page screenshot. The reference home composition is a 2048×1148
-design canvas and must be reproduced with its five feature cards and three lower
-panels. Login must be checked against the separate `login.html` reference.
+The native launcher in `xui/en/panel_forme_login.xml` now uses the generated
+city, portrait, feature-card, event, and news artwork via distinct
+`ForMe_Reference_*` texture names. Its 2048×1148 composition follows the
+source JavaScript's uniform `clientWidth / 2048` scale.
+
+The login background uses `ForMe_Reference_Login_Backdrop` and is shown only
+while the native credential panel is active. The source login portrait is a
+separate dashboard-hero asset and is not placed over the credential form.
+
+The approved native UI keeps controls as XUI widgets; images are textures, not
+a flattened page screenshot. Geometry contracts cover the launcher and login
+stage, but a full client build, runtime screenshot, and pixel-difference review
+are still required before visual acceptance.
