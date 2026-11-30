@@ -210,6 +210,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     // and saved credentials loaded, but reveal them only after the Play action.
     getChildView("login_widgets")->setVisible(false);
     getChildView("forme_launcher")->setVisible(true);
+    getChildView("forme_coast_background")->setVisible(false);
     getChildView("forme_login_back")->setVisible(false);
     getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
     getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
@@ -466,6 +467,7 @@ void FSPanelLogin::showLoginWidgets()
     if (sInstance)
     {
         sInstance->getChildView("forme_launcher")->setVisible(false);
+        sInstance->getChildView("forme_coast_background")->setVisible(true);
         sInstance->getChildView("login_widgets")->setVisible(true);
         sInstance->getChildView("forme_login_back")->setVisible(true);
         LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
@@ -478,6 +480,7 @@ void FSPanelLogin::showLauncher()
     if (sInstance)
     {
         sInstance->getChildView("login_widgets")->setVisible(false);
+        sInstance->getChildView("forme_coast_background")->setVisible(false);
         sInstance->getChildView("forme_login_back")->setVisible(false);
         sInstance->getChildView("forme_launcher")->setVisible(true);
         sInstance->getChildView("forme_launch_play")->setFocus(true);
