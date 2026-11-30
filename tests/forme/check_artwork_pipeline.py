@@ -28,9 +28,27 @@ def main():
         assert source.is_file(), f"missing immutable source artwork {source}"
         assert target in aliases.values(), f"PNG output is not registered: {target}"
         assert f'"{stem}.webp"' in pipeline, f"converter does not include {stem}"
-    assert "generated/source_city.png" in aliases["ForMe_Reference_City"]
-    assert "generated/source_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
+    assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
+    assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
     assert "generated/source_login_portrait.png" in aliases["ForMe_Reference_Login_Portrait"]
+
+    derivative_aliases = {
+        "ForMe_Reference_Portrait": "reference_portrait.png",
+        "ForMe_Reference_Event": "reference_event.png",
+        "ForMe_Reference_Explore": "reference_explore.png",
+        "ForMe_Reference_Social": "reference_social.png",
+        "ForMe_Reference_Create": "reference_create.png",
+        "ForMe_Reference_Progress": "reference_progress.png",
+        "ForMe_Reference_Earn": "reference_earn.png",
+        "ForMe_Reference_News_City": "reference_news_city.png",
+        "ForMe_Reference_News_Home": "reference_news_home.png",
+    }
+    for texture, filename in derivative_aliases.items():
+        assert f'"{filename}"' in pipeline, f"missing CSS crop transform: {filename}"
+        assert aliases[texture] == "forme_home/generated/" + filename, texture
+    assert "cover-mask-right-60" in pipeline
+    assert "cover-left-darken" in pipeline
+    assert "stretch-mask-left" in pipeline
     assert "run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])" in client
     assert "run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])" in client
     assert "Pillow>=10,<13" in (ROOT / "requirements.txt").read_text()
