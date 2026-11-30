@@ -108,7 +108,9 @@ assert (TEXTURES / "forme_ui" / "ICON_ATTRIBUTION.txt").is_file()
 hud_text = (XUI / "panel_forme_inworld_hud.xml").read_text()
 map_action = hud_xml.find(".//*[@name='forme_hud_map']/button.commit_callback")
 people_action = hud_xml.find(".//*[@name='forme_hud_people']/button.commit_callback")
-assert map_action is not None and map_action.get("parameter") == "worldmap"
+assert map_action is not None and map_action.get("function") == "ForMe.HudAction" and map_action.get("parameter") == "map"
+assert hud_xml.find(".//*[@name='forme_hud_page_map']") is not None
+assert 'Floater.Toggle" parameter="worldmap' not in hud_text
 assert people_action is not None and people_action.get("function") == "ForMe.Navigate"
 assert people_action.get("parameter") == "people"
 assert 'parameter="floater_people"' not in hud_text
