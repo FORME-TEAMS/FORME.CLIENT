@@ -116,6 +116,16 @@ assert login_card.get("width") == "588"
 assert child(login_en, "forme_login_back").get("visible") == "false"
 assert child(launcher, "forme_launch_play") is not None
 assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
+server_combo = child(login_en, "server_combo")
+assert server_combo.get("visible") == "true"
+assert (server_combo.get("width"), server_combo.get("height")) == ("504", "42")
+assert child(login_en, "forme_login_server_label").text == "Сервер"
+assert child(login_ru, "forme_login_server_label").text == "Сервер"
+assert child(login_en, "forme_hidden_grid").get("visible") == "true"
+assert child(login_en, "connect_btn").get("top") == "580"
+assert child(login_en, "create_new_account_text").get("top") == "646"
+assert child(login_en, "forme_login_support").get("top") == "700"
+assert child(login_en, "forme_login_back").get("top") == "850"
 assert child(launcher, "forme_launch_server") is not None
 for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play", "forme_launch_server",
              "forme_launcher_explore_title", "forme_launcher_connect_title",
