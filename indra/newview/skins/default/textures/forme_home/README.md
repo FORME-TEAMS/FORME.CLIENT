@@ -30,7 +30,7 @@ The login background is 2576×640 and its portrait is 1215×1270.
 
 The original WebP files remain unchanged. The build preparation script
 `scripts/forme_prepare_artwork.py` generates twelve lossless source PNGs and
-eleven deterministic CSS-matched display derivatives under
+twelve deterministic CSS-matched display derivatives under
 `forme_home/generated/`. It verifies decoded RGBA pixels and dimensions for
 the source PNGs, and re-renders each crop/mask/overlay to verify every display
 derivative. The generated PNGs are recreated during client configuration and
