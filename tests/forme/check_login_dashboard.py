@@ -116,7 +116,8 @@ assert login_card.get("width") == "588"
 assert child(login_en, "forme_login_back").get("visible") == "false"
 assert child(launcher, "forme_launch_play") is not None
 assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
-for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
+assert child(launcher, "forme_launch_server") is not None
+for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play", "forme_launch_server",
              "forme_launcher_explore_title", "forme_launcher_connect_title",
              "forme_launcher_create_title", "forme_launcher_progress_title",
              "forme_launcher_earn_title", "forme_login_back"):
@@ -129,6 +130,10 @@ city = child(launcher, "forme_launcher_city")
 portrait = child(launcher, "forme_launcher_portrait")
 assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("865", "0", "807", "322")
 assert city.get("image_name") == "ForMe_Reference_City"
+assert (child(launcher, "forme_launcher_brand").get("left"), child(launcher, "forme_launcher_brand").get("top")) == ("358", "42")
+assert (child(launcher, "forme_launcher_copy").get("left"), child(launcher, "forme_launcher_copy").get("top")) == ("358", "152")
+assert (child(launcher, "forme_launch_play").get("left"), child(launcher, "forme_launch_play").get("top")) == ("359", "234")
+assert (child(launcher, "forme_launch_server").get("left"), child(launcher, "forme_launch_server").get("top")) == ("612", "234")
 assert (portrait.get("left"), portrait.get("top"), portrait.get("width"), portrait.get("height")) == ("0", "0", "359", "937")
 assert portrait.get("image_name") == "ForMe_Reference_Portrait"
 launcher_features = child(launcher, "forme_launcher_features")
@@ -161,8 +166,12 @@ for name, texture in (("forme_launcher_news_art_riverside", "ForMe_Reference_New
     art = child(launcher, name)
     assert art.get("image_name") == texture
     assert (art.get("width"), art.get("height")) == ("136", "101")
+    expected_top = "57" if name.endswith("riverside") else "180"
+    assert art.get("top") == expected_top
 assert child(launcher, "forme_launcher_event_tag").text == "СОБЫТИЕ"
+assert child(launcher, "forme_launcher_event_heading").text == "Актуальное событие"
 assert child(launcher, "forme_launcher_news_tag").text == "НОВОСТИ МИРА"
+assert child(launcher, "forme_launcher_quick_tag").text == "БЫСТРЫЙ ДОСТУП"
 for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
              "forme_launcher_quick_chat", "forme_launcher_quick_tasks",
              "forme_launcher_quick_style", "forme_launcher_quick_collection",
@@ -183,6 +192,7 @@ login_source = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("login_widgets")->setVisible(false)' in login_source
 assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
 assert 'setClickedCallback(onClickLaunch, this)' in login_source
+assert 'getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);' in login_source
 assert 'setClickedCallback(onClickLoginBack, this)' in login_source
 assert 'void FSPanelLogin::showLauncher()' in login_source
 assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
