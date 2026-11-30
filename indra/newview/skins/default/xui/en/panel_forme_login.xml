@@ -91,7 +91,7 @@
     <text name="create_new_account_text" layout="topleft" left="42" top="578" width="504" height="28"
           text_color="FormeLoginLink" halign="center">Создать аккаунт</text>
     <text name="forme_login_support" layout="topleft" left="42" top="636" width="504" height="24"
-          font="SansSerifSmall" halign="center" text_color="0.78 0.72 0.86 1">Безопасный вход  •  Поддержка</text>
+          font="SansSerifSmall" halign="center" text_color="0.78 0.72 0.86 1">Безопасный вход  •  Поддержка 24/7</text>
     <layout_stack name="forme_hidden_grid" orientation="vertical" layout="topleft" left="0" top="0"
                   width="1" height="1" visible="false">
       <layout_panel name="grid_panel" layout="topleft" width="1" height="1" visible="false">
