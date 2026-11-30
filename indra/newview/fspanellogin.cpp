@@ -211,6 +211,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     getChildView("login_widgets")->setVisible(false);
     getChildView("forme_launcher")->setVisible(true);
     getChildView("forme_coast_background")->setVisible(false);
+    getChildView("forme_login_portrait")->setVisible(false);
     getChildView("forme_login_back")->setVisible(false);
     getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
     getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);
@@ -469,6 +470,7 @@ void FSPanelLogin::showLoginWidgets()
     {
         sInstance->getChildView("forme_launcher")->setVisible(false);
         sInstance->getChildView("forme_coast_background")->setVisible(true);
+        sInstance->getChildView("forme_login_portrait")->setVisible(true);
         sInstance->getChildView("login_widgets")->setVisible(true);
         sInstance->getChildView("forme_login_back")->setVisible(true);
         LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
@@ -482,6 +484,7 @@ void FSPanelLogin::showLauncher()
     {
         sInstance->getChildView("login_widgets")->setVisible(false);
         sInstance->getChildView("forme_coast_background")->setVisible(false);
+        sInstance->getChildView("forme_login_portrait")->setVisible(false);
         sInstance->getChildView("forme_login_back")->setVisible(false);
         sInstance->getChildView("forme_launcher")->setVisible(true);
         sInstance->getChildView("forme_launch_play")->setFocus(true);
