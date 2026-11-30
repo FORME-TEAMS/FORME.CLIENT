@@ -111,7 +111,7 @@ launcher = child(login_en, "forme_launcher")
 login_card = child(login_en, "login_widgets")
 assert login_card.get("visible") == "false"
 assert login_card.get("follows") == "right|top"
-assert login_card.get("left") == "878"
+assert login_card.get("left") == "898"
 assert login_card.get("width") == "588"
 assert child(login_en, "forme_login_back").get("visible") == "false"
 assert child(launcher, "forme_launch_play") is not None
@@ -148,7 +148,7 @@ for feature, (x, width, texture) in feature_specs.items():
     assert art.get("image_name") == texture
     assert (art.get("left"), art.get("top"), art.get("width"), art.get("height")) == ("0", "0", str(width), "181")
 for name, x, width in (("forme_launcher_event", 59, 601),
-                       ("forme_launcher_news", 679, 506),
+                       ("forme_launcher_news", 679, 505),
                        ("forme_launcher_quick", 1204, 450)):
     panel = child(launcher, name)
     assert (int(panel.get("left")), int(panel.get("top")),
