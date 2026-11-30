@@ -21,7 +21,7 @@ replacement, recompression, or modification of the originals.
 | main(1).html image 9 | source_news_city.webp | Riverside news thumbnail |
 | main(1).html image 10 | source_news_home.webp | Housing news thumbnail |
 | login.html image 1 | source_login_backdrop.webp | Login background |
-| login.html image 2 | source_login_portrait.webp | Dashboard hero character portrait |
+| login.html image 2 | source_login_portrait.webp | Masked foreground login portrait |
 
 All main-page WebP assets are 900×540 except the portrait (824×1188).
 The login background is 2576×640 and its portrait is 1215×1270.
@@ -46,9 +46,11 @@ city, masked portrait, feature-card, event, and news display crops via distinct
 `ForMe_Reference_*` texture names. Its 2048×1148 composition follows the
 source JavaScript's uniform `clientWidth / 2048` scale.
 
-The login background uses `ForMe_Reference_Login_Backdrop` and is shown only
-while the native credential panel is active. The source login portrait is a
-separate dashboard-hero asset and is not placed over the credential form.
+The login background uses `ForMe_Reference_Login_Backdrop` and the masked
+foreground uses `ForMe_Reference_Login_Portrait`; both are shown only while
+the native credential panel is active. The background derivative reproduces
+the centered cover crop and dark gradient; the portrait derivative reproduces
+the left-anchored full-height image and horizontal fade mask.
 
 The approved native UI keeps controls as XUI widgets; images are textures, not
 a flattened page screenshot. Geometry contracts cover the launcher and login
