@@ -173,6 +173,8 @@
     </panel>
     <text name="forme_launcher_footer" layout="topleft" left="358" top="895" width="820" height="24" font="SansSerifSmall" text_color="0.91 0.86 1 1">Исследуй новые места · Встречай друзей · Создавай собственный мир</text>
   </panel>
+  <button name="forme_login_back" layout="topleft" left="920" top="778" width="504" height="42" follows="right|top" visible="false" label="←   Назад" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+
   <!-- Legacy welcome hub is hidden; the launcher and login are separate stages. -->
   <panel name="forme_welcome_hub" layout="topleft" left="438" top="132" width="526" height="456"
          follows="right|top" visible="false" background_visible="false" background_opaque="false"
