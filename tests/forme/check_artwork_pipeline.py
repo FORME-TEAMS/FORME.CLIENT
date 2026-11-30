@@ -29,7 +29,7 @@ def main():
         assert f'"{stem}.webp"' in pipeline, f"converter does not include {stem}"
     assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
-    assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/source_login_portrait.png"
+    assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
     assert "generated/source_login_portrait.png" in aliases["ForMe_Reference_Login_Portrait"]
 
     derivative_aliases = {
@@ -42,12 +42,14 @@ def main():
         "ForMe_Reference_Earn": "reference_earn.png",
         "ForMe_Reference_News_City": "reference_news_city.png",
         "ForMe_Reference_News_Home": "reference_news_home.png",
+        "ForMe_Reference_Login_Portrait": "reference_login_portrait.png",
     }
     for texture, filename in derivative_aliases.items():
         assert f'"{filename}"' in pipeline, f"missing CSS crop transform: {filename}"
         assert aliases[texture] == "forme_home/generated/" + filename, texture
     assert "cover-mask-right-60" in pipeline
-    assert "cover-left-darken" in pipeline
+    assert "cover-center-auth-gradient" in pipeline
+    assert "cover-left-mask-login" in pipeline
     assert "stretch-mask-left" in pipeline
     assert "run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])" in client
     assert "run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])" in client
