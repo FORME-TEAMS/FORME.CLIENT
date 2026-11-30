@@ -18,7 +18,7 @@
     <button name="forme_hud_map" layout="topleft" left="0" top="0" width="48" height="46"
             label="Карта" image_overlay="ForMe_Icon_Map" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Карта мира">
-      <button.commit_callback function="Floater.Toggle" parameter="worldmap"/>
+      <button.commit_callback function="ForMe.HudAction" parameter="map"/>
     </button>
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
             label="Люди" image_overlay="ForMe_Icon_Users" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
@@ -56,6 +56,12 @@
             tool_tip="Закрыть">
       <button.commit_callback function="ForMe.HudAction" parameter="close" />
     </button>
+    <panel name="forme_hud_page_map" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
+      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+            font="SansSerifLarge" font.style="BOLD" text_color="White">КАРТА МИРА</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная карта регионов готовится к переносу в игровой интерфейс.</text>
+    </panel>
     <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">Эмоции и жесты</text>
