@@ -6,6 +6,7 @@
       <text name="forme_login_title">Авторизация</text>
       <text name="forme_login_lead">Войдите в аккаунт, чтобы продолжить путешествие в мир без границ.</text>
       <text name="forme_login_server_label">Сервер</text>
+      <text name="grid_builder_text">Добавить сервер</text>
       <text name="username_text">Email или логин</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
