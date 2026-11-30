@@ -38,11 +38,11 @@
     <text name="forme_launcher_connect_title">Общайся</text>
     <text name="forme_launcher_connect_copy">Находи друзей и единомышленников</text>
     <text name="forme_launcher_create_title">Создавай</text>
-    <text name="forme_launcher_create_copy">Строй и создавай уникальный контент</text>
+    <text name="forme_launcher_create_copy">Создавай собственный контент</text>
     <text name="forme_launcher_progress_title">Развивайся</text>
-    <text name="forme_launcher_progress_copy">Прокачивай персонажа и навыки</text>
+    <text name="forme_launcher_progress_copy">Развивай персонажа и навыки</text>
     <text name="forme_launcher_earn_title">Зарабатывай</text>
-    <text name="forme_launcher_earn_copy">Создавай ценность и получай награды</text>
+    <text name="forme_launcher_earn_copy">Создавай ценности и получай награды</text>
     <text name="forme_launcher_footer">Исследуй новые места • Встречай друзей • Создавай собственный мир</text>
   </panel>
   <panel name="forme_launcher_stats">
@@ -52,14 +52,14 @@
     <text name="forme_launcher_season">Сезон: —</text>
   </panel>
   <panel name="forme_launcher_event">
-    <text name="forme_launcher_event_tag">СОБЫТИЕ · ДЕМО</text>
-    <text name="forme_launcher_event_title">Фестиваль весны</text>
-    <text name="forme_launcher_event_copy">Праздничные активности, новые знакомства и особые впечатления.</text>
+    <text name="forme_launcher_event_tag">СОБЫТИЕ</text>
+    <text name="forme_launcher_event_title">Актуальные события ForMe World</text>
+    <text name="forme_launcher_event_copy">Открывай новые активности и встречи</text>
   </panel>
   <panel name="forme_launcher_news">
-    <text name="forme_launcher_news_tag">НОВОСТИ · ДЕМО</text>
-    <text name="forme_launcher_news_title">Мир ForMe развивается</text>
-    <text name="forme_launcher_news_copy">Следи за обновлениями, новыми возможностями и событиями сообщества.</text>
+    <text name="forme_launcher_news_tag">НОВОСТИ МИРА</text>
+    <text name="forme_launcher_news_title">Новости ForMe World</text>
+    <text name="forme_launcher_news_copy">Узнавай о новых местах, событиях и возможностях мира.</text>
   </panel>
   <panel name="forme_launcher_quick">
     <text name="forme_launcher_quick_tag">БЫСТРЫЙ ДОСТУП</text>
