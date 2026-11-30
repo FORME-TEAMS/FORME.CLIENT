@@ -173,7 +173,7 @@
         <icon name="forme_launcher_create_icon_bg" layout="topleft" left="27" top="36" width="46" height="46"
               image_name="Forme_Round_Button" mouse_opaque="false"/>
         <icon name="forme_launcher_create_icon" layout="topleft" left="38" top="47" width="24" height="24"
-              image_name="ForMe_UI_Cube" mouse_opaque="false"/>
+              image_name="Forme_UI_Cube" mouse_opaque="false"/>
         <text name="forme_launcher_create_title" layout="topleft" left="27" top="95" width="248" height="33"
               font="SansSerifLarge" font.style="BOLD" text_color="White">Создавай</text>
         <text name="forme_launcher_create_copy" layout="topleft" left="27" top="126" width="248" height="24"
@@ -186,7 +186,7 @@
         <icon name="forme_launcher_progress_icon_bg" layout="topleft" left="27" top="36" width="46" height="46"
               image_name="Forme_Round_Button" mouse_opaque="false"/>
         <icon name="forme_launcher_progress_icon" layout="topleft" left="38" top="47" width="24" height="24"
-              image_name="ForMe_UI_Graphics" mouse_opaque="false"/>
+              image_name="Forme_UI_Graphics" mouse_opaque="false"/>
         <text name="forme_launcher_progress_title" layout="topleft" left="27" top="95" width="250" height="33"
               font="SansSerifLarge" font.style="BOLD" text_color="White">Развивайся</text>
         <text name="forme_launcher_progress_copy" layout="topleft" left="27" top="126" width="250" height="24"
@@ -282,7 +282,7 @@
       </panel>
       <panel name="forme_launcher_quick_achievements" layout="topleft" left="233" top="168" width="93" height="98"
              background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Button">
-        <icon name="forme_launcher_quick_achievements_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="ForMe_UI_Star"/>
+        <icon name="forme_launcher_quick_achievements_icon" layout="topleft" left="34" top="16" width="25" height="25" image_name="Forme_UI_Star"/>
         <text name="forme_launcher_quick_achievements_label" layout="topleft" left="4" top="53" width="85" height="20" halign="center" font="SansSerifSmall" text_color="White">Достижения</text>
       </panel>
       <panel name="forme_launcher_quick_clans" layout="topleft" left="340" top="168" width="93" height="98"
