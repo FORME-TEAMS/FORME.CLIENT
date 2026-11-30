@@ -59,19 +59,15 @@ textures = ET.parse(TEXTURES / "textures.xml").getroot()
 # Screenshot-derived home/login artwork is bundled and referenced by native XUI.
 artwork = {
     "ForMe_Azure_Coast": "forme_azure_coast.jpg",
-    "ForMe_Launcher_City": "forme_home/source_city.webp",
-    "ForMe_Launcher_Portrait": "forme_home/source_portrait.webp",
-    "ForMe_Login_Backdrop": "forme_home/source_login_backdrop.webp",
-    "ForMe_Login_Portrait": "forme_home/source_login_portrait.webp",
     "ForMe_Home_Hero": "forme_home/home_hero.jpg",
-    "ForMe_Home_Explore": "forme_home/source_explore.webp",
-    "ForMe_Home_Connect": "forme_home/source_social.webp",
-    "ForMe_Home_Create": "forme_home/source_create.webp",
-    "ForMe_Home_Progress": "forme_home/source_progress.webp",
-    "ForMe_Home_Earn": "forme_home/source_earn.webp",
-    "ForMe_Home_Event": "forme_home/source_event.webp",
-    "ForMe_Home_News_Riverside": "forme_home/source_news_city.webp",
-    "ForMe_Home_News_Housing": "forme_home/source_news_home.webp",
+    "ForMe_Home_Explore": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_Connect": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_Create": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_Progress": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_Earn": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_Event": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_News_Riverside": "forme_home/cards_atlas.jpg",
+    "ForMe_Home_News_Housing": "forme_home/cards_atlas.jpg",
 }
 for texture_name, image_path in artwork.items():
     texture = textures.find(f"./texture[@name='{texture_name}']")
@@ -90,10 +86,8 @@ for panel_name, texture_name in {
     assert art is not None
     assert art.get("width") == "164" and art.get("height") == "92", f"{panel_name}: artwork must preserve atlas aspect ratio"
 login_art = ET.parse(XUI / "panel_forme_login.xml").getroot()
-assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Login_Backdrop']") is not None
-assert login_art.find(".//icon[@name='forme_login_portrait'][@image_name='ForMe_Login_Portrait']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_art'][@image_name='ForMe_Launcher_City']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_portrait'][@image_name='ForMe_Launcher_Portrait']") is not None
+assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Azure_Coast']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_art'][@image_name='ForMe_Home_Hero']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Home_Event'][@width='561'][@height='118']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Home_News_Riverside'][@width='88'][@height='70']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Home_News_Housing'][@width='88'][@height='70']") is not None
