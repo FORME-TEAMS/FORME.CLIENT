@@ -30,7 +30,6 @@ def main():
     assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
     assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
-    assert "generated/source_login_portrait.png" in aliases["ForMe_Reference_Login_Portrait"]
 
     derivative_aliases = {
         "ForMe_Reference_Portrait": "reference_portrait.png",
