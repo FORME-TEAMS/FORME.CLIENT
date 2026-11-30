@@ -146,3 +146,8 @@ card rather than leaving it at the former hidden 1×1 layout. Its existing
 `onSelectServer` callback and grid-manager behavior are retained; the
 "Выбрать сервер" launcher action opens this stage. In SINGLEGRID builds the
 existing C++ policy still disables the selector.
+
+The login card now uses the reference's 570 px desktop width and 38 px
+horizontal inset at the 1672 px target viewport. Native server and start-location
+controls remain inside that same card; their vertical layout is extended only
+where needed to preserve the existing native login options.
