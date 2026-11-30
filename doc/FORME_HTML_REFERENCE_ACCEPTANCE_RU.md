@@ -76,3 +76,22 @@ supplied HTML artwork and must not be used for final visual acceptance.
       remain functional.
 - [ ] Keep PR Draft until both screenshots pass visual review and the full viewer
       build/runtime checks succeed.
+
+## Artwork pipeline implementation update
+
+The build now has a lossless conversion path:
+
+- `scripts/forme_prepare_artwork.py` converts all 12 immutable WebP masters to
+  individual PNGs under `forme_home/generated/`.
+- It compares decoded RGBA pixels and dimensions after each write; `--check`
+  verifies the generated outputs without rewriting them.
+- `Pillow>=10,<13` is part of the Python build requirements.
+- `scripts/forme_client.py configure` prepares and verifies the PNGs before
+  CMake configuration. The macOS workflow runs the same preparation check.
+- Generated PNGs are ignored by Git and recreated from the tracked WebP masters.
+
+The generated images are registered under separate `ForMe_Reference_*`
+texture names. Existing production aliases are deliberately not switched yet:
+the XUI geometry and portrait layering still need to be matched to the HTML
+reference first. This avoids stretching the source photographs into the current
+placeholder rectangles and falsely calling that a completed visual match.
