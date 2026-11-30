@@ -27,7 +27,10 @@
     <text name="create_new_account_text">Создать аккаунт</text>
     <text name="forme_login_support">Безопасный вход  •  Поддержка 24/7</text>
   </panel>
+  <icon name="forme_login_portrait" image_name="ForMe_Login_Portrait"/>
   <panel name="forme_launcher">
+    <icon name="forme_launcher_art" image_name="ForMe_Launcher_City"/>
+    <icon name="forme_launcher_portrait" image_name="ForMe_Launcher_Portrait"/>
     <text name="forme_launcher_brand">ForMe World</text>
     <text name="forme_launcher_title">Реальный мир без границ</text>
     <text name="forme_launcher_copy">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
