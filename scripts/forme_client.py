@@ -75,6 +75,8 @@ def check():
 
 
 def configure(url):
+    run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])
+    run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])
     check()
     variables()
     run(['autobuild', 'configure', '-c', CONFIGURATION, '-A64', '--',
