@@ -213,6 +213,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     getChildView("forme_coast_background")->setVisible(false);
     getChildView("forme_login_back")->setVisible(false);
     getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
+    getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);
     getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
 
     reshape(rect.getWidth(), rect.getHeight());
