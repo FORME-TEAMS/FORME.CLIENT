@@ -5,8 +5,6 @@
       <text name="forme_login_brand">ForMe World</text>
       <text name="forme_login_title">Авторизация</text>
       <text name="forme_login_lead">Войдите в аккаунт, чтобы продолжить путешествие в мир без границ.</text>
-      <text name="forme_login_server_label">Сервер</text>
-      <text name="grid_builder_text">Добавить сервер</text>
       <text name="username_text">Email или логин</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
@@ -23,6 +21,12 @@
           <combo_box.item name="MyHome" label="Дом"/>
           <combo_box.item name="Typeregionname" label="Введите название региона"/>
         </combo_box>
+      </layout_panel>
+    </layout_stack>
+    <layout_stack name="forme_hidden_grid">
+      <layout_panel name="grid_panel">
+        <text name="forme_login_server_label">Сервер</text>
+        <text name="grid_builder_text">Добавить сервер</text>
       </layout_panel>
     </layout_stack>
     <button name="connect_btn" label="Войти"/>
