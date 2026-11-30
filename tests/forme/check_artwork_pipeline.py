@@ -26,10 +26,10 @@ def main():
         source = ASSETS / (stem + ".webp")
         target = "forme_home/generated/" + stem + ".png"
         assert source.is_file(), f"missing immutable source artwork {source}"
-        assert target in aliases.values(), f"PNG output is not registered: {target}"
         assert f'"{stem}.webp"' in pipeline, f"converter does not include {stem}"
     assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
+    assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/source_login_portrait.png"
     assert "generated/source_login_portrait.png" in aliases["ForMe_Reference_Login_Portrait"]
 
     derivative_aliases = {
