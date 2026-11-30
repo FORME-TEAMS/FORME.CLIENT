@@ -2,7 +2,9 @@
 <panel name="panel_login">
   <panel name="login_widgets">
     <panel name="login">
+      <text name="forme_login_brand">ForMe World</text>
       <text name="forme_login_title">Авторизация</text>
+      <text name="forme_login_lead">Войдите в аккаунт, чтобы продолжить путешествие в мир без границ.</text>
       <text name="username_text">Email или логин</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
@@ -23,6 +25,7 @@
     </layout_stack>
     <button name="connect_btn" label="Войти"/>
     <text name="create_new_account_text">Создать аккаунт</text>
+    <text name="forme_login_support">Безопасный вход  •  Поддержка</text>
   </panel>
   <panel name="forme_launcher">
     <text name="forme_launcher_brand">ForMe World</text>
