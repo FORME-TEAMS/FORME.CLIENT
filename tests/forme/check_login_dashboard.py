@@ -38,8 +38,15 @@ for name in ("forme_hub_eyebrow", "forme_hub_title", "forme_hub_intro",
     child(ru, name)
 
 # The welcome area is informational; native credential and login controls remain intact.
-for name in ("username_combo", "password_edit", "start_location_combo", "connect_btn"):
+for name in ("forme_login_brand", "forme_login_title", "forme_login_lead",
+             "username_combo", "password_edit", "start_location_combo",
+             "connect_btn", "create_new_account_text", "forme_login_support"):
     child(en, name)
+    child(ru, name)
+assert child(en, "forme_login_lead").get("wrap") == "true"
+assert int(child(en, "forme_login_lead").get("top")) < int(child(en, "username_text").get("top"))
+assert int(child(en, "password_edit").get("top")) > int(child(en, "password_text").get("top"))
+assert int(child(en, "forme_login_support").get("top")) > int(child(en, "create_new_account_text").get("top"))
 # The workspace rail is a new native XUI surface, not a recolored legacy toolbar.
 sidebar_en = ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot()
 sidebar_ru = ET.parse(XUI / "ru/panel_forme_sidebar.xml").getroot()
