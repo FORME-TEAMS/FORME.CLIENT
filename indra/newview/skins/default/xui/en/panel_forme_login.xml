@@ -4,6 +4,8 @@
   <string name="ServerComboTooltip">ForMe.World</string>
   <icon name="forme_coast_background" image_name="ForMe_Reference_Login_Backdrop" layout="topleft"
         left="0" top="0" width="1672" height="941" follows="all" visible="false" mouse_opaque="false"/>
+  <icon name="forme_login_portrait" image_name="ForMe_Reference_Login_Portrait" layout="topleft"
+        left="0" top="0" width="900" height="941" follows="left|top|bottom" visible="false" mouse_opaque="false"/>
   <panel name="forme_login_header" layout="topleft" left="0" top="18" width="1024" height="30"
          follows="left|top|right" visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
     <text name="forme_wordmark" layout="topleft" left="22" top="5" width="220" height="20"
