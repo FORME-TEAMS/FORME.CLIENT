@@ -39,7 +39,8 @@ DERIVATIVES = {
     "reference_earn.png": ("source_earn.webp", 292, 181, "cover-center"),
     "reference_news_city.png": ("source_news_city.webp", 136, 101, "cover-center"),
     "reference_news_home.png": ("source_news_home.webp", 136, 101, "cover-center"),
-    "reference_login_backdrop.png": ("source_login_backdrop.webp", 1672, 941, "cover-left-darken"),
+    "reference_login_backdrop.png": ("source_login_backdrop.webp", 1672, 941, "cover-center-auth-gradient"),
+    "reference_login_portrait.png": ("source_login_portrait.webp", 900, 941, "cover-left-mask-login"),
 }
 
 
@@ -108,7 +109,9 @@ def render_derivative(Image, source, width, height, mode):
         anchor_x, anchor_y = 0.5, 0.5
     elif mode == "cover-mask-right-60":
         anchor_x, anchor_y = 0.6, 0.0
-    elif mode == "cover-left-darken":
+    elif mode == "cover-center-auth-gradient":
+        anchor_x, anchor_y = 0.5, 0.5
+    elif mode == "cover-left-mask-login":
         anchor_x, anchor_y = 0.0, 0.5
     else:
         raise ValueError(f"Unknown artwork transform: {mode}")
@@ -125,25 +128,39 @@ def render_derivative(Image, source, width, height, mode):
             for y in range(height):
                 pixels[x, y] = value
         result.putalpha(alpha)
-    elif mode == "cover-left-darken":
+    elif mode == "cover-center-auth-gradient":
         pixels = result.load()
+        stops = ((0.0, 0.04), (0.38, 0.06), (0.58, 0.46), (1.0, 0.68))
         for x in range(width):
             progress = x / max(1, width - 1)
-            if progress <= 0.35:
-                opacity = 0.0
-            elif progress <= 0.52:
-                opacity = 0.15 * (progress - 0.35) / 0.17
-            else:
-                opacity = 0.15 + 0.30 * (progress - 0.52) / 0.48
-            overlay = opacity
+            opacity = stops[-1][1]
+            for (x0, a0), (x1, a1) in zip(stops, stops[1:]):
+                if x0 <= progress <= x1:
+                    opacity = a0 + (a1 - a0) * (progress - x0) / (x1 - x0)
+                    break
             for y in range(height):
                 red, green, blue, alpha = pixels[x, y]
                 pixels[x, y] = (
-                    round(red * (1 - overlay) + 13 * overlay),
-                    round(green * (1 - overlay) + 8 * overlay),
-                    round(blue * (1 - overlay) + 27 * overlay),
+                    round(red * (1 - opacity) + 13 * opacity),
+                    round(green * (1 - opacity) + 8 * opacity),
+                    round(blue * (1 - opacity) + 24 * opacity),
                     alpha,
                 )
+    elif mode == "cover-left-mask-login":
+        alpha = Image.new("L", (width, height), 255)
+        pixels = alpha.load()
+        fade_start = round(1672 * 0.38)
+        fade_end = round(1672 * 0.61)
+        for x in range(width):
+            if x <= fade_start:
+                value = 255
+            elif x >= fade_end:
+                value = 0
+            else:
+                value = round(255 * (fade_end - x) / (fade_end - fade_start))
+            for y in range(height):
+                pixels[x, y] = value
+        result.putalpha(alpha)
     return result
 
 
