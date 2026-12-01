@@ -235,7 +235,7 @@ def prepare_icon_atlas(Image, ImageDraw, check: bool = False) -> None:
                  "Music", "Maximize", "Eye", "Map")
     for index, name in enumerate(secondary):
         glyph = render_secondary_icon(Image, ImageDraw, name)
-        expected.paste(glyph, (index * 64, 64), glyph)
+        expected.paste(glyph, (index * 64, 64))
     if check:
         with Image.open(atlas) as generated:
             generated.load()
