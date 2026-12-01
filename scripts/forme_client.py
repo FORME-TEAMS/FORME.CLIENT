@@ -165,6 +165,9 @@ def verify_forme_artwork_bundle(app):
         'reference_news_home.png', 'reference_login_backdrop.png',
         'reference_login_portrait.png',
     )
+    icon_atlas = texture_root / 'forme_ui/ForMe_Lucide_Icons.png'
+    if not icon_atlas.is_file():
+        raise ValueError('В готовом ForMe.World.app отсутствует Lucide icon atlas: forme_ui/ForMe_Lucide_Icons.png.')
     missing = [name for name in required
                if not (texture_root / 'forme_home/generated' / name).is_file()]
     if missing:
