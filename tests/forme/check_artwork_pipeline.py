@@ -51,7 +51,8 @@ def main():
     assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
     icon_atlas = ROOT / "indra/newview/skins/default/textures/forme_ui/ForMe_Lucide_Icons.png"
     assert icon_atlas.is_file(), "missing native ForMe Lucide icon atlas"
-    assert "prepare_icon_atlas(Image, check)" in pipeline, "icon atlas must be normalized and verified as RGBA"
+    assert "prepare_icon_atlas(Image, ImageDraw, check)" in pipeline, "icon atlas must be normalized and verified as RGBA"
+    assert "render_secondary_icon" in pipeline, "secondary Lucide glyphs must be rendered from clean vector primitives"
     import struct
     header = icon_atlas.read_bytes()[:26]
     assert header[1:4] == b"PNG"
