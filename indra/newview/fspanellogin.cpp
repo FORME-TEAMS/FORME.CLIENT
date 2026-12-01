@@ -566,7 +566,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             if (show_portrait)
             {
                 const S32 portrait_height = std::min<S32>(height, 808);
-                const S32 portrait_width = std::min<S32>(900, portrait_height * 900 / 941);
+                const S32 portrait_width = std::min<S32>(width / 3, portrait_height * 310 / 808);
                 place(launcher, "forme_launcher_portrait", height, 0,
                       height - portrait_height, portrait_width, portrait_height);
             }
