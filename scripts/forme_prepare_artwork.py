@@ -59,7 +59,7 @@ def save_verified(image, target, check):
     if check:
         if not target.is_file():
             raise SystemExit(f"Missing generated artwork: {target}; run scripts/forme_prepare_artwork.py")
-        Image, _ = load_pillow()
+        Image, ImageDraw = load_pillow()
         with Image.open(target) as generated:
             generated.load()
             if generated.format != "PNG" or generated.size != image.size:
