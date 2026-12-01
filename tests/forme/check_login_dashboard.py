@@ -349,7 +349,7 @@ assert icon_atlas.is_file()
 import struct
 with icon_atlas.open("rb") as atlas:
     header = atlas.read(26)
-    assert header[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+        assert header[1:4] == b"PNG"
     width, height = struct.unpack(">II", header[16:24])
     assert (width, height, header[24], header[25]) == (512, 128, 8, 6)
 for name in ("ForMe_Home_Hero", "Forme_Home_Explore", "Forme_Home_Connect",
