@@ -253,7 +253,7 @@ def prepare_icon_atlas(Image, ImageDraw, check: bool = False) -> None:
 
 
 def prepare(check: bool = False) -> None:
-    Image, _ = load_pillow()
+    Image, ImageDraw = load_pillow()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     prepare_icon_atlas(Image, ImageDraw, check)
 
