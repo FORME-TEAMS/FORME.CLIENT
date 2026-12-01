@@ -346,10 +346,12 @@ for name in ("ForMe_Icon_Home", "ForMe_Icon_Users", "ForMe_Icon_MessageCircle",
     assert name in texture_names, name
 icon_atlas = texture_root / "forme_ui/ForMe_Lucide_Icons.png"
 assert icon_atlas.is_file()
-from PIL import Image
-with Image.open(icon_atlas) as atlas:
-    atlas.load()
-    assert atlas.format == "PNG" and atlas.mode == "RGBA" and atlas.size == (512, 128)
+import struct
+with icon_atlas.open("rb") as atlas:
+    header = atlas.read(26)
+    assert header[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+    width, height = struct.unpack(">II", header[16:24])
+    assert (width, height, header[24], header[25]) == (512, 128, 8, 6)
 for name in ("ForMe_Home_Hero", "Forme_Home_Explore", "Forme_Home_Connect",
              "Forme_Home_Create", "Forme_Home_Progress", "Forme_Home_Earn",
              "Forme_Home_Event", "Forme_Home_News_Riverside",
