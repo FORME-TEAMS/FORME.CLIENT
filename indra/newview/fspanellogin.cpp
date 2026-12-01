@@ -473,6 +473,8 @@ void FSPanelLogin::showLoginWidgets()
         sInstance->getChildView("forme_login_portrait")->setVisible(true);
         sInstance->getChildView("login_widgets")->setVisible(true);
         sInstance->getChildView("forme_login_back")->setVisible(true);
+        LLRect rect = sInstance->getLocalRect();
+        sInstance->reshape(rect.getWidth(), rect.getHeight());
         LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
         username_combo->setFocus(true);
     }
@@ -487,6 +489,8 @@ void FSPanelLogin::showLauncher()
         sInstance->getChildView("forme_login_portrait")->setVisible(false);
         sInstance->getChildView("forme_login_back")->setVisible(false);
         sInstance->getChildView("forme_launcher")->setVisible(true);
+        LLRect rect = sInstance->getLocalRect();
+        sInstance->reshape(rect.getWidth(), rect.getHeight());
         sInstance->getChildView("forme_launch_play")->setFocus(true);
     }
 }
@@ -568,10 +572,15 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             }
         }
 
-        const S32 city_width = std::min<S32>(width - margin * 2, std::max<S32>(280, width * 48 / 100));
-        const S32 city_height = city_width * 278 / 696;
+        S32 city_width = std::min<S32>(width - margin * 2, std::max<S32>(280, width * 48 / 100));
+        S32 city_height = city_width * 278 / 696;
+        if (city_height > height / 2)
+        {
+            city_height = height / 2;
+            city_width = city_height * 696 / 278;
+        }
         place(launcher, "forme_launcher_city", height, width - city_width, 0,
-              city_width, std::min<S32>(city_height, height / 2));
+              city_width, city_height);
 
         place(launcher, "forme_launcher_brand", height, hero_left, hero_top,
               hero_width, 24);
@@ -614,8 +623,12 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                     card->setShape(LLRect(x, features_height - top,
                                           x + feature_width, features_height - top - feature_height));
                     const S32 art_height = feature_height;
-                    place(card, (base + "_art").c_str(), feature_height, 0, 0,
-                          feature_width, art_height);
+                    const S32 art_width = std::min<S32>(feature_width, art_height * 242 / 156);
+                    const S32 fitted_art_height = art_width * 156 / 242;
+                    const S32 art_left = (feature_width - art_width) / 2;
+                    const S32 art_top = (feature_height - fitted_art_height) / 2;
+                    place(card, (base + "_art").c_str(), feature_height, art_left, art_top,
+                          art_width, fitted_art_height);
                     place(card, (base + "_icon_bg").c_str(), feature_height,
                           compact ? 12 : 16, compact ? 10 : 20, compact ? 28 : 36, compact ? 28 : 36);
                     place(card, (base + "_icon").c_str(), feature_height,
@@ -665,9 +678,9 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
     // Keep its source aspect ratio and give narrow windows the full-width form.
     if (LLView* login_portrait = getChildView("forme_login_portrait", false))
     {
-        const bool show_portrait = width >= 900;
-        if (!show_portrait) login_portrait->setVisible(false);
-        if (show_portrait && login_portrait->getVisible())
+        const bool show_portrait = width >= 900 && login_widgets && login_widgets->getVisible();
+        login_portrait->setVisible(show_portrait);
+        if (show_portrait)
         {
             const S32 portrait_height = std::min<S32>(height, 941);
             const S32 portrait_width = std::min<S32>(width / 2, portrait_height * 900 / 941);
