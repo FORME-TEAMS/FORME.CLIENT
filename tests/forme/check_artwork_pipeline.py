@@ -30,6 +30,23 @@ def main():
     assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
     manifest = (ROOT / "indra/newview/viewer_manifest.py").read_text()
     assert 'self.path("*/*/*.png")' in manifest, "nested generated ForMe PNGs must be packaged"
+    assert "def verify_forme_artwork_bundle(app):" in client
+    assert "verify_forme_artwork_bundle(stage)" in client
+    assert "Contents/Resources/skins/default/textures" in client
+    for filename in (
+        "source_city.png", "source_portrait.png", "source_event.png",
+        "source_explore.png", "source_social.png", "source_create.png",
+        "source_progress.png", "source_earn.png", "source_news_city.png",
+        "source_news_home.png", "source_login_backdrop.png",
+        "source_login_portrait.png", "reference_city.png",
+        "reference_portrait.png", "reference_event.png",
+        "reference_explore.png", "reference_social.png",
+        "reference_create.png", "reference_progress.png",
+        "reference_earn.png", "reference_news_city.png",
+        "reference_news_home.png", "reference_login_backdrop.png",
+        "reference_login_portrait.png",
+    ):
+        assert f"'{filename}'" in client, f"bundle verification omits {filename}"
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
     assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
 
