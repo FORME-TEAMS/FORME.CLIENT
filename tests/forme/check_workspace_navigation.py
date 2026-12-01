@@ -90,13 +90,14 @@ assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForM
 assert login_art.find(".//icon[@name='forme_login_portrait'][@image_name='ForMe_Reference_Login_Portrait']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_city'][@image_name='ForMe_Reference_City']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_portrait'][@image_name='ForMe_Reference_Portrait']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Reference_Event'][@width='566'][@height='216']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Reference_News_City'][@width='136'][@height='101']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Reference_News_Home'][@width='136'][@height='101']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_features'][@left='0'][@top='415'][@width='1672'][@height='181']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_event'][@left='59'][@width='601'][@top='623']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_news'][@left='679'][@width='505'][@top='623']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_quick'][@left='1204'][@width='450'][@top='623']") is not None
+assert login_art.find(".//panel[@name='forme_launcher'][@width='1442'][@height='812']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Reference_Event'][@width='488'][@height='186']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Reference_News_City'][@width='117'][@height='87']") is not None
+assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Reference_News_Home'][@width='117'][@height='87']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_features'][@left='0'][@top='358'][@width='1442'][@height='156']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_event'][@left='51'][@width='518'][@top='537']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_news'][@left='586'][@width='436'][@top='537']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_quick'][@left='1039'][@width='388'][@top='537']") is not None
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text
 
