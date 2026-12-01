@@ -713,8 +713,8 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         login_portrait->setVisible(show_portrait);
         if (show_portrait)
         {
-            const S32 portrait_height = std::min<S32>(height, 941);
-            const S32 portrait_width = std::min<S32>(width / 2, portrait_height * 900 / 941);
+            const S32 portrait_width = std::min<S32>(width / 2, height * 900 / 941);
+            const S32 portrait_height = portrait_width * 941 / 900;
             place(this, "forme_login_portrait", height, 0, height - portrait_height,
                   portrait_width, portrait_height);
         }
