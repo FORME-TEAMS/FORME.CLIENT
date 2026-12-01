@@ -111,8 +111,7 @@ launcher = child(login_en, "forme_launcher")
 login_card = child(login_en, "login_widgets")
 assert login_card.get("visible") == "false"
 assert login_card.get("follows") == "right|top"
-assert login_card.get("left") == "926"
-assert login_card.get("width") == "570"
+assert login_card.get("follows") == "all"
 assert child(login_en, "forme_login_back").get("visible") == "false"
 assert child(launcher, "forme_launch_play") is not None
 assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
@@ -125,7 +124,7 @@ assert child(login_en, "forme_hidden_grid").get("visible") == "true"
 assert child(login_en, "connect_btn").get("top") == "580"
 assert child(login_en, "create_new_account_text").get("top") == "646"
 assert child(login_en, "forme_login_support").get("top") == "700"
-assert child(login_en, "forme_login_back").get("top") == "850"
+assert child(login_en, "forme_login_back").get("follows") == "all"
 assert child(launcher, "forme_launch_server") is not None
 for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play", "forme_launch_server",
              "forme_launcher_explore_title", "forme_launcher_connect_title",
@@ -133,10 +132,10 @@ for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
              "forme_launcher_earn_title", "forme_login_back"):
     child(login_en, name)
     child(login_ru, name)
-# The launcher uses the supplied 2048×1148 HTML stage, normalized to the
-# 1442×812 logical XUI surface at the viewer's 1.42 display scale.
+# The launcher is a native responsive panel. Its runtime geometry is computed
+# from the live viewport by FSPanelLogin::reshape, not a fixed design canvas.
 launcher = child(login_en, "forme_launcher")
-assert (launcher.get("width"), launcher.get("height")) == ("1442", "812")
+assert launcher.get("follows") == "all"
 city = child(launcher, "forme_launcher_city")
 portrait = child(launcher, "forme_launcher_portrait")
 assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("746", "0", "696", "278")
@@ -377,10 +376,13 @@ assert login_portrait.get("image_name") == "ForMe_Reference_Login_Portrait"
 assert login_portrait.get("visible") == "false"
 assert (login_portrait.get("width"), login_portrait.get("height")) == ("900", "941")
 login_widgets = child(login_en, "login_widgets")
-assert (login_widgets.get("left"), login_widgets.get("top"),
-        login_widgets.get("width"), login_widgets.get("height")) == ("926", "99", "570", "742")
+assert login_widgets.get("follows") == "all"
 login_panel = child(login_widgets, "login")
-assert (login_panel.get("left"), login_panel.get("top"), login_panel.get("width")) == ("38", "34", "494")
+assert login_panel is not None
+assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
+assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 680 ? 2 : 1);" in login_cpp
+assert "const S32 card_width = std::min<S32>(570" in login_cpp
+assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
