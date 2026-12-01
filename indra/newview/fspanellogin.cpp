@@ -652,7 +652,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             // smaller windows they are intentionally withheld instead of
             // being clipped; a scrollable launcher surface is a separate task.
             const S32 lower_top = feature_top + features_height + 16;
-            const bool show_lower = width >= 1100 && height >= lower_top + 220;
+            const bool show_lower = width >= 1280 && height >= lower_top + 220;
             const S32 lower_height = std::max<S32>(180, height - lower_top - margin);
             const S32 lower_gap = 12;
             const S32 lower_width = (width - margin * 2 - lower_gap * 2) / 3;
@@ -668,6 +668,37 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                         const S32 x = margin + i * (lower_width + lower_gap);
                         panel->setShape(LLRect(x, height - lower_top,
                                                x + lower_width, height - lower_top - lower_height));
+                        if (i == 0)
+                        {
+                            const S32 art_width = lower_width - 30;
+                            const S32 art_height = art_width * 186 / 488;
+                            place(panel, "forme_launcher_event_heading", lower_height, 16, 10,
+                                  lower_width - 32, 26);
+                            place(panel, "forme_launcher_event_art", lower_height, 15, 42,
+                                  art_width, art_height);
+                            place(panel, "forme_launcher_event_tag", lower_height, 36,
+                                  std::max<S32>(48, art_height / 2), lower_width - 72, 18);
+                            place(panel, "forme_launcher_event_title", lower_height, 36,
+                                  std::max<S32>(72, art_height / 2 + 24), lower_width - 72, 24);
+                            place(panel, "forme_launcher_event_copy", lower_height, 36,
+                                  std::max<S32>(100, art_height / 2 + 52), lower_width - 72, 30);
+                        }
+                        else if (i == 1)
+                        {
+                            const S32 text_width = lower_width - 164;
+                            place(panel, "forme_launcher_news_tag", lower_height, 16, 10,
+                                  lower_width - 32, 26);
+                            place(panel, "forme_launcher_news_all", lower_height,
+                                  lower_width - 82, 14, 66, 18);
+                            place(panel, "forme_launcher_news_art_riverside", lower_height, 15, 48, 117, 87);
+                            place(panel, "forme_launcher_news_meta", lower_height, 140, 50, text_width, 16);
+                            place(panel, "forme_launcher_news_title", lower_height, 140, 72, text_width, 22);
+                            place(panel, "forme_launcher_news_copy", lower_height, 140, 96, text_width, 34);
+                            place(panel, "forme_launcher_news_art_housing", lower_height, 15, 154, 117, 87);
+                            place(panel, "forme_launcher_news_meta_housing", lower_height, 140, 156, text_width, 16);
+                            place(panel, "forme_launcher_news_title_housing", lower_height, 140, 178, text_width, 22);
+                            place(panel, "forme_launcher_news_copy_housing", lower_height, 140, 202, text_width, 34);
+                        }
                     }
                 }
             }
