@@ -603,9 +603,15 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);
             const S32 feature_gap = 12;
             const S32 feature_width = (width - margin * 2 - feature_gap * (feature_columns - 1)) / feature_columns;
-            const S32 feature_height = compact ? 84 : 142;
             const S32 feature_rows = (5 + feature_columns - 1) / feature_columns;
-            const S32 features_height = feature_rows * feature_height + (feature_rows - 1) * feature_gap;
+            const S32 feature_gaps_height = (feature_rows - 1) * feature_gap;
+            const S32 feature_available_height = height - feature_top - margin - feature_gaps_height;
+            const S32 fitted_feature_height = feature_available_height > 0
+                ? feature_available_height / feature_rows : 0;
+            const S32 feature_height = std::min<S32>(compact ? 84 : 142, fitted_feature_height);
+            const bool show_features = feature_height >= (compact ? 56 : 80);
+            const S32 features_height = feature_rows * feature_height + feature_gaps_height;
+            features->setVisible(show_features);
             place(launcher, "forme_launcher_features", height, margin, feature_top,
                   width - margin * 2, features_height);
 
@@ -620,8 +626,11 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                 LLPanel* card = features->getChild<LLPanel>(base, false);
                 if (card)
                 {
+                    card->setVisible(show_features);
+                    if (!show_features) continue;
                     card->setShape(LLRect(x, features_height - top,
                                           x + feature_width, features_height - top - feature_height));
+                    const bool dense_card = feature_height < 120;
                     const S32 art_height = feature_height;
                     const S32 art_width = std::min<S32>(feature_width, art_height * 242 / 156);
                     const S32 fitted_art_height = art_width * 156 / 242;
@@ -630,21 +639,21 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                     place(card, (base + "_art").c_str(), feature_height, art_left, art_top,
                           art_width, fitted_art_height);
                     place(card, (base + "_icon_bg").c_str(), feature_height,
-                          compact ? 12 : 16, compact ? 10 : 20, compact ? 28 : 36, compact ? 28 : 36);
+                          16, 20, 36, 36);
                     place(card, (base + "_icon").c_str(), feature_height,
-                          compact ? 18 : 24, compact ? 16 : 28, compact ? 16 : 20, compact ? 16 : 20);
+                          24, 28, 20, 20);
                     place(card, (base + "_title").c_str(), feature_height,
-                          compact ? 50 : 16, compact ? 26 : 64,
-                          feature_width - (compact ? 62 : 28), 24);
+                          16, dense_card ? 12 : 64,
+                          feature_width - 28, 24);
                     if (LLView* copy = card->getChildView((base + "_copy").c_str(), false))
                     {
-                        copy->setVisible(!compact);
-                        if (!compact)
+                        copy->setVisible(!dense_card);
+                        if (!dense_card)
                             place(card, (base + "_copy").c_str(), feature_height, 16, 90,
                                   feature_width - 28, 34);
                     }
-                    if (LLView* icon_bg = card->getChildView((base + "_icon_bg").c_str(), false)) icon_bg->setVisible(!compact);
-                    if (LLView* icon = card->getChildView((base + "_icon").c_str(), false)) icon->setVisible(!compact);
+                    if (LLView* icon_bg = card->getChildView((base + "_icon_bg").c_str(), false)) icon_bg->setVisible(!dense_card);
+                    if (LLView* icon = card->getChildView((base + "_icon").c_str(), false)) icon->setVisible(!dense_card);
                 }
             }
 
@@ -652,7 +661,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             // smaller windows they are intentionally withheld instead of
             // being clipped; a scrollable launcher surface is a separate task.
             const S32 lower_top = feature_top + features_height + 16;
-            const bool show_lower = width >= 1280 && height >= lower_top + 220;
+            const bool show_lower = show_features && width >= 1280 && height >= lower_top + 220;
             const S32 lower_height = std::max<S32>(180, height - lower_top - margin);
             const S32 lower_gap = 12;
             const S32 lower_width = (width - margin * 2 - lower_gap * 2) / 3;
