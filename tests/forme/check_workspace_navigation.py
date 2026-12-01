@@ -324,4 +324,6 @@ assert 'people_page->setShape(page_rect)' in viewer_cpp
 assert 'inventory_page->setShape(page_rect)' in viewer_cpp
 assert 'const S32 columns = wide ? 5 : (compact ? 2 : 3);' in viewer_cpp
 assert "const S32 art_height = art_width * 92 / 164;" in viewer_cpp
+assert "const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;" in viewer_cpp
+assert "const bool show_features = card_height >= 64;" in viewer_cpp
 assert "const bool show_lower = available_lower_height >= desired_lower_height;" in viewer_cpp
