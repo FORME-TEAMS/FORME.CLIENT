@@ -28,6 +28,8 @@ def main():
         assert source.is_file(), f"missing immutable source artwork {source}"
         assert f'"{stem}.webp"' in pipeline, f"converter does not include {stem}"
     assert "generated/reference_city.png" in aliases["ForMe_Reference_City"]
+    manifest = (ROOT / "indra/newview/viewer_manifest.py").read_text()
+    assert 'self.path("*/*/*.png")' in manifest, "nested generated ForMe PNGs must be packaged"
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
     assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
 
