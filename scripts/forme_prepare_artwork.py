@@ -164,9 +164,36 @@ def render_derivative(Image, source, width, height, mode):
     return result
 
 
+def prepare_icon_atlas(Image, check: bool = False) -> None:
+    """Normalize the existing Lucide atlas to RGBA for the native texture loader."""
+    atlas = ROOT / "indra/newview/skins/default/textures/forme_ui/ForMe_Lucide_Icons.png"
+    if not atlas.is_file():
+        raise SystemExit(f"Missing native ForMe icon atlas: {atlas}")
+    with Image.open(atlas) as source:
+        source.load()
+        expected = source.convert("RGBA")
+    if expected.size != (512, 128):
+        raise SystemExit(f"Invalid ForMe Lucide atlas dimensions: {expected.size}; expected 512×128")
+    if check:
+        with Image.open(atlas) as generated:
+            generated.load()
+            if generated.format != "PNG" or generated.mode != "RGBA" or generated.size != (512, 128):
+                raise SystemExit(f"ForMe Lucide atlas must be a 512×128 RGBA PNG: {atlas}")
+            if generated.tobytes() != expected.tobytes():
+                raise SystemExit(f"ForMe Lucide atlas pixels changed unexpectedly: {atlas}")
+        return
+    expected.save(atlas, format="PNG", optimize=False, compress_level=9)
+    with Image.open(atlas) as generated:
+        generated.load()
+        if generated.mode != "RGBA" or generated.size != (512, 128):
+            raise SystemExit(f"ForMe Lucide atlas RGBA conversion failed: {atlas}")
+    print("Prepared ForMe Lucide icon atlas (512×128; RGBA)")
+
+
 def prepare(check: bool = False) -> None:
     Image, _ = load_pillow()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    prepare_icon_atlas(Image, check)
 
     for filename in SOURCES:
         source_path = ASSET_DIR / filename
