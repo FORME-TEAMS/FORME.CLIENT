@@ -2196,11 +2196,50 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
 
+    LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
+    if (top_bar)
+    {
+        const bool compact_nav = width < 600;
+        if (LLView* brand = top_bar->getChildView("forme_workspace_brand", false))
+            brand->setVisible(!compact_nav);
+        const S32 nav_width = compact_nav
+            ? std::min<S32>(116, std::max<S32>(64, (width - 48) / 2)) : 116;
+        const S32 home_left = compact_nav ? 16 : 260;
+        const S32 world_left = compact_nav ? home_left + nav_width + 8 : 384;
+        if (LLView* home = top_bar->getChildView("forme_workspace_home", false))
+            home->setShape(LLRect(home_left, 47, home_left + nav_width, 7));
+        if (LLView* world = top_bar->getChildView("forme_workspace_world", false))
+            world->setShape(LLRect(world_left, 47, world_left + nav_width, 7));
+    }
+
+    LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
+    if (sidebar)
+    {
+        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
+        if (!nav) nav = sidebar;
+        const char* labels[] = {
+            "forme_sidebar_home_label", "forme_sidebar_world_label",
+            "forme_sidebar_people_label", "forme_sidebar_inventory_label",
+            "forme_sidebar_fitting_room_label", "forme_sidebar_community_label",
+            "forme_sidebar_market_label"
+        };
+        for (const char* label : labels)
+        {
+            if (LLView* view = nav->getChildView(label, false))
+                view->setVisible(width >= 720);
+        }
+    }
+
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
     if (!content_host)
     {
         return;
     }
+
+    // Give narrow windows a little more room for content by reducing the
+    // rail-to-content gap while retaining the same native page host.
+    const S32 content_left = width < 560 ? 88 : 100;
+    content_host->setShape(LLRect(content_left, height - 100, width - 12, 12));
 
     // Keep every embedded page aligned with the live content viewport.  This
     // also covers pages created lazily after the first navigation.
@@ -2221,10 +2260,11 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     const S32 page_height = page_rect.getHeight();
     const S32 margin = 16;
     const S32 gap = 12;
-    const S32 usable_width = std::max(240, page_width - margin * 2);
+    const S32 usable_width = std::max<S32>(120, page_width - margin * 2);
     const bool compact = usable_width < 520;
+    const bool very_narrow = usable_width < 360;
     const bool wide = usable_width >= 850;
-    const S32 hero_height = compact ? 142 : (wide ? 174 : 160);
+    const S32 hero_height = very_narrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
     const S32 status_height = compact ? 38 : 44;
     const S32 base_card_height = compact ? 92 : (wide ? 126 : 108);
     const S32 desired_lower_height = compact ? 116 : (wide ? 184 : 148);
@@ -2249,15 +2289,25 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     {
         const S32 hero_width = usable_width;
         const S32 text_left = wide ? 250 : 20;
-        const S32 text_width = std::max(180, hero_width - text_left - 20);
+        const S32 text_width = std::max<S32>(120, hero_width - text_left - 20);
         place(hero, "workspace_home_eyebrow", hero_height, text_left, compact ? 8 : 16, text_width, 18);
         place(hero, "workspace_home_title", hero_height, text_left, compact ? 28 : 38, text_width, 32);
         place(hero, "workspace_home_copy", hero_height, text_left, compact ? 62 : 78, text_width, 28);
-        place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 40,
-              compact ? 154 : 188, 30);
-        place(hero, "workspace_home_people_cta", hero_height,
-              text_left + (compact ? 164 : 198), hero_height - 40,
-              compact ? 132 : 164, 30);
+        if (very_narrow)
+        {
+            place(hero, "workspace_home_enter_world", hero_height, text_left,
+                  hero_height - 78, hero_width - text_left - 20, 30);
+            place(hero, "workspace_home_people_cta", hero_height, text_left,
+                  hero_height - 42, hero_width - text_left - 20, 30);
+        }
+        else
+        {
+            place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 40,
+                  compact ? 154 : 188, 30);
+            place(hero, "workspace_home_people_cta", hero_height,
+                  text_left + (compact ? 164 : 198), hero_height - 40,
+                  compact ? 132 : 164, 30);
+        }
     }
 
     const S32 status_top = margin + hero_height + gap;
@@ -2278,7 +2328,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(wide);
     }
 
-    const S32 columns = wide ? 5 : (compact ? 2 : 3);
+    const S32 columns = wide ? 5 : (very_narrow ? 1 : (compact ? 2 : 3));
     const S32 rows = (5 + columns - 1) / columns;
     const S32 card_gap = compact ? 8 : 12;
     const S32 card_width = (usable_width - card_gap * (columns - 1)) / columns;
@@ -2304,7 +2354,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         {
             card->setVisible(show_features);
             if (!show_features) continue;
-            const S32 inner_width = std::max(96, card_width - 24);
+            const S32 inner_width = std::max<S32>(64, card_width - 24);
             const char* title_names[] = {
                 "workspace_home_explore_title", "workspace_home_social_title",
                 "workspace_home_create_title", "workspace_home_style_title",
@@ -2332,7 +2382,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
                     place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
             }
             place(card, button_names[i], card_height, 10, card_height - 30,
-                  std::max(96, card_width - 20), 24);
+                  std::max<S32>(64, card_width - 20), 24);
         }
     }
 
