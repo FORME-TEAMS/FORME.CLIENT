@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<panel name="panel_login" follows="all" layout="topleft" width="1672" height="941"
+<panel name="panel_login" follows="all" layout="topleft" width="1024" height="768"
        focus_root="true" background_visible="true" background_opaque="true" bg_opaque_color="FormeLoginBackdrop">
   <string name="ServerComboTooltip">ForMe.World</string>
   <icon name="forme_coast_background" image_name="ForMe_Reference_Login_Backdrop" layout="topleft"
-        left="0" top="0" width="1672" height="941" follows="all" visible="false" mouse_opaque="false"/>
+        left="0" top="0" width="1024" height="768" follows="all" visible="false" mouse_opaque="false"/>
   <icon name="forme_login_portrait" image_name="ForMe_Reference_Login_Portrait" layout="topleft"
-        left="0" top="0" width="900" height="941" follows="left|top|bottom" visible="false" mouse_opaque="false"/>
+        left="0" top="0" width="720" height="768" follows="left|top|bottom" visible="false" mouse_opaque="false"/>
   <panel name="forme_login_header" layout="topleft" left="0" top="18" width="1024" height="30"
          follows="left|top|right" visible="false" background_visible="false" background_opaque="false" mouse_opaque="false">
     <text name="forme_wordmark" layout="topleft" left="22" top="5" width="220" height="20"
           font="SansSerifMedium" font.style="BOLD" text_color="White">ForMe.World</text>
   </panel>
-  <panel name="login_widgets" layout="topleft" left="926" top="99" width="570" height="742"
-         follows="right|top" visible="false" background_visible="true" background_opaque="true"
+  <panel name="login_widgets" layout="topleft" left="16" top="16" width="570" height="742"
+         follows="all" visible="false" background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Login_Card" bg_opaque_image_overlay="White">
     <panel name="login" layout="topleft" left="38" top="34" width="494" height="348" background_visible="false">
       <text name="forme_login_brand" layout="topleft" left="0" top="0" width="494" height="22"
@@ -118,8 +118,8 @@
     <combo_box name="mode_combo" layout="topleft" left="0" top="0" width="1" height="1" visible="false"/>
   </panel>
 
-  <panel name="forme_launcher" layout="topleft" left="0" top="0" width="1442" height="812" follows="all" background_visible="false" mouse_opaque="false">
-    <!-- 2048x1148 source stage, uniformly scaled by client width. -->
+  <panel name="forme_launcher" layout="topleft" left="0" top="0" width="1024" height="768" follows="all" background_visible="false" mouse_opaque="false">
+    <!-- Native responsive layout; FSPanelLogin::reshape computes geometry from the live viewport. -->
     <icon name="forme_launcher_city" layout="topleft" left="746" top="0" width="696" height="278"
           follows="left|top|right" image_name="ForMe_Reference_City" mouse_opaque="false"/>
     <icon name="forme_launcher_portrait" layout="topleft" left="0" top="0" width="310" height="808"
@@ -308,7 +308,7 @@
       </panel>
     </panel>
   </panel>
-  <button name="forme_login_back" layout="topleft" left="964" top="850" width="494" height="42" follows="right|top" visible="false" label="←   Назад" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+  <button name="forme_login_back" layout="topleft" left="16" top="16" width="494" height="42" follows="all" visible="false" label="←   Назад" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
 
   <!-- Legacy welcome hub is hidden; the launcher and login are separate stages. -->
   <panel name="forme_welcome_hub" layout="topleft" left="438" top="132" width="526" height="456"
