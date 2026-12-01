@@ -29,6 +29,8 @@
 #include "llviewerprecompiledheaders.h"
 #include "formegridpolicy.h" // <FS:ForMe> Fixed-grid policy.
 
+#include <algorithm>
+
 #include "fspanellogin.h"
 #include "lllayoutstack.h"
 
