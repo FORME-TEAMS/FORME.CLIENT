@@ -2333,6 +2333,35 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
                lower_top, usable_width - lower_width - lower_gap, lower_height);
 
+    LLPanel* world_card = home_page->getChild<LLPanel>("workspace_home_world_card", false);
+    if (world_card)
+    {
+        place(world_card, "workspace_home_world_title", lower_height, 18, 12,
+              lower_width - 36, 24);
+        place(world_card, "workspace_home_world_copy", lower_height, 18, 40,
+              lower_width - 36, compact ? 30 : 48);
+        place(world_card, "workspace_home_world_open", lower_height, 18,
+              lower_height - 44, std::min(172, lower_width - 36), 32);
+    }
+
+    LLPanel* shortcuts = home_page->getChild<LLPanel>("workspace_home_shortcuts", false);
+    if (shortcuts)
+    {
+        const S32 shortcuts_width = usable_width - lower_width - lower_gap;
+        const S32 button_gap = 8;
+        const S32 button_width = std::max(80, (shortcuts_width - 36 - button_gap) / 2);
+        place(shortcuts, "workspace_home_shortcuts_title", lower_height, 18, 12,
+              shortcuts_width - 36, 24);
+        place(shortcuts, "workspace_home_shortcut_inventory", lower_height, 18, 48,
+              button_width, 32);
+        place(shortcuts, "workspace_home_shortcut_community", lower_height,
+              18 + button_width + button_gap, 48, button_width, 32);
+        place(shortcuts, "workspace_home_shortcut_settings", lower_height, 18,
+              lower_height - 38, button_width, 28);
+        place(shortcuts, "workspace_home_shortcuts_note", lower_height,
+              18 + button_width + button_gap, lower_height - 38, button_width, 28);
+    }
+
     // Keep the native People and Inventory wrappers in lockstep when they
     // already exist; the base XUI follows flags handle their internal controls.
 }
