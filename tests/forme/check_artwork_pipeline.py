@@ -52,6 +52,11 @@ def main():
     icon_atlas = ROOT / "indra/newview/skins/default/textures/forme_ui/ForMe_Lucide_Icons.png"
     assert icon_atlas.is_file(), "missing native ForMe Lucide icon atlas"
     assert "prepare_icon_atlas(Image, check)" in pipeline, "icon atlas must be normalized and verified as RGBA"
+    import struct
+    header = icon_atlas.read_bytes()[:26]
+    assert header[1:4] == b"PNG"
+    width, height = struct.unpack(">II", header[16:24])
+    assert (width, height, header[24], header[25]) == (512, 128, 8, 6), "ForMe icon atlas must be RGBA PNG"
 
     derivative_aliases = {
         "ForMe_Reference_Portrait": "reference_portrait.png",
