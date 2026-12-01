@@ -90,14 +90,19 @@ assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForM
 assert login_art.find(".//icon[@name='forme_login_portrait'][@image_name='ForMe_Reference_Login_Portrait']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_city'][@image_name='ForMe_Reference_City']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_portrait'][@image_name='ForMe_Reference_Portrait']") is not None
-assert login_art.find(".//panel[@name='forme_launcher'][@width='1442'][@height='812']") is not None
+assert login_art.find(".//panel[@name='forme_launcher'][@follows='all']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Reference_Event'][@width='488'][@height='186']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Reference_News_City'][@width='117'][@height='87']") is not None
 assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Reference_News_Home'][@width='117'][@height='87']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_features'][@left='0'][@top='358'][@width='1442'][@height='156']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_event'][@left='51'][@width='518'][@top='537']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_news'][@left='586'][@width='436'][@top='537']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_quick'][@left='1039'][@width='388'][@top='537']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_features']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_event']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_news']") is not None
+assert login_art.find(".//panel[@name='forme_launcher_quick']") is not None
+login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
+assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
+assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
+assert "const S32 card_height = std::min<S32>(742" in login_cpp
+assert "fitted_art_height = art_width * 156 / 242" in login_cpp
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text
 
