@@ -2192,6 +2192,151 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
+void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
+{
+    LLPanel::reshape(width, height, called_from_parent);
+
+    LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
+    if (!content_host)
+    {
+        return;
+    }
+
+    // Keep every embedded page aligned with the live content viewport.  This
+    // also covers pages created lazily after the first navigation.
+    const LLRect page_rect = content_host->getLocalRect();
+    LLPanel* home_page = content_host->getChild<LLPanel>("workspace_home_page", false);
+    LLPanel* people_page = content_host->getChild<LLPanel>("workspace_people_page", false);
+    LLPanel* inventory_page = content_host->getChild<LLPanel>("workspace_inventory_page", false);
+    if (home_page) home_page->setShape(page_rect);
+    if (people_page) people_page->setShape(page_rect);
+    if (inventory_page) inventory_page->setShape(page_rect);
+
+    if (!home_page)
+    {
+        return;
+    }
+
+    const S32 page_width = page_rect.getWidth();
+    const S32 page_height = page_rect.getHeight();
+    const S32 margin = 16;
+    const S32 gap = 12;
+    const S32 usable_width = std::max(240, page_width - margin * 2);
+    const bool compact = usable_width < 520;
+    const bool wide = usable_width >= 850;
+    const S32 hero_height = compact ? 142 : (wide ? 174 : 160);
+    const S32 status_height = compact ? 38 : 44;
+    const S32 card_height = compact ? 92 : (wide ? 126 : 108);
+    const S32 lower_height = compact ? 116 : (wide ? 184 : 148);
+
+    auto place = [](LLView* parent, const char* name, S32 parent_height,
+                    S32 x, S32 top, S32 w, S32 h)
+    {
+        LLView* view = parent ? parent->getChildView(name, false) : nullptr;
+        if (view)
+        {
+            view->setShape(LLRect(x, parent_height - top, x + w, parent_height - top - h));
+        }
+    };
+    auto place_home = [&](const char* name, S32 x, S32 top, S32 w, S32 h)
+    {
+        place(home_page, name, page_height, x, top, w, h);
+    };
+
+    place_home("workspace_home_hero", margin, margin, usable_width, hero_height);
+    LLPanel* hero = home_page->getChild<LLPanel>("workspace_home_hero", false);
+    if (hero)
+    {
+        const S32 hero_width = usable_width;
+        const S32 text_left = compact ? 20 : 250;
+        const S32 text_width = std::max(180, hero_width - text_left - 20);
+        place(hero, "workspace_home_eyebrow", hero_height, text_left, 16, text_width, 18);
+        place(hero, "workspace_home_title", hero_height, text_left, 38, text_width, 38);
+        place(hero, "workspace_home_copy", hero_height, text_left, 78, text_width, 38);
+        place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 48,
+              compact ? 154 : 188, 36);
+        place(hero, "workspace_home_people_cta", hero_height,
+              text_left + (compact ? 164 : 198), hero_height - 48,
+              compact ? 132 : 164, 36);
+    }
+
+    const S32 status_top = margin + hero_height + gap;
+    place_home("workspace_home_status_strip", margin, status_top, usable_width, status_height);
+    LLPanel* status = home_page->getChild<LLPanel>("workspace_home_status_strip", false);
+    if (status)
+    {
+        const S32 segment = usable_width / 3;
+        place(status, "workspace_home_online", status_height, 16, 8, segment - 24, 24);
+        place(status, "workspace_home_divider_one", status_height, segment, 8, 1, 24);
+        place(status, "workspace_home_regions", status_height, segment + 12, 8, segment - 24, 24);
+        place(status, "workspace_home_divider_two", status_height, segment * 2, 8, 1, 24);
+        place(status, "workspace_home_account", status_height, segment * 2 + 12, 8,
+              segment - 24, 24);
+        if (compact)
+        {
+            if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(false);
+            if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(false);
+        }
+        else
+        {
+            if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(true);
+            if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(true);
+        }
+    }
+
+    const S32 columns = wide ? 5 : (compact ? 2 : 3);
+    const S32 card_gap = compact ? 8 : 12;
+    const S32 card_width = (usable_width - card_gap * (columns - 1)) / columns;
+    const S32 feature_top = status_top + status_height + gap;
+    const char* card_names[] = {
+        "workspace_home_feature_explore", "workspace_home_feature_social",
+        "workspace_home_feature_create", "workspace_home_feature_style",
+        "workspace_home_feature_market"
+    };
+    for (S32 i = 0; i < 5; ++i)
+    {
+        const S32 row = i / columns;
+        const S32 column = i % columns;
+        place_home(card_names[i], margin + column * (card_width + card_gap),
+                   feature_top + row * (card_height + card_gap), card_width, card_height);
+        LLPanel* card = home_page->getChild<LLPanel>(card_names[i], false);
+        if (card)
+        {
+            const S32 inner_width = std::max(96, card_width - 24);
+            const char* title_names[] = {
+                "workspace_home_explore_title", "workspace_home_social_title",
+                "workspace_home_create_title", "workspace_home_style_title",
+                "workspace_home_market_title"
+            };
+            const char* copy_names[] = {
+                "workspace_home_explore_copy", "workspace_home_social_copy",
+                "workspace_home_create_copy", "workspace_home_style_copy",
+                "workspace_home_market_copy"
+            };
+            const char* button_names[] = {
+                "workspace_home_explore_open", "workspace_home_social_open",
+                "workspace_home_create_open", "workspace_home_style_open",
+                "workspace_home_market_open"
+            };
+            place(card, title_names[i], card_height, 12, 8, inner_width, 22);
+            place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
+            place(card, button_names[i], card_height, 10, card_height - 34,
+                  std::max(96, card_width - 20), 26);
+        }
+    }
+
+    const S32 rows = (5 + columns - 1) / columns;
+    const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
+    const S32 lower_gap = 12;
+    const S32 lower_width = (usable_width - lower_gap) / 2;
+    place_home("workspace_home_world_card", margin, lower_top, lower_width, lower_height);
+    place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
+               lower_top, usable_width - lower_width - lower_gap, lower_height);
+
+    // Keep the native People and Inventory wrappers in lockstep when they
+    // already exist; the base XUI follows flags handle their internal controls.
+}
+
 void MainPanel::navigateTo(const std::string& route)
 {
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
