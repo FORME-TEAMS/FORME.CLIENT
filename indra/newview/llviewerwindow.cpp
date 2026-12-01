@@ -2226,7 +2226,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     const bool wide = usable_width >= 850;
     const S32 hero_height = compact ? 142 : (wide ? 174 : 160);
     const S32 status_height = compact ? 38 : 44;
-    const S32 card_height = compact ? 92 : (wide ? 126 : 108);
+    const S32 base_card_height = compact ? 92 : (wide ? 126 : 108);
     const S32 desired_lower_height = compact ? 116 : (wide ? 184 : 148);
 
     auto place = [](LLView* parent, const char* name, S32 parent_height,
@@ -2279,9 +2279,15 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     }
 
     const S32 columns = wide ? 5 : (compact ? 2 : 3);
+    const S32 rows = (5 + columns - 1) / columns;
     const S32 card_gap = compact ? 8 : 12;
     const S32 card_width = (usable_width - card_gap * (columns - 1)) / columns;
     const S32 feature_top = status_top + status_height + gap;
+    const S32 feature_gaps_height = (rows - 1) * card_gap;
+    const S32 feature_available_height = page_height - feature_top - margin - feature_gaps_height;
+    const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;
+    const S32 card_height = std::min(base_card_height, fitted_card_height);
+    const bool show_features = card_height >= 64;
     const char* card_names[] = {
         "workspace_home_feature_explore", "workspace_home_feature_social",
         "workspace_home_feature_create", "workspace_home_feature_style",
@@ -2296,6 +2302,8 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         LLPanel* card = home_page->getChild<LLPanel>(card_names[i], false);
         if (card)
         {
+            card->setVisible(show_features);
+            if (!show_features) continue;
             const S32 inner_width = std::max(96, card_width - 24);
             const char* title_names[] = {
                 "workspace_home_explore_title", "workspace_home_social_title",
@@ -2317,18 +2325,22 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
             place(card, (std::string(card_names[i]) + "_art").c_str(), card_height,
                   (card_width - art_width) / 2, 0, art_width, art_height);
             place(card, title_names[i], card_height, 12, 8, inner_width, 22);
-            place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
-            place(card, button_names[i], card_height, 10, card_height - 34,
-                  std::max(96, card_width - 20), 26);
+            if (LLView* copy = card->getChildView(copy_names[i], false))
+            {
+                copy->setVisible(card_height >= 96);
+                if (card_height >= 96)
+                    place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
+            }
+            place(card, button_names[i], card_height, 10, card_height - 30,
+                  std::max(96, card_width - 20), 24);
         }
     }
 
-    const S32 rows = (5 + columns - 1) / columns;
     const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
     const S32 lower_gap = 12;
     const S32 lower_width = (usable_width - lower_gap) / 2;
     const S32 available_lower_height = page_height - lower_top - margin;
-    const bool show_lower = available_lower_height >= desired_lower_height;
+    const bool show_lower = show_features && available_lower_height >= desired_lower_height;
     const S32 lower_height = std::min(desired_lower_height, std::max(0, available_lower_height));
     LLPanel* world_card = home_page->getChild<LLPanel>("workspace_home_world_card", false);
     LLPanel* shortcuts = home_page->getChild<LLPanel>("workspace_home_shortcuts", false);
