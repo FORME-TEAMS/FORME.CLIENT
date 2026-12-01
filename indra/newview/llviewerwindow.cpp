@@ -2248,16 +2248,16 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     if (hero)
     {
         const S32 hero_width = usable_width;
-        const S32 text_left = compact ? 20 : 250;
+        const S32 text_left = wide ? 250 : 20;
         const S32 text_width = std::max(180, hero_width - text_left - 20);
-        place(hero, "workspace_home_eyebrow", hero_height, text_left, 16, text_width, 18);
-        place(hero, "workspace_home_title", hero_height, text_left, 38, text_width, 38);
-        place(hero, "workspace_home_copy", hero_height, text_left, 78, text_width, 38);
-        place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 48,
-              compact ? 154 : 188, 36);
+        place(hero, "workspace_home_eyebrow", hero_height, text_left, compact ? 8 : 16, text_width, 18);
+        place(hero, "workspace_home_title", hero_height, text_left, compact ? 28 : 38, text_width, 32);
+        place(hero, "workspace_home_copy", hero_height, text_left, compact ? 62 : 78, text_width, 28);
+        place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 40,
+              compact ? 154 : 188, 30);
         place(hero, "workspace_home_people_cta", hero_height,
-              text_left + (compact ? 164 : 198), hero_height - 48,
-              compact ? 132 : 164, 36);
+              text_left + (compact ? 164 : 198), hero_height - 40,
+              compact ? 132 : 164, 30);
     }
 
     const S32 status_top = margin + hero_height + gap;
@@ -2268,20 +2268,14 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         const S32 segment = usable_width / 3;
         place(status, "workspace_home_online", status_height, 16, 8, segment - 24, 24);
         place(status, "workspace_home_divider_one", status_height, segment, 8, 1, 24);
-        place(status, "workspace_home_regions", status_height, segment + 12, 8, segment - 24, 24);
+        place(status, "workspace_home_regions", status_height, segment + 12, 8,
+              wide ? segment - 24 : usable_width - segment - 36, 24);
         place(status, "workspace_home_divider_two", status_height, segment * 2, 8, 1, 24);
         place(status, "workspace_home_account", status_height, segment * 2 + 12, 8,
               segment - 24, 24);
-        if (compact)
-        {
-            if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(false);
-            if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(false);
-        }
-        else
-        {
-            if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(true);
-            if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(true);
-        }
+        if (LLView* account = status->getChildView("workspace_home_account", false)) account->setVisible(wide);
+        if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(!compact);
+        if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(wide);
     }
 
     const S32 columns = wide ? 5 : (compact ? 2 : 3);
