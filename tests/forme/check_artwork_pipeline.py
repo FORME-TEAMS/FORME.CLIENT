@@ -49,6 +49,9 @@ def main():
         assert f"'{filename}'" in client, f"bundle verification omits {filename}"
     assert "generated/reference_login_backdrop.png" in aliases["ForMe_Reference_Login_Backdrop"]
     assert aliases["ForMe_Reference_Login_Portrait"] == "forme_home/generated/reference_login_portrait.png"
+    icon_atlas = ROOT / "indra/newview/skins/default/textures/forme_ui/ForMe_Lucide_Icons.png"
+    assert icon_atlas.is_file(), "missing native ForMe Lucide icon atlas"
+    assert "prepare_icon_atlas(Image, check)" in pipeline, "icon atlas must be normalized and verified as RGBA"
 
     derivative_aliases = {
         "ForMe_Reference_Portrait": "reference_portrait.png",
