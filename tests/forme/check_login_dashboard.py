@@ -133,72 +133,68 @@ for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
              "forme_launcher_earn_title", "forme_login_back"):
     child(login_en, name)
     child(login_ru, name)
-# The launcher follows the supplied 2048x1148 HTML composition at 1672x941.
+# The launcher uses the supplied 2048×1148 HTML stage, normalized to the
+# 1442×812 logical XUI surface at the viewer's 1.42 display scale.
 launcher = child(login_en, "forme_launcher")
-assert launcher.get("width") == "1672" and launcher.get("height") == "941"
+assert (launcher.get("width"), launcher.get("height")) == ("1442", "812")
 city = child(launcher, "forme_launcher_city")
 portrait = child(launcher, "forme_launcher_portrait")
-assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("865", "0", "807", "322")
+assert (city.get("left"), city.get("top"), city.get("width"), city.get("height")) == ("746", "0", "696", "278")
 assert city.get("image_name") == "ForMe_Reference_City"
-assert (child(launcher, "forme_launcher_brand").get("left"), child(launcher, "forme_launcher_brand").get("top")) == ("358", "42")
-assert (child(launcher, "forme_launcher_copy").get("left"), child(launcher, "forme_launcher_copy").get("top")) == ("358", "152")
-assert (child(launcher, "forme_launch_play").get("left"), child(launcher, "forme_launch_play").get("top")) == ("359", "234")
-assert (child(launcher, "forme_launch_server").get("left"), child(launcher, "forme_launch_server").get("top")) == ("612", "234")
-assert (portrait.get("left"), portrait.get("top"), portrait.get("width"), portrait.get("height")) == ("0", "0", "359", "937")
+assert (child(launcher, "forme_launcher_brand").get("left"), child(launcher, "forme_launcher_brand").get("top")) == ("309", "36")
+assert (child(launcher, "forme_launcher_copy").get("left"), child(launcher, "forme_launcher_copy").get("top")) == ("309", "131")
+assert (child(launcher, "forme_launch_play").get("left"), child(launcher, "forme_launch_play").get("top")) == ("310", "202")
+assert (child(launcher, "forme_launch_server").get("left"), child(launcher, "forme_launch_server").get("top")) == ("528", "202")
+assert (portrait.get("left"), portrait.get("top"), portrait.get("width"), portrait.get("height")) == ("0", "0", "310", "808")
 assert portrait.get("image_name") == "ForMe_Reference_Portrait"
 launcher_features = child(launcher, "forme_launcher_features")
 assert (launcher_features.get("left"), launcher_features.get("top"),
-        launcher_features.get("width"), launcher_features.get("height")) == ("0", "415", "1672", "181")
+        launcher_features.get("width"), launcher_features.get("height")) == ("0", "358", "1442", "156")
 feature_specs = {
-    "explore": (166, 280, "ForMe_Reference_Explore"),
-    "connect": (464, 277, "ForMe_Reference_Social"),
-    "create": (759, 280, "ForMe_Reference_Create"),
-    "progress": (1056, 282, "ForMe_Reference_Progress"),
-    "earn": (1356, 292, "ForMe_Reference_Earn"),
+    "explore": (143, 242, "ForMe_Reference_Explore"),
+    "connect": (400, 239, "ForMe_Reference_Social"),
+    "create": (655, 242, "ForMe_Reference_Create"),
+    "progress": (911, 243, "ForMe_Reference_Progress"),
+    "earn": (1170, 252, "ForMe_Reference_Earn"),
 }
 for feature, (x, width, texture) in feature_specs.items():
     card = child(launcher_features, "forme_launcher_" + feature)
-    assert (int(card.get("left")), int(card.get("width")), int(card.get("height"))) == (x, width, 181)
+    assert (int(card.get("left")), int(card.get("width")), int(card.get("height"))) == (x, width, 156)
     art = child(card, "forme_launcher_" + feature + "_art")
     assert art.get("image_name") == texture
-    assert (art.get("left"), art.get("top"), art.get("width"), art.get("height")) == ("0", "0", str(width), "181")
-for name, x, width in (("forme_launcher_event", 59, 601),
-                       ("forme_launcher_news", 679, 505),
-                       ("forme_launcher_quick", 1204, 450)):
+    assert (art.get("left"), art.get("top"), art.get("width"), art.get("height")) == ("0", "0", str(width), "156")
+for name, x, width in (("forme_launcher_event", 51, 518),
+                       ("forme_launcher_news", 586, 436),
+                       ("forme_launcher_quick", 1039, 388)):
     panel = child(launcher, name)
     assert (int(panel.get("left")), int(panel.get("top")),
-            int(panel.get("width")), int(panel.get("height"))) == (x, 623, width, 310)
+            int(panel.get("width")), int(panel.get("height"))) == (x, 537, width, 267)
 event_art = child(launcher, "forme_launcher_event_art")
 assert event_art.get("image_name") == "ForMe_Reference_Event"
-assert (event_art.get("left"), event_art.get("top"), event_art.get("width"), event_art.get("height")) == ("17", "51", "566", "216")
+assert (event_art.get("left"), event_art.get("top"), event_art.get("width"), event_art.get("height")) == ("15", "44", "488", "186")
 for name, texture in (("forme_launcher_news_art_riverside", "ForMe_Reference_News_City"),
                       ("forme_launcher_news_art_housing", "ForMe_Reference_News_Home")):
     art = child(launcher, name)
     assert art.get("image_name") == texture
-    assert (art.get("width"), art.get("height")) == ("136", "101")
-    expected_top = "57" if name.endswith("riverside") else "180"
+    assert (art.get("width"), art.get("height")) == ("117", "87")
+    expected_top = "49" if name.endswith("riverside") else "155"
     assert art.get("top") == expected_top
 assert child(launcher, "forme_launcher_event_tag").text == "СОБЫТИЕ"
 assert child(launcher, "forme_launcher_event_heading").text == "Актуальное событие"
 assert child(launcher, "forme_launcher_news_tag").text == "Новости мира"
 assert child(launcher, "forme_launcher_quick_tag").text == "Быстрый доступ"
-for name in ("forme_launcher_quick_play", "forme_launcher_quick_friends",
-             "forme_launcher_quick_chat", "forme_launcher_quick_tasks",
-             "forme_launcher_quick_style", "forme_launcher_quick_collection",
-             "forme_launcher_quick_achievements", "forme_launcher_quick_clans"):
-    child(launcher, name)
 for name, x, y, icon_name in (
-    ("forme_launcher_quick_play", 17, 56, "ForMe_Icon_Home"),
-    ("forme_launcher_quick_friends", 125, 56, "ForMe_Icon_Users"),
-    ("forme_launcher_quick_chat", 233, 56, "ForMe_Icon_MessageCircle"),
-    ("forme_launcher_quick_tasks", 340, 56, "ForMe_Icon_Backpack"),
-    ("forme_launcher_quick_style", 17, 168, "ForMe_Icon_Shirt"),
-    ("forme_launcher_quick_collection", 125, 168, "ForMe_Icon_Store"),
-    ("forme_launcher_quick_achievements", 233, 168, "Forme_UI_Star"),
-    ("forme_launcher_quick_clans", 340, 168, "ForMe_Icon_UsersRound"),
+    ("forme_launcher_quick_play", 15, 48, "ForMe_Icon_Home"),
+    ("forme_launcher_quick_friends", 108, 48, "ForMe_Icon_Users"),
+    ("forme_launcher_quick_chat", 201, 48, "ForMe_Icon_MessageCircle"),
+    ("forme_launcher_quick_tasks", 293, 48, "ForMe_Icon_Backpack"),
+    ("forme_launcher_quick_style", 15, 145, "ForMe_Icon_Shirt"),
+    ("forme_launcher_quick_collection", 108, 145, "ForMe_Icon_Store"),
+    ("forme_launcher_quick_achievements", 201, 145, "Forme_UI_Star"),
+    ("forme_launcher_quick_clans", 293, 145, "ForMe_Icon_UsersRound"),
 ):
     tile = child(launcher, name)
-    assert (tile.get("left"), tile.get("top"), tile.get("width"), tile.get("height")) == (str(x), str(y), "93", "98")
+    assert (tile.get("left"), tile.get("top"), tile.get("width"), tile.get("height")) == (str(x), str(y), "80", "85")
     assert child(tile, name + "_icon").get("image_name") == icon_name
     child(tile, name + "_label")
 # Locale overlay preserves the public launcher text and native login actions.
@@ -348,6 +344,12 @@ for name in ("ForMe_Icon_Home", "ForMe_Icon_Users", "ForMe_Icon_MessageCircle",
              "ForMe_Icon_UsersRound", "Forme_UI_Star", "Forme_UI_Cube",
              "Forme_UI_Graphics", "ForMe_Icon_Globe"):
     assert name in texture_names, name
+icon_atlas = texture_root / "forme_ui/ForMe_Lucide_Icons.png"
+assert icon_atlas.is_file()
+from PIL import Image
+with Image.open(icon_atlas) as atlas:
+    atlas.load()
+    assert atlas.format == "PNG" and atlas.mode == "RGBA" and atlas.size == (512, 128)
 for name in ("ForMe_Home_Hero", "Forme_Home_Explore", "Forme_Home_Connect",
              "Forme_Home_Create", "Forme_Home_Progress", "Forme_Home_Earn",
              "Forme_Home_Event", "Forme_Home_News_Riverside",
