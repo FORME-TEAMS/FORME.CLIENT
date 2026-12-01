@@ -591,10 +591,10 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         LLPanel* features = launcher->getChild<LLPanel>("forme_launcher_features", false);
         if (features)
         {
-            const S32 feature_columns = width >= 1280 ? 5 : (width >= 680 ? 2 : 1);
+            const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);
             const S32 feature_gap = 12;
             const S32 feature_width = (width - margin * 2 - feature_gap * (feature_columns - 1)) / feature_columns;
-            const S32 feature_height = compact ? 118 : 142;
+            const S32 feature_height = compact ? 84 : 142;
             const S32 feature_rows = (5 + feature_columns - 1) / feature_columns;
             const S32 features_height = feature_rows * feature_height + (feature_rows - 1) * feature_gap;
             place(launcher, "forme_launcher_features", height, margin, feature_top,
@@ -616,12 +616,22 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                     const S32 art_height = feature_height;
                     place(card, (base + "_art").c_str(), feature_height, 0, 0,
                           feature_width, art_height);
-                    place(card, (base + "_icon_bg").c_str(), feature_height, 16, 20, 36, 36);
-                    place(card, (base + "_icon").c_str(), feature_height, 24, 28, 20, 20);
-                    place(card, (base + "_title").c_str(), feature_height, 16, 64,
-                          feature_width - 28, 24);
-                    place(card, (base + "_copy").c_str(), feature_height, 16, 90,
-                          feature_width - 28, compact ? 24 : 34);
+                    place(card, (base + "_icon_bg").c_str(), feature_height,
+                          compact ? 12 : 16, compact ? 10 : 20, compact ? 28 : 36, compact ? 28 : 36);
+                    place(card, (base + "_icon").c_str(), feature_height,
+                          compact ? 18 : 24, compact ? 16 : 28, compact ? 16 : 20, compact ? 16 : 20);
+                    place(card, (base + "_title").c_str(), feature_height,
+                          compact ? 50 : 16, compact ? 26 : 64,
+                          feature_width - (compact ? 62 : 28), 24);
+                    if (LLView* copy = card->getChildView((base + "_copy").c_str(), false))
+                    {
+                        copy->setVisible(!compact);
+                        if (!compact)
+                            place(card, (base + "_copy").c_str(), feature_height, 16, 90,
+                                  feature_width - 28, 34);
+                    }
+                    if (LLView* icon_bg = card->getChildView((base + "_icon_bg").c_str(), false)) icon_bg->setVisible(!compact);
+                    if (LLView* icon = card->getChildView((base + "_icon").c_str(), false)) icon->setVisible(!compact);
                 }
             }
 
@@ -651,12 +661,29 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         }
     }
 
+    // The login-stage portrait is a separate image from the launcher art.
+    // Keep its source aspect ratio and give narrow windows the full-width form.
+    if (LLView* login_portrait = getChildView("forme_login_portrait", false))
+    {
+        const bool show_portrait = width >= 900;
+        if (!show_portrait) login_portrait->setVisible(false);
+        if (show_portrait && login_portrait->getVisible())
+        {
+            const S32 portrait_height = std::min<S32>(height, 941);
+            const S32 portrait_width = std::min<S32>(width / 2, portrait_height * 900 / 941);
+            place(this, "forme_login_portrait", height, 0, height - portrait_height,
+                  portrait_width, portrait_height);
+        }
+    }
+
     if (login_widgets)
     {
         const S32 outer_margin = 16;
         const S32 card_width = std::min<S32>(570, std::max<S32>(300, width - outer_margin * 2));
-        const S32 card_height = std::min<S32>(742, std::max<S32>(480, height - outer_margin * 2));
-        const S32 card_left = std::max<S32>(outer_margin, (width - card_width) / 2);
+        const S32 card_height = std::min<S32>(742, std::max<S32>(480, height - 96));
+        const S32 card_left = width >= 900
+            ? std::max<S32>(outer_margin, width - card_width - outer_margin)
+            : std::max<S32>(outer_margin, (width - card_width) / 2);
         const S32 card_top = std::max<S32>(outer_margin, (height - card_height) / 2);
         login_widgets->setShape(LLRect(card_left, height - card_top,
                                        card_left + card_width, height - card_top - card_height));
