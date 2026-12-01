@@ -308,3 +308,13 @@ for name, label in {
     "forme_category_folders": "Папки",
 }.items():
     assert inventory_xml.find(f".//button[@name='{name}']").get("label") == label
+
+# MainPanel owns responsive geometry and resizes pages created before or after navigation.
+viewer_cpp = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
+viewer_header = (ROOT / "indra/newview/llviewerwindow.h").read_text()
+assert "void reshape(S32 width, S32 height, bool called_from_parent = true) override;" in viewer_header
+assert "void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)" in viewer_cpp
+assert 'home_page->setShape(page_rect)' in viewer_cpp
+assert 'people_page->setShape(page_rect)' in viewer_cpp
+assert 'inventory_page->setShape(page_rect)' in viewer_cpp
+assert 'const S32 columns = wide ? 5 : (compact ? 2 : 3);' in viewer_cpp
