@@ -377,6 +377,7 @@ assert "const S32 card_width = std::min<S32>(570" in login_cpp
 assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
 assert "portrait_width = std::min<S32>(width / 2, height * 900 / 941)" in login_cpp
 assert "portrait_height * 310 / 808" in login_cpp
+assert "const bool show_features = feature_height >= (compact ? 56 : 80);" in login_cpp
 assert 'sInstance->reshape(rect.getWidth(), rect.getHeight());' in login_cpp
 assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
