@@ -375,7 +375,8 @@ assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_paren
 assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
 assert "const S32 card_width = std::min<S32>(570" in login_cpp
 assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
-assert "portrait_height * 900 / 941" in login_cpp
+assert "portrait_width = std::min<S32>(width / 2, height * 900 / 941)" in login_cpp
+assert "portrait_height * 310 / 808" in login_cpp
 assert 'sInstance->reshape(rect.getWidth(), rect.getHeight());' in login_cpp
 assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
 assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
