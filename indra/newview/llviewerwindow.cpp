@@ -2227,7 +2227,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     const S32 hero_height = compact ? 142 : (wide ? 174 : 160);
     const S32 status_height = compact ? 38 : 44;
     const S32 card_height = compact ? 92 : (wide ? 126 : 108);
-    const S32 lower_height = compact ? 116 : (wide ? 184 : 148);
+    const S32 desired_lower_height = compact ? 116 : (wide ? 184 : 148);
 
     auto place = [](LLView* parent, const char* name, S32 parent_height,
                     S32 x, S32 top, S32 w, S32 h)
@@ -2312,6 +2312,10 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
                 "workspace_home_create_open", "workspace_home_style_open",
                 "workspace_home_market_open"
             };
+            const S32 art_width = std::min(card_width, card_height * 164 / 92);
+            const S32 art_height = art_width * 92 / 164;
+            place(card, (std::string(card_names[i]) + "_art").c_str(), card_height,
+                  (card_width - art_width) / 2, 0, art_width, art_height);
             place(card, title_names[i], card_height, 12, 8, inner_width, 22);
             place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
             place(card, button_names[i], card_height, 10, card_height - 34,
@@ -2323,37 +2327,45 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
     const S32 lower_gap = 12;
     const S32 lower_width = (usable_width - lower_gap) / 2;
-    place_home("workspace_home_world_card", margin, lower_top, lower_width, lower_height);
-    place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
-               lower_top, usable_width - lower_width - lower_gap, lower_height);
-
+    const S32 available_lower_height = page_height - lower_top - margin;
+    const bool show_lower = available_lower_height >= desired_lower_height;
+    const S32 lower_height = std::min(desired_lower_height, std::max(0, available_lower_height));
     LLPanel* world_card = home_page->getChild<LLPanel>("workspace_home_world_card", false);
-    if (world_card)
-    {
-        place(world_card, "workspace_home_world_title", lower_height, 18, 12,
-              lower_width - 36, 24);
-        place(world_card, "workspace_home_world_copy", lower_height, 18, 40,
-              lower_width - 36, compact ? 30 : 48);
-        place(world_card, "workspace_home_world_open", lower_height, 18,
-              lower_height - 44, std::min(172, lower_width - 36), 32);
-    }
-
     LLPanel* shortcuts = home_page->getChild<LLPanel>("workspace_home_shortcuts", false);
-    if (shortcuts)
+    if (world_card) world_card->setVisible(show_lower);
+    if (shortcuts) shortcuts->setVisible(show_lower);
+    if (show_lower)
     {
-        const S32 shortcuts_width = usable_width - lower_width - lower_gap;
-        const S32 button_gap = 8;
-        const S32 button_width = std::max(80, (shortcuts_width - 36 - button_gap) / 2);
-        place(shortcuts, "workspace_home_shortcuts_title", lower_height, 18, 12,
-              shortcuts_width - 36, 24);
-        place(shortcuts, "workspace_home_shortcut_inventory", lower_height, 18, 48,
-              button_width, 32);
-        place(shortcuts, "workspace_home_shortcut_community", lower_height,
-              18 + button_width + button_gap, 48, button_width, 32);
-        place(shortcuts, "workspace_home_shortcut_settings", lower_height, 18,
-              lower_height - 38, button_width, 28);
-        place(shortcuts, "workspace_home_shortcuts_note", lower_height,
-              18 + button_width + button_gap, lower_height - 38, button_width, 28);
+        place_home("workspace_home_world_card", margin, lower_top, lower_width, lower_height);
+        place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
+                   lower_top, usable_width - lower_width - lower_gap, lower_height);
+
+        if (world_card)
+        {
+            place(world_card, "workspace_home_world_title", lower_height, 18, 12,
+                  lower_width - 36, 24);
+            place(world_card, "workspace_home_world_copy", lower_height, 18, 40,
+                  lower_width - 36, compact ? 30 : 48);
+            place(world_card, "workspace_home_world_open", lower_height, 18,
+                  lower_height - 44, std::min(172, lower_width - 36), 32);
+        }
+
+        if (shortcuts)
+        {
+            const S32 shortcuts_width = usable_width - lower_width - lower_gap;
+            const S32 button_gap = 8;
+            const S32 button_width = std::max(80, (shortcuts_width - 36 - button_gap) / 2);
+            place(shortcuts, "workspace_home_shortcuts_title", lower_height, 18, 12,
+                  shortcuts_width - 36, 24);
+            place(shortcuts, "workspace_home_shortcut_inventory", lower_height, 18, 48,
+                  button_width, 32);
+            place(shortcuts, "workspace_home_shortcut_community", lower_height,
+                  18 + button_width + button_gap, 48, button_width, 32);
+            place(shortcuts, "workspace_home_shortcut_settings", lower_height, 18,
+                  lower_height - 38, button_width, 28);
+            place(shortcuts, "workspace_home_shortcuts_note", lower_height,
+                  18 + button_width + button_gap, lower_height - 38, button_width, 28);
+        }
     }
 
     // Keep the native People and Inventory wrappers in lockstep when they
