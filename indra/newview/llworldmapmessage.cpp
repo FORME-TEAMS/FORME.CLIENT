@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "llworldmapmessage.h"
+#include "formeregionsearch.h"
 #include "message.h"
 
 #include "llworldmap.h"
@@ -234,6 +235,11 @@ void LLWorldMapMessage::processMapBlockReply(LLMessageSystem* msg, void**)
 
         U32 x_world = (U32)(x_regions) * REGION_WIDTH_UNITS;
         U32 y_world = (U32)(y_regions) * REGION_WIDTH_UNITS;
+
+        if (agent_flags == LAYER_FLAG)
+        {
+            formeRegionSearch().block(name, to_region_handle(x_world, y_world), accesscode == 255);
+        }
 
         // Name shouldn't be empty unless region doesn't exist
         if (!name.empty())

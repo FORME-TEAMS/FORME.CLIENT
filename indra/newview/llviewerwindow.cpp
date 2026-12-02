@@ -192,6 +192,9 @@
 #include "llvovolume.h"
 #include "llworld.h"
 #include "llworldmapview.h"
+#include "llworldmap.h"
+#include "llworldmapmessage.h"
+#include "formeregionsearch.h"
 #include "pipeline.h"
 #include "llappviewer.h"
 #include "llviewerdisplay.h"
@@ -2192,13 +2195,14 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
-void MainPanel::draw()
+static void updateForMeMap(MainPanel* root, const std::string& action)
 {
-    auto* hud = findChild<LLPanel>("forme_inworld_hud", false);
+    auto* hud = root->findChild<LLPanel>("forme_inworld_hud", false);
     auto* drawer = hud && hud->getVisible()
         ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
     auto* page = drawer && drawer->getVisible()
         ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    auto& search = formeRegionSearch();
     if (page && page->getVisible())
     {
         auto* region = gAgent.getRegion();
@@ -2219,7 +2223,52 @@ void MainPanel::draw()
         {
             label->setText(location);
         }
+
+        auto* field = page->findChild<LLLineEditor>("forme_region_name", false);
+        auto* result = page->findChild<LLTextBox>("forme_region_result", false);
+        if (!field || !result) return;
+        const bool active = ready && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE;
+        if (!active) search = {};
+        field->setVisible(allowed);
+        std::string name = field->getText();
+        LLStringUtil::trim(name);
+        const U64 origin = ready ? region->getHandle() : 0;
+        bool found = search.ready(name, origin);
+        const bool valid = active && utf8str_to_wstring(name).size() >= 3 &&
+            name.size() <= 254 && name.find_first_of(":/#") == std::string::npos;
+        if (action == "region_find" && valid && !search.pending)
+        {
+            search.start(name, origin);
+            found = false;
+            LLWorldMapMessage::getInstance()->sendNamedRegionRequest(name);
+        }
+        auto* sim = found ? LLWorldMap::getInstance()->simInfoFromHandle(search.target) : nullptr;
+        bool can_go = active && sim && !sim->isDown() && sim->getName() == name &&
+            sim->getHandle() == search.target && sim->getSizeX() && sim->getSizeY();
+        if (action == "region_go" && can_go)
+        {
+            const LLVector3 local(sim->getSizeX() * 0.5f, sim->getSizeY() * 0.5f, 25.f);
+            const LLVector3d destination = sim->getGlobalPos(local);
+            search = {};
+            drawer->setVisible(false);
+            gAgent.teleportViaLocation(destination);
+            return;
+        }
+        page->childSetEnabled("forme_region_find", valid && !search.pending);
+        page->childSetEnabled("forme_region_go", can_go);
+        const std::string status = found && !can_go ? "Регион недоступен" :
+            active && !valid ? "Полное имя от 3 символов" : search.status;
+        if (result->getText() != status) result->setText(status);
     }
+    else
+    {
+        search = {};
+    }
+}
+
+void MainPanel::draw()
+{
+    updateForMeMap(this, {});
     LLPanel::draw();
 }
 
@@ -2631,6 +2680,12 @@ void LLViewerWindow::initBase()
             }
 
             const std::string action = param.asString();
+            if (action == "region_find" || action == "region_go")
+            {
+                updateForMeMap(main_view, action);
+                return;
+            }
+            formeRegionSearch() = {};
             if (action == "close")
             {
                 drawer->setVisible(false);
