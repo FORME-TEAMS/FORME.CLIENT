@@ -148,6 +148,7 @@ private:
 
 struct MainPanel : public LLPanel
 {
+    void draw() override;
     void navigateTo(const std::string& route);
     void reshape(S32 width, S32 height, bool called_from_parent = true) override;
 };

@@ -57,10 +57,15 @@
       <button.commit_callback function="ForMe.HudAction" parameter="close" />
     </button>
     <panel name="forme_hud_page_map" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
-      <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
+      <net_map name="forme_local_map" layout="topleft" left="0" top="1"
+               width="120" height="120" visible="false" tab_stop="false" />
+      <!-- Read-only preview. Keep legacy minimap actions out of the HUD. -->
+      <panel name="forme_map_cover" layout="topleft" left="0" top="1"
+             width="120" height="120" mouse_opaque="true" background_visible="false" />
+      <text name="forme_hud_page_title" layout="topleft" left="136" top="6" width="334" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">КАРТА МИРА</text>
-      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Встроенная карта регионов готовится к переносу в игровой интерфейс.</text>
+      <text name="forme_hud_page_description" layout="topleft" left="136" top="38" width="334" height="80"
+            word_wrap="true" font="SansSerif" text_color="0.82 0.78 0.88 1">Ожидание региона</text>
     </panel>
     <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"

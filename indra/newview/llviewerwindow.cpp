@@ -2192,6 +2192,37 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
+void MainPanel::draw()
+{
+    auto* hud = findChild<LLPanel>("forme_inworld_hud", false);
+    auto* drawer = hud && hud->getVisible()
+        ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer && drawer->getVisible()
+        ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    if (page && page->getVisible())
+    {
+        auto* region = gAgent.getRegion();
+        const bool allowed = RlvActions::canShowLocation()
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
+        const bool ready = allowed && region && !region->getName().empty();
+        page->childSetVisible("forme_local_map", ready);
+        std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
+        if (ready)
+        {
+            const LLVector3 pos = gAgent.getPositionAgent();
+            location = region->getName() + llformat("\nX %.0f    Y %.0f    Z %.0f м",
+                pos.mV[0], pos.mV[1], pos.mV[2]);
+        }
+        auto* label = page->findChild<LLTextBox>("forme_hud_page_description", false);
+        if (label && label->getText() != location)
+        {
+            label->setText(location);
+        }
+    }
+    LLPanel::draw();
+}
+
 void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
