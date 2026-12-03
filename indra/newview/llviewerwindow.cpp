@@ -2254,6 +2254,24 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
             gAgent.teleportViaLocation(destination);
             return;
         }
+        auto* card = page->findChild<LLPanel>("forme_region_card", false);
+        if (card)
+        {
+            card->setVisible(can_go);
+            result->setVisible(!can_go);
+            if (can_go)
+            {
+                auto* title = card->getChild<LLTextBox>("region_title");
+                auto* size = card->getChild<LLTextBox>("region_size");
+                if (title->getText() != sim->getName())
+                {
+                    title->setText(sim->getName());
+                    title->setToolTip(sim->getName());
+                }
+                const auto dimensions = llformat("%d × %d м", sim->getSizeX(), sim->getSizeY());
+                if (size->getText() != dimensions) size->setText(dimensions);
+            }
+        }
         page->childSetEnabled("forme_region_find", valid && !search.pending);
         page->childSetEnabled("forme_region_go", can_go);
         const std::string status = found && !can_go ? "Регион недоступен" :
