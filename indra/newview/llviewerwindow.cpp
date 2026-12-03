@@ -37,6 +37,9 @@
 #include <boost/regex.hpp>
 
 #include "llagent.h"
+#include "llbutton.h"
+#include "llscrolllistctrl.h"
+#include "llinventorymodel.h"
 #include "llagentcamera.h"
 #include "llcommandhandler.h"
 #include "llcommunicationchannel.h"
@@ -189,6 +192,9 @@
 #include "llvovolume.h"
 #include "llworld.h"
 #include "llworldmapview.h"
+#include "llworldmap.h"
+#include "llworldmapmessage.h"
+#include "formeregionsearch.h"
 #include "pipeline.h"
 #include "llappviewer.h"
 #include "llviewerdisplay.h"
@@ -2189,6 +2195,435 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
+static void updateForMeMap(MainPanel* root, const std::string& action)
+{
+    auto* hud = root->findChild<LLPanel>("forme_inworld_hud", false);
+    auto* drawer = hud && hud->getVisible()
+        ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer && drawer->getVisible()
+        ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    auto& search = formeRegionSearch();
+    if (page && page->getVisible())
+    {
+        auto* region = gAgent.getRegion();
+        const bool allowed = RlvActions::canShowLocation()
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
+        const bool ready = allowed && region && !region->getName().empty();
+        page->childSetVisible("forme_local_map", ready);
+        std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
+        if (ready)
+        {
+            const LLVector3 pos = gAgent.getPositionAgent();
+            location = region->getName() + llformat("\nX %.0f    Y %.0f    Z %.0f м",
+                pos.mV[0], pos.mV[1], pos.mV[2]);
+        }
+        auto* label = page->findChild<LLTextBox>("forme_hud_page_description", false);
+        if (label && label->getText() != location)
+        {
+            label->setText(location);
+        }
+
+        auto* field = page->findChild<LLLineEditor>("forme_region_name", false);
+        auto* result = page->findChild<LLTextBox>("forme_region_result", false);
+        if (!field || !result) return;
+        const bool active = ready && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE;
+        if (!active) search = {};
+        field->setVisible(allowed);
+        std::string name = field->getText();
+        LLStringUtil::trim(name);
+        const U64 origin = ready ? region->getHandle() : 0;
+        bool found = search.ready(name, origin);
+        const bool valid = active && utf8str_to_wstring(name).size() >= 3 &&
+            name.size() <= 254 && name.find_first_of(":/#") == std::string::npos;
+        if (action == "region_find" && valid && !search.pending)
+        {
+            search.start(name, origin);
+            found = false;
+            LLWorldMapMessage::getInstance()->sendNamedRegionRequest(name);
+        }
+        auto* sim = found ? LLWorldMap::getInstance()->simInfoFromHandle(search.target) : nullptr;
+        bool can_go = active && sim && !sim->isDown() && sim->getName() == name &&
+            sim->getHandle() == search.target && sim->getSizeX() && sim->getSizeY();
+        if (action == "region_go" && can_go)
+        {
+            const LLVector3 local(sim->getSizeX() * 0.5f, sim->getSizeY() * 0.5f, 25.f);
+            const LLVector3d destination = sim->getGlobalPos(local);
+            search = {};
+            drawer->setVisible(false);
+            gAgent.teleportViaLocation(destination);
+            return;
+        }
+        auto* card = page->findChild<LLPanel>("forme_region_card", false);
+        if (card)
+        {
+            card->setVisible(can_go);
+            result->setVisible(!can_go);
+            if (can_go)
+            {
+                auto* title = card->getChild<LLTextBox>("region_title");
+                auto* size = card->getChild<LLTextBox>("region_size");
+                if (title->getText() != sim->getName())
+                {
+                    title->setText(sim->getName());
+                    title->setToolTip(sim->getName());
+                }
+                const auto dimensions = llformat("%d × %d м", sim->getSizeX(), sim->getSizeY());
+                if (size->getText() != dimensions) size->setText(dimensions);
+            }
+        }
+        page->childSetEnabled("forme_region_find", valid && !search.pending);
+        page->childSetEnabled("forme_region_go", can_go);
+        const std::string status = found && !can_go ? "Регион недоступен" :
+            active && !valid ? "Полное имя от 3 символов" : search.status;
+        if (result->getText() != status) result->setText(status);
+    }
+    else
+    {
+        search = {};
+    }
+}
+
+void MainPanel::draw()
+{
+    updateForMeMap(this, {});
+    LLPanel::draw();
+}
+
+void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
+{
+    LLPanel::reshape(width, height, called_from_parent);
+
+    LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
+    if (top_bar)
+    {
+        const bool compact_nav = width < 600;
+        if (LLView* brand = top_bar->getChildView("forme_workspace_brand", false))
+            brand->setVisible(!compact_nav);
+        const S32 nav_width = compact_nav
+            ? std::min<S32>(116, std::max<S32>(64, (width - 48) / 2)) : 116;
+        const S32 home_left = compact_nav ? 16 : 260;
+        const S32 world_left = compact_nav ? home_left + nav_width + 8 : 384;
+        if (LLView* home = top_bar->getChildView("forme_workspace_home", false))
+            home->setShape(LLRect(home_left, 47, home_left + nav_width, 7));
+        if (LLView* world = top_bar->getChildView("forme_workspace_world", false))
+            world->setShape(LLRect(world_left, 47, world_left + nav_width, 7));
+    }
+
+    LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
+    if (sidebar)
+    {
+        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
+        if (!nav) nav = sidebar;
+        const char* labels[] = {
+            "forme_sidebar_home_label", "forme_sidebar_world_label",
+            "forme_sidebar_people_label", "forme_sidebar_inventory_label",
+            "forme_sidebar_fitting_room_label", "forme_sidebar_community_label",
+            "forme_sidebar_market_label"
+        };
+        for (const char* label : labels)
+        {
+            if (LLView* view = nav->getChildView(label, false))
+                view->setVisible(width >= 720);
+        }
+    }
+
+    LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
+    if (!content_host)
+    {
+        return;
+    }
+
+    // Give narrow windows a little more room for content by reducing the
+    // rail-to-content gap while retaining the same native page host.
+    const S32 content_left = width < 560 ? 88 : 100;
+    content_host->setShape(LLRect(content_left, height - 100, width - 12, 12));
+
+    // Keep every embedded page aligned with the live content viewport.  This
+    // also covers pages created lazily after the first navigation.
+    const LLRect page_rect = content_host->getLocalRect();
+    LLPanel* home_page = content_host->getChild<LLPanel>("workspace_home_page", false);
+    LLPanel* people_page = content_host->getChild<LLPanel>("workspace_people_page", false);
+    LLPanel* inventory_page = content_host->getChild<LLPanel>("workspace_inventory_page", false);
+    if (home_page) home_page->setShape(page_rect);
+    if (people_page) people_page->setShape(page_rect);
+    if (inventory_page) inventory_page->setShape(page_rect);
+
+    if (!home_page)
+    {
+        return;
+    }
+
+    const S32 page_width = page_rect.getWidth();
+    const S32 page_height = page_rect.getHeight();
+    const S32 margin = 16;
+    const S32 gap = 12;
+    const S32 usable_width = std::max<S32>(120, page_width - margin * 2);
+    const bool compact = usable_width < 520;
+    const bool very_narrow = usable_width < 360;
+    const bool wide = usable_width >= 850;
+    const S32 hero_height = very_narrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
+    const S32 status_height = compact ? 38 : 44;
+    const S32 base_card_height = compact ? 92 : (wide ? 126 : 108);
+    const S32 desired_lower_height = compact ? 116 : (wide ? 184 : 148);
+
+    auto place = [](LLView* parent, const char* name, S32 parent_height,
+                    S32 x, S32 top, S32 w, S32 h)
+    {
+        LLView* view = parent ? parent->getChildView(name, false) : nullptr;
+        if (view)
+        {
+            view->setShape(LLRect(x, parent_height - top, x + w, parent_height - top - h));
+        }
+    };
+    auto place_home = [&](const char* name, S32 x, S32 top, S32 w, S32 h)
+    {
+        place(home_page, name, page_height, x, top, w, h);
+    };
+
+    place_home("workspace_home_hero", margin, margin, usable_width, hero_height);
+    LLPanel* hero = home_page->getChild<LLPanel>("workspace_home_hero", false);
+    if (hero)
+    {
+        const S32 hero_width = usable_width;
+        const S32 text_left = wide ? 250 : 20;
+        const S32 text_width = std::max<S32>(120, hero_width - text_left - 20);
+        place(hero, "workspace_home_eyebrow", hero_height, text_left, compact ? 8 : 16, text_width, 18);
+        place(hero, "workspace_home_title", hero_height, text_left, compact ? 28 : 38, text_width, 32);
+        place(hero, "workspace_home_copy", hero_height, text_left, compact ? 62 : 78, text_width, 28);
+        if (very_narrow)
+        {
+            place(hero, "workspace_home_enter_world", hero_height, text_left,
+                  hero_height - 78, hero_width - text_left - 20, 30);
+            place(hero, "workspace_home_people_cta", hero_height, text_left,
+                  hero_height - 42, hero_width - text_left - 20, 30);
+        }
+        else
+        {
+            place(hero, "workspace_home_enter_world", hero_height, text_left, hero_height - 40,
+                  compact ? 154 : 188, 30);
+            place(hero, "workspace_home_people_cta", hero_height,
+                  text_left + (compact ? 164 : 198), hero_height - 40,
+                  compact ? 132 : 164, 30);
+        }
+    }
+
+    const S32 status_top = margin + hero_height + gap;
+    place_home("workspace_home_status_strip", margin, status_top, usable_width, status_height);
+    LLPanel* status = home_page->getChild<LLPanel>("workspace_home_status_strip", false);
+    if (status)
+    {
+        const S32 segment = usable_width / 3;
+        place(status, "workspace_home_online", status_height, 16, 8, segment - 24, 24);
+        place(status, "workspace_home_divider_one", status_height, segment, 8, 1, 24);
+        place(status, "workspace_home_regions", status_height, segment + 12, 8,
+              wide ? segment - 24 : usable_width - segment - 36, 24);
+        place(status, "workspace_home_divider_two", status_height, segment * 2, 8, 1, 24);
+        place(status, "workspace_home_account", status_height, segment * 2 + 12, 8,
+              segment - 24, 24);
+        if (LLView* account = status->getChildView("workspace_home_account", false)) account->setVisible(wide);
+        if (LLView* divider = status->getChildView("workspace_home_divider_one", false)) divider->setVisible(!compact);
+        if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(wide);
+    }
+
+    const S32 columns = wide ? 5 : (very_narrow ? 1 : (compact ? 2 : 3));
+    const S32 rows = (5 + columns - 1) / columns;
+    const S32 card_gap = compact ? 8 : 12;
+    const S32 card_width = (usable_width - card_gap * (columns - 1)) / columns;
+    const S32 feature_top = status_top + status_height + gap;
+    const S32 feature_gaps_height = (rows - 1) * card_gap;
+    const S32 feature_available_height = page_height - feature_top - margin - feature_gaps_height;
+    const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;
+    const S32 card_height = std::min(base_card_height, fitted_card_height);
+    const bool show_features = card_height >= 64;
+    const char* card_names[] = {
+        "workspace_home_feature_explore", "workspace_home_feature_social",
+        "workspace_home_feature_create", "workspace_home_feature_style",
+        "workspace_home_feature_market"
+    };
+    for (S32 i = 0; i < 5; ++i)
+    {
+        const S32 row = i / columns;
+        const S32 column = i % columns;
+        place_home(card_names[i], margin + column * (card_width + card_gap),
+                   feature_top + row * (card_height + card_gap), card_width, card_height);
+        LLPanel* card = home_page->getChild<LLPanel>(card_names[i], false);
+        if (card)
+        {
+            card->setVisible(show_features);
+            if (!show_features) continue;
+            const S32 inner_width = std::max<S32>(64, card_width - 24);
+            const char* title_names[] = {
+                "workspace_home_explore_title", "workspace_home_social_title",
+                "workspace_home_create_title", "workspace_home_style_title",
+                "workspace_home_market_title"
+            };
+            const char* copy_names[] = {
+                "workspace_home_explore_copy", "workspace_home_social_copy",
+                "workspace_home_create_copy", "workspace_home_style_copy",
+                "workspace_home_market_copy"
+            };
+            const char* button_names[] = {
+                "workspace_home_explore_open", "workspace_home_social_open",
+                "workspace_home_create_open", "workspace_home_style_open",
+                "workspace_home_market_open"
+            };
+            const S32 art_width = std::min(card_width, card_height * 164 / 92);
+            const S32 art_height = art_width * 92 / 164;
+            place(card, (std::string(card_names[i]) + "_art").c_str(), card_height,
+                  (card_width - art_width) / 2, 0, art_width, art_height);
+            place(card, title_names[i], card_height, 12, 8, inner_width, 22);
+            if (LLView* copy = card->getChildView(copy_names[i], false))
+            {
+                copy->setVisible(card_height >= 96);
+                if (card_height >= 96)
+                    place(card, copy_names[i], card_height, 12, 32, inner_width, compact ? 24 : 34);
+            }
+            place(card, button_names[i], card_height, 10, card_height - 30,
+                  std::max<S32>(64, card_width - 20), 24);
+        }
+    }
+
+    const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
+    const S32 lower_gap = 12;
+    const S32 lower_width = (usable_width - lower_gap) / 2;
+    const S32 available_lower_height = page_height - lower_top - margin;
+    const bool show_lower = show_features && available_lower_height >= desired_lower_height;
+    const S32 lower_height = std::min(desired_lower_height, std::max(0, available_lower_height));
+    LLPanel* world_card = home_page->getChild<LLPanel>("workspace_home_world_card", false);
+    LLPanel* shortcuts = home_page->getChild<LLPanel>("workspace_home_shortcuts", false);
+    if (world_card) world_card->setVisible(show_lower);
+    if (shortcuts) shortcuts->setVisible(show_lower);
+    if (show_lower)
+    {
+        place_home("workspace_home_world_card", margin, lower_top, lower_width, lower_height);
+        place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
+                   lower_top, usable_width - lower_width - lower_gap, lower_height);
+
+        if (world_card)
+        {
+            place(world_card, "workspace_home_world_title", lower_height, 18, 12,
+                  lower_width - 36, 24);
+            place(world_card, "workspace_home_world_copy", lower_height, 18, 40,
+                  lower_width - 36, compact ? 30 : 48);
+            place(world_card, "workspace_home_world_open", lower_height, 18,
+                  lower_height - 44, std::min(172, lower_width - 36), 32);
+        }
+
+        if (shortcuts)
+        {
+            const S32 shortcuts_width = usable_width - lower_width - lower_gap;
+            const S32 button_gap = 8;
+            const S32 button_width = std::max(80, (shortcuts_width - 36 - button_gap) / 2);
+            place(shortcuts, "workspace_home_shortcuts_title", lower_height, 18, 12,
+                  shortcuts_width - 36, 24);
+            place(shortcuts, "workspace_home_shortcut_inventory", lower_height, 18, 48,
+                  button_width, 32);
+            place(shortcuts, "workspace_home_shortcut_community", lower_height,
+                  18 + button_width + button_gap, 48, button_width, 32);
+            place(shortcuts, "workspace_home_shortcut_settings", lower_height, 18,
+                  lower_height - 38, button_width, 28);
+            place(shortcuts, "workspace_home_shortcuts_note", lower_height,
+                  18 + button_width + button_gap, lower_height - 38, button_width, 28);
+        }
+    }
+
+    // Keep the native People and Inventory wrappers in lockstep when they
+    // already exist; the base XUI follows flags handle their internal controls.
+}
+
+void MainPanel::navigateTo(const std::string& route)
+{
+    LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
+    LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;
+    LLPanel* people_page = content_host ? content_host->getChild<LLPanel>("workspace_people_page", false) : nullptr;
+    LLPanel* inventory_page = content_host ? content_host->getChild<LLPanel>("workspace_inventory_page", false) : nullptr;
+    LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
+    LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
+    LLPanel* inworld_hud = getChild<LLPanel>("forme_inworld_hud", false);
+
+    const bool show_home = route.empty() || route == "home";
+    const bool show_world = route == "world";
+    const bool show_people = route == "people";
+    const bool show_inventory = route == "inventory";
+
+    // Keep navigation selection in sync with the active embedded route.
+    // XUI toggle visuals are updated here so only one destination is highlighted.
+    auto set_route_toggle = [](LLPanel* parent, const char* name, bool selected)
+    {
+        if (parent)
+        {
+            if (LLButton* button = parent->getChild<LLButton>(name, false))
+            {
+                button->setToggleState(selected);
+            }
+        }
+    };
+    set_route_toggle(top_bar, "forme_workspace_home", show_home);
+    set_route_toggle(top_bar, "forme_workspace_world", show_world);
+    if (sidebar)
+    {
+        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
+        if (!nav) nav = sidebar;
+        set_route_toggle(nav, "forme_sidebar_home", show_home);
+        set_route_toggle(nav, "forme_sidebar_world", show_world);
+        set_route_toggle(nav, "forme_sidebar_people", show_people);
+        set_route_toggle(nav, "forme_sidebar_inventory", show_inventory);
+        set_route_toggle(nav, "forme_sidebar_fitting_room", route == "style");
+        set_route_toggle(nav, "forme_sidebar_community", route == "community");
+        set_route_toggle(nav, "forme_sidebar_market", route == "market");
+        set_route_toggle(nav, "forme_sidebar_preferences", route == "settings");
+    }
+
+    // Workspace chrome and in-world HUD are separate UI states.
+    if (top_bar) top_bar->setVisible(!show_world);
+    if (sidebar) sidebar->setVisible(!show_world);
+    if (inworld_hud) inworld_hud->setVisible(show_world);
+    if (content_host) content_host->setVisible(!show_world);
+    if (home_page) home_page->setVisible(show_home);
+
+    // Construct heavy legacy panels only after the user enters the section.
+    // main_view.xml is built before gMenuHolder exists and before login completes;
+    // inventory's postBuild creates native menus that require the initialized holder.
+    if (show_people && !people_page && content_host)
+    {
+        people_page = LLUICtrlFactory::getInstance()->createFromFile<LLPanel>(
+            "panel_forme_workspace_people.xml", content_host, LLPanel::child_registry_t::instance());
+        if (people_page)
+            people_page->setShape(content_host->getLocalRect());
+    }
+    if (show_inventory && !inventory_page && content_host)
+    {
+        inventory_page = LLUICtrlFactory::getInstance()->createFromFile<LLPanel>(
+            "panel_forme_workspace_inventory.xml", content_host, LLPanel::child_registry_t::instance());
+        if (inventory_page)
+            inventory_page->setShape(content_host->getLocalRect());
+    }
+
+    if (people_page) people_page->setVisible(show_people);
+    if (inventory_page) inventory_page->setVisible(show_inventory);
+
+    // Reuse the native panel lifecycle so observers, filters and inventory focus
+    // are refreshed exactly as they are when these panels are opened traditionally.
+    LLPanel* people_content = people_page ? people_page->getChild<LLPanel>("workspace_people_content", false) : nullptr;
+    LLPanel* inventory_content = inventory_page ? inventory_page->getChild<LLPanel>("workspace_inventory_content", false) : nullptr;
+    if (show_people && people_content) people_content->onOpen(LLSD());
+    if (show_inventory && inventory_content) inventory_content->onOpen(LLSD());
+
+    // Destinations not yet migrated remain inside the workspace rather than
+    // opening legacy floaters. Failed lazy page creation also gets a visible fallback.
+    if (content_host)
+    {
+        LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
+        if (status)
+        {
+            const bool missing_page = (show_people && !people_page) || (show_inventory && !inventory_page);
+            const bool unfinished_route = !show_home && !show_world && !show_people && !show_inventory;
+            status->setVisible(missing_page || unfinished_route);
+        }
+    }
+}
+
 void LLViewerWindow::initBase()
 {
     S32 height = getWindowHeightScaled();
@@ -2236,6 +2671,159 @@ void LLViewerWindow::initBase()
     //<FS:KC> Centralize a some of these volume panel callbacks
     initialize_volume_controls_callbacks();
     //</FS:KC>
+
+    // Register the ForMe route callback before main_view.xml resolves button callbacks.
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.Navigate",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            if (main_view)
+            {
+                main_view->navigateTo(param.asString());
+            }
+        });
+
+    // In-world HUD actions open embedded client panels, not legacy floating windows.
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.HudAction",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            LLPanel* hud = main_view ? main_view->getChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+            LLPanel* drawer = hud ? hud->getChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+            if (!drawer)
+            {
+                return;
+            }
+
+            const std::string action = param.asString();
+            if (action == "region_find" || action == "region_go")
+            {
+                updateForMeMap(main_view, action);
+                return;
+            }
+            formeRegionSearch() = {};
+            if (action == "close")
+            {
+                drawer->setVisible(false);
+                return;
+            }
+
+            const std::string page_name = "forme_hud_page_" + action;
+            LLPanel* selected_page = drawer->getChild<LLPanel>(page_name, false);
+            if (!selected_page)
+            {
+                return;
+            }
+
+            for (const char* page : { "map", "emotes", "actions", "poses", "dances", "photo" })
+            {
+                LLPanel* page_panel = drawer->getChild<LLPanel>(
+                    std::string("forme_hud_page_") + page, false);
+                if (page_panel)
+                {
+                    page_panel->setVisible(page_panel == selected_page);
+                }
+            }
+            drawer->setVisible(true);
+            if (action == "emotes")
+            {
+                LLPanel* page = drawer->getChild<LLPanel>("forme_hud_page_emotes", false);
+                LLScrollListCtrl* list = page ? page->getChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
+                if (list)
+                {
+                    list->deleteAllItems();
+                    const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
+                    for (const auto& entry : active)
+                    {
+                        LLInventoryItem* item = gInventory.getItem(entry.first);
+                        if (!item) continue;
+                        LLSD row;
+                        row["id"] = entry.first;
+                        row["columns"][0]["column"] = "name";
+                        row["columns"][0]["value"] = item->getName();
+                        row["columns"][1]["column"] = "status";
+                        row["columns"][1]["value"] =
+                            LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
+                        list->addElement(row, ADD_BOTTOM);
+                    }
+                }
+            }
+        });
+
+    // Native gesture controls inside the ForMe in-world HUD.
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.GestureAction",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            LLPanel* hud = main_view ? main_view->getChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+            LLPanel* drawer = hud ? hud->getChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+            LLPanel* page = drawer ? drawer->getChild<LLPanel>("forme_hud_page_emotes", false) : nullptr;
+            LLScrollListCtrl* list = page ? page->getChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
+            if (!list)
+            {
+                return;
+            }
+
+            const std::string action = param.asString();
+            if (action == "refresh")
+            {
+                list->deleteAllItems();
+                const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
+                for (const auto& entry : active)
+                {
+                    LLInventoryItem* item = gInventory.getItem(entry.first);
+                    if (!item)
+                    {
+                        continue;
+                    }
+                    LLSD row;
+                    row["id"] = entry.first;
+                    row["columns"][0]["column"] = "name";
+                    row["columns"][0]["value"] = item->getName();
+                    row["columns"][1]["column"] = "status";
+                    row["columns"][1]["value"] =
+                        LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
+                    list->addElement(row, ADD_BOTTOM);
+                }
+                return;
+            }
+
+            if (action == "toggle")
+            {
+                const LLUUID item_id = list->getCurrentID();
+                if (item_id.isNull() || !LLGestureMgr::instance().isGestureActive(item_id))
+                {
+                    return;
+                }
+                if (LLGestureMgr::instance().isGesturePlaying(item_id))
+                {
+                    LLGestureMgr::instance().stopGesture(item_id);
+                }
+                else
+                {
+                    LLGestureMgr::instance().playGesture(item_id);
+                }
+                // Refresh the visible list after the gesture manager changes state.
+                list->deleteAllItems();
+                const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
+                for (const auto& entry : active)
+                {
+                    LLInventoryItem* item = gInventory.getItem(entry.first);
+                    if (!item) continue;
+                    LLSD row;
+                    row["id"] = entry.first;
+                    row["columns"][0]["column"] = "name";
+                    row["columns"][0]["value"] = item->getName();
+                    row["columns"][1]["column"] = "status";
+                    row["columns"][1]["value"] =
+                        LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
+                    list->addElement(row, ADD_BOTTOM);
+                }
+            }
+        });
 
     // Create the floater view at the start so that other views can add children to it.
     // (But wait to add it as a child of the root view so that it will be in front of the
@@ -2370,6 +2958,12 @@ void LLViewerWindow::initWorldUI()
         LLNavigationBar::getInstance();
         gFloaterView->pushVisibleAll(false);
         return;
+    }
+
+    // Reveal the native ForMe workspace only after the authenticated world UI is initialized.
+    if (mMainView)
+    {
+        mMainView->navigateTo("home");
     }
 
     S32 height = mRootView->getRect().getHeight();

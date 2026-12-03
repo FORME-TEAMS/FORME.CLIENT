@@ -207,6 +207,8 @@ class ViewerManifest(LLManifest,FSViewerManifest):
                             self.path("*/*.jpg") # <FS:TJ> Needed for Firestorm skins
                             self.path("*/*.tga") # <FS:Ansariel> Needed for legacy icons
                             self.path("*/*.png")
+                            # ForMe artwork derivatives live in forme_home/generated/.
+                            self.path("*/*/*.png")
                             self.path("*.tga")
                             self.path("*.j2c")
                             self.path("*.jpg") # <FS:Ansariel> Needed for Firestorm

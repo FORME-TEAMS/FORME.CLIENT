@@ -10,66 +10,66 @@
   <panel name="forme_sidebar_divider" layout="topleft" left="18" top="58" width="40" height="1"
          background_visible="true" background_opaque="true" bg_opaque_color="0.34 0.31 0.39 0.75"/>
   <button name="forme_sidebar_home" layout="topleft" left="10" top="76" width="56" height="48"
-          image_overlay="Forme_UI_Window" image_overlay_max_size="22" image_unselected="Forme_Round_Accent"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection" tool_tip="Home">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_home"/>
+          image_overlay="ForMe_Icon_Home" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection" tool_tip="Главная" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="home"/>
   </button>
   <text name="forme_sidebar_home_label" layout="topleft" left="0" top="122" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Home</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Главная</text>
   <button name="forme_sidebar_world" layout="topleft" left="10" top="146" width="56" height="48"
-          image_overlay="Forme_UI_Map" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
-          tool_tip="World map">
-    <button.commit_callback function="Floater.Toggle" parameter="world_map"/>
+          image_overlay="ForMe_Icon_Globe" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
+          tool_tip="Мир" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="world"/>
     <button.enable_callback function="RLV.EnableIfNot" parameter="showworldmap"/>
   </button>
   <text name="forme_sidebar_world_label" layout="topleft" left="0" top="192" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">World</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Мир</text>
   <button name="forme_sidebar_people" layout="topleft" left="10" top="224" width="56" height="48"
-          image_overlay="Forme_UI_People" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
-          tool_tip="People">
-    <button.commit_callback function="Floater.Toggle" parameter="people"/>
+          image_overlay="ForMe_Icon_Users" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
+          tool_tip="Люди" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="people"/>
   </button>
   <text name="forme_sidebar_people_label" layout="topleft" left="0" top="270" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">People</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Люди</text>
   <button name="forme_sidebar_inventory" layout="topleft" left="10" top="302" width="56" height="48"
-          image_overlay="Forme_UI_Inventory" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
-          tool_tip="Inventory">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_inventory"/>
+          image_overlay="ForMe_Icon_Backpack" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
+          tool_tip="Инвентарь" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="inventory"/>
   </button>
   <text name="forme_sidebar_inventory_label" layout="topleft" left="0" top="348" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Inventory</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Инвентарь</text>
   <button name="forme_sidebar_fitting_room" layout="topleft" left="10" top="380" width="56" height="48"
-          image_overlay="Forme_UI_Inventory" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent" tool_tip="Fitting Room">
-    <button.commit_callback function="Floater.Toggle" parameter="forme_fitting_room"/>
+          image_overlay="ForMe_Icon_Shirt" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection" tool_tip="Мой стиль" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="style"/>
   </button>
-  <text name="forme_sidebar_fitting_room_label" layout="topleft" left="0" top="426" width="76" height="16" halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Style</text>
+  <text name="forme_sidebar_fitting_room_label" layout="topleft" left="0" top="426" width="76" height="16" halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Стиль</text>
   <button name="forme_sidebar_community" layout="topleft" left="10" top="458" width="56" height="48"
-          image_overlay="Forme_UI_People" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
-          tool_tip="Groups and community">
-    <button.commit_callback function="Floater.Toggle" parameter="groups"/>
+          image_overlay="ForMe_Icon_UsersRound" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
+          tool_tip="Сообщества" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="community"/>
   </button>
   <text name="forme_sidebar_community_label" layout="topleft" left="0" top="504" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Community</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Сообщества</text>
   <button name="forme_sidebar_market" layout="topleft" left="10" top="536" width="56" height="48"
-          image_overlay="Forme_HUD_Market" image_overlay_max_size="22" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Accent"
-          tool_tip="Marketplace">
-    <button.commit_callback function="Avatar.OpenMarketplace" parameter=""/>
+          image_overlay="ForMe_Icon_Store" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
+          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
+          tool_tip="Магазин" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="market"/>
   </button>
   <text name="forme_sidebar_market_label" layout="topleft" left="0" top="582" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Market</text>
+        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Магазин</text>
   <panel name="forme_sidebar_bottom_divider" layout="topleft" left="18" top="-76" width="40" height="1"
          follows="left|bottom" background_visible="true" background_opaque="true"
          bg_opaque_color="0.34 0.31 0.39 0.75"/>
   <button name="forme_sidebar_preferences" layout="topleft" left="10" bottom="14" width="56" height="48"
-          follows="left|bottom" image_overlay="Forme_UI_Settings" image_overlay_max_size="22"
+          follows="left|bottom" image_overlay="ForMe_Icon_Settings" image_overlay_max_size="26"
           image_unselected="Forme_WMap_Clear" image_hover_unselected="Forme_Round_Field"
-          image_pressed="Forme_Round_Accent" tool_tip="Preferences">
-    <button.commit_callback function="Floater.Toggle" parameter="preferences"/>
+          image_pressed="Forme_Round_Selection" tool_tip="Настройки" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
+    <button.commit_callback function="ForMe.Navigate" parameter="settings"/>
   </button>
 </panel>

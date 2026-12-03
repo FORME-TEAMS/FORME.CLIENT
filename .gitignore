@@ -130,6 +130,9 @@ firestorm.code-workspace
 
 checks.json
 
+# Generated lossless textures are recreated from immutable WebP masters.
+indra/newview/skins/default/textures/forme_home/generated/
+
 # Local ForMe.World build data
 .venv/
 build-variables/

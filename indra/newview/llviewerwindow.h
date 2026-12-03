@@ -148,6 +148,9 @@ private:
 
 struct MainPanel : public LLPanel
 {
+    void draw() override;
+    void navigateTo(const std::string& route);
+    void reshape(S32 width, S32 height, bool called_from_parent = true) override;
 };
 
 static const U32 MAX_SNAPSHOT_IMAGE_SIZE = 7680; // max snapshot image size 7680 * 7680 UHDTV2

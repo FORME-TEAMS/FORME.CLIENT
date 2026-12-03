@@ -1,3 +1,4 @@
 llbase
 autobuild
 llsd
+Pillow>=10,<13

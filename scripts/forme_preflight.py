@@ -204,6 +204,7 @@ def main():
                         '-I', str(ROOT / 'indra/llcommon'),
                         str(ROOT / 'tests/forme/stream_url_test.cpp'), '-o', str(binary)], check=True)
         subprocess.run([str(binary)], check=True)
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_html_reference_assets.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_no_voice.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/test_mac_manifest.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/test_universal_bundle.py')])
@@ -215,6 +216,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_map.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_chat_hud.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_ui_theme.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_workspace_navigation.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_login_dashboard.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_inventory_workspace.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_window_layouts.py')])

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<panel name="workspace_inventory_page" layout="topleft" left="0" top="0" right="-1" bottom="-1"
+       follows="all" background_visible="false" background_opaque="false">
+  <panel name="workspace_inventory_content" class="sidepanel_inventory" filename="sidepanel_inventory.xml"
+         layout="topleft" left="0" top="0" right="-1" bottom="-1" follows="all"/>
+</panel>

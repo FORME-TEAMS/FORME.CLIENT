@@ -75,6 +75,8 @@ def check():
 
 
 def configure(url):
+    run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])
+    run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])
     check()
     variables()
     run(['autobuild', 'configure', '-c', CONFIGURATION, '-A64', '--',
@@ -147,6 +149,36 @@ def verify_universal_app(app):
             print(f'  {path}: {", ".join(sorted(architectures))}')
 
 
+
+def verify_forme_artwork_bundle(app):
+    """Fail packaging if any generated ForMe texture referenced by XUI is absent."""
+    texture_root = app / 'Contents/Resources/skins/default/textures'
+    required = (
+        'source_city.png', 'source_portrait.png', 'source_event.png',
+        'source_explore.png', 'source_social.png', 'source_create.png',
+        'source_progress.png', 'source_earn.png', 'source_news_city.png',
+        'source_news_home.png', 'source_login_backdrop.png',
+        'source_login_portrait.png',
+        'reference_city.png', 'reference_portrait.png', 'reference_event.png',
+        'reference_explore.png', 'reference_social.png', 'reference_create.png',
+        'reference_progress.png', 'reference_earn.png', 'reference_news_city.png',
+        'reference_news_home.png', 'reference_login_backdrop.png',
+        'reference_login_portrait.png',
+    )
+    icon_atlas = texture_root / 'forme_ui/ForMe_Lucide_Icons.png'
+    if not icon_atlas.is_file():
+        raise ValueError('В готовом ForMe.World.app отсутствует Lucide icon atlas: forme_ui/ForMe_Lucide_Icons.png.')
+    missing = [name for name in required
+               if not (texture_root / 'forme_home/generated' / name).is_file()]
+    if missing:
+        details = ', '.join(missing)
+        raise ValueError(
+            'В готовом ForMe.World.app отсутствуют PNG-текстуры '
+            f'forme_home/generated: {details}. Архив не будет опубликован.'
+        )
+    print(f'ForMe.World: все {len(required)} PNG-текстур найдены в пакете.')
+
+
 def bundle():
     if sys.platform != 'darwin':
         raise ValueError('Команда bundle пока предназначена для macOS; на других системах доступна build.')
@@ -163,6 +195,7 @@ def bundle():
         shutil.rmtree(stage)
     run(['ditto', app, stage])
     verify_universal_app(stage)
+    verify_forme_artwork_bundle(stage)
     run(['codesign', '--force', '--deep', '--sign', '-', stage])
     run(['codesign', '--verify', '--deep', '--strict', stage])
     archive.unlink(missing_ok=True)
