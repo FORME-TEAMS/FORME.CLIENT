@@ -41,6 +41,9 @@
 #include "v4color.h"
 
 #include "llappviewer.h"
+#include "llcorehttputil.h"
+#include "llcoros.h"
+#include "llvvmquery.h"
 #include "llbutton.h"
 #if LL_VELOPACK
 #include "llvelopack.h"
@@ -216,7 +219,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     getChildView("forme_login_portrait")->setVisible(false);
     getChildView("forme_login_back")->setVisible(false);
     getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
-    getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);
+    getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickCheckUpdates, this);
     getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
 
     reshape(rect.getWidth(), rect.getHeight());
@@ -245,6 +248,13 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 
     std::string current_grid = LLGridManager::getInstance()->getGrid();
     updateServer();
+    refreshLauncherContent();
+    if (LLTextBox* update_status = getChild<LLTextBox>("forme_launcher_update_status"))
+    {
+        update_status->setText(LLGridManager::getInstance()->getUpdateServiceURL().empty()
+            ? "Автообновления ещё не настроены для этого сервера."
+            : "Проверка обновлений выполняется автоматически при запуске.");
+    }
     if(LLStartUp::getStartSLURL().getType() != LLSLURL::LOCATION)
     {
         LLSLURL slurl(gSavedSettings.getString("LoginLocation"));
@@ -505,6 +515,116 @@ void FSPanelLogin::onClickLaunch(void*)
 void FSPanelLogin::onClickLoginBack(void*)
 {
     showLauncher();
+}
+
+void FSPanelLogin::onClickCheckUpdates(void*)
+{
+    if (!sInstance)
+        return;
+
+    LLTextBox* status = sInstance->getChild<LLTextBox>("forme_launcher_update_status");
+    if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
+    {
+        if (status)
+            status->setText("Сервер обновлений не настроен. Обратитесь к администратору ForMe World.");
+        return;
+    }
+
+    if (status)
+        status->setText("Проверяем наличие обновлений ForMe World...");
+    initVVMUpdateCheck();
+}
+
+void FSPanelLogin::refreshLauncherContent()
+{
+    std::string login_page = LLGridManager::getInstance()->getLoginPage();
+    const size_t scheme_end = login_page.find("://");
+    if (scheme_end == std::string::npos)
+        return;
+
+    const size_t path_start = login_page.find('/', scheme_end + 3);
+    if (path_start != std::string::npos)
+        login_page.erase(path_start);
+
+    const std::string url = login_page + "/api/web/launcher/content";
+    LLCoros::instance().launch("ForMeLauncherContent", [url]()
+    {
+        LLCore::HttpRequest::policy_t http_policy(LLCore::HttpRequest::DEFAULT_POLICY_ID);
+        auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("ForMeLauncherContent", http_policy);
+        auto request = std::make_shared<LLCore::HttpRequest>();
+        LLSD response = adapter->getAndSuspend(request, url);
+        LLSD http_results = response[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS];
+        LLCore::HttpStatus status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(http_results);
+
+        if (!status || !response["ok"].asBoolean())
+        {
+            if (sInstance)
+            {
+                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText("События ForMe World");
+                sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText("Актуальные события появятся здесь после публикации.");
+                sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText("Новости скоро появятся");
+                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText("Следи за новостями и обновлениями ForMe World.");
+                sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText("Новости сообщества");
+                sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText("Новые объявления появятся здесь.");
+            }
+            return;
+        }
+
+        LLSD events = response["events"];
+        LLSD news = response["news"];
+        if (!sInstance)
+            return;
+
+        if (events.isArray() && events.size() > 0)
+        {
+            const LLSD& event = events[0];
+            std::string title = event["title"].asString();
+            std::string summary = event["summary"].asString();
+            std::string region = event["region_name"].asString();
+            if (!region.empty())
+                summary += " · " + region;
+            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(
+                title.empty() ? "События ForMe World" : title);
+            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(
+                summary.empty() ? "Открывай новые активности и встречи." : summary);
+        }
+        else
+        {
+            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText("Актуальных событий пока нет");
+            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText("Новые события появятся здесь после публикации.");
+        }
+
+        if (news.isArray() && news.size() > 0)
+        {
+            const LLSD& item = news[0];
+            std::string category = item["category"].asString();
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText(
+                category.empty() ? "Новости мира" : category);
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(item["title"].asString());
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(item["summary"].asString());
+        }
+        else
+        {
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText("Новости мира");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText("Новости скоро появятся");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText("Следи за новостями и обновлениями ForMe World.");
+        }
+
+        if (news.isArray() && news.size() > 1)
+        {
+            const LLSD& item = news[1];
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText(
+                item["category"].asString().empty() ? "Сообщество" : item["category"].asString());
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(item["title"].asString());
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(item["summary"].asString());
+        }
+        else
+        {
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText("Сообщество");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText("Новости сообщества");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText("Новые объявления появятся здесь.");
+        }
+    });
 }
 
 // static
