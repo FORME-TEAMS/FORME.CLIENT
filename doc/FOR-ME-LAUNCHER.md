@@ -1,5 +1,15 @@
 # ForMe World Launcher and updates
 
+Temporary portal URL for the current grid:
+
+    http://185.173.93.200:8002/web
+
+The native launcher uses the grid's loginpage setting for the portal address. The content API is served separately at:
+
+    http://185.173.93.200:8002/api/web/launcher/content
+
+This is a temporary HTTP endpoint for launcher news and events only. Do not configure it as the binary update feed.
+
 The launcher home page is the native pre-login shell in FSPanelLogin. It remains in the existing viewer process, so the existing credential handling, login protocol, and in-world client are not replaced.
 
 ## Home content
@@ -16,7 +26,7 @@ The launcher displays the first published event and up to two news items. When t
 
 The VVM check is started automatically in release builds unless CmdLineSkipUpdater is set or the process is non-interactive. Developer builds can invoke the manual launcher action. The secondary launcher action also allows a manual check. It uses the grid's update_query_url_base setting; no update check occurs when that setting is empty.
 
-Configure the grid entry in app_settings/grids.xml (or the grid definition supplied by deployment):
+Configure the grid entry in app_settings/grids.xml (or the grid definition supplied by deployment) only after an HTTPS update endpoint is available:
 
     <key>update_query_url_base</key>
     <string>https://YOUR_PUBLIC_HOST/api/web/update</string>
