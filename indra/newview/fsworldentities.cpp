@@ -33,6 +33,8 @@ std::map<std::string,std::uint64_t> minimumRevisions;
 Clock::time_point next, fresh;
 ForMeWorldProtocol::RequestContext furnitureContext;
 ForMeFurnitureSnapshot::Compression furnitureCompression;
+std::map<std::string, ForMeFurnitureSnapshot::VisualTransition> furnitureTransitions;
+Clock::time_point nextFurnitureVisual;
 ForMeFurnitureSnapshot::Seats furnitureSeats;
 bool furniturePending = false;
 Clock::time_point nextFurniture, furnitureExpires;
@@ -51,9 +53,15 @@ void setVisibleFurnitureCompression(const std::string& id, double meters)
     if (volume && !volume->isDead() && (meters == 0 || volume->getRegion() == gAgent.getRegion()))
         volume->setFurnitureCompression(meters);
 }
+double furnitureTime(Clock::time_point now)
+{
+    return std::chrono::duration<double>(now.time_since_epoch()).count();
+}
 void clearVisibleFurniture()
 {
     ForMeFurnitureSnapshot::replace(furnitureCompression, {}, setVisibleFurnitureCompression);
+    furnitureTransitions.clear();
+    nextFurnitureVisual = {};
     furnitureSeats.clear();
 }
 void clearProjection()
@@ -187,7 +195,21 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
     }
 
     // A validated response is a full snapshot of the nearby render set.
-    ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression), setVisibleFurnitureCompression);
+    const double sampledAt = furnitureTime(Clock::now());
+    ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression),
+        [sampledAt](const std::string& id, double meters) {
+            if (meters == 0)
+            {
+                // A missing entry no longer has a trusted support or sitter binding.
+                furnitureTransitions.erase(id);
+                setVisibleFurnitureCompression(id, 0);
+                return;
+            }
+
+            auto& transition = furnitureTransitions[id];
+            transition.retarget(meters, sampledAt);
+            setVisibleFurnitureCompression(id, transition.advance(sampledAt));
+        });
     furnitureSeats.swap(nextSeats);
     furnitureExpires = Clock::now() + std::chrono::seconds(5);
 }
@@ -205,6 +227,14 @@ void updateVisibleFurniture()
     const auto now = Clock::now();
     if (!furnitureCompression.empty() && now >= furnitureExpires)
         clearVisibleFurniture();
+    if (!furnitureTransitions.empty() && now >= nextFurnitureVisual)
+    {
+        nextFurnitureVisual = now + std::chrono::milliseconds(33);
+        const double sampledAt = furnitureTime(now);
+        for (auto& [id, transition] : furnitureTransitions)
+            if (transition.moving())
+                setVisibleFurnitureCompression(id, transition.advance(sampledAt));
+    }
     if (!binding.valid() || furniturePending || now < nextFurniture)
         return;
 
