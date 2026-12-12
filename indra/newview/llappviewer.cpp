@@ -1354,19 +1354,16 @@ bool LLAppViewer::init()
 
     gGLActive = false;
 
-    // <FS:Ansariel> Disable updater
-////#if LL_RELEASE_FOR_DOWNLOAD
-//    // Launch VVM update check
-//    if (!gSavedSettings.getBOOL("CmdLineSkipUpdater") && !gNonInteractive)
-//    {
-//        initVVMUpdateCheck();
-//    }
-//    else
-//    {
-//        LL_WARNS("InitInfo") << "Skipping updater check." << LL_ENDL;
-//    }
-////#endif //LL_RELEASE_FOR_DOWNLOAD
-    // </FS:Ansariel>
+    // Start the ForMe VVM check when the grid has a configured HTTPS update service.
+    // The query is a no-op when the selected grid does not publish an update URL.
+    if (!gSavedSettings.getBOOL("CmdLineSkipUpdater") && !gNonInteractive)
+    {
+        initVVMUpdateCheck();
+    }
+    else
+    {
+        LL_INFOS("InitInfo") << "Skipping updater check." << LL_ENDL;
+    }
 
     {
         // Iterate over --leap command-line options. But this is a bit tricky: if
