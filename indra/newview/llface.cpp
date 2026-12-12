@@ -25,6 +25,8 @@
  */
 
 #include "llviewerprecompiledheaders.h"
+#include "formefurniturepreview.h"
+#include <limits>
 
 #include "lldrawable.h" // lldrawable needs to be included before llface
 #include "llface.h"
@@ -1616,6 +1618,39 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
     const LLMeshSkinInfo* skin = nullptr;
     LLMatrix4a mat_vert;
     LLMatrix4a mat_normal;
+    LLMatrix4a furniture_tangent;
+    ForMeFurniturePreview::Compression furniture;
+
+    const auto* volume_object = mDrawablep->getVOVolume();
+    if (rebuild_pos && !rigged && !global_volume && volume_object->getFurniturePreview() > 0 &&
+        volume_object->canPreviewFurniture())
+    {
+        float bottom = std::numeric_limits<float>::infinity();
+        float top = -bottom;
+        bool valid_bounds = true;
+        for (S32 i = 0; i < volume.getNumVolumeFaces(); ++i)
+        {
+            const auto& face = volume.getVolumeFace(i);
+            if (face.mNumVertices == 0)
+                continue;
+            if (!face.mExtents)
+            {
+                valid_bounds = false;
+                break;
+            }
+            const float low = face.mExtents[0].getF32ptr()[2];
+            const float high = face.mExtents[1].getF32ptr()[2];
+            if (!std::isfinite(low) || !std::isfinite(high) || low > high)
+            {
+                valid_bounds = false;
+                break;
+            }
+            bottom = std::min(bottom, low);
+            top = std::max(top, high);
+        }
+        if (valid_bounds)
+            furniture = ForMeFurniturePreview::compression(bottom, top, scale.mV[VZ], volume_object->getFurniturePreview());
+    }
 
     // prepare mat_vert
     if (rebuild_pos)
@@ -1624,6 +1659,17 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
         { //override with bind shape matrix if rigged
             skin = mSkinInfo;
             mat_vert = skin->mBindShapeMatrix;
+        }
+        else if (furniture.active())
+        {
+            // Compress only the render buffer, in volume-local Z, with the bottom plane fixed.
+            LLMatrix4 vertices = mat_vert_in;
+            for (S32 axis = 0; axis < 3; ++axis)
+            {
+                vertices.mMatrix[3][axis] += furniture.offset * mat_vert_in.mMatrix[2][axis];
+                vertices.mMatrix[2][axis] *= furniture.factor;
+            }
+            mat_vert.loadu(vertices);
         }
         else
         {
@@ -1645,6 +1691,18 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
             glm::mat4 m = glm::make_mat4((F32*)skin->mBindShapeMatrix.getF32ptr());
             m = glm::transpose(glm::inverse(m));
             mat_normal.loadu(glm::value_ptr(m));
+        }
+        else if (furniture.active())
+        {
+            LLMatrix3 normals = mat_norm_in;
+            LLMatrix3 tangents = mat_norm_in;
+            for (S32 axis = 0; axis < 3; ++axis)
+            {
+                normals.mMatrix[2][axis] /= furniture.factor;
+                tangents.mMatrix[2][axis] *= furniture.factor;
+            }
+            mat_normal.loadu(normals);
+            furniture_tangent.loadu(tangents);
         }
         else
         {
@@ -2202,7 +2260,10 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 // </FS:Zi>
-                mat_normal.rotate(*src, tangent_out);
+                if (furniture.active())
+                    furniture_tangent.rotate(*src, tangent_out);
+                else
+                    mat_normal.rotate(*src, tangent_out);
 // <FS:Zi> GCC12 warning: maybe-uninitialized - probably bogus
 #if defined(__GNUC__) && (__GNUC__ >= 12)
 #pragma GCC diagnostic pop

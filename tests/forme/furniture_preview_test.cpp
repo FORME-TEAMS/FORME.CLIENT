@@ -1,0 +1,26 @@
+/** Copyright (c) 2026 ForMe.World contributors. LGPL-2.1-or-later. */
+#include "formefurniturepreview.h"
+
+#include <cassert>
+#include <limits>
+
+int main()
+{
+    using ForMeFurniturePreview::compression;
+    const auto near = [](float a, float b) { return std::abs(a - b) < 1e-6f; };
+    const auto preview = compression(-0.2f, 0.6f, 2.f, 0.4);
+    assert(preview.active() && near(preview.factor, 0.75f));
+    assert(near(-0.2f * preview.factor + preview.offset, -0.2f));
+    assert(near(0.6f * preview.factor + preview.offset, 0.4f));
+
+    const auto limit = compression(0.2f, 0.5f, 1.f, 5.);
+    assert(near(limit.factor, 0.05f));
+    assert(near(0.2f * limit.factor + limit.offset, 0.2f));
+    assert(0.5f * limit.factor + limit.offset <= 0.5f);
+
+    assert(!compression(0.f, 1.f, 2.f, 0).active());
+    assert(!compression(0.f, 1.f, -2.f, 0.1).active());
+    assert(!compression(1.f, 1.f, 2.f, 0.1).active());
+    assert(!compression(0.f, 1.f, 2.f, std::numeric_limits<double>::quiet_NaN()).active());
+    assert(!compression(0.f, std::numeric_limits<float>::infinity(), 2.f, 0.1).active());
+}

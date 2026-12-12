@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="565" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
+<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="598" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
   <floater.string name="select_object">Select an object you can modify.</floater.string>
   <floater.string name="await_entity">This server has not supplied a physical profile.</floater.string>
   <floater.string name="loading">Reading the selected object from the server…</floater.string>
@@ -60,4 +60,5 @@
   <line_editor name="support_half_life" top="480" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
   <button name="furniture_save" label="Save support" top="520" left="16" width="212" height="30" enabled="false"/>
   <button name="furniture_forget" label="Remove profile" top="520" left="252" width="212" height="30" enabled="false"/>
+  <check_box name="furniture_preview" label="Preview mesh compression (local Z)" top="560" left="16" width="448" height="22" enabled="false"/>
 </floater>

@@ -40,4 +40,5 @@
   <text name="support_half_life_label">Полупереход, с</text>
   <button name="furniture_save" label="Сохранить опору"/>
   <button name="furniture_forget" label="Удалить профиль"/>
+  <check_box name="furniture_preview" label="Предпросмотр прогиба меша (локальная Z)"/>
 </floater>

@@ -27,6 +27,7 @@
 // A "volume" is a box, cylinder, sphere, or other primitive shape.
 
 #include "llviewerprecompiledheaders.h"
+#include <cmath>
 
 #include "llvovolume.h"
 
@@ -2127,6 +2128,23 @@ void LLVOVolume::preRebuild()
     {
         mVolumeImpl->preRebuild();
     }
+}
+
+bool LLVOVolume::canPreviewFurniture() const
+{
+    return isMesh() && !isRiggedMesh() && !isAnimatedObject() && !isAttachment() && !mVolumeImpl;
+}
+
+void LLVOVolume::setFurniturePreview(double compression_meters)
+{
+    const double next = std::isfinite(compression_meters) && compression_meters > 0.0 &&
+        canPreviewFurniture() ? compression_meters : 0.0;
+    if (mFurniturePreviewMeters == next)
+        return;
+
+    mFurniturePreviewMeters = next;
+    if (mDrawable)
+        gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }
 
 void LLVOVolume::updateRelativeXform(bool force_identity)

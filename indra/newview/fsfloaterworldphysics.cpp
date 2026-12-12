@@ -16,6 +16,8 @@
 #include <locale>
 #include <sstream>
 #include "llviewerobject.h"
+#include "llviewerobjectlist.h"
+#include "llvovolume.h"
 #include "rlvhandler.h"
 
 bool FSFloaterWorldPhysics::postBuild()
@@ -25,12 +27,39 @@ bool FSFloaterWorldPhysics::postBuild()
     getChild<LLComboBox>("preset")->setCommitCallback([this](LLUICtrl*,const LLSD&) { preset(); });
     getChild<LLButton>("furniture_save")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(false); });
     getChild<LLButton>("furniture_forget")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(true); });
+    getChild<LLCheckBoxCtrl>("furniture_preview")->setCommitCallback([this](LLUICtrl*,const LLSD&) { updateFurniturePreview(); });
     furnitureControls(false, false);
     return true;
 }
 void FSFloaterWorldPhysics::onOpen(const LLSD& key) { refresh(); }
+void FSFloaterWorldPhysics::onClose(bool app_quitting)
+{
+    if (!app_quitting)
+        resetRegionContext();
+    LLFloater::onClose(app_quitting);
+}
+
+void FSFloaterWorldPhysics::draw()
+{
+    if (mPreviewedPart.notNull())
+    {
+        auto* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+        if (!selected || selected->getID() != mPreviewedPart || !ForMeCreatorAccess::allowed() ||
+            gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
+        {
+            clearFurniturePreview();
+            getChild<LLCheckBoxCtrl>("furniture_preview")->setValue(false);
+            getChild<LLCheckBoxCtrl>("furniture_preview")->setEnabled(false);
+        }
+    }
+    LLFloater::draw();
+}
+
 void FSFloaterWorldPhysics::resetRegionContext()
 {
+    clearFurniturePreview();
+    getChild<LLCheckBoxCtrl>("furniture_preview")->setValue(false);
+    getChild<LLCheckBoxCtrl>("furniture_preview")->setEnabled(false);
     ++mRequest; ++mFurnitureRequest; mPending = false; mTarget.setNull(); mEntity = LLSD(); controls(false);
     mFurniturePending = false; mFurniturePart.setNull(); mFurniture = LLSD();
     furnitureControls(false, false);
@@ -65,6 +94,8 @@ void FSFloaterWorldPhysics::populate(const LLSD& entity)
 void FSFloaterWorldPhysics::refresh()
 {
     if (mPending || mFurniturePending) return;
+    clearFurniturePreview();
+    getChild<LLCheckBoxCtrl>("furniture_preview")->setEnabled(false);
     controls(false); mEntity = LLSD(); mTarget.setNull();
     mFurniturePart.setNull(); mFurniture = LLSD(); furnitureControls(false, false);
     const U64 furnitureRequest = ++mFurnitureRequest;
@@ -114,6 +145,8 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
     auto* line = getChild<LLTextBox>("furniture_status");
     auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
     mFurniture = LLSD(); mFurniturePart.setNull();
+    clearFurniturePreview();
+    getChild<LLCheckBoxCtrl>("furniture_preview")->setEnabled(false);
     furnitureControls(false, false);
     if (!current || current->getID() != part)
     {
@@ -128,6 +161,7 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
     }
 
     mFurniture = response; mFurniturePart = part;
+    updateFurniturePreview();
     const LLSD& profile = response["savedProfile"]["profile"];
     const auto showValue = [this, &profile](const char* field, const char* key, double fallback) {
         double value = profile.has(key) ? profile[key].asReal() : fallback;
@@ -149,6 +183,39 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         line->setText(getString(support["loadMeasured"].asBoolean()
             ? "furniture_compression" : "furniture_load_unknown", args));
     }
+}
+
+void FSFloaterWorldPhysics::clearFurniturePreview()
+{
+    if (mPreviewedPart.isNull())
+        return;
+
+    if (auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(mPreviewedPart)))
+        volume->setFurniturePreview(0.0);
+    mPreviewedPart.setNull();
+}
+
+void FSFloaterWorldPhysics::updateFurniturePreview()
+{
+    const LLSD& current = mFurniture;
+    const LLSD& support = current["support"];
+    const LLSD& normal = support["localOutwardNormal"];
+    auto* volume = dynamic_cast<LLVOVolume*>(LLSelectMgr::getInstance()->getSelection()->getFirstObject());
+    const bool eligible = volume && !volume->isDead() && volume->getID() == mFurniturePart && volume->canPreviewFurniture() &&
+        ForMeCreatorAccess::allowed() && !gRlvHandler.hasBehaviour(RLV_BHVR_EDIT) &&
+        normal.isMap() && std::abs(normal["x"].asReal()) <= 0.0001 &&
+        std::abs(normal["y"].asReal()) <= 0.0001 && std::abs(normal["z"].asReal() - 1.0) <= 0.0001;
+
+    auto* checkbox = getChild<LLCheckBoxCtrl>("furniture_preview");
+    checkbox->setEnabled(eligible);
+    if (!eligible || !checkbox->getValue().asBoolean())
+    {
+        clearFurniturePreview();
+        return;
+    }
+
+    mPreviewedPart = mFurniturePart;
+    volume->setFurniturePreview(support["compressionMeters"].asReal());
 }
 
 void FSFloaterWorldPhysics::editFurniture(bool forget)
