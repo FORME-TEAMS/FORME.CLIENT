@@ -531,7 +531,7 @@ void FSPanelLogin::onClickCheckUpdates(void*)
     }
 
     if (status)
-        status->setText("Проверяем наличие обновлений ForMe World...");
+        status->setText("Проверка запущена. Если доступно обновление, появится окно установки.");
     initVVMUpdateCheck();
 }
 
