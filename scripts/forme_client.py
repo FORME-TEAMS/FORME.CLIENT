@@ -75,6 +75,8 @@ def check():
 
 
 def configure(url, use_velopack=False):
+    if use_velopack and sys.platform not in ('win32', 'darwin'):
+        raise ValueError('Velopack updater поддерживается только в профилях Windows и macOS.')
     run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])
     run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])
     check()
