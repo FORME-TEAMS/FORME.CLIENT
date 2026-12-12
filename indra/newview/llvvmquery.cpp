@@ -71,6 +71,11 @@ namespace
         return "unknown";
     }
 
+    bool is_https_url(const std::string& url)
+    {
+        return url.compare(0, 8, "https://") == 0;
+    }
+
     void query_vvm_coro()
     {
         // Get base URL from grid manager
@@ -82,6 +87,12 @@ namespace
         if (base_url.empty())
         {
             LL_WARNS("VVM") << "No update service URL configured" << LL_ENDL;
+            return;
+        }
+
+        if (!is_https_url(base_url))
+        {
+            LL_WARNS("VVM") << "Update service must use HTTPS; refusing an insecure update query" << LL_ENDL;
             return;
         }
 
@@ -140,8 +151,18 @@ namespace
         if (platforms.has(platform))
         {
             std::string update_url = platforms[platform]["url"].asString();
+            if (!update_url.empty() && !is_https_url(update_url))
+            {
+                LL_WARNS("VVM") << "Ignoring non-HTTPS installer URL" << LL_ENDL;
+                update_url.clear();
+            }
 #if LL_VELOPACK
             std::string velopack_url = platforms[platform]["velopack_url"].asString();
+            if (!velopack_url.empty() && !is_https_url(velopack_url))
+            {
+                LL_WARNS("VVM") << "Ignoring non-HTTPS Velopack feed URL" << LL_ENDL;
+                velopack_url.clear();
+            }
             U32 updater_service = gSavedSettings.getU32("UpdaterServiceSetting");
             std::string required_version = update_required ? result["version"].asString() : "";
             // Skip network check if no required version AND user only wants mandatory updates
