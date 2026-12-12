@@ -19,5 +19,6 @@ private:
     LLSD mEntity;
     bool mPending = false;
     U64 mRequest = 0;
+    U64 mFurnitureRequest = 0;
 };
 #endif

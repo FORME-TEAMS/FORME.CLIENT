@@ -10,6 +10,7 @@
 #include "llcheckboxctrl.h"
 #include "llspinctrl.h"
 #include "lltextbox.h"
+#include "llstring.h"
 #include "llviewerobject.h"
 #include "rlvhandler.h"
 
@@ -23,8 +24,9 @@ bool FSFloaterWorldPhysics::postBuild()
 void FSFloaterWorldPhysics::onOpen(const LLSD& key) { refresh(); }
 void FSFloaterWorldPhysics::resetRegionContext()
 {
-    ++mRequest; mPending = false; mTarget.setNull(); mEntity = LLSD(); controls(false);
+    ++mRequest; ++mFurnitureRequest; mPending = false; mTarget.setNull(); mEntity = LLSD(); controls(false);
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
+    getChild<LLTextBox>("furniture_status")->setText(std::string());
     getChild<LLTextBox>("status")->setText(getString("select_object"));
 }
 void FSFloaterWorldPhysics::controls(bool enabled)
@@ -55,15 +57,48 @@ void FSFloaterWorldPhysics::refresh()
 {
     if (mPending) return;
     controls(false); mEntity = LLSD(); mTarget.setNull();
+    const U64 furnitureRequest = ++mFurnitureRequest;
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
+    getChild<LLTextBox>("furniture_status")->setText(std::string());
     if (!ForMeCreatorAccess::allowed() || gRlvHandler.hasBehaviour(RLV_BHVR_EDIT)) { closeFloater(); return; }
     LLViewerObject* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
     LLViewerObject* object = selected ? selected->getRootEdit() : nullptr;
     if (!object || object->isAvatar() || object->isAttachment() || !object->permModify())
     { getChild<LLTextBox>("status")->setText(getString("select_object")); return; }
-    mTarget = object->getID(); mPending = true;
-    getChild<LLTextBox>("status")->setText(getString("loading"));
+    mTarget = object->getID();
     LLHandle<LLFloater> handle = getHandle(); LLUUID target = mTarget; const U64 request = ++mRequest;
+    if (!ForMeWorldEntities::furnitureCapability().empty())
+    {
+        const LLUUID part = selected->getID();
+        getChild<LLTextBox>("furniture_status")->setText(getString("furniture_loading"));
+        ForMeWorldEntities::readFurnitureSupport(part, [handle, part, furnitureRequest](bool success, const LLSD& response) {
+            auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get());
+            if (!self || self->mFurnitureRequest != furnitureRequest) return;
+            auto* line = self->getChild<LLTextBox>("furniture_status");
+            auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+            if (!current || current->getID() != part)
+                line->setText(std::string());
+            else if (!success)
+                line->setText(self->getString("furniture_unavailable"));
+            else if (!response["registered"].asBoolean())
+                line->setText(self->getString("furniture_unregistered"));
+            else
+            {
+                const LLSD& support = response["support"];
+                LLStringUtil::format_map_t args;
+                args["[METERS]"] = llformat("%.4g", support["compressionMeters"].asReal());
+                line->setText(self->getString(support["loadMeasured"].asBoolean()
+                    ? "furniture_compression" : "furniture_load_unknown", args));
+            }
+        });
+    }
+    if (ForMeWorldEntities::capability().empty())
+    {
+        getChild<LLTextBox>("status")->setText(getString("await_entity"));
+        return;
+    }
+    mPending = true;
+    getChild<LLTextBox>("status")->setText(getString("loading"));
     ForMeWorldEntities::readPhysicalObject(target, [handle,target,request](bool success,const LLSD& entity) {
         auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get()); if (!self || self->mTarget != target || self->mRequest != request) return;
         self->mPending = false;

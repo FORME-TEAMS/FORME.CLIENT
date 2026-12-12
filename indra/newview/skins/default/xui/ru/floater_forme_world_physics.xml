@@ -12,6 +12,11 @@
   <floater.string name="temporary">Физический профиль доступен для постоянных объектов. Сначала отключите временный режим.</floater.string>
   <floater.string name="volume">Столкновениями управляет скриптовый датчик. Оставьте этот параметр без изменений.</floater.string>
   <floater.string name="failed">Не удалось загрузить или сохранить. Обновите данные и проверьте права объекта и участка.</floater.string>
+  <floater.string name="furniture_loading">Получаем состояние опоры…</floater.string>
+  <floater.string name="furniture_unavailable">Данные опоры недоступны.</floater.string>
+  <floater.string name="furniture_unregistered">На выбранной детали опора не зарегистрирована.</floater.string>
+  <floater.string name="furniture_compression">Прогиб опоры: [METERS] м</floater.string>
+  <floater.string name="furniture_load_unknown">Прогиб опоры: [METERS] м · нагрузка неизвестна</floater.string>
   <text name="id_label">Сущность</text>
   <text name="revision_label">Версия</text>
   <text name="mode_label">Режим тела</text>

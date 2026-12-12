@@ -8,6 +8,8 @@ namespace ForMeWorldEntities
 {
 using EntityCallback = std::function<void(bool,const LLSD&)>;
 void readPhysicalObject(const LLUUID& id, EntityCallback done);
+void readFurnitureSupport(const LLUUID& part, EntityCallback done);
+std::string furnitureCapability();
 void setPhysicsProfile(const LLUUID& id, const std::string& revision, const LLSD& profile, EntityCallback done);
 void update();
 void invalidate();

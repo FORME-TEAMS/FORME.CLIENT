@@ -27,10 +27,14 @@ ForMeWorldProtocol::RequestContext context;
 bool pending = false, editing = false;
 std::map<std::string,std::uint64_t> minimumRevisions;
 Clock::time_point next, fresh;
-ForMeWorldProtocol::Binding liveBinding()
+ForMeWorldProtocol::Binding regionBinding(const std::string& cap)
 {
     auto* current = gAgent.getRegion();
-    return {gAgent.getID().asString(), gAgent.getSessionID().asString(), current ? current->getRegionID().asString() : "", capability()};
+    return {gAgent.getID().asString(), gAgent.getSessionID().asString(), current ? current->getRegionID().asString() : "", cap};
+}
+ForMeWorldProtocol::Binding liveBinding()
+{
+    return regionBinding(capability());
 }
 void clearProjection()
 {
@@ -92,12 +96,18 @@ void poll(U64 requestGeneration, std::string cap)
     else { next = Clock::now() + std::chrono::seconds(5); if (status) cache.clear(); }
 }
 }
-std::string capability()
+namespace
+{
+std::string regionCapability(const std::string& name)
 {
     LLViewerRegion* current = gAgent.getRegion();
     if (gDisconnected || LLStartUp::getStartupState() != STATE_STARTED || gAgent.getTeleportState() != LLAgent::TELEPORT_NONE || !current || gAgent.getID().isNull()) return {};
-    std::string cap = current->getCapability("ForMeWorld"); return ForMeGrid::allowedServiceURI(cap) ? cap : "";
+    std::string cap = current->getCapability(name);
+    return ForMeGrid::allowedServiceURI(cap) ? cap : "";
 }
+}
+std::string capability() { return regionCapability("ForMeWorld"); }
+std::string furnitureCapability() { return regionCapability("ForMeFurnitureSupport"); }
 void invalidate()
 {
     context.invalidate(); uri.clear(); clearProjection();
@@ -141,6 +151,41 @@ void physicalRequest(const LLUUID& id, LLSD body, bool mutation, EntityCallback 
 }
 void readPhysicalObject(const LLUUID& id, EntityCallback done)
 { LLSD request;request["action"]="physics_read";physicalRequest(id,request,false,done); }
+void readFurnitureSupport(const LLUUID& part, EntityCallback done)
+{
+    const auto binding = regionBinding(furnitureCapability());
+    if (!binding.valid() || part.isNull())
+    {
+        done(false, LLSD());
+        return;
+    }
+
+    LLCoros::instance().launch("ForMeFurnitureSupport", [part, binding, done, version = context.token()]() {
+        auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("ForMeFurnitureSupport", LLCore::HttpRequest::DEFAULT_POLICY_ID);
+        auto request = std::make_shared<LLCore::HttpRequest>();
+        LLSD body, result;
+        body["partId"] = part.asString();
+        try { result = adapter->postJsonAndSuspend(request, binding.capability, body); } catch (...) { result = LLSD(); }
+
+        if (version != context.token() || !(binding == regionBinding(furnitureCapability())))
+        {
+            done(false, LLSD());
+            return;
+        }
+
+        const auto status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
+        const LLSD& support = result["support"];
+        const LLSD& compression = support["compressionMeters"];
+        const bool validSupport = support.isMap() && support["loadMeasured"].isBoolean() &&
+            (compression.isReal() || compression.isInteger()) && std::isfinite(compression.asReal()) &&
+            compression.asReal() >= 0;
+        const bool success = status && result["partId"].asString() == part.asString() &&
+            result["regionId"].asString() == binding.region && result["registered"].isBoolean() &&
+            (!result["registered"].asBoolean() || validSupport);
+        done(success, result);
+    });
+}
+
 void setPhysicsProfile(const LLUUID& id,const std::string& revision,const LLSD& profile,EntityCallback done)
 {
     LLSD request;request["action"]="physics_profile";request["expectedRevision"]=revision;request["profile"]=profile;physicalRequest(id,request,true,done);
