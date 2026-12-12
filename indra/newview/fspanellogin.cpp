@@ -526,12 +526,12 @@ void FSPanelLogin::onClickCheckUpdates(void*)
     if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
     {
         if (status)
-            status->setText("Сервер обновлений не настроен. Обратитесь к администратору ForMe World.");
+            status->setText(std::string("Сервер обновлений не настроен. Обратитесь к администратору ForMe World."));
         return;
     }
 
     if (status)
-        status->setText("Проверка запущена. Если доступно обновление, появится окно установки.");
+        status->setText(std::string("Проверка запущена. Если доступно обновление, появится окно установки."));
     initVVMUpdateCheck();
 }
 
@@ -560,12 +560,12 @@ void FSPanelLogin::refreshLauncherContent()
         {
             if (sInstance)
             {
-                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText("События ForMe World");
-                sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText("Актуальные события появятся здесь после публикации.");
-                sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText("Новости скоро появятся");
-                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText("Следи за новостями и обновлениями ForMe World.");
-                sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText("Новости сообщества");
-                sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText("Новые объявления появятся здесь.");
+                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("События ForMe World"));
+                sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(std::string("Актуальные события появятся здесь после публикации."));
+                sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
+                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe World."));
+                sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(std::string("Новости сообщества"));
+                sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(std::string("Новые объявления появятся здесь."));
             }
             return;
         }
@@ -590,8 +590,8 @@ void FSPanelLogin::refreshLauncherContent()
         }
         else
         {
-            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText("Актуальных событий пока нет");
-            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText("Новые события появятся здесь после публикации.");
+            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("Актуальных событий пока нет"));
+            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(std::string("Новые события появятся здесь после публикации."));
         }
 
         if (news.isArray() && news.size() > 0)
@@ -605,9 +605,9 @@ void FSPanelLogin::refreshLauncherContent()
         }
         else
         {
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText("Новости мира");
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText("Новости скоро появятся");
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText("Следи за новостями и обновлениями ForMe World.");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText(std::string("Новости мира"));
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe World."));
         }
 
         if (news.isArray() && news.size() > 1)
@@ -620,9 +620,9 @@ void FSPanelLogin::refreshLauncherContent()
         }
         else
         {
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText("Сообщество");
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText("Новости сообщества");
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText("Новые объявления появятся здесь.");
+            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText(std::string("Сообщество"));
+            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(std::string("Новости сообщества"));
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(std::string("Новые объявления появятся здесь."));
         }
     });
 }
