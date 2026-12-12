@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="438" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
+<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="565" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
   <floater.string name="select_object">Select an object you can modify.</floater.string>
   <floater.string name="await_entity">This server has not supplied a physical profile.</floater.string>
   <floater.string name="loading">Reading the selected object from the server…</floater.string>
@@ -12,6 +12,8 @@
   <floater.string name="temporary">Use a permanent object before editing its physical profile.</floater.string>
   <floater.string name="volume">A scripted sensor controls collisions. Keep the collision option unchanged.</floater.string>
   <floater.string name="failed">Could not load or save. Refresh and check object/land permissions.</floater.string>
+  <floater.string name="furniture_conflict">Support profile changed. Refresh the selected object.</floater.string>
+  <floater.string name="furniture_invalid">Use positive stiffness and half-life, and a non-negative compression.</floater.string>
   <floater.string name="furniture_loading">Reading furniture support…</floater.string>
   <floater.string name="furniture_unavailable">Furniture support data unavailable.</floater.string>
   <floater.string name="furniture_unregistered">Selected part has no registered furniture support.</floater.string>
@@ -49,4 +51,13 @@
   <text name="status" top="338" left="16" width="448" height="46" word_wrap="true"/>
   <button name="refresh" label="Selected object" top="390" left="16" width="212" height="30"/>
   <button name="apply" label="Apply profile" top="390" left="252" width="212" height="30" enabled="false"/>
+  <text name="support_label" top="433" left="16" width="448" height="20">Furniture support</text>
+  <text name="support_stiffness_label" top="459" left="16" width="138" height="18">Stiffness, N/m</text>
+  <text name="support_maximum_label" top="459" left="171" width="138" height="18">Max compression, m</text>
+  <text name="support_half_life_label" top="459" left="326" width="138" height="18">Half-life, s</text>
+  <line_editor name="support_stiffness" top="480" left="16" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_maximum" top="480" left="171" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_half_life" top="480" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <button name="furniture_save" label="Save support" top="520" left="16" width="212" height="30" enabled="false"/>
+  <button name="furniture_forget" label="Remove profile" top="520" left="252" width="212" height="30" enabled="false"/>
 </floater>

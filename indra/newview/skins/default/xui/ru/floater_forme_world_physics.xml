@@ -12,6 +12,8 @@
   <floater.string name="temporary">Физический профиль доступен для постоянных объектов. Сначала отключите временный режим.</floater.string>
   <floater.string name="volume">Столкновениями управляет скриптовый датчик. Оставьте этот параметр без изменений.</floater.string>
   <floater.string name="failed">Не удалось загрузить или сохранить. Обновите данные и проверьте права объекта и участка.</floater.string>
+  <floater.string name="furniture_conflict">Профиль изменился. Обновите выбранный объект.</floater.string>
+  <floater.string name="furniture_invalid">Жёсткость и время полуперехода должны быть положительными, прогиб — неотрицательным.</floater.string>
   <floater.string name="furniture_loading">Получаем состояние опоры…</floater.string>
   <floater.string name="furniture_unavailable">Данные опоры недоступны.</floater.string>
   <floater.string name="furniture_unregistered">На выбранной детали опора не зарегистрирована.</floater.string>
@@ -32,4 +34,10 @@
   <check_box name="collidable" label="Столкновения включены"/>
   <button name="refresh" label="Выбранный объект"/>
   <button name="apply" label="Применить профиль"/>
+  <text name="support_label">Опора мебели</text>
+  <text name="support_stiffness_label">Жёсткость, Н/м</text>
+  <text name="support_maximum_label">Предел прогиба, м</text>
+  <text name="support_half_life_label">Полупереход, с</text>
+  <button name="furniture_save" label="Сохранить опору"/>
+  <button name="furniture_forget" label="Удалить профиль"/>
 </floater>

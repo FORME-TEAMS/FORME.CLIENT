@@ -11,6 +11,10 @@
 #include "llspinctrl.h"
 #include "lltextbox.h"
 #include "llstring.h"
+#include "lllineeditor.h"
+#include <cmath>
+#include <locale>
+#include <sstream>
 #include "llviewerobject.h"
 #include "rlvhandler.h"
 
@@ -19,12 +23,17 @@ bool FSFloaterWorldPhysics::postBuild()
     getChild<LLButton>("refresh")->setClickedCallback([this](LLUICtrl*,const LLSD&) { refresh(); });
     getChild<LLButton>("apply")->setClickedCallback([this](LLUICtrl*,const LLSD&) { apply(); });
     getChild<LLComboBox>("preset")->setCommitCallback([this](LLUICtrl*,const LLSD&) { preset(); });
+    getChild<LLButton>("furniture_save")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(false); });
+    getChild<LLButton>("furniture_forget")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(true); });
+    furnitureControls(false, false);
     return true;
 }
 void FSFloaterWorldPhysics::onOpen(const LLSD& key) { refresh(); }
 void FSFloaterWorldPhysics::resetRegionContext()
 {
     ++mRequest; ++mFurnitureRequest; mPending = false; mTarget.setNull(); mEntity = LLSD(); controls(false);
+    mFurniturePending = false; mFurniturePart.setNull(); mFurniture = LLSD();
+    furnitureControls(false, false);
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
     getChild<LLTextBox>("furniture_status")->setText(std::string());
     getChild<LLTextBox>("status")->setText(getString("select_object"));
@@ -55,8 +64,9 @@ void FSFloaterWorldPhysics::populate(const LLSD& entity)
 }
 void FSFloaterWorldPhysics::refresh()
 {
-    if (mPending) return;
+    if (mPending || mFurniturePending) return;
     controls(false); mEntity = LLSD(); mTarget.setNull();
+    mFurniturePart.setNull(); mFurniture = LLSD(); furnitureControls(false, false);
     const U64 furnitureRequest = ++mFurnitureRequest;
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
     getChild<LLTextBox>("furniture_status")->setText(std::string());
@@ -74,22 +84,7 @@ void FSFloaterWorldPhysics::refresh()
         ForMeWorldEntities::readFurnitureSupport(part, [handle, part, furnitureRequest](bool success, const LLSD& response) {
             auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get());
             if (!self || self->mFurnitureRequest != furnitureRequest) return;
-            auto* line = self->getChild<LLTextBox>("furniture_status");
-            auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
-            if (!current || current->getID() != part)
-                line->setText(std::string());
-            else if (!success)
-                line->setText(self->getString("furniture_unavailable"));
-            else if (!response["registered"].asBoolean())
-                line->setText(self->getString("furniture_unregistered"));
-            else
-            {
-                const LLSD& support = response["support"];
-                LLStringUtil::format_map_t args;
-                args["[METERS]"] = llformat("%.4g", support["compressionMeters"].asReal());
-                line->setText(self->getString(support["loadMeasured"].asBoolean()
-                    ? "furniture_compression" : "furniture_load_unknown", args));
-            }
+            self->showFurniture(part, success, response);
         });
     }
     if (ForMeWorldEntities::capability().empty())
@@ -106,6 +101,115 @@ void FSFloaterWorldPhysics::refresh()
         self->getChild<LLTextBox>("status")->setText(self->getString(success ? "ready" : "failed"));
     });
 }
+void FSFloaterWorldPhysics::furnitureControls(bool enabled, bool canForget)
+{
+    for (const char* field : {"support_stiffness", "support_maximum", "support_half_life"})
+        getChild<LLLineEditor>(field)->setEnabled(enabled);
+    getChild<LLButton>("furniture_save")->setEnabled(enabled);
+    getChild<LLButton>("furniture_forget")->setEnabled(enabled && canForget);
+}
+
+void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, const LLSD& response)
+{
+    auto* line = getChild<LLTextBox>("furniture_status");
+    auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+    mFurniture = LLSD(); mFurniturePart.setNull();
+    furnitureControls(false, false);
+    if (!current || current->getID() != part)
+    {
+        line->setText(std::string());
+        return;
+    }
+    if (!success)
+    {
+        line->setText(getString(response["code"].asString() == "furniture_revision"
+            ? "furniture_conflict" : "furniture_unavailable"));
+        return;
+    }
+
+    mFurniture = response; mFurniturePart = part;
+    const LLSD& profile = response["savedProfile"]["profile"];
+    const auto showValue = [this, &profile](const char* field, const char* key, double fallback) {
+        double value = profile.has(key) ? profile[key].asReal() : fallback;
+        getChild<LLLineEditor>(field)->setText(llformat("%.17g", value));
+    };
+    showValue("support_stiffness", "stiffnessNewtonsPerMeter", 10000);
+    showValue("support_maximum", "maximumCompressionMeters", 0.12);
+    showValue("support_half_life", "responseHalfLifeSeconds", 0.25);
+    const LLSD& revision = response["profileRevision"];
+    furnitureControls(revision.isString() && ForMeCreatorAccess::allowed(), !revision.asString().empty());
+
+    if (!response["registered"].asBoolean())
+        line->setText(getString("furniture_unregistered"));
+    else
+    {
+        const LLSD& support = response["support"];
+        LLStringUtil::format_map_t args;
+        args["[METERS]"] = llformat("%.4g", support["compressionMeters"].asReal());
+        line->setText(getString(support["loadMeasured"].asBoolean()
+            ? "furniture_compression" : "furniture_load_unknown", args));
+    }
+}
+
+void FSFloaterWorldPhysics::editFurniture(bool forget)
+{
+    if (mFurniturePending || mFurniturePart.isNull() || !mFurniture["profileRevision"].isString() ||
+        !ForMeCreatorAccess::allowed() || gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
+        return;
+    auto* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+    if (!selected || selected->getID() != mFurniturePart || !selected->permModify())
+    {
+        refresh();
+        return;
+    }
+
+    auto* line = getChild<LLTextBox>("furniture_status");
+    LLSD definition;
+    if (!forget)
+    {
+        const auto readNumber = [this](const char* field, double& value) {
+            std::istringstream input(getChild<LLLineEditor>(field)->getText());
+            input.imbue(std::locale::classic());
+            return (input >> value) && (input >> std::ws).eof() && std::isfinite(value);
+        };
+        double stiffness, maximum, halfLife;
+        if (!readNumber("support_stiffness", stiffness) || stiffness <= 0 ||
+            !readNumber("support_maximum", maximum) || maximum < 0 ||
+            !readNumber("support_half_life", halfLife) || halfLife <= 0)
+        {
+            line->setText(getString("furniture_invalid"));
+            return;
+        }
+
+        definition["profile"]["stiffnessNewtonsPerMeter"] = stiffness;
+        definition["profile"]["maximumCompressionMeters"] = maximum;
+        definition["profile"]["responseHalfLifeSeconds"] = halfLife;
+        const LLSD& normal = mFurniture["savedProfile"]["localOutwardNormal"];
+        if (normal.isMap())
+            definition["localOutwardNormal"] = normal;
+        else
+        {
+            definition["localOutwardNormal"]["x"] = 0.0;
+            definition["localOutwardNormal"]["y"] = 0.0;
+            definition["localOutwardNormal"]["z"] = 1.0;
+        }
+    }
+
+    mFurniturePending = true;
+    furnitureControls(false, false);
+    line->setText(getString("saving"));
+    const auto handle = getHandle();
+    const LLUUID part = mFurniturePart;
+    const U64 request = ++mFurnitureRequest;
+    ForMeWorldEntities::setFurnitureSupport(part, mFurniture["profileRevision"].asString(), definition,
+        [handle, part, request](bool success, const LLSD& response) {
+            auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get());
+            if (!self || self->mFurnitureRequest != request) return;
+            self->mFurniturePending = false;
+            self->showFurniture(part, success, response);
+        });
+}
+
 void FSFloaterWorldPhysics::preset()
 {
     const std::string id = getChild<LLComboBox>("preset")->getValue().asString();

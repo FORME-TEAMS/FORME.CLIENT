@@ -14,11 +14,17 @@ private:
     void apply();
     void preset();
     void populate(const LLSD& entity);
+    void showFurniture(const LLUUID& part, bool success, const LLSD& response);
+    void editFurniture(bool forget);
+    void furnitureControls(bool enabled, bool canForget);
     void controls(bool enabled);
     LLUUID mTarget;
     LLSD mEntity;
     bool mPending = false;
     U64 mRequest = 0;
     U64 mFurnitureRequest = 0;
+    LLUUID mFurniturePart;
+    LLSD mFurniture;
+    bool mFurniturePending = false;
 };
 #endif

@@ -151,7 +151,9 @@ void physicalRequest(const LLUUID& id, LLSD body, bool mutation, EntityCallback 
 }
 void readPhysicalObject(const LLUUID& id, EntityCallback done)
 { LLSD request;request["action"]="physics_read";physicalRequest(id,request,false,done); }
-void readFurnitureSupport(const LLUUID& part, EntityCallback done)
+namespace
+{
+void furnitureRequest(const LLUUID& part, LLSD body, EntityCallback done)
 {
     const auto binding = regionBinding(furnitureCapability());
     if (!binding.valid() || part.isNull())
@@ -160,11 +162,11 @@ void readFurnitureSupport(const LLUUID& part, EntityCallback done)
         return;
     }
 
-    LLCoros::instance().launch("ForMeFurnitureSupport", [part, binding, done, version = context.token()]() {
+    body["partId"] = part.asString();
+    LLCoros::instance().launch("ForMeFurnitureSupport", [part, body, binding, done, version = context.token()]() {
         auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("ForMeFurnitureSupport", LLCore::HttpRequest::DEFAULT_POLICY_ID);
         auto request = std::make_shared<LLCore::HttpRequest>();
-        LLSD body, result;
-        body["partId"] = part.asString();
+        LLSD result;
         try { result = adapter->postJsonAndSuspend(request, binding.capability, body); } catch (...) { result = LLSD(); }
 
         if (version != context.token() || !(binding == regionBinding(furnitureCapability())))
@@ -186,6 +188,21 @@ void readFurnitureSupport(const LLUUID& part, EntityCallback done)
     });
 }
 
+}
+
+void readFurnitureSupport(const LLUUID& part, EntityCallback done)
+{
+    furnitureRequest(part, LLSD(), done);
+}
+void setFurnitureSupport(const LLUUID& part, const std::string& revision, const LLSD& definition, EntityCallback done)
+{
+    LLSD body;
+    body["action"] = definition.isMap() ? "save" : "forget";
+    body["expectedRevision"] = revision;
+    if (definition.isMap())
+        body["definition"] = definition;
+    furnitureRequest(part, body, done);
+}
 void setPhysicsProfile(const LLUUID& id,const std::string& revision,const LLSD& profile,EntityCallback done)
 {
     LLSD request;request["action"]="physics_profile";request["expectedRevision"]=revision;request["profile"]=profile;physicalRequest(id,request,true,done);
