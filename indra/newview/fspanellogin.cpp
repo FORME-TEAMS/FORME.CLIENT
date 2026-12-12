@@ -267,9 +267,21 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     refreshLauncherContent();
     if (LLTextBox* update_status = getChild<LLTextBox>("forme_launcher_update_status"))
     {
-        update_status->setText(LLGridManager::getInstance()->getUpdateServiceURL().empty()
-            ? "Автообновления ещё не настроены для этого сервера."
-            : "Проверка обновлений выполняется автоматически при запуске.");
+        if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
+        {
+            update_status->setText(std::string("Автообновления ещё не настроены для этого сервера."));
+        }
+#if LL_RELEASE_FOR_DOWNLOAD
+        else
+        {
+            update_status->setText(std::string("Проверка обновлений выполняется автоматически при запуске."));
+        }
+#else
+        else
+        {
+            update_status->setText(std::string("Сервер обновлений подключён. Нажмите «Проверить обновления» для теста."));
+        }
+#endif
     }
     if(LLStartUp::getStartSLURL().getType() != LLSLURL::LOCATION)
     {
