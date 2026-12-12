@@ -38,7 +38,8 @@
     <text name="forme_launcher_title">Реальный мир без границ</text>
     <text name="forme_launcher_copy">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
     <button name="forme_launch_play" label="▷   Начать игру"/>
-    <button name="forme_launch_server" label="Выбрать сервер"/>
+    <button name="forme_launch_server" label="Проверить обновления"/>
+    <text name="forme_launcher_update_status">Проверка обновлений выполняется автоматически при запуске.</text>
     <text name="forme_launcher_explore_title">Исследуй</text>
     <text name="forme_launcher_explore_copy">Открывай локации и миры</text>
     <text name="forme_launcher_connect_title">Общайся</text>
@@ -59,17 +60,17 @@
   <panel name="forme_launcher_event">
     <text name="forme_launcher_event_heading">Актуальное событие</text>
     <text name="forme_launcher_event_tag">СОБЫТИЕ</text>
-    <text name="forme_launcher_event_title">Актуальные события ForMe World</text>
-    <text name="forme_launcher_event_copy">Открывай новые активности и встречи</text>
+    <text name="forme_launcher_event_title">События ForMe World</text>
+    <text name="forme_launcher_event_copy">Актуальные события появятся здесь после публикации.</text>
   </panel>
   <panel name="forme_launcher_news">
     <text name="forme_launcher_news_tag">Новости мира</text>
     <text name="forme_launcher_news_meta">Обновления мира</text>
-    <text name="forme_launcher_news_title">Открытия в мире</text>
-    <text name="forme_launcher_news_copy">Узнавай о новых местах и возможностях ForMe World.</text>
+    <text name="forme_launcher_news_title">Новости скоро появятся</text>
+    <text name="forme_launcher_news_copy">Следи за новостями и обновлениями ForMe World.</text>
     <text name="forme_launcher_news_meta_housing">Возможности</text>
-    <text name="forme_launcher_news_title_housing">Жизнь сообщества</text>
-    <text name="forme_launcher_news_copy_housing">Следи за событиями и обновлениями ForMe World.</text>
+    <text name="forme_launcher_news_title_housing">Новости сообщества</text>
+    <text name="forme_launcher_news_copy_housing">Новые объявления появятся здесь.</text>
   </panel>
   <panel name="forme_launcher_quick">
     <text name="forme_launcher_quick_tag">Быстрый доступ</text>
