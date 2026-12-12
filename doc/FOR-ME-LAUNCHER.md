@@ -14,7 +14,7 @@ The launcher displays the first published event and up to two news items. When t
 
 ## Update checks
 
-The VVM check is started at viewer startup unless CmdLineSkipUpdater is set or the process is non-interactive. The secondary launcher action also allows a manual check. It uses the grid's update_query_url_base setting; no update check occurs when that setting is empty.
+The VVM check is started automatically in release builds unless CmdLineSkipUpdater is set or the process is non-interactive. Developer builds can invoke the manual launcher action. The secondary launcher action also allows a manual check. It uses the grid's update_query_url_base setting; no update check occurs when that setting is empty.
 
 Configure the grid entry in app_settings/grids.xml (or the grid definition supplied by deployment):
 
