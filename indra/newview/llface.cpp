@@ -1622,7 +1622,7 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
     ForMeFurniturePreview::Compression furniture;
 
     const auto* volume_object = mDrawablep->getVOVolume();
-    if (rebuild_pos && !rigged && !global_volume && volume_object->getFurniturePreview() > 0 &&
+    if (rebuild_pos && !rigged && !global_volume && volume_object->getFurnitureRenderCompression() > 0 &&
         volume_object->canPreviewFurniture())
     {
         float bottom = std::numeric_limits<float>::infinity();
@@ -1649,7 +1649,7 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
             top = std::max(top, high);
         }
         if (valid_bounds)
-            furniture = ForMeFurniturePreview::compression(bottom, top, scale.mV[VZ], volume_object->getFurniturePreview());
+            furniture = ForMeFurniturePreview::compression(bottom, top, scale.mV[VZ], volume_object->getFurnitureRenderCompression());
     }
 
     // prepare mat_vert

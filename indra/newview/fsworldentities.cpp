@@ -3,6 +3,7 @@
 #include "fsworldentities.h"
 #include "formeworldreplica.h"
 #include "formeworldcontext.h"
+#include "formefurnituresnapshot.h"
 #include "fsfloaterworldphysics.h"
 #include "llfloaterreg.h"
 #include "formegridpolicy.h"
@@ -12,8 +13,11 @@
 #include "llcorehttputil.h"
 #include "llstartup.h"
 #include "llviewerregion.h"
+#include "llviewerobjectlist.h"
+#include "llvovolume.h"
 #include <chrono>
 #include <cmath>
+#include <utility>
 
 namespace ForMeWorldEntities
 {
@@ -27,6 +31,10 @@ ForMeWorldProtocol::RequestContext context;
 bool pending = false, editing = false;
 std::map<std::string,std::uint64_t> minimumRevisions;
 Clock::time_point next, fresh;
+ForMeWorldProtocol::RequestContext furnitureContext;
+ForMeFurnitureSnapshot::Compression furnitureCompression;
+bool furniturePending = false;
+Clock::time_point nextFurniture, furnitureExpires;
 ForMeWorldProtocol::Binding regionBinding(const std::string& cap)
 {
     auto* current = gAgent.getRegion();
@@ -36,8 +44,20 @@ ForMeWorldProtocol::Binding liveBinding()
 {
     return regionBinding(capability());
 }
+void setVisibleFurnitureCompression(const std::string& id, double meters)
+{
+    auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(LLUUID(id)));
+    if (volume && !volume->isDead() && (meters == 0 || volume->getRegion() == gAgent.getRegion()))
+        volume->setFurnitureCompression(meters);
+}
+void clearVisibleFurniture()
+{
+    ForMeFurnitureSnapshot::replace(furnitureCompression, {}, setVisibleFurnitureCompression);
+}
 void clearProjection()
 {
+    furnitureContext.invalidate(); furniturePending = false; nextFurniture = {}; furnitureExpires = {};
+    clearVisibleFurniture();
     cache.clear(); minimumRevisions.clear(); pending = editing = false; next = {}; fresh = {};
     if (auto* editor = LLFloaterReg::findTypedInstance<FSFloaterWorldPhysics>("forme_world_physics")) editor->resetRegionContext();
 }
@@ -112,11 +132,74 @@ void invalidate()
 {
     context.invalidate(); uri.clear(); clearProjection();
 }
+namespace
+{
+void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t token)
+{
+    auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("ForMeVisibleFurniture", LLCore::HttpRequest::DEFAULT_POLICY_ID);
+    auto request = std::make_shared<LLCore::HttpRequest>();
+    LLSD body, result;
+    body["action"] = "nearby";
+    try { result = adapter->postJsonAndSuspend(request, binding.capability, body); } catch (...) { result = LLSD(); }
+    if (!furnitureContext.matches(token, regionBinding(furnitureCapability())))
+        return;
+
+    furniturePending = false;
+    const auto status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
+    const LLSD& supports = result["supports"];
+    if (!status || result["regionId"].asString() != binding.region ||
+        !supports.isArray() || supports.size() > 128)
+        return;
+
+    ForMeFurnitureSnapshot::Compression nextCompression;
+    for (auto it = supports.beginArray(); it != supports.endArray(); ++it)
+    {
+        const LLSD& support = *it;
+        const std::string id = support["partId"].asString();
+        const LLSD& compression = support["compressionMeters"];
+        if (!support.isMap() || !ForMeWorldProtocol::uuid(id) ||
+            (!compression.isReal() && !compression.isInteger()))
+            return;
+
+        double meters = compression.asReal();
+        if (!std::isfinite(meters) || meters <= 0 || !nextCompression.emplace(id, meters).second)
+            return;
+    }
+
+    // A validated response is a full snapshot of the nearby render set.
+    ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression), setVisibleFurnitureCompression);
+    furnitureExpires = Clock::now() + std::chrono::seconds(5);
+}
+
+void updateVisibleFurniture()
+{
+    const auto binding = regionBinding(furnitureCapability());
+    if (furnitureContext.bind(binding))
+    {
+        clearVisibleFurniture();
+        furniturePending = false;
+        nextFurniture = {};
+    }
+
+    const auto now = Clock::now();
+    if (!furnitureCompression.empty() && now >= furnitureExpires)
+        clearVisibleFurniture();
+    if (!binding.valid() || furniturePending || now < nextFurniture)
+        return;
+
+    furniturePending = true;
+    nextFurniture = now + std::chrono::seconds(1);
+    LLCoros::instance().launch("ForMeVisibleFurniture", [binding, token = furnitureContext.token()]() {
+        pollVisibleFurniture(binding, token);
+    });
+}
+}
 void update()
 {
     const auto binding = liveBinding();
     if (context.bind(binding))
     { agent = gAgent.getID(); session = gAgent.getSessionID(); region = gAgent.getRegion() ? gAgent.getRegion()->getRegionID() : LLUUID::null; uri = binding.capability; clearProjection(); }
+    updateVisibleFurniture();
     if (!context.matches(context.token(), binding) || pending || editing || Clock::now() < next) return;
     pending = true; next = Clock::now() + std::chrono::seconds(2);
     LLCoros::instance().launch("ForMeWorldEntities", [cap = uri, version = context.token()]() { poll(version, cap); });

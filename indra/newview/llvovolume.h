@@ -331,7 +331,10 @@ public:
     bool isSculptedFast() const;
     bool canPreviewFurniture() const;
     void setFurniturePreview(double compression_meters);
-    double getFurniturePreview() const { return mFurniturePreviewMeters; }
+    void clearFurniturePreview() { setFurniturePreview(-1.0); }
+    void setFurnitureCompression(double compression_meters);
+    double getFurnitureRenderCompression() const
+    { return mFurniturePreviewMeters >= 0.0 ? mFurniturePreviewMeters : mFurnitureCompressionMeters; }
     bool isMeshFast() const;
     bool isRiggedMeshFast() const;
     bool isAnimatedObjectFast() const;
@@ -476,7 +479,8 @@ private:
     bool        mSculptChanged;
     bool        mColorChanged;
     F32         mSpotLightPriority;
-    double mFurniturePreviewMeters = 0.0;
+    double mFurniturePreviewMeters = -1.0;
+    double mFurnitureCompressionMeters = 0.0;
     LLMatrix4   mRelativeXform;
     LLMatrix3   mRelativeXformInvTrans;
     bool        mVolumeChanged;

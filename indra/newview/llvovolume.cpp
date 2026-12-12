@@ -2137,13 +2137,19 @@ bool LLVOVolume::canPreviewFurniture() const
 
 void LLVOVolume::setFurniturePreview(double compression_meters)
 {
-    const double next = std::isfinite(compression_meters) && compression_meters > 0.0 &&
-        canPreviewFurniture() ? compression_meters : 0.0;
-    if (mFurniturePreviewMeters == next)
-        return;
+    const double previous = getFurnitureRenderCompression();
+    mFurniturePreviewMeters = std::isfinite(compression_meters) && compression_meters >= 0.0 &&
+        canPreviewFurniture() ? compression_meters : -1.0;
+    if (mDrawable && previous != getFurnitureRenderCompression())
+        gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
+}
 
-    mFurniturePreviewMeters = next;
-    if (mDrawable)
+void LLVOVolume::setFurnitureCompression(double compression_meters)
+{
+    const double previous = getFurnitureRenderCompression();
+    mFurnitureCompressionMeters = std::isfinite(compression_meters) && compression_meters > 0.0
+        ? compression_meters : 0.0;
+    if (mDrawable && previous != getFurnitureRenderCompression())
         gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }
 

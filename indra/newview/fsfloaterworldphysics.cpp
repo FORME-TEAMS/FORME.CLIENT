@@ -191,7 +191,7 @@ void FSFloaterWorldPhysics::clearFurniturePreview()
         return;
 
     if (auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(mPreviewedPart)))
-        volume->setFurniturePreview(0.0);
+        volume->clearFurniturePreview();
     mPreviewedPart.setNull();
 }
 
