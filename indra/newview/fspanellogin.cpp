@@ -717,8 +717,10 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
               action_width, action_height);
         place(launcher, "forme_launch_server", height, hero_left + action_width + 12,
               action_top, std::min<S32>(226, hero_width - action_width - 12), action_height);
+        place(launcher, "forme_launcher_update_status", height, hero_left,
+              action_top + action_height + 2, hero_width, 18);
 
-        const S32 feature_top = action_top + action_height + (compact ? 18 : 28);
+        const S32 feature_top = action_top + action_height + (compact ? 26 : 36);
         LLPanel* features = launcher->getChild<LLPanel>("forme_launcher_features", false);
         if (features)
         {
