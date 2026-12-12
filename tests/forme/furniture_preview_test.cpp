@@ -12,9 +12,11 @@ int main()
     assert(preview.active() && near(preview.factor, 0.75f));
     assert(near(-0.2f * preview.factor + preview.offset, -0.2f));
     assert(near(0.6f * preview.factor + preview.offset, 0.4f));
+    assert(std::abs(preview.appliedMeters - 0.4) < 1e-6);
 
     const auto limit = compression(0.2f, 0.5f, 1.f, 5.);
     assert(near(limit.factor, 0.05f));
+    assert(std::abs(limit.appliedMeters - 0.285) < 1e-6);
     assert(near(0.2f * limit.factor + limit.offset, 0.2f));
     assert(0.5f * limit.factor + limit.offset <= 0.5f);
 

@@ -33,6 +33,7 @@ std::map<std::string,std::uint64_t> minimumRevisions;
 Clock::time_point next, fresh;
 ForMeWorldProtocol::RequestContext furnitureContext;
 ForMeFurnitureSnapshot::Compression furnitureCompression;
+ForMeFurnitureSnapshot::Seats furnitureSeats;
 bool furniturePending = false;
 Clock::time_point nextFurniture, furnitureExpires;
 ForMeWorldProtocol::Binding regionBinding(const std::string& cap)
@@ -53,6 +54,7 @@ void setVisibleFurnitureCompression(const std::string& id, double meters)
 void clearVisibleFurniture()
 {
     ForMeFurnitureSnapshot::replace(furnitureCompression, {}, setVisibleFurnitureCompression);
+    furnitureSeats.clear();
 }
 void clearProjection()
 {
@@ -166,8 +168,27 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
             return;
     }
 
+    ForMeFurnitureSnapshot::Seats nextSeats;
+    const LLSD& seated = result["seated"];
+    if (seated.isDefined())
+    {
+        if (!seated.isArray() || seated.size() > 128)
+            return;
+        for (auto it = seated.beginArray(); it != seated.endArray(); ++it)
+        {
+            const LLSD& seat = *it;
+            const std::string avatar = seat["avatarId"].asString();
+            const std::string part = seat["partId"].asString();
+            const std::string linkset = seat["linksetId"].asString();
+            if (!seat.isMap() || !ForMeWorldProtocol::uuid(avatar) || !ForMeWorldProtocol::uuid(linkset) ||
+                !nextCompression.contains(part) || !nextSeats.emplace(avatar, ForMeFurnitureSnapshot::Seat{part, linkset}).second)
+                return;
+        }
+    }
+
     // A validated response is a full snapshot of the nearby render set.
     ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression), setVisibleFurnitureCompression);
+    furnitureSeats.swap(nextSeats);
     furnitureExpires = Clock::now() + std::chrono::seconds(5);
 }
 
@@ -203,6 +224,11 @@ void update()
     if (!context.matches(context.token(), binding) || pending || editing || Clock::now() < next) return;
     pending = true; next = Clock::now() + std::chrono::seconds(2);
     LLCoros::instance().launch("ForMeWorldEntities", [cap = uri, version = context.token()]() { poll(version, cap); });
+}
+LLUUID furnitureSeatPart(const LLUUID& avatar, const LLUUID& linkset)
+{
+    const auto part = ForMeFurnitureSnapshot::seatPart(furnitureSeats, avatar.asString(), linkset.asString());
+    return part.empty() ? LLUUID::null : LLUUID(part);
 }
 LLSD entity(const LLUUID& id)
 {

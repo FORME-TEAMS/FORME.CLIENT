@@ -88,6 +88,7 @@
 #include "llviewertexturelist.h"
 #include "llviewermenu.h"
 #include "llviewerobjectlist.h"
+#include "fsworldentities.h"
 #include "llviewerparcelmgr.h"
 #include "llviewerregion.h"
 #include "llviewershadermgr.h"
@@ -5362,6 +5363,7 @@ void LLVOAvatar::updateTimeStep()
 
 void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool was_sit_ground_constrained)
 {
+    LLVector3 furnitureOffset;
     if (!(isSitting() && getParent()))
     {
         // This case includes all configurations except sitting on an
@@ -5499,9 +5501,30 @@ void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool w
         // Sitting on an object - mRoot is slaved to mDrawable orientation.
         LLVector3 pos = mDrawable->getPosition();
         pos += getHoverOffset() * mDrawable->getRotation();
+        const auto* parent = getParent();
+        const LLUUID seatId = ForMeWorldEntities::furnitureSeatPart(getID(), parent->getID());
+        const LLDrawable* drawableParent = mDrawable->getParent();
+        if (seatId.notNull() && drawableParent && drawableParent->getVObj() == parent)
+        {
+            const auto* seat = dynamic_cast<const LLVOVolume*>(gObjectList.findObject(seatId));
+            const auto* root = seat && !seat->isDead() ? seat->getRootEdit() : nullptr;
+            if (root == parent && seat->getRegion() == getRegion())
+            {
+                const F32 meters = seat->getFurniturePoseCompression();
+                const LLVector3 worldOffset = LLVector3(0.f, 0.f, -meters) * seat->getRenderRotation();
+                furnitureOffset = worldOffset * ~parent->getRenderRotation();
+                pos += furnitureOffset;
+            }
+        }
         // SL-315
         mRoot->setPosition(pos);
         mRoot->setRotation(mDrawable->getRotation());
+    }
+
+    if (furnitureOffset != mFurniturePoseOffset)
+    {
+        mFurniturePoseOffset = furnitureOffset;
+        mNeedsImpostorUpdate = true;
     }
 }
 

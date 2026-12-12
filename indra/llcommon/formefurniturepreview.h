@@ -11,6 +11,7 @@ struct Compression
 {
     float factor = 1.f;
     float offset = 0.f;
+    double appliedMeters = 0.;
 
     bool active() const { return factor < 1.f; }
 };
@@ -24,7 +25,7 @@ inline Compression compression(float bottom, float top, float scale, double mete
 
     // Leave at least 5% of the height so the normal transform remains invertible.
     const float factor = static_cast<float>(std::max(0.05, 1.0 - meters / height));
-    return {factor, bottom * (1.f - factor)};
+    return {factor, bottom * (1.f - factor), height * (1.0 - factor)};
 }
 }
 #endif

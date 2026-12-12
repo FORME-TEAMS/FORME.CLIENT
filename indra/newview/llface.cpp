@@ -26,7 +26,6 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "formefurniturepreview.h"
-#include <limits>
 
 #include "lldrawable.h" // lldrawable needs to be included before llface
 #include "llface.h"
@@ -1622,35 +1621,8 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
     ForMeFurniturePreview::Compression furniture;
 
     const auto* volume_object = mDrawablep->getVOVolume();
-    if (rebuild_pos && !rigged && !global_volume && volume_object->getFurnitureRenderCompression() > 0 &&
-        volume_object->canPreviewFurniture())
-    {
-        float bottom = std::numeric_limits<float>::infinity();
-        float top = -bottom;
-        bool valid_bounds = true;
-        for (S32 i = 0; i < volume.getNumVolumeFaces(); ++i)
-        {
-            const auto& face = volume.getVolumeFace(i);
-            if (face.mNumVertices == 0)
-                continue;
-            if (!face.mExtents)
-            {
-                valid_bounds = false;
-                break;
-            }
-            const float low = face.mExtents[0].getF32ptr()[2];
-            const float high = face.mExtents[1].getF32ptr()[2];
-            if (!std::isfinite(low) || !std::isfinite(high) || low > high)
-            {
-                valid_bounds = false;
-                break;
-            }
-            bottom = std::min(bottom, low);
-            top = std::max(top, high);
-        }
-        if (valid_bounds)
-            furniture = ForMeFurniturePreview::compression(bottom, top, scale.mV[VZ], volume_object->getFurnitureRenderCompression());
-    }
+    if (rebuild_pos && !rigged && !global_volume)
+        furniture = volume_object->getFurnitureShape(volume);
 
     // prepare mat_vert
     if (rebuild_pos)

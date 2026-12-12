@@ -46,6 +46,7 @@ class LLObjectMediaDataClient;
 class LLObjectMediaNavigateClient;
 class LLVOAvatar;
 class LLMeshSkinInfo;
+namespace ForMeFurniturePreview { struct Compression; }
 
 typedef std::vector<viewer_media_t> media_list_t;
 
@@ -335,6 +336,8 @@ public:
     void setFurnitureCompression(double compression_meters);
     double getFurnitureRenderCompression() const
     { return mFurniturePreviewMeters >= 0.0 ? mFurniturePreviewMeters : mFurnitureCompressionMeters; }
+    ForMeFurniturePreview::Compression getFurnitureShape(const LLVolume& volume) const;
+    F32 getFurniturePoseCompression() const;
     bool isMeshFast() const;
     bool isRiggedMeshFast() const;
     bool isAnimatedObjectFast() const;

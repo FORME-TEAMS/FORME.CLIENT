@@ -27,6 +27,8 @@
 // A "volume" is a box, cylinder, sphere, or other primitive shape.
 
 #include "llviewerprecompiledheaders.h"
+#include "formefurniturepreview.h"
+#include <limits>
 #include <cmath>
 
 #include "llvovolume.h"
@@ -2133,6 +2135,42 @@ void LLVOVolume::preRebuild()
 bool LLVOVolume::canPreviewFurniture() const
 {
     return isMesh() && !isRiggedMesh() && !isAnimatedObject() && !isAttachment() && !mVolumeImpl;
+}
+
+ForMeFurniturePreview::Compression LLVOVolume::getFurnitureShape(const LLVolume& volume) const
+{
+    const double meters = getFurnitureRenderCompression();
+    if (meters <= 0 || !canPreviewFurniture())
+        return {};
+
+    F32 bottom = std::numeric_limits<F32>::infinity();
+    F32 top = -bottom;
+    for (S32 i = 0; i < volume.getNumVolumeFaces(); ++i)
+    {
+        const auto& face = volume.getVolumeFace(i);
+        if (face.mNumVertices == 0)
+            continue;
+        if (!face.mExtents)
+            return {};
+
+        const F32 low = face.mExtents[0].getF32ptr()[2];
+        const F32 high = face.mExtents[1].getF32ptr()[2];
+        if (!std::isfinite(low) || !std::isfinite(high) || low > high)
+            return {};
+        bottom = std::min(bottom, low);
+        top = std::max(top, high);
+    }
+    return ForMeFurniturePreview::compression(bottom, top, getScale().mV[VZ], meters);
+}
+
+F32 LLVOVolume::getFurniturePoseCompression() const
+{
+    const LLVolume* volume = getVolume();
+    if (!volume)
+        return 0.f;
+
+    const double meters = getFurnitureShape(*volume).appliedMeters;
+    return meters <= std::numeric_limits<F32>::max() ? static_cast<F32>(meters) : 0.f;
 }
 
 void LLVOVolume::setFurniturePreview(double compression_meters)

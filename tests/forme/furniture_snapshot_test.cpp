@@ -21,4 +21,11 @@ int main()
     replace(snapshot, {}, apply);
     assert(snapshot.empty());
     assert((effects == decltype(effects){{"arriving", 0}, {"near", 0}}));
+
+    ForMeFurnitureSnapshot::Seats seats{{"rider", {"cushion", "sofa"}}};
+    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "sofa") == "cushion");
+    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "other-sofa").empty());
+    assert(ForMeFurnitureSnapshot::seatPart(seats, "other-rider", "sofa").empty());
+    seats.clear();
+    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "sofa").empty());
 }

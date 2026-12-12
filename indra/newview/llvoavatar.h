@@ -289,6 +289,7 @@ public:
     void            updateOrientation(LLAgent &agent, F32 speed, F32 delta_time);
     void            updateTimeStep();
     void            updateRootPositionAndRotation(LLAgent &agent, F32 speed, bool was_sit_ground_constrained);
+    LLVector3       mFurniturePoseOffset;
 
 
     void            idleUpdateMisc(bool detailed_update);

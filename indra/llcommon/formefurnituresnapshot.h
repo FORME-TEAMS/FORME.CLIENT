@@ -8,6 +8,18 @@
 namespace ForMeFurnitureSnapshot
 {
 using Compression = std::map<std::string, double>;
+struct Seat
+{
+    std::string part;
+    std::string linkset;
+};
+using Seats = std::map<std::string, Seat>;
+
+inline std::string seatPart(const Seats& seats, const std::string& avatar, const std::string& linkset)
+{
+    const auto it = seats.find(avatar);
+    return it != seats.end() && it->second.linkset == linkset ? it->second.part : std::string();
+}
 
 template<typename Apply>
 void replace(Compression& current, Compression next, Apply apply)
