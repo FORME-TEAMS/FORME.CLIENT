@@ -207,6 +207,8 @@ assert 'void FSPanelLogin::onClickCheckUpdates(void*)' in login_source
 assert 'void FSPanelLogin::refreshLauncherContent()' in login_source
 assert '/api/web/launcher/content' in login_source
 assert 'initVVMUpdateCheck();' in login_source
+assert 'velopack_set_progress_callback' in login_source
+assert 'Загрузка обновления: ' in login_source
 assert 'server_choice_combo->setCommitCallback(boost::bind(&FSPanelLogin::onSelectServer, this));' in login_source
 assert 'setClickedCallback(onClickLoginBack, this)' in login_source
 assert 'void FSPanelLogin::showLauncher()' in login_source
