@@ -222,6 +222,22 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickCheckUpdates, this);
     getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
 
+#if LL_VELOPACK
+    velopack_set_progress_callback([](int progress)
+    {
+        if (LLAppViewer::instance())
+        {
+            LLAppViewer::instance()->postToMainCoro([progress]()
+            {
+                if (!FSPanelLogin::sInstance)
+                    return;
+                if (LLTextBox* status = FSPanelLogin::sInstance->getChild<LLTextBox>("forme_launcher_update_status"))
+                    status->setText(std::string("Загрузка обновления: ") + std::to_string(progress) + "%");
+            });
+        }
+    });
+#endif
+
     reshape(rect.getWidth(), rect.getHeight());
 
     LLUICtrl& mode_combo = getChildRef<LLUICtrl>("mode_combo");
