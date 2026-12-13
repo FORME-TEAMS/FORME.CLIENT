@@ -75,6 +75,21 @@ int main()
     assert(clearanceLift(0.2, 0.12, 0.12) == 0.);
     assert(clearanceLift(std::numeric_limits<double>::quiet_NaN(), 0.12, 0.12) == 0.);
     assert(clearanceLift(0.08, 0., 0.12) == 0.);
+    using ForMeFurniturePreview::SurfaceVertex;
+    const auto sparse = threeRows.triangleHeight(0.f, 0.f,
+        SurfaceVertex{-0.5f, -0.5f, 0.5f}, SurfaceVertex{0.5f, -0.5f, 0.5f}, SurfaceVertex{0.f, 0.5f, 0.5f});
+    assert(sparse && near(*sparse, 0.5f));
+    assert(near(threeRows.deformedHeight(0.f, 0.f, 0.5f), 0.35f));
+    const auto triangle = threeRows.triangleHeight(0.f, 0.25f,
+        SurfaceVertex{-0.5f, 0.f, 0.5f}, SurfaceVertex{0.5f, 0.f, 0.5f}, SurfaceVertex{0.f, 0.5f, 0.5f});
+    assert(triangle && near(*triangle, 0.425f));
+    const auto underside = threeRows.triangleHeight(0.f, 0.25f,
+        SurfaceVertex{-0.5f, -0.5f, 0.45f}, SurfaceVertex{0.5f, -0.5f, 0.45f}, SurfaceVertex{0.f, 0.5f, 0.45f});
+    assert(underside && *underside > *triangle);
+    assert(!threeRows.triangleHeight(0.5f, 0.5f,
+        SurfaceVertex{-0.5f, 0.f, 0.5f}, SurfaceVertex{0.5f, 0.f, 0.5f}, SurfaceVertex{0.f, 0.5f, 0.5f}));
+    assert(!threeRows.triangleHeight(0.f, 0.f,
+        SurfaceVertex{0.f, 0.f, 0.f}, SurfaceVertex{0.f, 0.f, 1.f}, SurfaceVertex{0.f, 1.f, 1.f}));
     const auto invalid = surface(-0.5f, 0.5f, 1.f, {{}, MiddleDepths{0., -0.1}});
     assert(!invalid.localized() && invalid.compressionAt(0.f, 0.f).appliedMeters == 0.);
 }

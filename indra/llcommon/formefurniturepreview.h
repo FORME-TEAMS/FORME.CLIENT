@@ -74,6 +74,11 @@ struct LocalTransform
     float gradientY = 0.f;
 };
 
+struct SurfaceVertex
+{
+    float x, y, z;
+};
+
 struct Surface
 {
     float bottom = 0.f;
@@ -97,6 +102,31 @@ struct Surface
     {
         const auto local = transform(x, y, z);
         return z * local.factor + local.offset;
+    }
+
+    std::optional<float> triangleHeight(float x, float y, SurfaceVertex a, SurfaceVertex b, SurfaceVertex c) const
+    {
+        const double abx = static_cast<double>(b.x) - a.x;
+        const double aby = static_cast<double>(b.y) - a.y;
+        const double acx = static_cast<double>(c.x) - a.x;
+        const double acy = static_cast<double>(c.y) - a.y;
+        const double px = static_cast<double>(x) - a.x;
+        const double py = static_cast<double>(y) - a.y;
+        const double determinant = abx * acy - aby * acx;
+        if (!std::isfinite(determinant) || determinant == 0.)
+            return std::nullopt;
+
+        const double wb = (px * acy - py * acx) / determinant;
+        const double wc = (abx * py - aby * px) / determinant;
+        const double wa = 1. - wb - wc;
+        constexpr double edgeTolerance = 1e-8;
+        if (!(wa >= -edgeTolerance && wb >= -edgeTolerance && wc >= -edgeTolerance))
+            return std::nullopt;
+
+        // The renderer moves vertices first, then interpolates the height within the triangle.
+        const double height = wa * deformedHeight(a.x, a.y, a.z) + wb * deformedHeight(b.x, b.y, b.z) +
+            wc * deformedHeight(c.x, c.y, c.z);
+        return std::isfinite(height) ? std::optional<float>(static_cast<float>(height)) : std::nullopt;
     }
 
     LocalTransform transform(float x, float y, float z) const

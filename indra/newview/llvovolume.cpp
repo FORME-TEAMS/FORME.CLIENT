@@ -2162,6 +2162,82 @@ std::optional<std::array<F32, 2>> furnitureVerticalBounds(const LLVolume& volume
         return std::nullopt;
     return std::array{bottom, top};
 }
+
+class FurnitureSurfaceProbe final : public LLOctreeTraveler<LLVolumeTriangle, LLVolumeTriangle*>
+{
+public:
+    FurnitureSurfaceProbe(F32 x, F32 y, const ForMeFurniturePreview::Surface& surface)
+        : mX(x), mY(y), mSurface(surface)
+    {
+    }
+
+    void sample(LLVolumeFace& face, bool useOctree)
+    {
+        if (face.mNumIndices < 3 || !face.mExtents || !face.mPositions || !face.mIndices ||
+            !overlaps(face.mExtents[0], face.mExtents[1]))
+            return;
+
+        if (useOctree)
+        {
+            if (!face.getOctree())
+                face.createOctree();
+            if (const auto* octree = face.getOctree())
+            {
+                traverse(octree);
+                return;
+            }
+        }
+
+        for (S32 i = 0; i + 2 < face.mNumIndices; i += 3)
+            sampleTriangle(face.mPositions[face.mIndices[i]], face.mPositions[face.mIndices[i + 1]],
+                face.mPositions[face.mIndices[i + 2]]);
+    }
+
+    std::optional<F32> height() const { return mHeight; }
+
+private:
+    using Node = LLOctreeNode<LLVolumeTriangle, LLVolumeTriangle*>;
+
+    bool overlaps(const LLVector4a& minimum, const LLVector4a& maximum) const
+    {
+        const F32* low = minimum.getF32ptr();
+        const F32* high = maximum.getF32ptr();
+        return mX >= low[VX] && mX <= high[VX] && mY >= low[VY] && mY <= high[VY];
+    }
+
+    void traverse(const Node* node) override
+    {
+        const auto* listener = static_cast<const LLVolumeOctreeListener*>(node->getListener(0));
+        if (overlaps(listener->mExtents[0], listener->mExtents[1]))
+            LLOctreeTraveler<LLVolumeTriangle, LLVolumeTriangle*>::traverse(node);
+    }
+
+    void visit(const Node* node) override
+    {
+        for (auto it = node->getDataBegin(); it != node->getDataEnd(); ++it)
+        {
+            const LLVolumeTriangle& triangle = **it;
+            sampleTriangle(*triangle.mV[0], *triangle.mV[1], *triangle.mV[2]);
+        }
+    }
+
+    void sampleTriangle(const LLVector4a& a, const LLVector4a& b, const LLVector4a& c)
+    {
+        const auto vertex = [](const LLVector4a& point)
+        {
+            const F32* pos = point.getF32ptr();
+            return ForMeFurniturePreview::SurfaceVertex{pos[VX], pos[VY], pos[VZ]};
+        };
+        const auto height = mSurface.triangleHeight(mX, mY, vertex(a), vertex(b), vertex(c));
+        if (height && (!mHeight || *height > *mHeight))
+            mHeight = height;
+    }
+
+    F32 mX;
+    F32 mY;
+    ForMeFurniturePreview::Surface mSurface;
+    std::optional<F32> mHeight;
+};
 }
 
 ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& volume) const
@@ -2205,16 +2281,18 @@ std::optional<F32> LLVOVolume::getFurnitureSurfaceClearance(const LLVector3& anc
     if (!std::isfinite(x) || !std::isfinite(y))
         return std::nullopt;
 
-    // Compression leaves the XY coordinates fixed, so the same local ray finds the supporting triangle.
-    LLVector4a start, end, hit;
-    start.set(x, y, top + 1.f, 0.f);
-    end.set(x, y, bottom - 1.f, 0.f);
-    if (volume->lineSegmentIntersect(start, end, -1, &hit) < 0)
+    // The deformation preserves XY, so the existing face and octree footprints still locate candidates.
+    const auto surface = ForMeFurniturePreview::surface(bottom, top, scale[VZ], getFurnitureRenderCompression());
+    FurnitureSurfaceProbe probe(x, y, surface);
+    const bool useOctree = !volume->isUnique();
+    for (S32 i = 0; i < volume->getNumVolumeFaces(); ++i)
+        probe.sample(volume->getVolumeFace(i), useOctree);
+
+    const auto height = probe.height();
+    if (!height)
         return std::nullopt;
 
-    const auto surface = ForMeFurniturePreview::surface(bottom, top, scale[VZ], getFurnitureRenderCompression());
-    const F32 height = surface.deformedHeight(x, y, hit.getF32ptr()[2]) * scale[VZ];
-    const F32 gap = local[VZ] - height;
+    const F32 gap = local[VZ] - *height * scale[VZ];
     return std::isfinite(gap) ? std::optional<F32>(gap) : std::nullopt;
 }
 
