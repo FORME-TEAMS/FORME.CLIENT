@@ -2,6 +2,7 @@
 #include "formefurnituresnapshot.h"
 
 #include <cassert>
+#include <limits>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -65,10 +66,24 @@ int main()
     assert(falling.middle == mattress.middle && falling.middleBlend == 0.5f);
     assert(surface.advance(5.25) == SurfaceDepths{} && !surface.moving());
 
-    ForMeFurnitureSnapshot::Seats seats{{"rider", {"cushion", "sofa"}}};
-    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "sofa") == "cushion");
-    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "other-sofa").empty());
-    assert(ForMeFurnitureSnapshot::seatPart(seats, "other-rider", "sofa").empty());
+    using ForMeFurnitureSnapshot::findSeat;
+    using ForMeFurnitureSnapshot::mattressPitch;
+    using ForMeFurnitureSnapshot::PillowPose;
+    ForMeFurnitureSnapshot::Seats seats{{"rider", {"cushion", "sofa", std::nullopt}},
+        {"sleeper", {"mattress", "bed", PillowPose{"pillow", -0.75}}}};
+    const auto* chair = findSeat(seats, "rider", "sofa");
+    assert(chair && chair->part == "cushion" && !chair->pillow);
+    const auto* bed = findSeat(seats, "sleeper", "bed");
+    assert(bed && bed->pillow && bed->pillow->part == "pillow" && bed->pillow->headOffsetMeters == -0.75);
+    assert(!findSeat(seats, "sleeper", "other-bed"));
+    assert(!findSeat(seats, "other-rider", "sofa"));
     seats.clear();
-    assert(ForMeFurnitureSnapshot::seatPart(seats, "rider", "sofa").empty());
+    assert(!findSeat(seats, "sleeper", "bed"));
+
+    assert(mattressPitch(1., 0.08, 0.08) == 0.);
+    assert(std::abs(mattressPitch(0.75, 0.08, 0.03) - std::atan2(0.05, 0.75)) < 1e-12);
+    assert(std::abs(mattressPitch(-0.75, 0.08, 0.03) + std::atan2(0.05, 0.75)) < 1e-12);
+    assert(mattressPitch(1., 0.03, 0.08) < 0.);
+    assert(mattressPitch(0., 0.03, 0.08) == 0.);
+    assert(mattressPitch(1., 0.03, std::numeric_limits<double>::quiet_NaN()) == 0.);
 }

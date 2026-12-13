@@ -244,7 +244,23 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
             const std::string part = seat["partId"].asString();
             const std::string linkset = seat["linksetId"].asString();
             if (!seat.isMap() || !ForMeWorldProtocol::uuid(avatar) || !ForMeWorldProtocol::uuid(linkset) ||
-                !nextCompression.contains(part) || !nextSeats.emplace(avatar, ForMeFurnitureSnapshot::Seat{part, linkset}).second)
+                !nextCompression.contains(part))
+                return;
+
+            ForMeFurnitureSnapshot::Seat pose{part, linkset, std::nullopt};
+            const LLSD& pillow = seat["pillow"];
+            if (pillow.isMap())
+            {
+                const std::string pillowId = pillow["partId"].asString();
+                const LLSD& distance = pillow["headOffsetMeters"];
+                if (pillowId != part && nextCompression.contains(pillowId) && (distance.isReal() || distance.isInteger()))
+                {
+                    const double offset = distance.asReal();
+                    if (std::isfinite(offset) && offset != 0.)
+                        pose.pillow = ForMeFurnitureSnapshot::PillowPose{pillowId, offset};
+                }
+            }
+            if (!nextSeats.emplace(avatar, std::move(pose)).second)
                 return;
         }
     }
@@ -310,10 +326,14 @@ void update()
     pending = true; next = Clock::now() + std::chrono::seconds(2);
     LLCoros::instance().launch("ForMeWorldEntities", [cap = uri, version = context.token()]() { poll(version, cap); });
 }
-LLUUID furnitureSeatPart(const LLUUID& avatar, const LLUUID& linkset)
+FurnitureSeatPose furnitureSeatPose(const LLUUID& avatar, const LLUUID& linkset)
 {
-    const auto part = ForMeFurnitureSnapshot::seatPart(furnitureSeats, avatar.asString(), linkset.asString());
-    return part.empty() ? LLUUID::null : LLUUID(part);
+    const auto* seat = ForMeFurnitureSnapshot::findSeat(furnitureSeats, avatar.asString(), linkset.asString());
+    if (!seat)
+        return {};
+    if (!seat->pillow)
+        return {LLUUID(seat->part), LLUUID::null, 0.};
+    return {LLUUID(seat->part), LLUUID(seat->pillow->part), seat->pillow->headOffsetMeters};
 }
 LLSD entity(const LLUUID& id)
 {

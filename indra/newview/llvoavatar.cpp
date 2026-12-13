@@ -89,6 +89,7 @@
 #include "llviewermenu.h"
 #include "llviewerobjectlist.h"
 #include "fsworldentities.h"
+#include "formefurnituresnapshot.h"
 #include "llviewerparcelmgr.h"
 #include "llviewerregion.h"
 #include "llviewershadermgr.h"
@@ -5364,6 +5365,7 @@ void LLVOAvatar::updateTimeStep()
 void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool was_sit_ground_constrained)
 {
     LLVector3 furnitureOffset;
+    F32 furniturePitch = 0.f;
     if (!(isSitting() && getParent()))
     {
         // This case includes all configurations except sitting on an
@@ -5500,33 +5502,55 @@ void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool w
     {
         // Sitting on an object - mRoot is slaved to mDrawable orientation.
         LLVector3 pos = mDrawable->getPosition();
-        pos += getHoverOffset() * mDrawable->getRotation();
+        LLQuaternion rotation = mDrawable->getRotation();
+        pos += getHoverOffset() * rotation;
         const auto* parent = getParent();
         const auto* linkset = parent ? parent->getRootEdit() : nullptr;
-        const LLUUID seatId = linkset ? ForMeWorldEntities::furnitureSeatPart(getID(), linkset->getID()) : LLUUID::null;
+        const auto pose = linkset ? ForMeWorldEntities::furnitureSeatPose(getID(), linkset->getID())
+                                  : ForMeWorldEntities::FurnitureSeatPose{};
         const LLDrawable* drawableParent = mDrawable->getParent();
-        if (seatId.notNull() && drawableParent && drawableParent->getVObj() == parent)
+        if (linkset && pose.part.notNull() && drawableParent && drawableParent->getVObj() == parent)
         {
-            const auto* seat = dynamic_cast<const LLVOVolume*>(gObjectList.findObject(seatId));
-            const auto* root = seat && !seat->isDead() ? seat->getRootEdit() : nullptr;
-            if (root == linkset && seat->getRegion() == getRegion())
+            const auto* seat = dynamic_cast<const LLVOVolume*>(gObjectList.findObject(pose.part));
+            if (seat && !seat->isDead() && seat->getRootEdit() == linkset && seat->getRegion() == getRegion())
             {
-                const LLVector3 anchor = parent->getRenderPosition() +
-                    mDrawable->getPosition() * parent->getRenderRotation();
+                const LLQuaternion parentRotation = parent->getRenderRotation();
+                const LLQuaternion seatRotation = seat->getRenderRotation();
+                const LLVector3 anchor = parent->getRenderPosition() + mDrawable->getPosition() * parentRotation;
                 const F32 meters = seat->getFurniturePoseCompression(anchor);
-                const LLVector3 worldOffset = LLVector3(0.f, 0.f, -meters) * seat->getRenderRotation();
-                furnitureOffset = worldOffset * ~parent->getRenderRotation();
+                const LLVector3 worldOffset = LLVector3(0.f, 0.f, -meters) * seatRotation;
+                furnitureOffset = worldOffset * ~parentRotation;
                 pos += furnitureOffset;
+
+                const auto* pillow = pose.pillow.notNull()
+                    ? dynamic_cast<const LLVOVolume*>(gObjectList.findObject(pose.pillow)) : nullptr;
+                if (seat->canPreviewFurniture() && pillow && !pillow->isDead() &&
+                    pillow->getRootEdit() == linkset && pillow->getRegion() == getRegion() &&
+                    pillow->canPreviewFurniture() && std::abs(pose.headOffsetMeters) <= 0.5 * seat->getScale()[VY] + 1e-4)
+                {
+                    const LLVector3 head = anchor + LLVector3(0.f, static_cast<F32>(pose.headOffsetMeters), 0.f) * seatRotation;
+                    const F32 pillowDepth = pillow->getFurniturePoseCompression(head);
+                    const LLVector3 pillowLocalNormal =
+                        (LLVector3(0.f, 0.f, 1.f) * pillow->getRenderRotation()) * ~seatRotation;
+                    furniturePitch = static_cast<F32>(ForMeFurnitureSnapshot::mattressPitch(
+                        pose.headOffsetMeters, meters, pillowDepth * pillowLocalNormal[VZ]));
+                    if (furniturePitch != 0.f)
+                    {
+                        const LLVector3 axis = (LLVector3(1.f, 0.f, 0.f) * seatRotation) * ~parentRotation;
+                        rotation *= LLQuaternion(furniturePitch, axis);
+                    }
+                }
             }
         }
         // SL-315
         mRoot->setPosition(pos);
-        mRoot->setRotation(mDrawable->getRotation());
+        mRoot->setRotation(rotation);
     }
 
-    if (furnitureOffset != mFurniturePoseOffset)
+    if (furnitureOffset != mFurniturePoseOffset || furniturePitch != mFurniturePosePitch)
     {
         mFurniturePoseOffset = furnitureOffset;
+        mFurniturePosePitch = furniturePitch;
         mNeedsImpostorUpdate = true;
     }
 }

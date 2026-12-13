@@ -290,6 +290,7 @@ public:
     void            updateTimeStep();
     void            updateRootPositionAndRotation(LLAgent &agent, F32 speed, bool was_sit_ground_constrained);
     LLVector3       mFurniturePoseOffset;
+    F32             mFurniturePosePitch = 0.f;
 
 
     void            idleUpdateMisc(bool detailed_update);

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <optional>
 #include <string>
 
 namespace ForMeFurnitureSnapshot
@@ -14,17 +15,34 @@ namespace ForMeFurnitureSnapshot
 using ForMeFurniturePreview::MiddleDepths;
 using ForMeFurniturePreview::SurfaceDepths;
 using Compression = std::map<std::string, SurfaceDepths>;
+struct PillowPose
+{
+    std::string part;
+    double headOffsetMeters;
+};
+
 struct Seat
 {
     std::string part;
     std::string linkset;
+    std::optional<PillowPose> pillow;
 };
 using Seats = std::map<std::string, Seat>;
 
-inline std::string seatPart(const Seats& seats, const std::string& avatar, const std::string& linkset)
+inline const Seat* findSeat(const Seats& seats, const std::string& avatar, const std::string& linkset)
 {
     const auto it = seats.find(avatar);
-    return it != seats.end() && it->second.linkset == linkset ? it->second.part : std::string();
+    return it != seats.end() && it->second.linkset == linkset ? &it->second : nullptr;
+}
+
+inline double mattressPitch(double headOffsetMeters, double mattressDepth, double pillowDepthAlongMattressNormal)
+{
+    if (!std::isfinite(headOffsetMeters) || headOffsetMeters == 0. || !std::isfinite(mattressDepth) ||
+        !std::isfinite(pillowDepthAlongMattressNormal))
+        return 0.;
+
+    const double heightDifference = mattressDepth - pillowDepthAlongMattressNormal;
+    return std::atan2(headOffsetMeters > 0. ? heightDifference : -heightDifference, std::abs(headOffsetMeters));
 }
 
 class VisualTransition

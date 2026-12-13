@@ -19,7 +19,13 @@ std::optional<FurnitureZoneSample> readFurnitureZones(const LLSD& support);
 void readFurnitureSupport(const LLUUID& part, EntityCallback done);
 void setFurnitureSupport(const LLUUID& part, const std::string& revision, const LLSD& definition, EntityCallback done);
 std::string furnitureCapability();
-LLUUID furnitureSeatPart(const LLUUID& avatar, const LLUUID& linkset);
+struct FurnitureSeatPose
+{
+    LLUUID part;
+    LLUUID pillow;
+    double headOffsetMeters = 0.;
+};
+FurnitureSeatPose furnitureSeatPose(const LLUUID& avatar, const LLUUID& linkset);
 void setPhysicsProfile(const LLUUID& id, const std::string& revision, const LLSD& profile, EntityCallback done);
 void update();
 void invalidate();
