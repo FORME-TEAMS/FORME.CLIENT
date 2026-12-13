@@ -33,7 +33,7 @@ std::map<std::string,std::uint64_t> minimumRevisions;
 Clock::time_point next, fresh;
 ForMeWorldProtocol::RequestContext furnitureContext;
 ForMeFurnitureSnapshot::Compression furnitureCompression;
-std::map<std::string, ForMeFurnitureSnapshot::VisualTransition> furnitureTransitions;
+std::map<std::string, ForMeFurnitureSnapshot::SurfaceTransition> furnitureTransitions;
 Clock::time_point nextFurnitureVisual;
 ForMeFurnitureSnapshot::Seats furnitureSeats;
 bool furniturePending = false;
@@ -47,11 +47,11 @@ ForMeWorldProtocol::Binding liveBinding()
 {
     return regionBinding(capability());
 }
-void setVisibleFurnitureCompression(const std::string& id, double meters)
+void setVisibleFurnitureCompression(const std::string& id, const ForMeFurniturePreview::CornerDepths& depths)
 {
     auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(LLUUID(id)));
     if (volume && !volume->isDead() && (meters == 0 || volume->getRegion() == gAgent.getRegion()))
-        volume->setFurnitureCompression(meters);
+        volume->setFurnitureCompression(depths);
 }
 double furnitureTime(Clock::time_point now)
 {
@@ -59,7 +59,10 @@ double furnitureTime(Clock::time_point now)
 }
 void clearVisibleFurniture()
 {
-    ForMeFurnitureSnapshot::replace(furnitureCompression, {}, setVisibleFurnitureCompression);
+    ForMeFurnitureSnapshot::replace(furnitureCompression, {},
+        [](const std::string& id, const ForMeFurniturePreview::CornerDepths*) {
+            setVisibleFurnitureCompression(id, {});
+        });
     furnitureTransitions.clear();
     nextFurnitureVisual = {};
     furnitureSeats.clear();
@@ -171,8 +174,33 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
             (!compression.isReal() && !compression.isInteger()))
             return;
 
-        double meters = compression.asReal();
-        if (!std::isfinite(meters) || meters <= 0 || !nextCompression.emplace(id, meters).second)
+        const double meters = compression.asReal();
+        if (!std::isfinite(meters) || meters <= 0)
+            return;
+
+        auto depths = ForMeFurniturePreview::uniform(meters);
+        const LLSD& zones = support["zones"];
+        if (zones.isMap())
+        {
+            constexpr std::array<const char*, 4> fields{
+                "frontLeftMeters", "frontRightMeters", "backLeftMeters", "backRightMeters"};
+            ForMeFurniturePreview::CornerDepths reported{};
+            bool numeric = true;
+            for (std::size_t i = 0; i < fields.size(); ++i)
+            {
+                const LLSD& value = zones[fields[i]];
+                if (!value.isReal() && !value.isInteger())
+                {
+                    numeric = false;
+                    break;
+                }
+                reported[i] = value.asReal();
+            }
+            // Unmeasured server samples can contain the last confirmed corner depths.
+            if (numeric && ForMeFurniturePreview::valid(reported))
+                depths = reported;
+        }
+        if (!nextCompression.emplace(id, depths).second)
             return;
     }
 
@@ -197,17 +225,17 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
     // A validated response is a full snapshot of the nearby render set.
     const double sampledAt = furnitureTime(Clock::now());
     ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression),
-        [sampledAt](const std::string& id, double meters) {
-            if (meters == 0)
+        [sampledAt](const std::string& id, const ForMeFurniturePreview::CornerDepths* depths) {
+            if (!depths)
             {
                 // A missing entry no longer has a trusted support or sitter binding.
                 furnitureTransitions.erase(id);
-                setVisibleFurnitureCompression(id, 0);
+                setVisibleFurnitureCompression(id, {});
                 return;
             }
 
             auto& transition = furnitureTransitions[id];
-            transition.retarget(meters, sampledAt);
+            transition.retarget(*depths, sampledAt);
             setVisibleFurnitureCompression(id, transition.advance(sampledAt));
         });
     furnitureSeats.swap(nextSeats);

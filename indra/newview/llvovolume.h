@@ -32,6 +32,7 @@
 #include "llviewermedia.h"
 #include "llframetimer.h"
 #include "lllocalbitmaps.h"
+#include "formefurniturepreview.h"
 #include "m3math.h"     // LLMatrix3
 #include "m4math.h"     // LLMatrix4
 #include <unordered_map>
@@ -46,7 +47,6 @@ class LLObjectMediaDataClient;
 class LLObjectMediaNavigateClient;
 class LLVOAvatar;
 class LLMeshSkinInfo;
-namespace ForMeFurniturePreview { struct Compression; }
 
 typedef std::vector<viewer_media_t> media_list_t;
 
@@ -333,11 +333,11 @@ public:
     bool canPreviewFurniture() const;
     void setFurniturePreview(double compression_meters);
     void clearFurniturePreview() { setFurniturePreview(-1.0); }
-    void setFurnitureCompression(double compression_meters);
-    double getFurnitureRenderCompression() const
-    { return mFurniturePreviewMeters >= 0.0 ? mFurniturePreviewMeters : mFurnitureCompressionMeters; }
-    ForMeFurniturePreview::Compression getFurnitureShape(const LLVolume& volume) const;
-    F32 getFurniturePoseCompression() const;
+    void setFurnitureCompression(const ForMeFurniturePreview::CornerDepths& depths);
+    ForMeFurniturePreview::CornerDepths getFurnitureRenderCompression() const
+    { return mFurniturePreviewMeters >= 0.0 ? ForMeFurniturePreview::uniform(mFurniturePreviewMeters) : mFurnitureCompression; }
+    ForMeFurniturePreview::Surface getFurnitureShape(const LLVolume& volume) const;
+    F32 getFurniturePoseCompression(const LLVector3& anchor_agent) const;
     bool isMeshFast() const;
     bool isRiggedMeshFast() const;
     bool isAnimatedObjectFast() const;
@@ -483,7 +483,7 @@ private:
     bool        mColorChanged;
     F32         mSpotLightPriority;
     double mFurniturePreviewMeters = -1.0;
-    double mFurnitureCompressionMeters = 0.0;
+    ForMeFurniturePreview::CornerDepths mFurnitureCompression{};
     LLMatrix4   mRelativeXform;
     LLMatrix3   mRelativeXformInvTrans;
     bool        mVolumeChanged;

@@ -1618,11 +1618,25 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
     LLMatrix4a mat_vert;
     LLMatrix4a mat_normal;
     LLMatrix4a furniture_tangent;
-    ForMeFurniturePreview::Compression furniture;
-
+    ForMeFurniturePreview::Surface furniture_surface;
     const auto* volume_object = mDrawablep->getVOVolume();
     if (rebuild_pos && !rigged && !global_volume)
-        furniture = volume_object->getFurnitureShape(volume);
+        furniture_surface = volume_object->getFurnitureShape(volume);
+
+    const bool localized_furniture = furniture_surface.localized();
+    const auto furniture = localized_furniture ? ForMeFurniturePreview::Compression{} :
+        furniture_surface.compressionAt(0.f, 0.f);
+    const auto furnitureTransformAt = [&furniture_surface](const LLVector4a& vertex)
+    {
+        const F32* position = vertex.getF32ptr();
+        return furniture_surface.transform(position[0], position[1], position[2]);
+    };
+    const auto deformFurnitureTangent = [&furnitureTransformAt](const LLVector4a& vertex, const LLVector4a& direction)
+    {
+        const auto local = furnitureTransformAt(vertex);
+        const F32* d = direction.getF32ptr();
+        return LLVector4a(d[0], d[1], local.gradientX * d[0] + local.gradientY * d[1] + local.factor * d[2], d[3]);
+    };
 
     // prepare mat_vert
     if (rebuild_pos)
@@ -2083,7 +2097,10 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 // </FS:Zi>
-                        mat_normal.rotate(t, binormal);
+                        if (localized_furniture)
+                            mat_normal.rotate(deformFurnitureTangent(vf.mPositions[i], t), binormal);
+                        else
+                            mat_normal.rotate(t, binormal);
 // <FS:Zi> GCC12 warning: maybe-uninitialized - probably bogus
 #if defined(__GNUC__) && (__GNUC__ >= 12)
 #pragma GCC diagnostic pop
@@ -2155,7 +2172,16 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
 
             while (src < end)
             {
-                mat_vert.affineTransform(*src++, res0);
+                if (localized_furniture)
+                {
+                    const auto local = furnitureTransformAt(*src);
+                    const F32* p = src->getF32ptr();
+                    const LLVector4a deformed(p[0], p[1], p[2] * local.factor + local.offset, p[3]);
+                    mat_vert.affineTransform(deformed, res0);
+                }
+                else
+                    mat_vert.affineTransform(*src, res0);
+                ++src;
                 tmp.setSelectWithMask(mask, texIdx, res0);
                 tmp.store4a((F32*) dst);
                 dst += 4;
@@ -2197,7 +2223,18 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 // </FS:Zi>
-                mat_normal.rotate(*src++, normal);
+                if (localized_furniture)
+                {
+                    const auto local = furnitureTransformAt(vf.mPositions[src - vf.mNormals]);
+                    const F32* n = src->getF32ptr();
+                    // Apply the inverse transpose of the local deformation before the object transform.
+                    const F32 nz = n[2] / local.factor;
+                    const LLVector4a deformed(n[0] - local.gradientX * nz, n[1] - local.gradientY * nz, nz, n[3]);
+                    mat_normal.rotate(deformed, normal);
+                }
+                else
+                    mat_normal.rotate(*src, normal);
+                ++src;
 // <FS:Zi> GCC12 warning: maybe-uninitialized - probably bogus
 #if defined(__GNUC__) && (__GNUC__ >= 12)
 #pragma GCC diagnostic pop
@@ -2232,7 +2269,9 @@ bool LLFace::getGeometryVolume(const LLVolume& volume,
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 // </FS:Zi>
-                if (furniture.active())
+                if (localized_furniture)
+                    mat_normal.rotate(deformFurnitureTangent(vf.mPositions[src - vf.mTangents], *src), tangent_out);
+                else if (furniture.active())
                     furniture_tangent.rotate(*src, tangent_out);
                 else
                     mat_normal.rotate(*src, tangent_out);

@@ -2137,10 +2137,10 @@ bool LLVOVolume::canPreviewFurniture() const
     return isMesh() && !isRiggedMesh() && !isAnimatedObject() && !isAttachment() && !mVolumeImpl;
 }
 
-ForMeFurniturePreview::Compression LLVOVolume::getFurnitureShape(const LLVolume& volume) const
+ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& volume) const
 {
-    const double meters = getFurnitureRenderCompression();
-    if (meters <= 0 || !canPreviewFurniture())
+    const auto depths = getFurnitureRenderCompression();
+    if (!ForMeFurniturePreview::active(depths) || !canPreviewFurniture())
         return {};
 
     F32 bottom = std::numeric_limits<F32>::infinity();
@@ -2160,33 +2160,35 @@ ForMeFurniturePreview::Compression LLVOVolume::getFurnitureShape(const LLVolume&
         bottom = std::min(bottom, low);
         top = std::max(top, high);
     }
-    return ForMeFurniturePreview::compression(bottom, top, getScale().mV[VZ], meters);
+    return ForMeFurniturePreview::surface(bottom, top, getScale().mV[VZ], depths);
 }
 
-F32 LLVOVolume::getFurniturePoseCompression() const
+F32 LLVOVolume::getFurniturePoseCompression(const LLVector3& anchor_agent) const
 {
     const LLVolume* volume = getVolume();
-    if (!volume)
+    const LLVector3& scale = getScale();
+    if (!volume || !(scale[VX] > 0.f) || !(scale[VY] > 0.f))
         return 0.f;
 
-    const double meters = getFurnitureShape(*volume).appliedMeters;
+    const LLVector3 local = (anchor_agent - getRenderPosition()) * ~getRenderRotation();
+    const double meters = getFurnitureShape(*volume).compressionAt(local[VX] / scale[VX],
+        local[VY] / scale[VY]).appliedMeters;
     return meters <= std::numeric_limits<F32>::max() ? static_cast<F32>(meters) : 0.f;
 }
 
 void LLVOVolume::setFurniturePreview(double compression_meters)
 {
-    const double previous = getFurnitureRenderCompression();
+    const auto previous = getFurnitureRenderCompression();
     mFurniturePreviewMeters = std::isfinite(compression_meters) && compression_meters >= 0.0 &&
         canPreviewFurniture() ? compression_meters : -1.0;
     if (mDrawable && previous != getFurnitureRenderCompression())
         gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }
 
-void LLVOVolume::setFurnitureCompression(double compression_meters)
+void LLVOVolume::setFurnitureCompression(const ForMeFurniturePreview::CornerDepths& depths)
 {
-    const double previous = getFurnitureRenderCompression();
-    mFurnitureCompressionMeters = std::isfinite(compression_meters) && compression_meters > 0.0
-        ? compression_meters : 0.0;
+    const auto previous = getFurnitureRenderCompression();
+    mFurnitureCompression = ForMeFurniturePreview::valid(depths) ? depths : ForMeFurniturePreview::CornerDepths{};
     if (mDrawable && previous != getFurnitureRenderCompression())
         gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }

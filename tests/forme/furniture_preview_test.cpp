@@ -25,4 +25,30 @@ int main()
     assert(!compression(1.f, 1.f, 2.f, 0.1).active());
     assert(!compression(0.f, 1.f, 2.f, std::numeric_limits<double>::quiet_NaN()).active());
     assert(!compression(0.f, std::numeric_limits<float>::infinity(), 2.f, 0.1).active());
+
+    using ForMeFurniturePreview::surface;
+    using ForMeFurniturePreview::uniform;
+    const auto uniform_surface = surface(-0.2f, 0.6f, 2.f, uniform(0.4));
+    assert(!uniform_surface.localized());
+    assert(uniform_surface.compressionAt(0.f, 0.f).factor == preview.factor);
+    assert(uniform_surface.compressionAt(0.5f, -0.5f).offset == preview.offset);
+
+    const auto zoned = surface(-0.5f, 0.5f, 2.f, {0.8, 0.0, 0.0, 0.4});
+    assert(zoned.localized());
+    assert(std::abs(zoned.compressionAt(-0.5f, -0.5f).appliedMeters - 0.8) < 1e-6);
+    assert(zoned.compressionAt(0.5f, -0.5f).appliedMeters == 0.);
+    assert(zoned.compressionAt(-0.5f, 0.5f).appliedMeters == 0.);
+    assert(std::abs(zoned.compressionAt(0.5f, 0.5f).appliedMeters - 0.4) < 1e-6);
+    assert(std::abs(zoned.compressionAt(0.f, 0.f).appliedMeters - 0.3) < 1e-6);
+    const auto bottom = zoned.transform(0.f, -0.25f, -0.5f);
+    assert(std::abs(-0.5f * bottom.factor + bottom.offset + 0.5f) < 1e-6);
+    assert(bottom.gradientX == 0.f && bottom.gradientY == 0.f);
+
+    const auto top = zoned.transform(0.f, -0.25f, 0.5f);
+    assert(std::abs(top.gradientX - 0.25f) < 1e-6);
+    assert(std::abs(top.gradientY - 0.1f) < 1e-6);
+    assert(zoned.transform(-1.f, -0.25f, 0.5f).gradientX == 0.f);
+    assert(!surface(-0.5f, 0.5f, 1.f, {0.2, -0.1, 0.0, 0.4}).localized());
+    const auto bounded = surface(-0.5f, 0.5f, 1.f, {25.0, 0.0, 0.0, 0.0});
+    assert(std::abs(bounded.compressionAt(-0.5f, -0.5f).factor - 0.05f) < 1e-6);
 }

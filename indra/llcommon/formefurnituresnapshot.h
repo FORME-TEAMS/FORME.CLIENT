@@ -2,6 +2,8 @@
 #ifndef FORME_FURNITURE_SNAPSHOT_H
 #define FORME_FURNITURE_SNAPSHOT_H
 
+#include "formefurniturepreview.h"
+
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -9,7 +11,8 @@
 
 namespace ForMeFurnitureSnapshot
 {
-using Compression = std::map<std::string, double>;
+using ForMeFurniturePreview::CornerDepths;
+using Compression = std::map<std::string, CornerDepths>;
 struct Seat
 {
     std::string part;
@@ -56,16 +59,40 @@ private:
     }
 };
 
+class SurfaceTransition
+{
+public:
+    bool moving() const
+    {
+        return std::any_of(mCorners.begin(), mCorners.end(), [](const auto& corner) { return corner.moving(); });
+    }
+
+    void retarget(const CornerDepths& depths, double now)
+    {
+        for (std::size_t i = 0; i < depths.size(); ++i)
+            mCorners[i].retarget(depths[i], now);
+    }
+
+    CornerDepths advance(double now)
+    {
+        return {mCorners[0].advance(now), mCorners[1].advance(now),
+                mCorners[2].advance(now), mCorners[3].advance(now)};
+    }
+
+private:
+    std::array<VisualTransition, 4> mCorners;
+};
+
 template<typename Apply>
 void replace(Compression& current, Compression next, Apply apply)
 {
     for (const auto& pair : current)
         if (!next.contains(pair.first))
-            apply(pair.first, 0.0);
+            apply(pair.first, static_cast<const CornerDepths*>(nullptr));
 
     // Reapply known entries: their viewer objects may have loaded since the previous snapshot.
     for (const auto& [id, meters] : next)
-        apply(id, meters);
+        apply(id, &meters);
     current.swap(next);
 }
 }

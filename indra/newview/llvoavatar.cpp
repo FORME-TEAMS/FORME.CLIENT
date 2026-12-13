@@ -5510,7 +5510,9 @@ void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool w
             const auto* root = seat && !seat->isDead() ? seat->getRootEdit() : nullptr;
             if (root == parent && seat->getRegion() == getRegion())
             {
-                const F32 meters = seat->getFurniturePoseCompression();
+                const LLVector3 anchor = parent->getRenderPosition() +
+                    mDrawable->getPosition() * parent->getRenderRotation();
+                const F32 meters = seat->getFurniturePoseCompression(anchor);
                 const LLVector3 worldOffset = LLVector3(0.f, 0.f, -meters) * seat->getRenderRotation();
                 furnitureOffset = worldOffset * ~parent->getRenderRotation();
                 pos += furnitureOffset;
