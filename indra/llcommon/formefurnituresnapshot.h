@@ -11,8 +11,9 @@
 
 namespace ForMeFurnitureSnapshot
 {
-using ForMeFurniturePreview::CornerDepths;
-using Compression = std::map<std::string, CornerDepths>;
+using ForMeFurniturePreview::MiddleDepths;
+using ForMeFurniturePreview::SurfaceDepths;
+using Compression = std::map<std::string, SurfaceDepths>;
 struct Seat
 {
     std::string part;
@@ -30,6 +31,7 @@ class VisualTransition
 {
 public:
     bool moving() const { return mStart != mTarget; }
+    void reset(double meters) { mStart = mTarget = meters; }
 
     void retarget(double meters, double now)
     {
@@ -64,23 +66,49 @@ class SurfaceTransition
 public:
     bool moving() const
     {
-        return std::any_of(mCorners.begin(), mCorners.end(), [](const auto& corner) { return corner.moving(); });
+        const auto moving = [](const auto& sample) { return sample.moving(); };
+        return mMiddleBlend.moving() || std::any_of(mCorners.begin(), mCorners.end(), moving) ||
+            std::any_of(mMiddle.begin(), mMiddle.end(), moving);
     }
 
-    void retarget(const CornerDepths& depths, double now)
+    void retarget(const SurfaceDepths& depths, double now)
     {
-        for (std::size_t i = 0; i < depths.size(); ++i)
-            mCorners[i].retarget(depths[i], now);
+        for (std::size_t i = 0; i < depths.corners.size(); ++i)
+            mCorners[i].retarget(depths.corners[i], now);
+
+        const bool middleVisible = mMiddleBlend.advance(now) > 0.;
+        if (depths.middle)
+        {
+            for (std::size_t i = 0; i < mMiddle.size(); ++i)
+            {
+                if (middleVisible)
+                    mMiddle[i].retarget((*depths.middle)[i], now);
+                else
+                    mMiddle[i].reset((*depths.middle)[i]);
+            }
+        }
+        mMiddleBlend.retarget(depths.middle ? 1. : 0., now);
     }
 
-    CornerDepths advance(double now)
+    SurfaceDepths advance(double now)
     {
-        return {mCorners[0].advance(now), mCorners[1].advance(now),
-                mCorners[2].advance(now), mCorners[3].advance(now)};
+        SurfaceDepths sample;
+        for (std::size_t i = 0; i < sample.corners.size(); ++i)
+            sample.corners[i] = mCorners[i].advance(now);
+        const auto middle = MiddleDepths{mMiddle[0].advance(now), mMiddle[1].advance(now)};
+        const double blend = mMiddleBlend.advance(now);
+        if (blend > 0.)
+        {
+            sample.middle = middle;
+            sample.middleBlend = static_cast<float>(blend);
+        }
+        return sample;
     }
 
 private:
     std::array<VisualTransition, 4> mCorners;
+    std::array<VisualTransition, 2> mMiddle;
+    VisualTransition mMiddleBlend;
 };
 
 template<typename Apply>
@@ -88,7 +116,7 @@ void replace(Compression& current, Compression next, Apply apply)
 {
     for (const auto& pair : current)
         if (!next.contains(pair.first))
-            apply(pair.first, static_cast<const CornerDepths*>(nullptr));
+            apply(pair.first, static_cast<const SurfaceDepths*>(nullptr));
 
     // Reapply known entries: their viewer objects may have loaded since the previous snapshot.
     for (const auto& [id, meters] : next)

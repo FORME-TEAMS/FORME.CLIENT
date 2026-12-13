@@ -23,6 +23,8 @@
   <floater.string name="furniture_seats_rejected">Use seat parts from this linkset that are free and different from the support part.</floater.string>
   <floater.string name="furniture_zones">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR]</floater.string>
   <floater.string name="furniture_zones_unknown">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR] · last known</floater.string>
+  <floater.string name="furniture_mattress">Front (m) L [FL] · R [FR]&#10;Middle (m) L [ML] · R [MR]&#10;Back (m) L [BL] · R [BR]</floater.string>
+  <floater.string name="furniture_mattress_unknown">Front (m) L [FL] · R [FR]&#10;Middle (m) L [ML] · R [MR]&#10;Back (m) L [BL] · R [BR] · last known</floater.string>
   <text name="id_label" top="46" left="16" width="70" height="18">Entity</text>
   <text name="entity_id" top="46" left="90" width="374" height="18" font="SansSerifSmall" use_ellipses="true"/>
   <text name="revision_label" top="70" left="16" width="70" height="18">Revision</text>
@@ -52,8 +54,8 @@
   <spinner name="gravity" label="Gravity factor" label_width="120" top="240" left="252" width="212" height="26" min_val="-1" max_val="28" initial_value="1" increment="0.1" decimal_digits="2"/>
   <check_box name="collidable" label="Collisions enabled" top="282" left="16" width="448" height="22" initial_value="true"/>
   <text name="furniture_status" top="312" left="16" width="448" height="38" word_wrap="true"/>
-  <text name="furniture_zones" top="350" left="16" width="448" height="38" font="SansSerifSmall" word_wrap="true"/>
-  <text name="status" top="391" left="16" width="448" height="34" word_wrap="true"/>
+  <text name="furniture_zones" top="350" left="16" width="448" height="44" font="SansSerifSmall" word_wrap="true"/>
+  <text name="status" top="396" left="16" width="448" height="30" word_wrap="true"/>
   <button name="refresh" label="Selected object" top="428" left="16" width="212" height="30"/>
   <button name="apply" label="Apply profile" top="428" left="252" width="212" height="30" enabled="false"/>
   <text name="support_label" top="471" left="16" width="448" height="20">Furniture support</text>

@@ -47,7 +47,7 @@ ForMeWorldProtocol::Binding liveBinding()
 {
     return regionBinding(capability());
 }
-void setVisibleFurnitureCompression(const std::string& id, const ForMeFurniturePreview::CornerDepths& depths)
+void setVisibleFurnitureCompression(const std::string& id, const ForMeFurniturePreview::SurfaceDepths& depths)
 {
     auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(LLUUID(id)));
     if (volume && !volume->isDead() &&
@@ -61,7 +61,7 @@ double furnitureTime(Clock::time_point now)
 void clearVisibleFurniture()
 {
     ForMeFurnitureSnapshot::replace(furnitureCompression, {},
-        [](const std::string& id, const ForMeFurniturePreview::CornerDepths*) {
+        [](const std::string& id, const ForMeFurniturePreview::SurfaceDepths*) {
             setVisibleFurnitureCompression(id, {});
         });
     furnitureTransitions.clear();
@@ -143,27 +143,48 @@ std::string regionCapability(const std::string& name)
 std::string capability() { return regionCapability("ForMeWorld"); }
 std::string furnitureCapability() { return regionCapability("ForMeFurnitureSupport"); }
 
+namespace
+{
+template<std::size_t N>
+std::optional<std::array<double, N>> readDepths(const LLSD& sample, const std::array<const char*, N>& fields)
+{
+    if (!sample.isMap())
+        return std::nullopt;
+
+    std::array<double, N> depths{};
+    for (std::size_t i = 0; i < fields.size(); ++i)
+    {
+        const LLSD& value = sample[fields[i]];
+        if (!value.isReal() && !value.isInteger())
+            return std::nullopt;
+        depths[i] = value.asReal();
+        if (!std::isfinite(depths[i]) || depths[i] < 0.)
+            return std::nullopt;
+    }
+    return depths;
+}
+}
+
 std::optional<FurnitureZoneSample> readFurnitureZones(const LLSD& support)
 {
     const LLSD& zones = support["zones"];
     if (!zones.isMap())
         return std::nullopt;
 
-    constexpr std::array<const char*, 4> fields{
+    constexpr std::array<const char*, 4> corners{
         "frontLeftMeters", "frontRightMeters", "backLeftMeters", "backRightMeters"};
-    ForMeFurniturePreview::CornerDepths depths{};
-    for (std::size_t i = 0; i < fields.size(); ++i)
-    {
-        const LLSD& value = zones[fields[i]];
-        if (!value.isReal() && !value.isInteger())
-            return std::nullopt;
-        depths[i] = value.asReal();
-    }
-
-    if (!ForMeFurniturePreview::valid(depths))
-        return std::nullopt;
+    constexpr std::array<const char*, 6> grid{
+        "frontLeftMeters", "frontRightMeters", "middleLeftMeters", "middleRightMeters", "backLeftMeters", "backRightMeters"};
     const LLSD& measured = zones["loadMeasured"];
-    return FurnitureZoneSample{depths, measured.isBoolean() && measured.asBoolean()};
+    const bool loadMeasured = measured.isBoolean() && measured.asBoolean();
+    if (const auto mattress = readDepths(zones["mattress"], grid))
+    {
+        const auto& [fl, fr, ml, mr, bl, br] = *mattress;
+        return FurnitureZoneSample{{{fl, fr, bl, br}, ForMeFurniturePreview::MiddleDepths{ml, mr}}, loadMeasured};
+    }
+    if (const auto legacy = readDepths(zones, corners))
+        return FurnitureZoneSample{{*legacy, std::nullopt}, loadMeasured};
+    return std::nullopt;
 }
 
 void invalidate()
@@ -204,7 +225,7 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
             return;
 
         const auto zones = readFurnitureZones(support);
-        // Unmeasured server samples can contain the last confirmed corner depths.
+        // Unmeasured server samples can contain the last confirmed depths.
         const auto depths = zones ? zones->depths : ForMeFurniturePreview::uniform(meters);
         if (!nextCompression.emplace(id, depths).second)
             return;
@@ -231,7 +252,7 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
     // A validated response is a full snapshot of the nearby render set.
     const double sampledAt = furnitureTime(Clock::now());
     ForMeFurnitureSnapshot::replace(furnitureCompression, std::move(nextCompression),
-        [sampledAt](const std::string& id, const ForMeFurniturePreview::CornerDepths* depths) {
+        [sampledAt](const std::string& id, const ForMeFurniturePreview::SurfaceDepths* depths) {
             if (!depths)
             {
                 // A missing entry no longer has a trusted support or sitter binding.

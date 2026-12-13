@@ -33,7 +33,7 @@ int main()
     assert(uniform_surface.compressionAt(0.f, 0.f).factor == preview.factor);
     assert(uniform_surface.compressionAt(0.5f, -0.5f).offset == preview.offset);
 
-    const auto zoned = surface(-0.5f, 0.5f, 2.f, {0.8, 0.0, 0.0, 0.4});
+    const auto zoned = surface(-0.5f, 0.5f, 2.f, {{0.8, 0.0, 0.0, 0.4}, std::nullopt});
     assert(zoned.localized());
     assert(std::abs(zoned.compressionAt(-0.5f, -0.5f).appliedMeters - 0.8) < 1e-6);
     assert(zoned.compressionAt(0.5f, -0.5f).appliedMeters == 0.);
@@ -48,7 +48,25 @@ int main()
     assert(std::abs(top.gradientX - 0.25f) < 1e-6);
     assert(std::abs(top.gradientY - 0.1f) < 1e-6);
     assert(zoned.transform(-1.f, -0.25f, 0.5f).gradientX == 0.f);
-    assert(!surface(-0.5f, 0.5f, 1.f, {0.2, -0.1, 0.0, 0.4}).localized());
-    const auto bounded = surface(-0.5f, 0.5f, 1.f, {25.0, 0.0, 0.0, 0.0});
+    assert(!surface(-0.5f, 0.5f, 1.f, {{0.2, -0.1, 0.0, 0.4}, std::nullopt}).localized());
+    const auto bounded = surface(-0.5f, 0.5f, 1.f, {{25.0, 0.0, 0.0, 0.0}, std::nullopt});
     assert(std::abs(bounded.compressionAt(-0.5f, -0.5f).factor - 0.05f) < 1e-6);
+    using ForMeFurniturePreview::MiddleDepths;
+    using ForMeFurniturePreview::SurfaceDepths;
+    const SurfaceDepths mattress{{0., 0., 0., 0.}, MiddleDepths{0.4, 0.2}};
+    const auto threeRows = surface(-0.5f, 0.5f, 2.f, mattress);
+    assert(threeRows.localized() && ForMeFurniturePreview::active(mattress));
+    assert(near(threeRows.compressionAt(-0.5f, 0.f).appliedMeters, 0.4f));
+    assert(near(threeRows.compressionAt(0.5f, 0.f).appliedMeters, 0.2f));
+    assert(near(threeRows.compressionAt(0.f, -0.25f).appliedMeters, 0.15f));
+    assert(near(threeRows.compressionAt(0.f, 0.25f).appliedMeters, 0.15f));
+    assert(threeRows.compressionAt(0.f, 0.5f).appliedMeters == 0.);
+    assert(threeRows.compressionAt(0.f, -0.5f).appliedMeters == 0.);
+    assert(near(threeRows.transform(0.f, -0.25f, 0.5f).gradientY, -0.3f));
+    assert(near(threeRows.transform(0.f, 0.25f, 0.5f).gradientY, 0.3f));
+    assert(threeRows.transform(0.f, 0.f, 0.5f).gradientY == 0.f);
+    const auto blend = surface(-0.5f, 0.5f, 2.f, {mattress.corners, mattress.middle, 0.5f});
+    assert(near(blend.compressionAt(0.f, 0.f).appliedMeters, 0.15f));
+    const auto invalid = surface(-0.5f, 0.5f, 1.f, {{}, MiddleDepths{0., -0.1}});
+    assert(!invalid.localized() && invalid.compressionAt(0.f, 0.f).appliedMeters == 0.);
 }

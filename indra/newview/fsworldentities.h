@@ -12,7 +12,7 @@ using EntityCallback = std::function<void(bool,const LLSD&)>;
 void readPhysicalObject(const LLUUID& id, EntityCallback done);
 struct FurnitureZoneSample
 {
-    ForMeFurniturePreview::CornerDepths depths;
+    ForMeFurniturePreview::SurfaceDepths depths;
     bool loadMeasured;
 };
 std::optional<FurnitureZoneSample> readFurnitureZones(const LLSD& support);

@@ -23,6 +23,8 @@
   <floater.string name="furniture_seats_rejected">Укажите свободные места посадки из этой связки. UUID самой опоры указывать нельзя.</floater.string>
   <floater.string name="furniture_zones">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR]</floater.string>
   <floater.string name="furniture_zones_unknown">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR] · последний замер</floater.string>
+  <floater.string name="furniture_mattress">Перед (м) Л [FL] · П [FR]&#10;Середина (м) Л [ML] · П [MR]&#10;Зад (м) Л [BL] · П [BR]</floater.string>
+  <floater.string name="furniture_mattress_unknown">Перед (м) Л [FL] · П [FR]&#10;Середина (м) Л [ML] · П [MR]&#10;Зад (м) Л [BL] · П [BR] · последний замер</floater.string>
   <text name="id_label">Сущность</text>
   <text name="revision_label">Версия</text>
   <text name="mode_label">Режим тела</text>

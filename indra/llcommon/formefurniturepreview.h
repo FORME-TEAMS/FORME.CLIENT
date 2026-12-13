@@ -5,21 +5,37 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <optional>
 
 namespace ForMeFurniturePreview
 {
 // Front-left, front-right, back-left, back-right in the normalized local XY footprint.
 using CornerDepths = std::array<double, 4>;
-inline CornerDepths uniform(double meters) { return {meters, meters, meters, meters}; }
-
-inline bool valid(const CornerDepths& depths)
+using MiddleDepths = std::array<double, 2>;
+struct SurfaceDepths
 {
-    return std::all_of(depths.begin(), depths.end(), [](double value) { return std::isfinite(value) && value >= 0.; });
+    CornerDepths corners{};
+    std::optional<MiddleDepths> middle;
+    float middleBlend = 1.f;
+
+    bool operator==(const SurfaceDepths&) const = default;
+};
+
+inline SurfaceDepths uniform(double meters) { return {{meters, meters, meters, meters}, std::nullopt}; }
+
+inline bool valid(const SurfaceDepths& depths)
+{
+    const auto sample = [](double value) { return std::isfinite(value) && value >= 0.; };
+    return std::all_of(depths.corners.begin(), depths.corners.end(), sample) &&
+        (!depths.middle || (std::all_of(depths.middle->begin(), depths.middle->end(), sample) &&
+            depths.middleBlend >= 0.f && depths.middleBlend <= 1.f));
 }
 
-inline bool active(const CornerDepths& depths)
+inline bool active(const SurfaceDepths& depths)
 {
-    return std::any_of(depths.begin(), depths.end(), [](double value) { return value > 0.; });
+    const auto compressed = [](double value) { return value > 0.; };
+    return std::any_of(depths.corners.begin(), depths.corners.end(), compressed) ||
+        (depths.middle && std::any_of(depths.middle->begin(), depths.middle->end(), compressed));
 }
 
 struct Compression
@@ -56,10 +72,12 @@ struct Surface
     float bottom = 0.f;
     double heightMeters = 0.;
     std::array<float, 4> factors{1.f, 1.f, 1.f, 1.f};
+    std::optional<std::array<float, 2>> middle;
 
     bool localized() const
     {
-        return factors[0] != factors[1] || factors[0] != factors[2] || factors[0] != factors[3];
+        return factors[0] != factors[1] || factors[0] != factors[2] || factors[0] != factors[3] ||
+            (middle && (factors[0] != (*middle)[0] || factors[0] != (*middle)[1]));
     }
 
     Compression compressionAt(float x, float y) const
@@ -74,19 +92,44 @@ struct Surface
             return {};
 
         const float u = std::clamp(x + 0.5f, 0.f, 1.f);
-        const float v = std::clamp(y + 0.5f, 0.f, 1.f);
-        const float front = std::lerp(factors[0], factors[1], u);
-        const float back = std::lerp(factors[2], factors[3], u);
-        const float factor = std::lerp(front, back, v);
+        float v = std::clamp(y + 0.5f, 0.f, 1.f);
+        std::array<float, 2> front{factors[0], factors[1]};
+        std::array<float, 2> back{factors[2], factors[3]};
+        float slopeY = 1.f;
+        if (middle)
+        {
+            if (v < 0.5f)
+            {
+                back = *middle;
+                v *= 2.f;
+            }
+            else
+            {
+                front = *middle;
+                v = 2.f * v - 1.f;
+            }
+            slopeY = 2.f;
+        }
+
+        const float frontFactor = std::lerp(front[0], front[1], u);
+        const float backFactor = std::lerp(back[0], back[1], u);
+        const float factor = std::lerp(frontFactor, backFactor, v);
         const float height = z - bottom;
         const float dx = x >= -0.5f && x <= 0.5f
-            ? height * std::lerp(factors[1] - factors[0], factors[3] - factors[2], v) : 0.f;
-        const float dy = y >= -0.5f && y <= 0.5f ? height * (back - front) : 0.f;
+            ? height * std::lerp(front[1] - front[0], back[1] - back[0], v) : 0.f;
+        float dy = 0.f;
+        if (y >= -0.5f && y <= 0.5f)
+        {
+            const float gradient = middle && y == 0.f
+                ? std::lerp(factors[2] - factors[0], factors[3] - factors[1], u)
+                : slopeY * (backFactor - frontFactor);
+            dy = height * gradient;
+        }
         return {factor, bottom * (1.f - factor), dx, dy};
     }
 };
 
-inline Surface surface(float bottom, float top, float scale, const CornerDepths& depths)
+inline Surface surface(float bottom, float top, float scale, const SurfaceDepths& depths)
 {
     const double height = (static_cast<double>(top) - bottom) * scale;
     if (!std::isfinite(bottom) || !std::isfinite(top) || !std::isfinite(height) ||
@@ -96,8 +139,19 @@ inline Surface surface(float bottom, float top, float scale, const CornerDepths&
     Surface result;
     result.bottom = bottom;
     result.heightMeters = height;
-    for (std::size_t i = 0; i < depths.size(); ++i)
-        result.factors[i] = compression(bottom, top, scale, depths[i]).factor;
+    for (std::size_t i = 0; i < depths.corners.size(); ++i)
+        result.factors[i] = compression(bottom, top, scale, depths.corners[i]).factor;
+    if (depths.middle && depths.middleBlend > 0.f)
+    {
+        std::array<float, 2> middle;
+        for (std::size_t i = 0; i < middle.size(); ++i)
+        {
+            const float legacy = std::lerp(result.factors[i], result.factors[i + 2], 0.5f);
+            const float mattress = compression(bottom, top, scale, (*depths.middle)[i]).factor;
+            middle[i] = std::lerp(legacy, mattress, depths.middleBlend);
+        }
+        result.middle = middle;
+    }
     return result;
 }
 }

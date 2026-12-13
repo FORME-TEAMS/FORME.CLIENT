@@ -332,10 +332,10 @@ public:
     bool isFlexibleFast() const;
     bool isSculptedFast() const;
     bool canPreviewFurniture() const;
-    void setFurniturePreview(std::optional<ForMeFurniturePreview::CornerDepths> depths);
+    void setFurniturePreview(std::optional<ForMeFurniturePreview::SurfaceDepths> depths);
     void clearFurniturePreview() { setFurniturePreview(std::nullopt); }
-    void setFurnitureCompression(const ForMeFurniturePreview::CornerDepths& depths);
-    ForMeFurniturePreview::CornerDepths getFurnitureRenderCompression() const
+    void setFurnitureCompression(const ForMeFurniturePreview::SurfaceDepths& depths);
+    ForMeFurniturePreview::SurfaceDepths getFurnitureRenderCompression() const
     { return mFurniturePreview.value_or(mFurnitureCompression); }
     ForMeFurniturePreview::Surface getFurnitureShape(const LLVolume& volume) const;
     F32 getFurniturePoseCompression(const LLVector3& anchor_agent) const;
@@ -483,8 +483,8 @@ private:
     bool        mSculptChanged;
     bool        mColorChanged;
     F32         mSpotLightPriority;
-    std::optional<ForMeFurniturePreview::CornerDepths> mFurniturePreview;
-    ForMeFurniturePreview::CornerDepths mFurnitureCompression{};
+    std::optional<ForMeFurniturePreview::SurfaceDepths> mFurniturePreview;
+    ForMeFurniturePreview::SurfaceDepths mFurnitureCompression{};
     LLMatrix4   mRelativeXform;
     LLMatrix3   mRelativeXformInvTrans;
     bool        mVolumeChanged;

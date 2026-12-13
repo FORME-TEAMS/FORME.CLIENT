@@ -220,11 +220,19 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         if (const auto zones = ForMeWorldEntities::readFurnitureZones(support))
         {
             LLStringUtil::format_map_t values;
-            values["[FL]"] = llformat("%.4g", zones->depths[0]);
-            values["[FR]"] = llformat("%.4g", zones->depths[1]);
-            values["[BL]"] = llformat("%.4g", zones->depths[2]);
-            values["[BR]"] = llformat("%.4g", zones->depths[3]);
-            zoneLine->setText(getString(zones->loadMeasured ? "furniture_zones" : "furniture_zones_unknown", values));
+            const auto& [fl, fr, bl, br] = zones->depths.corners;
+            values["[FL]"] = llformat("%.4g", fl);
+            values["[FR]"] = llformat("%.4g", fr);
+            values["[BL]"] = llformat("%.4g", bl);
+            values["[BR]"] = llformat("%.4g", br);
+            if (const auto& middle = zones->depths.middle)
+            {
+                values["[ML]"] = llformat("%.4g", (*middle)[0]);
+                values["[MR]"] = llformat("%.4g", (*middle)[1]);
+                zoneLine->setText(getString(zones->loadMeasured ? "furniture_mattress" : "furniture_mattress_unknown", values));
+            }
+            else
+                zoneLine->setText(getString(zones->loadMeasured ? "furniture_zones" : "furniture_zones_unknown", values));
         }
     }
 }
