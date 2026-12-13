@@ -12,6 +12,7 @@
 #include "lltextbox.h"
 #include "llstring.h"
 #include "lllineeditor.h"
+#include <algorithm>
 #include <cmath>
 #include <locale>
 #include <sstream>
@@ -19,6 +20,15 @@
 #include "llviewerobjectlist.h"
 #include "llvovolume.h"
 #include "rlvhandler.h"
+
+namespace
+{
+int furnitureSeatLimit(const LLSD& response)
+{
+    const LLSD& limit = response["seatBindingLimit"];
+    return limit.isInteger() ? std::clamp(limit.asInteger(), 0, ForMeWorldPhysics::MaximumFurnitureSeats) : 0;
+}
+}
 
 bool FSFloaterWorldPhysics::postBuild()
 {
@@ -143,6 +153,10 @@ void FSFloaterWorldPhysics::furnitureControls(bool enabled, bool canForget)
 {
     for (const char* field : {"support_stiffness", "support_maximum", "support_half_life"})
         getChild<LLLineEditor>(field)->setEnabled(enabled);
+    auto* seats = getChild<LLLineEditor>("support_seats");
+    seats->setEnabled(enabled && furnitureSeatLimit(mFurniture) > 0);
+    if (mFurniture.isUndefined())
+        seats->setText(std::string());
     getChild<LLButton>("furniture_save")->setEnabled(enabled);
     getChild<LLButton>("furniture_forget")->setEnabled(enabled && canForget);
 }
@@ -179,6 +193,18 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
     showValue("support_stiffness", "stiffnessNewtonsPerMeter", 10000);
     showValue("support_maximum", "maximumCompressionMeters", 0.12);
     showValue("support_half_life", "responseHalfLifeSeconds", 0.25);
+    std::string seatText;
+    const LLSD& seats = response["savedProfile"]["seatPartIds"];
+    if (seats.isArray())
+    {
+        for (auto seat = seats.beginArray(); seat != seats.endArray(); ++seat)
+        {
+            if (!seatText.empty())
+                seatText += ", ";
+            seatText += seat->asString();
+        }
+    }
+    getChild<LLLineEditor>("support_seats")->setText(seatText);
     const LLSD& revision = response["profileRevision"];
     furnitureControls(revision.isString() && ForMeCreatorAccess::allowed(), !revision.asString().empty());
 
@@ -271,6 +297,23 @@ void FSFloaterWorldPhysics::editFurniture(bool forget)
         definition["profile"]["stiffnessNewtonsPerMeter"] = stiffness;
         definition["profile"]["maximumCompressionMeters"] = maximum;
         definition["profile"]["responseHalfLifeSeconds"] = halfLife;
+        if (const int limit = furnitureSeatLimit(mFurniture); limit > 0)
+        {
+            const auto seats = ForMeWorldPhysics::parseFurnitureSeats(
+                getChild<LLLineEditor>("support_seats")->getText(), mFurniturePart.asString(), limit);
+            if (!seats)
+            {
+                LLStringUtil::format_map_t values;
+                values["[LIMIT]"] = std::to_string(limit);
+                line->setText(getString("furniture_invalid_seats", values));
+                return;
+            }
+
+            LLSD bindings = LLSD::emptyArray();
+            for (const auto& seat : *seats)
+                bindings.append(seat);
+            definition["seatPartIds"] = bindings;
+        }
         const LLSD& normal = mFurniture["savedProfile"]["localOutwardNormal"];
         if (normal.isMap())
             definition["localOutwardNormal"] = normal;
@@ -293,6 +336,17 @@ void FSFloaterWorldPhysics::editFurniture(bool forget)
             auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get());
             if (!self || self->mFurnitureRequest != request) return;
             self->mFurniturePending = false;
+            if (!success && response["code"].asString() == "furniture_seats" && self->mFurniturePart == part)
+            {
+                auto* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+                if (selected && selected->getID() == part && selected->permModify() &&
+                    ForMeCreatorAccess::allowed() && !gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
+                {
+                    self->furnitureControls(true, !self->mFurniture["profileRevision"].asString().empty());
+                    self->getChild<LLTextBox>("furniture_status")->setText(self->getString("furniture_seats_rejected"));
+                    return;
+                }
+            }
             self->showFurniture(part, success, response);
         });
 }

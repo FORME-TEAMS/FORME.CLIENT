@@ -19,6 +19,8 @@
   <floater.string name="furniture_unregistered">На выбранной детали опора не зарегистрирована.</floater.string>
   <floater.string name="furniture_compression">Прогиб опоры: [METERS] м</floater.string>
   <floater.string name="furniture_load_unknown">Прогиб опоры: [METERS] м · нагрузка неизвестна</floater.string>
+  <floater.string name="furniture_invalid_seats">Укажите до [LIMIT] разных UUID мест посадки. Пустое поле снимает привязки.</floater.string>
+  <floater.string name="furniture_seats_rejected">Укажите свободные места посадки из этой связки. UUID самой опоры указывать нельзя.</floater.string>
   <floater.string name="furniture_zones">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR]</floater.string>
   <floater.string name="furniture_zones_unknown">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR] · последний замер</floater.string>
   <text name="id_label">Сущность</text>
@@ -40,6 +42,7 @@
   <text name="support_stiffness_label">Жёсткость, Н/м</text>
   <text name="support_maximum_label">Предел прогиба, м</text>
   <text name="support_half_life_label">Полупереход, с</text>
+  <text name="support_seats_label">UUID деталей посадки из этой связки (через запятую)</text>
   <button name="furniture_save" label="Сохранить опору"/>
   <button name="furniture_forget" label="Удалить профиль"/>
   <check_box name="furniture_preview" label="Предпросмотр прогиба меша (локальная Z)"/>

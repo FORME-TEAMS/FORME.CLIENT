@@ -1,11 +1,41 @@
 /** Copyright (c) 2026 ForMe.World contributors. LGPL-2.1-or-later. */
 #ifndef FORME_WORLD_PHYSICS_H
 #define FORME_WORLD_PHYSICS_H
+#include "formeworldreplica.h"
+#include <algorithm>
 #include <array>
+#include <optional>
 #include <cmath>
+#include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 namespace ForMeWorldPhysics
 {
+inline constexpr int MaximumFurnitureSeats = 16;
+
+inline std::optional<std::vector<std::string>> parseFurnitureSeats(
+    std::string_view input, std::string_view support, std::size_t limit)
+{
+    constexpr auto separators = ", \t\r\n";
+    std::vector<std::string> seats;
+    for (auto start = input.find_first_not_of(separators); start != std::string_view::npos;
+        start = input.find_first_not_of(separators, start))
+    {
+        const auto end = input.find_first_of(separators, start);
+        std::string seat(input.substr(start, end - start));
+        for (char& digit : seat)
+            if (digit >= 'A' && digit <= 'F')
+                digit += 'a' - 'A';
+        if (seats.size() >= limit || !ForMeWorldProtocol::uuid(seat) || seat == support ||
+            std::find(seats.begin(), seats.end(), seat) != seats.end())
+            return std::nullopt;
+        seats.push_back(std::move(seat));
+        start = end;
+    }
+    return seats;
+}
+
 struct Profile
 {
     std::string_view mode, shape;
