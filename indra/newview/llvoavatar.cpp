@@ -5502,13 +5502,14 @@ void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool w
         LLVector3 pos = mDrawable->getPosition();
         pos += getHoverOffset() * mDrawable->getRotation();
         const auto* parent = getParent();
-        const LLUUID seatId = ForMeWorldEntities::furnitureSeatPart(getID(), parent->getID());
+        const auto* linkset = parent ? parent->getRootEdit() : nullptr;
+        const LLUUID seatId = linkset ? ForMeWorldEntities::furnitureSeatPart(getID(), linkset->getID()) : LLUUID::null;
         const LLDrawable* drawableParent = mDrawable->getParent();
         if (seatId.notNull() && drawableParent && drawableParent->getVObj() == parent)
         {
             const auto* seat = dynamic_cast<const LLVOVolume*>(gObjectList.findObject(seatId));
             const auto* root = seat && !seat->isDead() ? seat->getRootEdit() : nullptr;
-            if (root == parent && seat->getRegion() == getRegion())
+            if (root == linkset && seat->getRegion() == getRegion())
             {
                 const LLVector3 anchor = parent->getRenderPosition() +
                     mDrawable->getPosition() * parent->getRenderRotation();
