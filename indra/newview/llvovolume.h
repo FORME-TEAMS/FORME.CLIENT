@@ -35,6 +35,7 @@
 #include "formefurniturepreview.h"
 #include "m3math.h"     // LLMatrix3
 #include "m4math.h"     // LLMatrix4
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -331,11 +332,11 @@ public:
     bool isFlexibleFast() const;
     bool isSculptedFast() const;
     bool canPreviewFurniture() const;
-    void setFurniturePreview(double compression_meters);
-    void clearFurniturePreview() { setFurniturePreview(-1.0); }
+    void setFurniturePreview(std::optional<ForMeFurniturePreview::CornerDepths> depths);
+    void clearFurniturePreview() { setFurniturePreview(std::nullopt); }
     void setFurnitureCompression(const ForMeFurniturePreview::CornerDepths& depths);
     ForMeFurniturePreview::CornerDepths getFurnitureRenderCompression() const
-    { return mFurniturePreviewMeters >= 0.0 ? ForMeFurniturePreview::uniform(mFurniturePreviewMeters) : mFurnitureCompression; }
+    { return mFurniturePreview.value_or(mFurnitureCompression); }
     ForMeFurniturePreview::Surface getFurnitureShape(const LLVolume& volume) const;
     F32 getFurniturePoseCompression(const LLVector3& anchor_agent) const;
     bool isMeshFast() const;
@@ -482,7 +483,7 @@ private:
     bool        mSculptChanged;
     bool        mColorChanged;
     F32         mSpotLightPriority;
-    double mFurniturePreviewMeters = -1.0;
+    std::optional<ForMeFurniturePreview::CornerDepths> mFurniturePreview;
     ForMeFurniturePreview::CornerDepths mFurnitureCompression{};
     LLMatrix4   mRelativeXform;
     LLMatrix3   mRelativeXformInvTrans;

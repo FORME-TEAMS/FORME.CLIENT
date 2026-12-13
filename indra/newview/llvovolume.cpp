@@ -2176,11 +2176,11 @@ F32 LLVOVolume::getFurniturePoseCompression(const LLVector3& anchor_agent) const
     return meters <= std::numeric_limits<F32>::max() ? static_cast<F32>(meters) : 0.f;
 }
 
-void LLVOVolume::setFurniturePreview(double compression_meters)
+void LLVOVolume::setFurniturePreview(std::optional<ForMeFurniturePreview::CornerDepths> depths)
 {
     const auto previous = getFurnitureRenderCompression();
-    mFurniturePreviewMeters = std::isfinite(compression_meters) && compression_meters >= 0.0 &&
-        canPreviewFurniture() ? compression_meters : -1.0;
+    mFurniturePreview = depths && ForMeFurniturePreview::valid(*depths) && canPreviewFurniture()
+        ? depths : std::nullopt;
     if (mDrawable && previous != getFurnitureRenderCompression())
         gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }

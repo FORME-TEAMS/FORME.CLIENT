@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="598" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
+<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="636" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
   <floater.string name="select_object">Select an object you can modify.</floater.string>
   <floater.string name="await_entity">This server has not supplied a physical profile.</floater.string>
   <floater.string name="loading">Reading the selected object from the server…</floater.string>
@@ -19,6 +19,8 @@
   <floater.string name="furniture_unregistered">Selected part has no registered furniture support.</floater.string>
   <floater.string name="furniture_compression">Furniture compression: [METERS] m</floater.string>
   <floater.string name="furniture_load_unknown">Furniture compression: [METERS] m · load unavailable</floater.string>
+  <floater.string name="furniture_zones">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR]</floater.string>
+  <floater.string name="furniture_zones_unknown">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR] · last known</floater.string>
   <text name="id_label" top="46" left="16" width="70" height="18">Entity</text>
   <text name="entity_id" top="46" left="90" width="374" height="18" font="SansSerifSmall" use_ellipses="true"/>
   <text name="revision_label" top="70" left="16" width="70" height="18">Revision</text>
@@ -48,17 +50,18 @@
   <spinner name="gravity" label="Gravity factor" label_width="120" top="240" left="252" width="212" height="26" min_val="-1" max_val="28" initial_value="1" increment="0.1" decimal_digits="2"/>
   <check_box name="collidable" label="Collisions enabled" top="282" left="16" width="448" height="22" initial_value="true"/>
   <text name="furniture_status" top="312" left="16" width="448" height="22" word_wrap="true"/>
-  <text name="status" top="338" left="16" width="448" height="46" word_wrap="true"/>
-  <button name="refresh" label="Selected object" top="390" left="16" width="212" height="30"/>
-  <button name="apply" label="Apply profile" top="390" left="252" width="212" height="30" enabled="false"/>
-  <text name="support_label" top="433" left="16" width="448" height="20">Furniture support</text>
-  <text name="support_stiffness_label" top="459" left="16" width="138" height="18">Stiffness, N/m</text>
-  <text name="support_maximum_label" top="459" left="171" width="138" height="18">Max compression, m</text>
-  <text name="support_half_life_label" top="459" left="326" width="138" height="18">Half-life, s</text>
-  <line_editor name="support_stiffness" top="480" left="16" width="138" height="24" max_length_bytes="40" enabled="false"/>
-  <line_editor name="support_maximum" top="480" left="171" width="138" height="24" max_length_bytes="40" enabled="false"/>
-  <line_editor name="support_half_life" top="480" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
-  <button name="furniture_save" label="Save support" top="520" left="16" width="212" height="30" enabled="false"/>
-  <button name="furniture_forget" label="Remove profile" top="520" left="252" width="212" height="30" enabled="false"/>
-  <check_box name="furniture_preview" label="Preview mesh compression (local Z)" top="560" left="16" width="448" height="22" enabled="false"/>
+  <text name="furniture_zones" top="334" left="16" width="448" height="38" font="SansSerifSmall" word_wrap="true"/>
+  <text name="status" top="376" left="16" width="448" height="46" word_wrap="true"/>
+  <button name="refresh" label="Selected object" top="428" left="16" width="212" height="30"/>
+  <button name="apply" label="Apply profile" top="428" left="252" width="212" height="30" enabled="false"/>
+  <text name="support_label" top="471" left="16" width="448" height="20">Furniture support</text>
+  <text name="support_stiffness_label" top="497" left="16" width="138" height="18">Stiffness, N/m</text>
+  <text name="support_maximum_label" top="497" left="171" width="138" height="18">Max compression, m</text>
+  <text name="support_half_life_label" top="497" left="326" width="138" height="18">Half-life, s</text>
+  <line_editor name="support_stiffness" top="518" left="16" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_maximum" top="518" left="171" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_half_life" top="518" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <button name="furniture_save" label="Save support" top="558" left="16" width="212" height="30" enabled="false"/>
+  <button name="furniture_forget" label="Remove profile" top="558" left="252" width="212" height="30" enabled="false"/>
+  <check_box name="furniture_preview" label="Preview mesh compression (local Z)" top="598" left="16" width="448" height="22" enabled="false"/>
 </floater>

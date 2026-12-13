@@ -50,7 +50,8 @@ ForMeWorldProtocol::Binding liveBinding()
 void setVisibleFurnitureCompression(const std::string& id, const ForMeFurniturePreview::CornerDepths& depths)
 {
     auto* volume = dynamic_cast<LLVOVolume*>(gObjectList.findObject(LLUUID(id)));
-    if (volume && !volume->isDead() && (meters == 0 || volume->getRegion() == gAgent.getRegion()))
+    if (volume && !volume->isDead() &&
+        (!ForMeFurniturePreview::active(depths) || volume->getRegion() == gAgent.getRegion()))
         volume->setFurnitureCompression(depths);
 }
 double furnitureTime(Clock::time_point now)
@@ -141,6 +142,30 @@ std::string regionCapability(const std::string& name)
 }
 std::string capability() { return regionCapability("ForMeWorld"); }
 std::string furnitureCapability() { return regionCapability("ForMeFurnitureSupport"); }
+
+std::optional<FurnitureZoneSample> readFurnitureZones(const LLSD& support)
+{
+    const LLSD& zones = support["zones"];
+    if (!zones.isMap())
+        return std::nullopt;
+
+    constexpr std::array<const char*, 4> fields{
+        "frontLeftMeters", "frontRightMeters", "backLeftMeters", "backRightMeters"};
+    ForMeFurniturePreview::CornerDepths depths{};
+    for (std::size_t i = 0; i < fields.size(); ++i)
+    {
+        const LLSD& value = zones[fields[i]];
+        if (!value.isReal() && !value.isInteger())
+            return std::nullopt;
+        depths[i] = value.asReal();
+    }
+
+    if (!ForMeFurniturePreview::valid(depths))
+        return std::nullopt;
+    const LLSD& measured = zones["loadMeasured"];
+    return FurnitureZoneSample{depths, measured.isBoolean() && measured.asBoolean()};
+}
+
 void invalidate()
 {
     context.invalidate(); uri.clear(); clearProjection();
@@ -178,28 +203,9 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
         if (!std::isfinite(meters) || meters <= 0)
             return;
 
-        auto depths = ForMeFurniturePreview::uniform(meters);
-        const LLSD& zones = support["zones"];
-        if (zones.isMap())
-        {
-            constexpr std::array<const char*, 4> fields{
-                "frontLeftMeters", "frontRightMeters", "backLeftMeters", "backRightMeters"};
-            ForMeFurniturePreview::CornerDepths reported{};
-            bool numeric = true;
-            for (std::size_t i = 0; i < fields.size(); ++i)
-            {
-                const LLSD& value = zones[fields[i]];
-                if (!value.isReal() && !value.isInteger())
-                {
-                    numeric = false;
-                    break;
-                }
-                reported[i] = value.asReal();
-            }
-            // Unmeasured server samples can contain the last confirmed corner depths.
-            if (numeric && ForMeFurniturePreview::valid(reported))
-                depths = reported;
-        }
+        const auto zones = readFurnitureZones(support);
+        // Unmeasured server samples can contain the last confirmed corner depths.
+        const auto depths = zones ? zones->depths : ForMeFurniturePreview::uniform(meters);
         if (!nextCompression.emplace(id, depths).second)
             return;
     }

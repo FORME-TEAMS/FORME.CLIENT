@@ -41,15 +41,20 @@ void FSFloaterWorldPhysics::onClose(bool app_quitting)
 
 void FSFloaterWorldPhysics::draw()
 {
-    if (mPreviewedPart.notNull())
+    if (mFurniturePart.notNull())
     {
         auto* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
-        if (!selected || selected->getID() != mPreviewedPart || !ForMeCreatorAccess::allowed() ||
+        if (!selected || selected->getID() != mFurniturePart || !ForMeCreatorAccess::allowed() ||
             gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
         {
             clearFurniturePreview();
+            mFurniturePart.setNull();
+            mFurniture = LLSD();
             getChild<LLCheckBoxCtrl>("furniture_preview")->setValue(false);
             getChild<LLCheckBoxCtrl>("furniture_preview")->setEnabled(false);
+            getChild<LLTextBox>("furniture_status")->setText(std::string());
+            getChild<LLTextBox>("furniture_zones")->setText(std::string());
+            furnitureControls(false, false);
         }
     }
     LLFloater::draw();
@@ -65,6 +70,7 @@ void FSFloaterWorldPhysics::resetRegionContext()
     furnitureControls(false, false);
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
     getChild<LLTextBox>("furniture_status")->setText(std::string());
+    getChild<LLTextBox>("furniture_zones")->setText(std::string());
     getChild<LLTextBox>("status")->setText(getString("select_object"));
 }
 void FSFloaterWorldPhysics::controls(bool enabled)
@@ -101,6 +107,7 @@ void FSFloaterWorldPhysics::refresh()
     const U64 furnitureRequest = ++mFurnitureRequest;
     getChild<LLTextBox>("entity_id")->setText(std::string()); getChild<LLTextBox>("revision")->setText(std::string());
     getChild<LLTextBox>("furniture_status")->setText(std::string());
+    getChild<LLTextBox>("furniture_zones")->setText(std::string());
     if (!ForMeCreatorAccess::allowed() || gRlvHandler.hasBehaviour(RLV_BHVR_EDIT)) { closeFloater(); return; }
     LLViewerObject* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
     LLViewerObject* object = selected ? selected->getRootEdit() : nullptr;
@@ -143,6 +150,8 @@ void FSFloaterWorldPhysics::furnitureControls(bool enabled, bool canForget)
 void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, const LLSD& response)
 {
     auto* line = getChild<LLTextBox>("furniture_status");
+    auto* zoneLine = getChild<LLTextBox>("furniture_zones");
+    zoneLine->setText(std::string());
     auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
     mFurniture = LLSD(); mFurniturePart.setNull();
     clearFurniturePreview();
@@ -182,6 +191,15 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         args["[METERS]"] = llformat("%.4g", support["compressionMeters"].asReal());
         line->setText(getString(support["loadMeasured"].asBoolean()
             ? "furniture_compression" : "furniture_load_unknown", args));
+        if (const auto zones = ForMeWorldEntities::readFurnitureZones(support))
+        {
+            LLStringUtil::format_map_t values;
+            values["[FL]"] = llformat("%.4g", zones->depths[0]);
+            values["[FR]"] = llformat("%.4g", zones->depths[1]);
+            values["[BL]"] = llformat("%.4g", zones->depths[2]);
+            values["[BR]"] = llformat("%.4g", zones->depths[3]);
+            zoneLine->setText(getString(zones->loadMeasured ? "furniture_zones" : "furniture_zones_unknown", values));
+        }
     }
 }
 
@@ -215,7 +233,9 @@ void FSFloaterWorldPhysics::updateFurniturePreview()
     }
 
     mPreviewedPart = mFurniturePart;
-    volume->setFurniturePreview(support["compressionMeters"].asReal());
+    const auto zones = ForMeWorldEntities::readFurnitureZones(support);
+    volume->setFurniturePreview(zones ? zones->depths :
+        ForMeFurniturePreview::uniform(support["compressionMeters"].asReal()));
 }
 
 void FSFloaterWorldPhysics::editFurniture(bool forget)

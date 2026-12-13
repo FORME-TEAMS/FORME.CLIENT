@@ -19,6 +19,8 @@
   <floater.string name="furniture_unregistered">На выбранной детали опора не зарегистрирована.</floater.string>
   <floater.string name="furniture_compression">Прогиб опоры: [METERS] м</floater.string>
   <floater.string name="furniture_load_unknown">Прогиб опоры: [METERS] м · нагрузка неизвестна</floater.string>
+  <floater.string name="furniture_zones">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR]</floater.string>
+  <floater.string name="furniture_zones_unknown">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR] · последний замер</floater.string>
   <text name="id_label">Сущность</text>
   <text name="revision_label">Версия</text>
   <text name="mode_label">Режим тела</text>

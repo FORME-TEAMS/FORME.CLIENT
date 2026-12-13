@@ -3,11 +3,19 @@
 #define FS_WORLD_ENTITIES_H
 #include "llsd.h"
 #include "lluuid.h"
+#include "formefurniturepreview.h"
 #include <functional>
+#include <optional>
 namespace ForMeWorldEntities
 {
 using EntityCallback = std::function<void(bool,const LLSD&)>;
 void readPhysicalObject(const LLUUID& id, EntityCallback done);
+struct FurnitureZoneSample
+{
+    ForMeFurniturePreview::CornerDepths depths;
+    bool loadMeasured;
+};
+std::optional<FurnitureZoneSample> readFurnitureZones(const LLSD& support);
 void readFurnitureSupport(const LLUUID& part, EntityCallback done);
 void setFurnitureSupport(const LLUUID& part, const std::string& revision, const LLSD& definition, EntityCallback done);
 std::string furnitureCapability();
