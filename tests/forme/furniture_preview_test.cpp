@@ -67,6 +67,14 @@ int main()
     assert(threeRows.transform(0.f, 0.f, 0.5f).gradientY == 0.f);
     const auto blend = surface(-0.5f, 0.5f, 2.f, {mattress.corners, mattress.middle, 0.5f});
     assert(near(blend.compressionAt(0.f, 0.f).appliedMeters, 0.15f));
+    using ForMeFurniturePreview::clearanceLift;
+    assert(near(threeRows.deformedHeight(-0.5f, 0.f, 0.5f), 0.3f));
+    assert(near(threeRows.deformedHeight(-0.5f, 0.f, -0.5f), -0.5f));
+    assert(near(clearanceLift(0.08, 0.12, 0.12), 0.04f));
+    assert(near(clearanceLift(-0.2, 0.12, 0.03), 0.03f));
+    assert(clearanceLift(0.2, 0.12, 0.12) == 0.);
+    assert(clearanceLift(std::numeric_limits<double>::quiet_NaN(), 0.12, 0.12) == 0.);
+    assert(clearanceLift(0.08, 0., 0.12) == 0.);
     const auto invalid = surface(-0.5f, 0.5f, 1.f, {{}, MiddleDepths{0., -0.1}});
     assert(!invalid.localized() && invalid.compressionAt(0.f, 0.f).appliedMeters == 0.);
 }

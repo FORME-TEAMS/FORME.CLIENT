@@ -2137,12 +2137,10 @@ bool LLVOVolume::canPreviewFurniture() const
     return isMesh() && !isRiggedMesh() && !isAnimatedObject() && !isAttachment() && !mVolumeImpl;
 }
 
-ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& volume) const
+namespace
 {
-    const auto depths = getFurnitureRenderCompression();
-    if (!ForMeFurniturePreview::active(depths) || !canPreviewFurniture())
-        return {};
-
+std::optional<std::array<F32, 2>> furnitureVerticalBounds(const LLVolume& volume)
+{
     F32 bottom = std::numeric_limits<F32>::infinity();
     F32 top = -bottom;
     for (S32 i = 0; i < volume.getNumVolumeFaces(); ++i)
@@ -2151,16 +2149,30 @@ ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& vol
         if (face.mNumVertices == 0)
             continue;
         if (!face.mExtents)
-            return {};
+            return std::nullopt;
 
         const F32 low = face.mExtents[0].getF32ptr()[2];
         const F32 high = face.mExtents[1].getF32ptr()[2];
         if (!std::isfinite(low) || !std::isfinite(high) || low > high)
-            return {};
+            return std::nullopt;
         bottom = std::min(bottom, low);
         top = std::max(top, high);
     }
-    return ForMeFurniturePreview::surface(bottom, top, getScale().mV[VZ], depths);
+    if (bottom > top)
+        return std::nullopt;
+    return std::array{bottom, top};
+}
+}
+
+ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& volume) const
+{
+    const auto depths = getFurnitureRenderCompression();
+    if (!ForMeFurniturePreview::active(depths) || !canPreviewFurniture())
+        return {};
+
+    const auto bounds = furnitureVerticalBounds(volume);
+    return bounds ? ForMeFurniturePreview::surface((*bounds)[0], (*bounds)[1], getScale().mV[VZ], depths)
+                  : ForMeFurniturePreview::Surface{};
 }
 
 F32 LLVOVolume::getFurniturePoseCompression(const LLVector3& anchor_agent) const
@@ -2174,6 +2186,36 @@ F32 LLVOVolume::getFurniturePoseCompression(const LLVector3& anchor_agent) const
     const double meters = getFurnitureShape(*volume).compressionAt(local[VX] / scale[VX],
         local[VY] / scale[VY]).appliedMeters;
     return meters <= std::numeric_limits<F32>::max() ? static_cast<F32>(meters) : 0.f;
+}
+
+std::optional<F32> LLVOVolume::getFurnitureSurfaceClearance(const LLVector3& anchor_agent)
+{
+    LLVolume* volume = getVolume();
+    const LLVector3& scale = getScale();
+    if (!volume || !canPreviewFurniture() || !(scale[VX] > 0.f && scale[VY] > 0.f && scale[VZ] > 0.f))
+        return std::nullopt;
+
+    const auto bounds = furnitureVerticalBounds(*volume);
+    if (!bounds)
+        return std::nullopt;
+    const auto [bottom, top] = *bounds;
+    const LLVector3 local = (anchor_agent - getRenderPosition()) * ~getRenderRotation();
+    const F32 x = local[VX] / scale[VX];
+    const F32 y = local[VY] / scale[VY];
+    if (!std::isfinite(x) || !std::isfinite(y))
+        return std::nullopt;
+
+    // Compression leaves the XY coordinates fixed, so the same local ray finds the supporting triangle.
+    LLVector4a start, end, hit;
+    start.set(x, y, top + 1.f, 0.f);
+    end.set(x, y, bottom - 1.f, 0.f);
+    if (volume->lineSegmentIntersect(start, end, -1, &hit) < 0)
+        return std::nullopt;
+
+    const auto surface = ForMeFurniturePreview::surface(bottom, top, scale[VZ], getFurnitureRenderCompression());
+    const F32 height = surface.deformedHeight(x, y, hit.getF32ptr()[2]) * scale[VZ];
+    const F32 gap = local[VZ] - height;
+    return std::isfinite(gap) ? std::optional<F32>(gap) : std::nullopt;
 }
 
 void LLVOVolume::setFurniturePreview(std::optional<ForMeFurniturePreview::SurfaceDepths> depths)

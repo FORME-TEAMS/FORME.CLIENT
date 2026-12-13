@@ -331,9 +331,11 @@ FurnitureSeatPose furnitureSeatPose(const LLUUID& avatar, const LLUUID& linkset)
     const auto* seat = ForMeFurnitureSnapshot::findSeat(furnitureSeats, avatar.asString(), linkset.asString());
     if (!seat)
         return {};
+    const auto depths = furnitureCompression.find(seat->part);
+    const bool mattress = depths != furnitureCompression.end() && depths->second.middle.has_value();
     if (!seat->pillow)
-        return {LLUUID(seat->part), LLUUID::null, 0.};
-    return {LLUUID(seat->part), LLUUID(seat->pillow->part), seat->pillow->headOffsetMeters};
+        return {LLUUID(seat->part), LLUUID::null, 0., mattress};
+    return {LLUUID(seat->part), LLUUID(seat->pillow->part), seat->pillow->headOffsetMeters, mattress};
 }
 LLSD entity(const LLUUID& id)
 {

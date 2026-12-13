@@ -24,6 +24,7 @@ struct FurnitureSeatPose
     LLUUID part;
     LLUUID pillow;
     double headOffsetMeters = 0.;
+    bool mattress = false;
 };
 FurnitureSeatPose furnitureSeatPose(const LLUUID& avatar, const LLUUID& linkset);
 void setPhysicsProfile(const LLUUID& id, const std::string& revision, const LLSD& profile, EntityCallback done);

@@ -38,6 +38,13 @@ inline bool active(const SurfaceDepths& depths)
         (depths.middle && std::any_of(depths.middle->begin(), depths.middle->end(), compressed));
 }
 
+inline double clearanceLift(double gap, double radius, double limit)
+{
+    if (!std::isfinite(gap) || !std::isfinite(radius) || !std::isfinite(limit) || radius <= 0. || limit <= 0.)
+        return 0.;
+    return std::clamp(radius - gap, 0., limit);
+}
+
 struct Compression
 {
     float factor = 1.f;
@@ -84,6 +91,12 @@ struct Surface
     {
         const float factor = transform(x, y, bottom).factor;
         return {factor, bottom * (1.f - factor), heightMeters * (1.0 - factor)};
+    }
+
+    float deformedHeight(float x, float y, float z) const
+    {
+        const auto local = transform(x, y, z);
+        return z * local.factor + local.offset;
     }
 
     LocalTransform transform(float x, float y, float z) const

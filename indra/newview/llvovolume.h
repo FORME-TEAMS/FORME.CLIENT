@@ -339,6 +339,7 @@ public:
     { return mFurniturePreview.value_or(mFurnitureCompression); }
     ForMeFurniturePreview::Surface getFurnitureShape(const LLVolume& volume) const;
     F32 getFurniturePoseCompression(const LLVector3& anchor_agent) const;
+    std::optional<F32> getFurnitureSurfaceClearance(const LLVector3& anchor_agent);
     bool isMeshFast() const;
     bool isRiggedMeshFast() const;
     bool isAnimatedObjectFast() const;

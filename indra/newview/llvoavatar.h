@@ -28,7 +28,9 @@
 #ifndef LL_VOAVATAR_H
 #define LL_VOAVATAR_H
 
+#include <array>
 #include <map>
+#include <optional>
 #include <deque>
 #include <string>
 #include <vector>
@@ -291,6 +293,15 @@ public:
     void            updateRootPositionAndRotation(LLAgent &agent, F32 speed, bool was_sit_ground_constrained);
     LLVector3       mFurniturePoseOffset;
     F32             mFurniturePosePitch = 0.f;
+    void            restoreFurnitureNeck();
+    std::array<F32, 2> applyFurnitureClearance();
+    std::array<F32, 2> mFurnitureClearance{};
+    struct FurnitureNeckOffset
+    {
+        LLVector3 original;
+        LLVector3 applied;
+    };
+    std::optional<FurnitureNeckOffset> mFurnitureNeckOffset;
 
 
     void            idleUpdateMisc(bool detailed_update);
