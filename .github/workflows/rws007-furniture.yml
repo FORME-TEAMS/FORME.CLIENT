@@ -8,6 +8,11 @@ on:
       - 'indra/llcommon/formefurniture*.h'
       - 'indra/llcommon/formeworldphysics.h'
       - 'indra/llcommon/formeworldreplica.h'
+      - 'indra/newview/fsfloaterworldphysics.*'
+      - 'indra/newview/fsworldentities.*'
+      - 'indra/newview/llface.cpp'
+      - 'indra/newview/llvoavatar.*'
+      - 'indra/newview/llvovolume.*'
       - 'tests/forme/*furniture*'
       - 'tests/forme/world_physics_test.cpp'
   pull_request:
@@ -16,6 +21,11 @@ on:
       - 'indra/llcommon/formefurniture*.h'
       - 'indra/llcommon/formeworldphysics.h'
       - 'indra/llcommon/formeworldreplica.h'
+      - 'indra/newview/fsfloaterworldphysics.*'
+      - 'indra/newview/fsworldentities.*'
+      - 'indra/newview/llface.cpp'
+      - 'indra/newview/llvoavatar.*'
+      - 'indra/newview/llvovolume.*'
       - 'tests/forme/*furniture*'
       - 'tests/forme/world_physics_test.cpp'
 permissions:
