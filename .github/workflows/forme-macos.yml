@@ -21,10 +21,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   macos:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 330
     env:
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       AUTOBUILD_BUILD_ID: ${{ github.run_id }}
       AUTOBUILD_GITHUB_TOKEN: ${{ github.token }}
       AUTOBUILD_INSTALLABLE_CACHE: ${{ github.workspace }}/.autobuild-installables
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .autobuild-installables
-          key: forme-macos-packages-arm64-${{ hashFiles('autobuild.xml', 'scripts/forme_client.py') }}
+          key: forme-macos26-packages-arm64-${{ hashFiles('autobuild.xml', 'scripts/forme_client.py') }}
       - name: Configure ForMe.World
         shell: bash
         run: |
