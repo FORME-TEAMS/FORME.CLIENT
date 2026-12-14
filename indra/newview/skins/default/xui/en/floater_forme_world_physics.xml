@@ -22,6 +22,9 @@
   <floater.string name="furniture_invalid_seats">Enter up to [LIMIT] unique seat part UUIDs. Leave the field empty to clear bindings.</floater.string>
   <floater.string name="furniture_seats_rejected">Use seat parts from this linkset that are free and different from the support part.</floater.string>
   <floater.string name="furniture_invalid_span">Enter a non-negative load span. Use 0 for point loading.</floater.string>
+  <floater.string name="furniture_no_pillow">No pillow</floater.string>
+  <floater.string name="furniture_pillow_unnamed">Part [LINK]</floater.string>
+  <floater.string name="furniture_pillow_named">[NAME] · #[LINK]</floater.string>
   <floater.string name="furniture_invalid_pillow_id">Enter the UUID of another part, or clear the pillow field.</floater.string>
   <floater.string name="furniture_invalid_pillow_load">Set a positive span and a pillow share between 0 and 1, for example 0.1.</floater.string>
   <floater.string name="furniture_mattress_rejected">The mattress requires a local +Z support normal.</floater.string>
@@ -73,10 +76,10 @@
   <text name="support_seats_label" top="552" left="16" width="448" height="18">Seat part UUIDs in this linkset (comma-separated)</text>
   <line_editor name="support_seats" top="573" left="16" width="448" height="24" max_length_bytes="768" enabled="false"/>
   <text name="support_span_label" top="608" left="16" width="82" height="18">Load span, m</text>
-  <text name="support_pillow_label" top="608" left="106" width="268" height="18">Pillow part UUID</text>
+  <text name="support_pillow_label" top="608" left="106" width="268" height="18">Pillow</text>
   <text name="support_pillow_fraction_label" top="608" left="382" width="82" height="18">Load share</text>
   <line_editor name="support_span" top="629" left="16" width="82" height="24" max_length_bytes="40" enabled="false"/>
-  <line_editor name="support_pillow" top="629" left="106" width="268" height="24" max_length_bytes="40" enabled="false"/>
+  <combo_box name="support_pillow" top="629" left="106" width="268" height="24" allow_text_entry="true" max_chars="128" enabled="false"/>
   <line_editor name="support_pillow_fraction" top="629" left="382" width="82" height="24" max_length_bytes="40" enabled="false"/>
   <button name="furniture_save" label="Save support" top="666" left="16" width="212" height="30" enabled="false"/>
   <button name="furniture_forget" label="Remove profile" top="666" left="252" width="212" height="30" enabled="false"/>
