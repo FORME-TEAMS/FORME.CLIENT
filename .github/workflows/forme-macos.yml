@@ -38,14 +38,47 @@ jobs:
           python-version: '3.11'
       - name: Install build tools
         shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
         run: |
           set -euo pipefail
-          brew install bash gnu-sed pkg-config
-          echo "$(brew --prefix bash)/bin" >> "$GITHUB_PATH"
+          mkdir -p forme-macos-logs
+          exec > >(tee forme-macos-logs/tools.log) 2>&1
+
+          if ! command -v gsed >/dev/null 2>&1; then
+            brew install gnu-sed
+          fi
           echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+          pkg-config --version
+
+          # Use Bash's bundled readline to avoid upgrades of runner dependencies.
+          bash_tools="$RUNNER_TEMP/forme-build-tools"
+          mkdir -p "$bash_tools"
+          bash_archive="$bash_tools/bash-5.3.tar.gz"
+          for mirror in https://mirrors.kernel.org/gnu/bash https://mirrors.ocf.berkeley.edu/gnu/bash https://ftpmirror.gnu.org/bash; do
+            if curl --fail --location --silent --show-error --connect-timeout 10 --max-time 90 \
+                "$mirror/bash-5.3.tar.gz" --output "$bash_archive" &&
+                printf '%s  %s\n' '0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba' "$bash_archive" |
+                shasum -a 256 --check; then
+              break
+            fi
+            rm -f "$bash_archive"
+          done
+          test -s "$bash_archive"
+          tar -xzf "$bash_archive" -C "$bash_tools"
+          (
+            cd "$bash_tools/bash-5.3"
+            ./configure --prefix="$bash_tools" --without-bash-malloc
+            make -j3
+            make install
+          )
+          "$bash_tools/bin/bash" --version
+          echo "$bash_tools/bin" >> "$GITHUB_PATH"
+
           python -m pip install -r requirements.txt 'cmake>=3.28,<4'
           echo "PYTHON=$(command -v python)" >> "$GITHUB_ENV"
-          mkdir -p forme-macos-logs
           xcodebuild -version
       - name: Generate and verify lossless native ForMe artwork
         run: |
