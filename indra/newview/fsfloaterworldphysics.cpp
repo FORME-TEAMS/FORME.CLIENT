@@ -23,6 +23,12 @@
 
 namespace
 {
+bool supportsMattressProfile(const LLSD& response)
+{
+    const LLSD& version = response["mattressProfileVersion"];
+    return version.isInteger() && version.asInteger() == 1;
+}
+
 int furnitureSeatLimit(const LLSD& response)
 {
     const LLSD& limit = response["seatBindingLimit"];
@@ -157,6 +163,14 @@ void FSFloaterWorldPhysics::furnitureControls(bool enabled, bool canForget)
     seats->setEnabled(enabled && furnitureSeatLimit(mFurniture) > 0);
     if (mFurniture.isUndefined())
         seats->setText(std::string());
+    const bool mattress = supportsMattressProfile(mFurniture);
+    for (const char* field : {"support_span", "support_pillow", "support_pillow_fraction"})
+    {
+        auto* editor = getChild<LLLineEditor>(field);
+        editor->setEnabled(enabled && mattress);
+        if (!mattress)
+            editor->setText(std::string());
+    }
     getChild<LLButton>("furniture_save")->setEnabled(enabled);
     getChild<LLButton>("furniture_forget")->setEnabled(enabled && canForget);
 }
@@ -185,7 +199,8 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
 
     mFurniture = response; mFurniturePart = part;
     updateFurniturePreview();
-    const LLSD& profile = response["savedProfile"]["profile"];
+    const LLSD& savedProfile = response["savedProfile"];
+    const LLSD& profile = savedProfile["profile"];
     const auto showValue = [this, &profile](const char* field, const char* key, double fallback) {
         double value = profile.has(key) ? profile[key].asReal() : fallback;
         getChild<LLLineEditor>(field)->setText(llformat("%.17g", value));
@@ -194,7 +209,7 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
     showValue("support_maximum", "maximumCompressionMeters", 0.12);
     showValue("support_half_life", "responseHalfLifeSeconds", 0.25);
     std::string seatText;
-    const LLSD& seats = response["savedProfile"]["seatPartIds"];
+    const LLSD& seats = savedProfile["seatPartIds"];
     if (seats.isArray())
     {
         for (auto seat = seats.beginArray(); seat != seats.endArray(); ++seat)
@@ -205,6 +220,14 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         }
     }
     getChild<LLLineEditor>("support_seats")->setText(seatText);
+    if (supportsMattressProfile(response))
+    {
+        getChild<LLLineEditor>("support_span")->setText(llformat("%.17g", savedProfile["seatedLoadSpanMeters"].asReal()));
+        const LLSD& pillow = savedProfile["pillow"];
+        getChild<LLLineEditor>("support_pillow")->setText(pillow["partId"].asString());
+        getChild<LLLineEditor>("support_pillow_fraction")->setText(
+            pillow.isMap() ? llformat("%.17g", pillow["loadFraction"].asReal()) : std::string());
+    }
     const LLSD& revision = response["profileRevision"];
     furnitureControls(revision.isString() && ForMeCreatorAccess::allowed(), !revision.asString().empty());
 
@@ -322,6 +345,35 @@ void FSFloaterWorldPhysics::editFurniture(bool forget)
                 bindings.append(seat);
             definition["seatPartIds"] = bindings;
         }
+        if (supportsMattressProfile(mFurniture))
+        {
+            double span = 0.;
+            if (!readNumber("support_span", span) || span < 0.)
+            {
+                line->setText(getString("furniture_invalid_span"));
+                return;
+            }
+
+            const auto part = ForMeWorldPhysics::parseFurnitureSeats(
+                getChild<LLLineEditor>("support_pillow")->getText(), mFurniturePart.asString(), 1);
+            if (!part)
+            {
+                line->setText(getString("furniture_invalid_pillow_id"));
+                return;
+            }
+
+            double fraction = 0.;
+            if (!part->empty() && (!(span > 0.) ||
+                !readNumber("support_pillow_fraction", fraction) || !(fraction > 0. && fraction < 1.)))
+            {
+                line->setText(getString("furniture_invalid_pillow_load"));
+                return;
+            }
+
+            definition["seatedLoadSpanMeters"] = span;
+            definition["pillow"]["partId"] = part->empty() ? LLUUID::null.asString() : part->front();
+            definition["pillow"]["loadFraction"] = fraction;
+        }
         const LLSD& normal = mFurniture["savedProfile"]["localOutwardNormal"];
         if (normal.isMap())
             definition["localOutwardNormal"] = normal;
@@ -344,14 +396,18 @@ void FSFloaterWorldPhysics::editFurniture(bool forget)
             auto* self = dynamic_cast<FSFloaterWorldPhysics*>(handle.get());
             if (!self || self->mFurnitureRequest != request) return;
             self->mFurniturePending = false;
-            if (!success && response["code"].asString() == "furniture_seats" && self->mFurniturePart == part)
+            const std::string code = response["code"].asString();
+            const char* rejection = code == "furniture_seats" ? "furniture_seats_rejected" :
+                code == "furniture_mattress" ? "furniture_mattress_rejected" :
+                code == "furniture_pillow" ? "furniture_pillow_rejected" : nullptr;
+            if (!success && rejection && self->mFurniturePart == part)
             {
                 auto* selected = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
                 if (selected && selected->getID() == part && selected->permModify() &&
                     ForMeCreatorAccess::allowed() && !gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
                 {
                     self->furnitureControls(true, !self->mFurniture["profileRevision"].asString().empty());
-                    self->getChild<LLTextBox>("furniture_status")->setText(self->getString("furniture_seats_rejected"));
+                    self->getChild<LLTextBox>("furniture_status")->setText(self->getString(rejection));
                     return;
                 }
             }
