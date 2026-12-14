@@ -10,6 +10,12 @@
 int main()
 {
     using ForMeFurnitureSnapshot::Compression;
+    using ForMeFurnitureSnapshot::validCompressionMeters;
+    assert(validCompressionMeters(0.));
+    assert(validCompressionMeters(0.12));
+    assert(!validCompressionMeters(-0.01));
+    assert(!validCompressionMeters(std::numeric_limits<double>::infinity()));
+    assert(!validCompressionMeters(std::numeric_limits<double>::quiet_NaN()));
     using ForMeFurnitureSnapshot::SurfaceDepths;
     using ForMeFurnitureSnapshot::replace;
     using ForMeFurniturePreview::uniform;

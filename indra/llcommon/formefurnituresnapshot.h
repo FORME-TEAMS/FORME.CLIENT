@@ -15,6 +15,7 @@ namespace ForMeFurnitureSnapshot
 using ForMeFurniturePreview::MiddleDepths;
 using ForMeFurniturePreview::SurfaceDepths;
 using Compression = std::map<std::string, SurfaceDepths>;
+inline bool validCompressionMeters(double meters) { return std::isfinite(meters) && meters >= 0.; }
 struct PillowPose
 {
     std::string part;

@@ -199,6 +199,7 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
     auto request = std::make_shared<LLCore::HttpRequest>();
     LLSD body, result;
     body["action"] = "nearby";
+    body["includeUncompressedPillows"] = true;
     try { result = adapter->postJsonAndSuspend(request, binding.capability, body); } catch (...) { result = LLSD(); }
     if (!furnitureContext.matches(token, regionBinding(furnitureCapability())))
         return;
@@ -221,7 +222,7 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
             return;
 
         const double meters = compression.asReal();
-        if (!std::isfinite(meters) || meters <= 0)
+        if (!ForMeFurnitureSnapshot::validCompressionMeters(meters))
             return;
 
         const auto zones = readFurnitureZones(support);
