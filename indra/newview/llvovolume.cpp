@@ -27,6 +27,9 @@
 // A "volume" is a box, cylinder, sphere, or other primitive shape.
 
 #include "llviewerprecompiledheaders.h"
+#include "formefurniturepreview.h"
+#include <limits>
+#include <cmath>
 
 #include "llvovolume.h"
 
@@ -2127,6 +2130,187 @@ void LLVOVolume::preRebuild()
     {
         mVolumeImpl->preRebuild();
     }
+}
+
+bool LLVOVolume::canPreviewFurniture() const
+{
+    return isMesh() && !isRiggedMesh() && !isAnimatedObject() && !isAttachment() && !mVolumeImpl;
+}
+
+namespace
+{
+std::optional<std::array<F32, 2>> furnitureVerticalBounds(const LLVolume& volume)
+{
+    F32 bottom = std::numeric_limits<F32>::infinity();
+    F32 top = -bottom;
+    for (S32 i = 0; i < volume.getNumVolumeFaces(); ++i)
+    {
+        const auto& face = volume.getVolumeFace(i);
+        if (face.mNumVertices == 0)
+            continue;
+        if (!face.mExtents)
+            return std::nullopt;
+
+        const F32 low = face.mExtents[0].getF32ptr()[2];
+        const F32 high = face.mExtents[1].getF32ptr()[2];
+        if (!std::isfinite(low) || !std::isfinite(high) || low > high)
+            return std::nullopt;
+        bottom = std::min(bottom, low);
+        top = std::max(top, high);
+    }
+    if (bottom > top)
+        return std::nullopt;
+    return std::array{bottom, top};
+}
+
+class FurnitureSurfaceProbe final : public LLOctreeTraveler<LLVolumeTriangle, LLVolumeTriangle*>
+{
+public:
+    FurnitureSurfaceProbe(F32 x, F32 y, const ForMeFurniturePreview::Surface& surface)
+        : mX(x), mY(y), mSurface(surface)
+    {
+    }
+
+    void sample(LLVolumeFace& face, bool useOctree)
+    {
+        if (face.mNumIndices < 3 || !face.mExtents || !face.mPositions || !face.mIndices ||
+            !overlaps(face.mExtents[0], face.mExtents[1]))
+            return;
+
+        if (useOctree)
+        {
+            if (!face.getOctree())
+                face.createOctree();
+            if (const auto* octree = face.getOctree())
+            {
+                traverse(octree);
+                return;
+            }
+        }
+
+        for (S32 i = 0; i + 2 < face.mNumIndices; i += 3)
+            sampleTriangle(face.mPositions[face.mIndices[i]], face.mPositions[face.mIndices[i + 1]],
+                face.mPositions[face.mIndices[i + 2]]);
+    }
+
+    std::optional<F32> height() const { return mHeight; }
+
+private:
+    using Node = LLOctreeNode<LLVolumeTriangle, LLVolumeTriangle*>;
+
+    bool overlaps(const LLVector4a& minimum, const LLVector4a& maximum) const
+    {
+        const F32* low = minimum.getF32ptr();
+        const F32* high = maximum.getF32ptr();
+        return mX >= low[VX] && mX <= high[VX] && mY >= low[VY] && mY <= high[VY];
+    }
+
+    void traverse(const Node* node) override
+    {
+        const auto* listener = static_cast<const LLVolumeOctreeListener*>(node->getListener(0));
+        if (overlaps(listener->mExtents[0], listener->mExtents[1]))
+            LLOctreeTraveler<LLVolumeTriangle, LLVolumeTriangle*>::traverse(node);
+    }
+
+    void visit(const Node* node) override
+    {
+        for (auto it = node->getDataBegin(); it != node->getDataEnd(); ++it)
+        {
+            const LLVolumeTriangle& triangle = **it;
+            sampleTriangle(*triangle.mV[0], *triangle.mV[1], *triangle.mV[2]);
+        }
+    }
+
+    void sampleTriangle(const LLVector4a& a, const LLVector4a& b, const LLVector4a& c)
+    {
+        const auto vertex = [](const LLVector4a& point)
+        {
+            const F32* pos = point.getF32ptr();
+            return ForMeFurniturePreview::SurfaceVertex{pos[VX], pos[VY], pos[VZ]};
+        };
+        const auto height = mSurface.triangleHeight(mX, mY, vertex(a), vertex(b), vertex(c));
+        if (height && (!mHeight || *height > *mHeight))
+            mHeight = height;
+    }
+
+    F32 mX;
+    F32 mY;
+    ForMeFurniturePreview::Surface mSurface;
+    std::optional<F32> mHeight;
+};
+}
+
+ForMeFurniturePreview::Surface LLVOVolume::getFurnitureShape(const LLVolume& volume) const
+{
+    const auto depths = getFurnitureRenderCompression();
+    if (!ForMeFurniturePreview::active(depths) || !canPreviewFurniture())
+        return {};
+
+    const auto bounds = furnitureVerticalBounds(volume);
+    return bounds ? ForMeFurniturePreview::surface((*bounds)[0], (*bounds)[1], getScale().mV[VZ], depths)
+                  : ForMeFurniturePreview::Surface{};
+}
+
+F32 LLVOVolume::getFurniturePoseCompression(const LLVector3& anchor_agent) const
+{
+    const LLVolume* volume = getVolume();
+    const LLVector3& scale = getScale();
+    if (!volume || !(scale[VX] > 0.f) || !(scale[VY] > 0.f))
+        return 0.f;
+
+    const LLVector3 local = (anchor_agent - getRenderPosition()) * ~getRenderRotation();
+    const double meters = getFurnitureShape(*volume).compressionAt(local[VX] / scale[VX],
+        local[VY] / scale[VY]).appliedMeters;
+    return meters <= std::numeric_limits<F32>::max() ? static_cast<F32>(meters) : 0.f;
+}
+
+std::optional<F32> LLVOVolume::getFurnitureSurfaceClearance(const LLVector3& anchor_agent)
+{
+    LLVolume* volume = getVolume();
+    const LLVector3& scale = getScale();
+    if (!volume || !canPreviewFurniture() || !(scale[VX] > 0.f && scale[VY] > 0.f && scale[VZ] > 0.f))
+        return std::nullopt;
+
+    const auto bounds = furnitureVerticalBounds(*volume);
+    if (!bounds)
+        return std::nullopt;
+    const auto [bottom, top] = *bounds;
+    const LLVector3 local = (anchor_agent - getRenderPosition()) * ~getRenderRotation();
+    const F32 x = local[VX] / scale[VX];
+    const F32 y = local[VY] / scale[VY];
+    if (!std::isfinite(x) || !std::isfinite(y))
+        return std::nullopt;
+
+    // The deformation preserves XY, so the existing face and octree footprints still locate candidates.
+    const auto surface = ForMeFurniturePreview::surface(bottom, top, scale[VZ], getFurnitureRenderCompression());
+    FurnitureSurfaceProbe probe(x, y, surface);
+    const bool useOctree = !volume->isUnique();
+    for (S32 i = 0; i < volume->getNumVolumeFaces(); ++i)
+        probe.sample(volume->getVolumeFace(i), useOctree);
+
+    const auto height = probe.height();
+    if (!height)
+        return std::nullopt;
+
+    const F32 gap = local[VZ] - *height * scale[VZ];
+    return std::isfinite(gap) ? std::optional<F32>(gap) : std::nullopt;
+}
+
+void LLVOVolume::setFurniturePreview(std::optional<ForMeFurniturePreview::SurfaceDepths> depths)
+{
+    const auto previous = getFurnitureRenderCompression();
+    mFurniturePreview = depths && ForMeFurniturePreview::valid(*depths) && canPreviewFurniture()
+        ? depths : std::nullopt;
+    if (mDrawable && previous != getFurnitureRenderCompression())
+        gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
+}
+
+void LLVOVolume::setFurnitureCompression(const ForMeFurniturePreview::SurfaceDepths& depths)
+{
+    const auto previous = getFurnitureRenderCompression();
+    mFurnitureCompression = ForMeFurniturePreview::valid(depths) ? depths : ForMeFurniturePreview::SurfaceDepths{};
+    if (mDrawable && previous != getFurnitureRenderCompression())
+        gPipeline.markRebuild(mDrawable, LLDrawable::REBUILD_POSITION);
 }
 
 void LLVOVolume::updateRelativeXform(bool force_identity)

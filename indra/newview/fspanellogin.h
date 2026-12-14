@@ -73,6 +73,7 @@ public:
     static void showLauncher();
     static void onClickLaunch(void*);
     static void onClickLoginBack(void*);
+    static void onClickCheckUpdates(void*);
 
     static void giveFocus();
 
@@ -97,6 +98,7 @@ private:
     void onLocationSLURL();
     void onUsernameTextChanged();
     void syncShowHidePasswordButton();          // Update which button is shown based on mShowPassword
+    static void refreshLauncherContent();
 
     static void onClickConnect(void*);
     static void onClickNewAccount(void*);

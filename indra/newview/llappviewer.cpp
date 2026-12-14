@@ -1354,19 +1354,20 @@ bool LLAppViewer::init()
 
     gGLActive = false;
 
-    // <FS:Ansariel> Disable updater
-////#if LL_RELEASE_FOR_DOWNLOAD
-//    // Launch VVM update check
-//    if (!gSavedSettings.getBOOL("CmdLineSkipUpdater") && !gNonInteractive)
-//    {
-//        initVVMUpdateCheck();
-//    }
-//    else
-//    {
-//        LL_WARNS("InitInfo") << "Skipping updater check." << LL_ENDL;
-//    }
-////#endif //LL_RELEASE_FOR_DOWNLOAD
-    // </FS:Ansariel>
+    // Start the ForMe VVM check for release builds when the grid has a configured
+    // HTTPS update service. Developer builds can still invoke the manual launcher action.
+#if LL_RELEASE_FOR_DOWNLOAD
+    if (!gSavedSettings.getBOOL("CmdLineSkipUpdater") && !gNonInteractive)
+    {
+        initVVMUpdateCheck();
+    }
+    else
+    {
+        LL_INFOS("InitInfo") << "Skipping updater check." << LL_ENDL;
+    }
+#else
+    LL_INFOS("InitInfo") << "Skipping automatic VVM check in a non-release build." << LL_ENDL;
+#endif
 
     {
         // Iterate over --leap command-line options. But this is a bit tricky: if

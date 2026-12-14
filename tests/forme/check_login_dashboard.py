@@ -192,7 +192,7 @@ for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
              "forme_launcher_explore_title", "forme_launcher_connect_title",
              "forme_launcher_create_title", "forme_launcher_progress_title",
              "forme_launcher_earn_title", "forme_launcher_event_tag",
-             "forme_launcher_news_tag", "forme_launcher_quick_tag", "forme_login_back"):
+             "forme_launcher_news_tag", "forme_launcher_quick_tag", "forme_launcher_update_status", "forme_login_back"):
     child(login_en, name)
     child(login_ru, name)
 assert "ДЕМО" not in child(login_ru, "forme_launcher_event_tag").text
@@ -202,7 +202,13 @@ login_source = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert 'getChildView("login_widgets")->setVisible(false)' in login_source
 assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
 assert 'setClickedCallback(onClickLaunch, this)' in login_source
-assert 'getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickLaunch, this);' in login_source
+assert 'getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickCheckUpdates, this);' in login_source
+assert 'void FSPanelLogin::onClickCheckUpdates(void*)' in login_source
+assert 'void FSPanelLogin::refreshLauncherContent()' in login_source
+assert '/api/web/launcher/content' in login_source
+assert 'initVVMUpdateCheck();' in login_source
+assert 'velopack_set_progress_callback' in login_source
+assert 'Загрузка обновления: ' in login_source
 assert 'server_choice_combo->setCommitCallback(boost::bind(&FSPanelLogin::onSelectServer, this));' in login_source
 assert 'setClickedCallback(onClickLoginBack, this)' in login_source
 assert 'void FSPanelLogin::showLauncher()' in login_source

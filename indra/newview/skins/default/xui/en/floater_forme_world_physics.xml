@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="438" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v2" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
+<floater name="forme_world_physics" title="ForMe.World • Object physics" width="480" height="744" can_resize="false" single_instance="true" save_rect="true" rect_control_suffix="_forme_physics_v3" layout="topleft" header_height="36" header_icon="Forme_UI_Cube" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" forme_creator_only="true">
   <floater.string name="select_object">Select an object you can modify.</floater.string>
   <floater.string name="await_entity">This server has not supplied a physical profile.</floater.string>
   <floater.string name="loading">Reading the selected object from the server…</floater.string>
@@ -12,6 +12,31 @@
   <floater.string name="temporary">Use a permanent object before editing its physical profile.</floater.string>
   <floater.string name="volume">A scripted sensor controls collisions. Keep the collision option unchanged.</floater.string>
   <floater.string name="failed">Could not load or save. Refresh and check object/land permissions.</floater.string>
+  <floater.string name="furniture_conflict">Support profile changed. Refresh the selected object.</floater.string>
+  <floater.string name="furniture_invalid">Use positive stiffness and half-life, and a non-negative compression.</floater.string>
+  <floater.string name="furniture_loading">Reading furniture support…</floater.string>
+  <floater.string name="furniture_unavailable">Furniture support data unavailable.</floater.string>
+  <floater.string name="furniture_unregistered">Selected part has no registered furniture support.</floater.string>
+  <floater.string name="furniture_compression">Furniture compression: [METERS] m</floater.string>
+  <floater.string name="furniture_load_unknown">Furniture compression: [METERS] m · load unavailable</floater.string>
+  <floater.string name="furniture_invalid_seats">Enter up to [LIMIT] unique seat part UUIDs. Leave the field empty to clear bindings.</floater.string>
+  <floater.string name="furniture_seats_rejected">Use seat parts from this linkset that are free and different from the support part.</floater.string>
+  <floater.string name="furniture_invalid_span">Enter a non-negative load span. Use 0 for point loading.</floater.string>
+  <floater.string name="furniture_no_pillow">No pillow</floater.string>
+  <floater.string name="furniture_part_unnamed">Part [LINK]</floater.string>
+  <floater.string name="furniture_part_named">[NAME] · #[LINK]</floater.string>
+  <floater.string name="furniture_pick_seat">Add or remove seat</floater.string>
+  <floater.string name="furniture_seat_added">Added [PART] to the draft. Save the support to apply.</floater.string>
+  <floater.string name="furniture_seat_removed">Removed [PART] from the draft. Save the support to apply.</floater.string>
+  <floater.string name="furniture_seat_limit">Up to [LIMIT] seat parts are allowed. Remove one before adding another.</floater.string>
+  <floater.string name="furniture_invalid_pillow_id">Enter the UUID of another part, or clear the pillow field.</floater.string>
+  <floater.string name="furniture_invalid_pillow_load">Set a positive span and a pillow share between 0 and 1, for example 0.1.</floater.string>
+  <floater.string name="furniture_mattress_rejected">The mattress requires a local +Z support normal.</floater.string>
+  <floater.string name="furniture_pillow_rejected">Use a separate saved pillow support in this linkset without another assignment.</floater.string>
+  <floater.string name="furniture_zones">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR]</floater.string>
+  <floater.string name="furniture_zones_unknown">Front (m) L [FL] · R [FR]&#10;Back (m) L [BL] · R [BR] · last known</floater.string>
+  <floater.string name="furniture_mattress">Front (m) L [FL] · R [FR]&#10;Middle (m) L [ML] · R [MR]&#10;Back (m) L [BL] · R [BR]</floater.string>
+  <floater.string name="furniture_mattress_unknown">Front (m) L [FL] · R [FR]&#10;Middle (m) L [ML] · R [MR]&#10;Back (m) L [BL] · R [BR] · last known</floater.string>
   <text name="id_label" top="46" left="16" width="70" height="18">Entity</text>
   <text name="entity_id" top="46" left="90" width="374" height="18" font="SansSerifSmall" use_ellipses="true"/>
   <text name="revision_label" top="70" left="16" width="70" height="18">Revision</text>
@@ -40,7 +65,28 @@
   <spinner name="restitution" label="Restitution" label_width="120" top="240" left="16" width="212" height="26" min_val="0" max_val="1" increment="0.05" decimal_digits="3"/>
   <spinner name="gravity" label="Gravity factor" label_width="120" top="240" left="252" width="212" height="26" min_val="-1" max_val="28" initial_value="1" increment="0.1" decimal_digits="2"/>
   <check_box name="collidable" label="Collisions enabled" top="282" left="16" width="448" height="22" initial_value="true"/>
-  <text name="status" top="318" left="16" width="448" height="56" word_wrap="true"/>
-  <button name="refresh" label="Selected object" top="390" left="16" width="212" height="30"/>
-  <button name="apply" label="Apply profile" top="390" left="252" width="212" height="30" enabled="false"/>
+  <text name="furniture_status" top="312" left="16" width="448" height="38" word_wrap="true"/>
+  <text name="furniture_zones" top="350" left="16" width="448" height="44" font="SansSerifSmall" word_wrap="true"/>
+  <text name="status" top="396" left="16" width="448" height="30" word_wrap="true"/>
+  <button name="refresh" label="Selected object" top="428" left="16" width="212" height="30"/>
+  <button name="apply" label="Apply profile" top="428" left="252" width="212" height="30" enabled="false"/>
+  <text name="support_label" top="471" left="16" width="448" height="20">Furniture support</text>
+  <text name="support_stiffness_label" top="497" left="16" width="138" height="18">Stiffness, N/m</text>
+  <text name="support_maximum_label" top="497" left="171" width="138" height="18">Max compression, m</text>
+  <text name="support_half_life_label" top="497" left="326" width="138" height="18">Half-life, s</text>
+  <line_editor name="support_stiffness" top="518" left="16" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_maximum" top="518" left="171" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <line_editor name="support_half_life" top="518" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
+  <text name="support_seats_label" top="552" left="16" width="448" height="18">Seat part UUIDs in this linkset (comma-separated)</text>
+  <line_editor name="support_seats" top="573" left="16" width="260" height="24" max_length_bytes="768" enabled="false"/>
+  <combo_box name="support_seat_picker" top="573" left="284" width="180" height="24" enabled="false"/>
+  <text name="support_span_label" top="608" left="16" width="82" height="18">Load span, m</text>
+  <text name="support_pillow_label" top="608" left="106" width="268" height="18">Pillow</text>
+  <text name="support_pillow_fraction_label" top="608" left="382" width="82" height="18">Load share</text>
+  <line_editor name="support_span" top="629" left="16" width="82" height="24" max_length_bytes="40" enabled="false"/>
+  <combo_box name="support_pillow" top="629" left="106" width="268" height="24" allow_text_entry="true" max_chars="128" enabled="false"/>
+  <line_editor name="support_pillow_fraction" top="629" left="382" width="82" height="24" max_length_bytes="40" enabled="false"/>
+  <button name="furniture_save" label="Save support" top="666" left="16" width="212" height="30" enabled="false"/>
+  <button name="furniture_forget" label="Remove profile" top="666" left="252" width="212" height="30" enabled="false"/>
+  <check_box name="furniture_preview" label="Preview mesh compression (local Z)" top="706" left="16" width="448" height="22" enabled="false"/>
 </floater>

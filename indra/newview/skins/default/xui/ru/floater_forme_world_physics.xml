@@ -12,6 +12,31 @@
   <floater.string name="temporary">Физический профиль доступен для постоянных объектов. Сначала отключите временный режим.</floater.string>
   <floater.string name="volume">Столкновениями управляет скриптовый датчик. Оставьте этот параметр без изменений.</floater.string>
   <floater.string name="failed">Не удалось загрузить или сохранить. Обновите данные и проверьте права объекта и участка.</floater.string>
+  <floater.string name="furniture_conflict">Профиль изменился. Обновите выбранный объект.</floater.string>
+  <floater.string name="furniture_invalid">Жёсткость и время полуперехода должны быть положительными, прогиб — неотрицательным.</floater.string>
+  <floater.string name="furniture_loading">Получаем состояние опоры…</floater.string>
+  <floater.string name="furniture_unavailable">Данные опоры недоступны.</floater.string>
+  <floater.string name="furniture_unregistered">На выбранной детали опора не зарегистрирована.</floater.string>
+  <floater.string name="furniture_compression">Прогиб опоры: [METERS] м</floater.string>
+  <floater.string name="furniture_load_unknown">Прогиб опоры: [METERS] м · нагрузка неизвестна</floater.string>
+  <floater.string name="furniture_invalid_seats">Укажите до [LIMIT] разных UUID мест посадки. Пустое поле снимает привязки.</floater.string>
+  <floater.string name="furniture_seats_rejected">Укажите свободные места посадки из этой связки. UUID самой опоры указывать нельзя.</floater.string>
+  <floater.string name="furniture_invalid_span">Укажите длину от 0. Ноль включает точечную нагрузку.</floater.string>
+  <floater.string name="furniture_no_pillow">Без подушки</floater.string>
+  <floater.string name="furniture_part_unnamed">Деталь [LINK]</floater.string>
+  <floater.string name="furniture_part_named">[NAME] · №[LINK]</floater.string>
+  <floater.string name="furniture_pick_seat">Добавить / убрать</floater.string>
+  <floater.string name="furniture_seat_added">Место [PART] добавлено. Сохраните опору, чтобы применить.</floater.string>
+  <floater.string name="furniture_seat_removed">Место [PART] снято. Сохраните опору, чтобы применить.</floater.string>
+  <floater.string name="furniture_seat_limit">Можно добавить до [LIMIT] мест. Сначала уберите одно из списка.</floater.string>
+  <floater.string name="furniture_invalid_pillow_id">Укажите UUID другой детали или очистите поле подушки.</floater.string>
+  <floater.string name="furniture_invalid_pillow_load">Укажите длину больше 0 и долю строго между 0 и 1, например 0.1.</floater.string>
+  <floater.string name="furniture_mattress_rejected">Для матраса нужна нормаль опоры вдоль локальной +Z.</floater.string>
+  <floater.string name="furniture_pillow_rejected">Укажите отдельную сохранённую опору подушки из этой связки без другой привязки.</floater.string>
+  <floater.string name="furniture_zones">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR]</floater.string>
+  <floater.string name="furniture_zones_unknown">Передние (м) Л [FL] · П [FR]&#10;Задние (м) Л [BL] · П [BR] · последний замер</floater.string>
+  <floater.string name="furniture_mattress">Перед (м) Л [FL] · П [FR]&#10;Середина (м) Л [ML] · П [MR]&#10;Зад (м) Л [BL] · П [BR]</floater.string>
+  <floater.string name="furniture_mattress_unknown">Перед (м) Л [FL] · П [FR]&#10;Середина (м) Л [ML] · П [MR]&#10;Зад (м) Л [BL] · П [BR] · последний замер</floater.string>
   <text name="id_label">Сущность</text>
   <text name="revision_label">Версия</text>
   <text name="mode_label">Режим тела</text>
@@ -27,4 +52,15 @@
   <check_box name="collidable" label="Столкновения включены"/>
   <button name="refresh" label="Выбранный объект"/>
   <button name="apply" label="Применить профиль"/>
+  <text name="support_label">Опора мебели</text>
+  <text name="support_stiffness_label">Жёсткость, Н/м</text>
+  <text name="support_maximum_label">Предел прогиба, м</text>
+  <text name="support_half_life_label">Полупереход, с</text>
+  <text name="support_seats_label">UUID деталей посадки из этой связки (через запятую)</text>
+  <text name="support_span_label">Длина, м</text>
+  <text name="support_pillow_label">Подушка</text>
+  <text name="support_pillow_fraction_label">Доля веса</text>
+  <button name="furniture_save" label="Сохранить опору"/>
+  <button name="furniture_forget" label="Удалить профиль"/>
+  <check_box name="furniture_preview" label="Предпросмотр прогиба меша (локальная Z)"/>
 </floater>

@@ -74,7 +74,9 @@ def check():
     run([sys.executable, ROOT / 'scripts/forme_preflight.py'])
 
 
-def configure(url):
+def configure(url, use_velopack=False):
+    if use_velopack and sys.platform not in ('win32', 'darwin'):
+        raise ValueError('Velopack updater поддерживается только в профилях Windows и macOS.')
     run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py'])
     run([sys.executable, ROOT / 'scripts/forme_prepare_artwork.py', '--check'])
     check()
@@ -82,7 +84,8 @@ def configure(url):
     run(['autobuild', 'configure', '-c', CONFIGURATION, '-A64', '--',
          '--chan', 'ForMe.World', '--opensim', '--singlegrid', url, '--no-package',
          '-DINSTALL_PROPRIETARY:BOOL=OFF', '-DUSE_OPENAL:BOOL=ON',
-         '-DUSE_BUGSPLAT:BOOL=OFF', '-DBUGSPLAT_DB:STRING=', '-DUSE_DISCORD:BOOL=OFF'], environment())
+         '-DUSE_BUGSPLAT:BOOL=OFF', '-DBUGSPLAT_DB:STRING=', '-DUSE_DISCORD:BOOL=OFF',
+         '-DUSE_VELOPACK:BOOL=' + ('ON' if use_velopack else 'OFF')], environment())
 
 
 def build(jobs):
@@ -225,6 +228,8 @@ def main():
     config = commands.add_parser('configure', help='Подготовить профиль сборки и публичные зависимости')
     config.add_argument('--grid-url', type=login_url,
                         default=os.environ.get('FORME_WORLD_LOGIN_URI', 'http://185.173.93.200:8002/'))
+    config.add_argument('--velopack', action='store_true',
+                        help='Включить Velopack для автоматической установки обновлений (Windows/macOS).')
     compile_command = commands.add_parser('build', help='Скомпилировать подготовленный профиль')
     compile_command.add_argument('--jobs', type=int, choices=range(1, 65), default=3, metavar='1..64')
     commands.add_parser('bundle', help='Подготовить архив приложения для macOS')
@@ -232,7 +237,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'check': check()
-        elif args.command == 'configure': configure(args.grid_url)
+        elif args.command == 'configure': configure(args.grid_url, args.velopack)
         elif args.command == 'build': build(args.jobs)
         elif args.command == 'bundle': bundle()
         elif args.command == 'run': launch()

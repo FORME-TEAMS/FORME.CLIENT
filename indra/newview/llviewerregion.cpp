@@ -3489,6 +3489,7 @@ void LLViewerRegionImpl::buildCapabilityNames(LLSD& capabilityNames)
     capabilityNames.append("ForMeAvatarBadge");
     capabilityNames.append("ForMeState");
     capabilityNames.append("ForMeWorld");
+    capabilityNames.append("ForMeFurnitureSupport");
     capabilityNames.append("ForMePremium");
     capabilityNames.append("ForMeWeather");
     capabilityNames.append("ForMeChanges");

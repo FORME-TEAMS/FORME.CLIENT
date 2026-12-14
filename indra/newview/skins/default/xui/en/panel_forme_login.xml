@@ -136,9 +136,13 @@
             image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" label_color="White"/>
     <button name="forme_launch_server" layout="topleft" left="528" top="202" width="226" height="48"
-            label="Выбрать сервер" font="SansSerifLarge"
+            label="Проверить обновления" font="SansSerifLarge"
             image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" label_color="White"/>
+    <text name="forme_launcher_update_status" layout="topleft" left="310" top="258" width="700" height="18"
+          follows="left|top|right" font="SansSerifSmall" text_color="0.82 0.78 0.89 1">
+      Проверяем новости, события и обновления ForMe World...
+    </text>
 
     <!-- Live service values remain hidden until backed by real APIs. -->
     <panel name="forme_launcher_stats" layout="topleft" left="309" top="279" width="1108" height="55"
@@ -233,9 +237,9 @@
       <text name="forme_launcher_event_tag" layout="topleft" left="36" top="119" width="129" height="19"
             font="SansSerifSmall" font.style="BOLD" text_color="White">СОБЫТИЕ</text>
       <text name="forme_launcher_event_title" layout="topleft" left="36" top="148" width="449" height="26"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Актуальные события ForMe World</text>
+            font="SansSerifLarge" font.style="BOLD" text_color="White">События ForMe World</text>
       <text name="forme_launcher_event_copy" layout="topleft" left="36" top="179" width="449" height="33"
-            wrap="true" font="SansSerifSmall" text_color="White">Открывай новые активности и встречи</text>
+            wrap="true" font="SansSerifSmall" text_color="White">Актуальные события появятся здесь после публикации.</text>
     </panel>
 
     <panel name="forme_launcher_news" layout="topleft" left="586" top="537" width="436" height="267"
@@ -249,17 +253,17 @@
       <text name="forme_launcher_news_meta" layout="topleft" left="133" top="51" width="285" height="16"
             font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Обновления мира</text>
       <text name="forme_launcher_news_title" layout="topleft" left="133" top="76" width="285" height="21"
-            font="SansSerifMedium" font.style="BOLD" text_color="White">Открытия в мире</text>
+            font="SansSerifMedium" font.style="BOLD" text_color="White">Новости скоро появятся</text>
       <text name="forme_launcher_news_copy" layout="topleft" left="133" top="98" width="285" height="28"
-            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Узнавай о новых местах и возможностях ForMe World.</text>
+            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Следи за новостями и обновлениями ForMe World.</text>
       <icon name="forme_launcher_news_art_housing" layout="topleft" left="15" top="155" width="117" height="87"
             image_name="ForMe_Reference_News_Home" mouse_opaque="false"/>
       <text name="forme_launcher_news_meta_housing" layout="topleft" left="133" top="157" width="285" height="16"
             font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Возможности</text>
       <text name="forme_launcher_news_title_housing" layout="topleft" left="133" top="182" width="285" height="21"
-            font="SansSerifMedium" font.style="BOLD" text_color="White">Жизнь сообщества</text>
+            font="SansSerifMedium" font.style="BOLD" text_color="White">Новости сообщества</text>
       <text name="forme_launcher_news_copy_housing" layout="topleft" left="133" top="204" width="285" height="28"
-            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Следи за событиями и обновлениями ForMe World.</text>
+            wrap="true" font="SansSerifSmall" text_color="0.80 0.74 0.86 1">Новые объявления появятся здесь.</text>
     </panel>
 
     <panel name="forme_launcher_quick" layout="topleft" left="1039" top="537" width="388" height="267"

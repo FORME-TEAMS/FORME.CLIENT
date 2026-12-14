@@ -7,7 +7,7 @@
       <key>gridnick</key><string>forme</string>
       <key>platform</key><string>OpenSim</string>
       <key>loginuri</key><array><string>http://185.173.93.200:8002/</string></array>
-      <key>loginpage</key><string>http://185.173.93.200:8002/web/index.html</string>
+      <key>loginpage</key><string>http://185.173.93.200:8002/web</string>
       <key>login_identifier_types</key><array><string>agent</string></array>
       <key>slurl_base</key><string>fmw://185.173.93.200:8002/</string>
     </map>

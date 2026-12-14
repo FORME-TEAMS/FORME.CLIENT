@@ -32,8 +32,10 @@
 #include "llviewermedia.h"
 #include "llframetimer.h"
 #include "lllocalbitmaps.h"
+#include "formefurniturepreview.h"
 #include "m3math.h"     // LLMatrix3
 #include "m4math.h"     // LLMatrix4
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -329,6 +331,15 @@ public:
     //  object is loaded
     bool isFlexibleFast() const;
     bool isSculptedFast() const;
+    bool canPreviewFurniture() const;
+    void setFurniturePreview(std::optional<ForMeFurniturePreview::SurfaceDepths> depths);
+    void clearFurniturePreview() { setFurniturePreview(std::nullopt); }
+    void setFurnitureCompression(const ForMeFurniturePreview::SurfaceDepths& depths);
+    ForMeFurniturePreview::SurfaceDepths getFurnitureRenderCompression() const
+    { return mFurniturePreview.value_or(mFurnitureCompression); }
+    ForMeFurniturePreview::Surface getFurnitureShape(const LLVolume& volume) const;
+    F32 getFurniturePoseCompression(const LLVector3& anchor_agent) const;
+    std::optional<F32> getFurnitureSurfaceClearance(const LLVector3& anchor_agent);
     bool isMeshFast() const;
     bool isRiggedMeshFast() const;
     bool isAnimatedObjectFast() const;
@@ -473,6 +484,8 @@ private:
     bool        mSculptChanged;
     bool        mColorChanged;
     F32         mSpotLightPriority;
+    std::optional<ForMeFurniturePreview::SurfaceDepths> mFurniturePreview;
+    ForMeFurniturePreview::SurfaceDepths mFurnitureCompression{};
     LLMatrix4   mRelativeXform;
     LLMatrix3   mRelativeXformInvTrans;
     bool        mVolumeChanged;
