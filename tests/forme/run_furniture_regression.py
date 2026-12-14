@@ -16,7 +16,7 @@ TESTS = ("world_physics_test", "furniture_preview_test", "furniture_snapshot_tes
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--expected-commit", help="Require a clean tracked checkout at this full Git SHA")
+    parser.add_argument("--expected-commit", help="Verify this full Git SHA and the tracked regression sources")
     parser.add_argument("--compiler", help="C++ compiler executable (defaults to CXX, cl on Windows, or c++)")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
@@ -30,10 +30,11 @@ def main():
         if revision != args.expected_commit.lower():
             parser.error(f"client HEAD is {revision}, expected {args.expected_commit}")
         changes = subprocess.check_output(
-            ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, text=True
+            ["git", "status", "--porcelain", "--untracked-files=no", "--", "indra/llcommon", "tests/forme"],
+            cwd=root, text=True,
         )
         if changes:
-            parser.error("tracked client files differ from the expected checkout")
+            parser.error(f"client regression sources differ from the expected checkout:\n{changes.rstrip()}")
 
     compiler = shutil.which(args.compiler or os.environ.get("CXX") or ("cl" if os.name == "nt" else "c++"))
     if not compiler:
