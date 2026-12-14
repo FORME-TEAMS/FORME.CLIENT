@@ -1,0 +1,32 @@
+name: RWS-007 client furniture regressions
+on:
+  workflow_dispatch:
+  push:
+    branches: [forme-launcher-system, main]
+    paths:
+      - '.github/workflows/rws007-furniture.yml'
+      - 'indra/llcommon/formefurniture*.h'
+      - 'indra/llcommon/formeworldphysics.h'
+      - 'indra/llcommon/formeworldreplica.h'
+      - 'tests/forme/*furniture*'
+      - 'tests/forme/world_physics_test.cpp'
+  pull_request:
+    paths:
+      - '.github/workflows/rws007-furniture.yml'
+      - 'indra/llcommon/formefurniture*.h'
+      - 'indra/llcommon/formeworldphysics.h'
+      - 'indra/llcommon/formeworldreplica.h'
+      - 'tests/forme/*furniture*'
+      - 'tests/forme/world_physics_test.cpp'
+permissions:
+  contents: read
+jobs:
+  furniture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and run RWS-007 client unit tests
+        run: python3 tests/forme/run_furniture_regression.py --expected-commit "$GITHUB_SHA"
