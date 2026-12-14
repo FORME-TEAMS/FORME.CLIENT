@@ -28,6 +28,13 @@ int main()
     assert(!parseFurnitureSeats(support, support, 2));
     assert(!parseFurnitureSeats("00000000-0000-0000-0000-000000000000", support, 2));
     assert(!parseFurnitureSeats("invalid", support, 2));
-    std::cout << "PASS furniture seat UUID parsing and binding limits\n";
+    std::vector<std::string> draft{first};
+    assert(toggleFurnitureSeat(draft, second, 2) == FurnitureSeatChange::Added);
+    assert((draft == std::vector<std::string>{first, second}));
+    assert(toggleFurnitureSeat(draft, support, 2) == FurnitureSeatChange::Limit);
+    assert((draft == std::vector<std::string>{first, second}));
+    assert(toggleFurnitureSeat(draft, first, 2) == FurnitureSeatChange::Removed);
+    assert(draft == std::vector<std::string>{second});
+    std::cout << "PASS furniture seat UUID parsing, selection and binding limits\n";
     std::cout<<"PASS physical profile bounds, unsupported solver rejection and material presets\n";
 }

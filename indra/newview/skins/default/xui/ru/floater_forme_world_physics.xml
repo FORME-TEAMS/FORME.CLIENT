@@ -23,8 +23,12 @@
   <floater.string name="furniture_seats_rejected">Укажите свободные места посадки из этой связки. UUID самой опоры указывать нельзя.</floater.string>
   <floater.string name="furniture_invalid_span">Укажите длину от 0. Ноль включает точечную нагрузку.</floater.string>
   <floater.string name="furniture_no_pillow">Без подушки</floater.string>
-  <floater.string name="furniture_pillow_unnamed">Деталь [LINK]</floater.string>
-  <floater.string name="furniture_pillow_named">[NAME] · №[LINK]</floater.string>
+  <floater.string name="furniture_part_unnamed">Деталь [LINK]</floater.string>
+  <floater.string name="furniture_part_named">[NAME] · №[LINK]</floater.string>
+  <floater.string name="furniture_pick_seat">Добавить / убрать</floater.string>
+  <floater.string name="furniture_seat_added">Место [PART] добавлено. Сохраните опору, чтобы применить.</floater.string>
+  <floater.string name="furniture_seat_removed">Место [PART] снято. Сохраните опору, чтобы применить.</floater.string>
+  <floater.string name="furniture_seat_limit">Можно добавить до [LIMIT] мест. Сначала уберите одно из списка.</floater.string>
   <floater.string name="furniture_invalid_pillow_id">Укажите UUID другой детали или очистите поле подушки.</floater.string>
   <floater.string name="furniture_invalid_pillow_load">Укажите длину больше 0 и долю строго между 0 и 1, например 0.1.</floater.string>
   <floater.string name="furniture_mattress_rejected">Для матраса нужна нормаль опоры вдоль локальной +Z.</floater.string>

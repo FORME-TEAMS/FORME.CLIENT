@@ -36,6 +36,23 @@ inline std::optional<std::vector<std::string>> parseFurnitureSeats(
     return seats;
 }
 
+enum class FurnitureSeatChange { Added, Removed, Limit };
+
+inline FurnitureSeatChange toggleFurnitureSeat(std::vector<std::string>& seats, const std::string& part, std::size_t limit)
+{
+    const auto existing = std::find(seats.begin(), seats.end(), part);
+    if (existing != seats.end())
+    {
+        seats.erase(existing);
+        return FurnitureSeatChange::Removed;
+    }
+    if (seats.size() >= limit)
+        return FurnitureSeatChange::Limit;
+
+    seats.push_back(part);
+    return FurnitureSeatChange::Added;
+}
+
 struct Profile
 {
     std::string_view mode, shape;

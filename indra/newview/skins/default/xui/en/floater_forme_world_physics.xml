@@ -23,8 +23,12 @@
   <floater.string name="furniture_seats_rejected">Use seat parts from this linkset that are free and different from the support part.</floater.string>
   <floater.string name="furniture_invalid_span">Enter a non-negative load span. Use 0 for point loading.</floater.string>
   <floater.string name="furniture_no_pillow">No pillow</floater.string>
-  <floater.string name="furniture_pillow_unnamed">Part [LINK]</floater.string>
-  <floater.string name="furniture_pillow_named">[NAME] · #[LINK]</floater.string>
+  <floater.string name="furniture_part_unnamed">Part [LINK]</floater.string>
+  <floater.string name="furniture_part_named">[NAME] · #[LINK]</floater.string>
+  <floater.string name="furniture_pick_seat">Add or remove seat</floater.string>
+  <floater.string name="furniture_seat_added">Added [PART] to the draft. Save the support to apply.</floater.string>
+  <floater.string name="furniture_seat_removed">Removed [PART] from the draft. Save the support to apply.</floater.string>
+  <floater.string name="furniture_seat_limit">Up to [LIMIT] seat parts are allowed. Remove one before adding another.</floater.string>
   <floater.string name="furniture_invalid_pillow_id">Enter the UUID of another part, or clear the pillow field.</floater.string>
   <floater.string name="furniture_invalid_pillow_load">Set a positive span and a pillow share between 0 and 1, for example 0.1.</floater.string>
   <floater.string name="furniture_mattress_rejected">The mattress requires a local +Z support normal.</floater.string>
@@ -74,7 +78,8 @@
   <line_editor name="support_maximum" top="518" left="171" width="138" height="24" max_length_bytes="40" enabled="false"/>
   <line_editor name="support_half_life" top="518" left="326" width="138" height="24" max_length_bytes="40" enabled="false"/>
   <text name="support_seats_label" top="552" left="16" width="448" height="18">Seat part UUIDs in this linkset (comma-separated)</text>
-  <line_editor name="support_seats" top="573" left="16" width="448" height="24" max_length_bytes="768" enabled="false"/>
+  <line_editor name="support_seats" top="573" left="16" width="260" height="24" max_length_bytes="768" enabled="false"/>
+  <combo_box name="support_seat_picker" top="573" left="284" width="180" height="24" enabled="false"/>
   <text name="support_span_label" top="608" left="16" width="82" height="18">Load span, m</text>
   <text name="support_pillow_label" top="608" left="106" width="268" height="18">Pillow</text>
   <text name="support_pillow_fraction_label" top="608" left="382" width="82" height="18">Load share</text>

@@ -44,6 +44,46 @@ bool FSFloaterWorldPhysics::postBuild()
     getChild<LLComboBox>("preset")->setCommitCallback([this](LLUICtrl*,const LLSD&) { preset(); });
     getChild<LLButton>("furniture_save")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(false); });
     getChild<LLButton>("furniture_forget")->setClickedCallback([this](LLUICtrl*,const LLSD&) { editFurniture(true); });
+    getChild<LLComboBox>("support_seat_picker")->setCommitCallback([this](LLUICtrl*, const LLSD&) {
+        auto* picker = getChild<LLComboBox>("support_seat_picker");
+        const std::string id = picker->getValue().asString();
+        LLStringUtil::format_map_t values;
+        values["[PART]"] = picker->getSelectedItemLabel();
+        picker->selectFirstItem();
+        auto* current = LLSelectMgr::getInstance()->getSelection()->getFirstObject();
+        const int limit = furnitureSeatLimit(mFurniture);
+        if (!ForMeWorldProtocol::uuid(id) || mFurniturePending || limit <= 0 ||
+            !current || current->getID() != mFurniturePart || !current->permModify() ||
+            !ForMeCreatorAccess::allowed() || gRlvHandler.hasBehaviour(RLV_BHVR_EDIT))
+            return;
+
+        auto* input = getChild<LLLineEditor>("support_seats");
+        auto* status = getChild<LLTextBox>("furniture_status");
+        auto seats = ForMeWorldPhysics::parseFurnitureSeats(input->getText(), mFurniturePart.asString(), limit);
+        values["[LIMIT]"] = std::to_string(limit);
+        if (!seats)
+        {
+            status->setText(getString("furniture_invalid_seats", values));
+            return;
+        }
+
+        using ForMeWorldPhysics::FurnitureSeatChange;
+        const auto change = ForMeWorldPhysics::toggleFurnitureSeat(*seats, id, limit);
+        if (change == FurnitureSeatChange::Limit)
+        {
+            status->setText(getString("furniture_seat_limit", values));
+            return;
+        }
+        std::string text;
+        for (const auto& seat : *seats)
+        {
+            if (!text.empty())
+                text += ", ";
+            text += seat;
+        }
+        input->setText(text);
+        status->setText(getString(change == FurnitureSeatChange::Added ? "furniture_seat_added" : "furniture_seat_removed", values));
+    });
     getChild<LLCheckBoxCtrl>("furniture_preview")->setCommitCallback([this](LLUICtrl*,const LLSD&) { updateFurniturePreview(); });
     furnitureControls(false, false);
     return true;
@@ -162,8 +202,14 @@ void FSFloaterWorldPhysics::furnitureControls(bool enabled, bool canForget)
         getChild<LLLineEditor>(field)->setEnabled(enabled);
     auto* seats = getChild<LLLineEditor>("support_seats");
     seats->setEnabled(enabled && furnitureSeatLimit(mFurniture) > 0);
+    auto* seatPicker = getChild<LLComboBox>("support_seat_picker");
     if (mFurniture.isUndefined())
+    {
         seats->setText(std::string());
+        seatPicker->removeall();
+        seatPicker->setLabel(getString("furniture_pick_seat"));
+    }
+    seatPicker->setEnabled(enabled && furnitureSeatLimit(mFurniture) > 0 && seatPicker->getItemCount() > 1);
     const bool mattress = supportsMattressProfile(mFurniture);
     for (const char* field : {"support_span", "support_pillow_fraction"})
     {
@@ -228,6 +274,27 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         }
     }
     getChild<LLLineEditor>("support_seats")->setText(seatText);
+    const auto addPartChoices = [this, &part](LLComboBox& selector, const LLSD& candidates) {
+        if (!candidates.isArray() || candidates.size() > 64)
+            return;
+
+        std::set<std::string> seen;
+        for (auto item = candidates.beginArray(); item != candidates.endArray(); ++item)
+        {
+            const std::string id = (*item)["partId"].asString();
+            if (id == part.asString() || !ForMeWorldProtocol::uuid(id) || !seen.insert(id).second)
+                continue;
+            const std::string name = (*item)["name"].asString();
+            LLStringUtil::format_map_t values;
+            values["[LINK]"] = std::to_string((*item)["linkNumber"].asInteger());
+            values["[NAME]"] = name;
+            selector.add(getString(name.empty() ? "furniture_part_unnamed" : "furniture_part_named", values), LLSD(id));
+        }
+    };
+    auto* seatPicker = getChild<LLComboBox>("support_seat_picker");
+    seatPicker->add(getString("furniture_pick_seat"), LLSD(std::string()));
+    addPartChoices(*seatPicker, response["seatCandidates"]);
+    seatPicker->selectFirstItem();
     if (supportsMattressProfile(response))
     {
         getChild<LLLineEditor>("support_span")->setText(llformat("%.17g", savedProfile["seatedLoadSpanMeters"].asReal()));
@@ -235,25 +302,7 @@ void FSFloaterWorldPhysics::showFurniture(const LLUUID& part, bool success, cons
         auto* selector = getChild<LLComboBox>("support_pillow");
         selector->removeall();
         selector->add(getString("furniture_no_pillow"), LLSD(std::string()));
-        const LLSD& candidates = response["pillowCandidates"];
-        if (candidates.isArray() && candidates.size() <= 64)
-        {
-            std::set<std::string> seen;
-            for (auto item = candidates.beginArray(); item != candidates.endArray(); ++item)
-            {
-                const std::string id = (*item)["partId"].asString();
-                if (id == part.asString() || !ForMeWorldProtocol::uuid(id) || !seen.insert(id).second)
-                    continue;
-                const std::string partName = (*item)["name"].asString();
-                const int link = (*item)["linkNumber"].asInteger();
-                LLStringUtil::format_map_t values;
-                values["[LINK]"] = std::to_string(link);
-                values["[NAME]"] = partName;
-                selector->add(partName.empty() ? getString("furniture_pillow_unnamed", values) :
-                    getString("furniture_pillow_named", values), LLSD(id));
-            }
-        }
-
+        addPartChoices(*selector, response["pillowCandidates"]);
         const std::string savedPillow = pillow["partId"].asString();
         if (!savedPillow.empty() && !selector->getItemByValue(LLSD(savedPillow)))
             selector->add(savedPillow, LLSD(savedPillow));
