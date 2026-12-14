@@ -200,6 +200,7 @@ void pollVisibleFurniture(ForMeWorldProtocol::Binding binding, std::uint64_t tok
     LLSD body, result;
     body["action"] = "nearby";
     body["includeUncompressedPillows"] = true;
+    body["includeUncompressedMattresses"] = true;
     try { result = adapter->postJsonAndSuspend(request, binding.capability, body); } catch (...) { result = LLSD(); }
     if (!furnitureContext.matches(token, regionBinding(furnitureCapability())))
         return;

@@ -75,6 +75,12 @@ int main()
     using ForMeFurnitureSnapshot::findSeat;
     using ForMeFurnitureSnapshot::mattressPitch;
     using ForMeFurnitureSnapshot::PillowPose;
+    Compression bedSnapshot;
+    replace(bedSnapshot, {{"mattress", uniform(0.)}, {"pillow", uniform(0.03)}}, apply);
+    assert(bedSnapshot.contains("mattress") && bedSnapshot.at("mattress") == uniform(0.));
+    assert(bedSnapshot.contains("pillow") && bedSnapshot.at("pillow") == uniform(0.03));
+    assert(mattressPitch(1., 0., 0.03) < 0.);
+
     ForMeFurnitureSnapshot::Seats seats{{"rider", {"cushion", "sofa", std::nullopt}},
         {"sleeper", {"mattress", "bed", PillowPose{"pillow", -0.75}}}};
     const auto* chair = findSeat(seats, "rider", "sofa");
