@@ -23,6 +23,7 @@
 #include "llinventorytype.h"
 #include "llsearcheditor.h"
 #include "llscrollcontainer.h"
+#include "lllocalcliprect.h"
 #include "llstring.h"
 #include "lltextbox.h"
 #include "llviewerinventory.h"
@@ -232,12 +233,20 @@ void FSForMeInventoryBrowser::onClose(bool)
     cancelPreviewDrag();
     if (mAvatarPreview) mAvatarPreview->setPreviewActive(false);
 }
+static LLRect inventoryViewport(FSForMeInventoryBrowser* browser)
+{
+    auto* viewport = browser->getChild<LLScrollContainer>("workspace_viewport");
+    LLRect bounds;
+    viewport->localRectToOtherView(viewport->getContentWindowRect(), &bounds, browser);
+    return bounds;
+}
+
 bool FSForMeInventoryBrowser::handleMouseDown(S32 x, S32 y, MASK mask)
 {
     LLView* canvas = getChild<LLView>("avatar_preview_canvas");
     LLRect rect;
     if (canvas && canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this)
-        && rect.pointInRect(x, y) && mAvatarPreview)
+        && rect.pointInRect(x, y) && inventoryViewport(this).pointInRect(x, y) && mAvatarPreview)
     {
         mDraggingPreview = true;
         mLastPreviewMouseX = x;
@@ -277,7 +286,7 @@ bool FSForMeInventoryBrowser::handleScrollWheel(S32 x, S32 y, S32 clicks)
     LLView* canvas = getChild<LLView>("avatar_preview_canvas");
     LLRect rect;
     if (canvas && canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this)
-        && rect.pointInRect(x, y) && mAvatarPreview)
+        && rect.pointInRect(x, y) && inventoryViewport(this).pointInRect(x, y) && mAvatarPreview)
     {
         mAvatarPreview->zoom(-static_cast<F32>(clicks) * 0.22f);
         return true;
@@ -290,6 +299,7 @@ void FSForMeInventoryBrowser::drawAvatarPreview()
     LLView* canvas = getChild<LLView>("avatar_preview_canvas");
     LLRect rect;
     if (!canvas || !canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this)) return;
+    LLLocalClipRect clip(inventoryViewport(this));
     LLGLSUIDefault state;
     gGL.getTexUnit(0)->bind(mAvatarPreview);
     gGL.color4f(1.f, 1.f, 1.f, 1.f);
@@ -312,7 +322,7 @@ void FSForMeInventoryBrowser::draw()
     if (LLView* loading = getChild<LLView>("avatar_preview_loading"))
         loading->setVisible(!mAvatarPreview || !mAvatarPreview->hasGLTexture());
     LLFloater::draw();
-    if (mAvatarPreview && mAvatarPreview->needsRender()) drawAvatarPreview();
+    if (preview_visible && mAvatarPreview && mAvatarPreview->needsRender()) drawAvatarPreview();
 }
 bool FSForMeInventoryBrowser::matches(const LLViewerInventoryItem* item) const
 {

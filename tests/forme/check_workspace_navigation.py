@@ -101,7 +101,7 @@ assert login_art.find(".//panel[@name='forme_launcher_quick']") is not None
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
 assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
-assert "const S32 card_height = std::min<S32>(742" in login_cpp
+assert "const S32 card_height = std::min<S32>(584" in login_cpp
 assert "fitted_art_height = art_width * 156 / 242" in login_cpp
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text

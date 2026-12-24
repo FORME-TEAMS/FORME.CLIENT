@@ -17,8 +17,12 @@ def child(root, name):
 
 # Guard the approved inventory-only layout port from forme-ui-redesign-v2.
 for root in (en, ru):
-    assert root.get("width") == "1672" and root.get("height") == "941"
-    assert root.get("min_width") == "1672" and root.get("min_height") == "941"
+    assert root.get("width") == "1220" and root.get("height") == "720"
+    assert root.get("min_width") == "580" and root.get("min_height") == "420"
+    viewport = root.find("./scroll_container[@name='workspace_viewport']")
+    assert viewport.get("follows") == "all"
+    desktop = viewport.find("./panel[@name='workspace_desktop']")
+    assert desktop.get("width") == "1672" and desktop.get("height") == "941"
     for name, target in (("top_nav_0", "forme_home"), ("top_nav_1", "world_map"),
                          ("top_nav_2", ""), ("top_nav_4", "people"),
                          ("top_nav_5", "fs_nearby_chat")):

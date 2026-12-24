@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <!-- Independent ForMe inventory workspace. It does not embed or modify the legacy inventory panel. -->
-<floater name="forme_inventory" title="ForMe Inventory" width="1672" height="941" min_width="1672" min_height="941"
+<floater name="forme_inventory" title="ForMe Inventory" width="1220" height="720" min_width="580" min_height="420"
          can_resize="true" can_minimize="true" can_close="true" single_instance="true"
          legacy_header_height="0" header_height="44" header_vpad="9" header_icon="Forme_UI_Inventory"
          bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive"
          bg_opaque_color="White" bg_alpha_color="White">
+ <scroll_container name="workspace_viewport" layout="topleft" left="0" top="44" width="1220" height="676"
+                   follows="all" opaque="false" reserve_scroll_corner="true">
+ <panel name="workspace_desktop" layout="topleft" left="0" top="0" width="1672" height="941"
+        follows="left|top" background_visible="false">
   <text name="eyebrow" layout="topleft" left="20" top="18" width="200" height="20" font="SansSerifLarge" font.style="BOLD" text_color="0.88 0.62 1 1">✦ ForMe</text>
   <button name="top_nav_0" layout="topleft" left="270" top="12" width="104" height="42" label="Главная" font="SansSerif" text_color="0.80 0.74 0.86 1" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"><button.commit_callback function="Floater.Toggle" parameter="forme_home"/></button>
   <button name="top_nav_1" layout="topleft" left="388" top="12" width="104" height="42" label="Мир" font="SansSerif" text_color="0.80 0.74 0.86 1" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"><button.commit_callback function="Floater.Toggle" parameter="world_map"/></button>
@@ -219,4 +223,6 @@
     <text name="detail_hint" layout="topleft" left="16" top="568" width="268" height="32" wrap="true" text_color="0.65 0.61 0.70 1">Предметы загружаются напрямую из инвентаря аккаунта.</text>
   </panel>
   <text name="status" layout="topleft" left="610" top="914" width="1018" height="20" use_ellipses="true" parse_urls="false" text_color="0.76 0.73 0.80 1"/>
+ </panel>
+ </scroll_container>
 </floater>

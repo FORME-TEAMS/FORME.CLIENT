@@ -217,14 +217,13 @@ assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
 # Full ForMe home dashboard mirrors the supplied 1672x941 desktop composition.
 home_dashboard_en = ET.parse(XUI / "en/floater_forme_home.xml").getroot()
 home_dashboard_ru = ET.parse(XUI / "ru/floater_forme_home.xml").getroot()
-assert home_dashboard_en.get("width") == "1672"
-assert home_dashboard_en.get("height") == "941"
-assert home_dashboard_en.get("min_width") == "1672"
-assert home_dashboard_en.get("min_height") == "941"
-assert home_dashboard_ru.get("width") == "1672"
-assert home_dashboard_ru.get("height") == "941"
-assert home_dashboard_ru.get("min_width") == "1672"
-assert home_dashboard_ru.get("min_height") == "941"
+for root in (home_dashboard_en, home_dashboard_ru):
+    assert root.get("width") == "1220" and root.get("height") == "720"
+    assert root.get("min_width") == "580" and root.get("min_height") == "420"
+    viewport = root.find("./scroll_container[@name='workspace_viewport']")
+    assert viewport.get("follows") == "all"
+    desktop = viewport.find("./panel[@name='workspace_desktop']")
+    assert desktop.get("width") == "1672" and desktop.get("height") == "941"
 # Russian locale is a complete native dashboard, not a text-only placeholder.
 for name in ("home_topbar", "home_sidebar", "home_main_content", "home_hero",
              "home_hero_art", "home_world_stats", "home_online_stat",
@@ -379,7 +378,7 @@ assert login_panel is not None
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
 assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
-assert "const S32 card_width = std::min<S32>(570" in login_cpp
+assert "const S32 card_width = std::min<S32>(444" in login_cpp
 assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
 assert "portrait_width = std::min<S32>(width / 2, height * 900 / 941)" in login_cpp
 assert "portrait_height * 310 / 808" in login_cpp

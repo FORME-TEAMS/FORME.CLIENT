@@ -295,6 +295,17 @@ static const F32 MIN_UI_SCALE = 0.75f;
 static const F32 MAX_UI_SCALE = 7.0f;
 static const F32 MIN_DISPLAY_SCALE = 0.75f;
 
+static F32 viewerUIScale(F32 system_scale)
+{
+    // Keep backing pixels and pointer coordinates in the same coordinate
+    // system. Use a denser baseline on macOS, preserving the user's zoom.
+    F32 zoom = gSavedSettings.getF32("UIScaleFactor");
+#if LL_DARWIN
+    zoom *= 0.8f;
+#endif
+    return llclamp(zoom * system_scale, MIN_UI_SCALE, MAX_UI_SCALE);
+}
+
 // <FS:Ansariel> FIRE-31852: Now it aggressively executes gestures within focussed floaters...
 //static const char KEY_MOUSELOOK = 'M';
 
@@ -2089,7 +2100,7 @@ LLViewerWindow::LLViewerWindow(const Params& p)
 
     // Get the real window rect the window was created with (since there are various OS-dependent reasons why
     // the size of a window or fullscreen context may have been adjusted slightly...)
-    F32 ui_scale_factor = llclamp(gSavedSettings.getF32("UIScaleFactor") * mWindow->getSystemUISize(), MIN_UI_SCALE, MAX_UI_SCALE);
+    F32 ui_scale_factor = viewerUIScale(mWindow->getSystemUISize());
 
     mDisplayScale.setVec(llmax(1.f / mWindow->getPixelAspectRatio(), 1.f), llmax(mWindow->getPixelAspectRatio(), 1.f));
     mDisplayScale *= ui_scale_factor;
@@ -2313,19 +2324,39 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
     if (sidebar)
     {
-        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
-        if (!nav) nav = sidebar;
-        const char* labels[] = {
-            "forme_sidebar_home_label", "forme_sidebar_world_label",
-            "forme_sidebar_people_label", "forme_sidebar_inventory_label",
-            "forme_sidebar_fitting_room_label", "forme_sidebar_community_label",
-            "forme_sidebar_market_label"
-        };
-        for (const char* label : labels)
+        const S32 rail_height = std::max<S32>(1, height - 112);
+        sidebar->setShape(LLRect(12, height - 100, 88, 12));
+        LLPanel* nav = sidebar->findChild<LLPanel>("forme_sidebar", false);
+        if (nav) nav->setShape(sidebar->getLocalRect());
+        else nav = sidebar;
+
+        const bool branded = rail_height >= 520;
+        const S32 start = branded ? 60 : 4;
+        const S32 step = std::min<S32>(70, (rail_height - start - 4) / 8);
+        const bool labels = width >= 720 && step >= 56;
+        const S32 button_height = std::min<S32>(44, step - (labels ? 18 : 4));
+        auto position = [nav, rail_height](const std::string& name, S32 x, S32 top,
+                                           S32 w, S32 h, bool visible)
         {
-            if (LLView* view = nav->getChildView(label, false))
-                view->setVisible(width >= 720);
+            if (LLView* view = nav->findChildView(name, false))
+            {
+                view->setVisible(visible);
+                if (visible) view->setShape(LLRect(x, rail_height - top, x + w, rail_height - top - h));
+            }
+        };
+        position("forme_sidebar_brand", 0, 12, 76, 26, branded);
+        position("forme_sidebar_divider", 18, 48, 40, 1, branded);
+        const char* routes[] = {"home", "world", "people", "inventory", "fitting_room", "community", "market"};
+        for (S32 i = 0; i < 7; ++i)
+        {
+            const std::string name = std::string("forme_sidebar_") + routes[i];
+            const S32 top = start + i * step;
+            position(name, 10, top, 56, button_height, true);
+            position(name + "_label", 0, top + button_height, 76, 16, labels);
         }
+        const S32 settings_top = rail_height - step;
+        position("forme_sidebar_bottom_divider", 18, settings_top - 2, 40, 1, true);
+        position("forme_sidebar_preferences", 10, settings_top, 56, std::min<S32>(44, step - 4), true);
     }
 
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
@@ -7881,7 +7912,7 @@ F32 LLViewerWindow::getWorldViewAspectRatio() const
 
 void LLViewerWindow::calcDisplayScale()
 {
-    F32 ui_scale_factor = llclamp(gSavedSettings.getF32("UIScaleFactor") * mWindow->getSystemUISize(), MIN_UI_SCALE, MAX_UI_SCALE);
+    F32 ui_scale_factor = viewerUIScale(mWindow->getSystemUISize());
     LLVector2 display_scale;
     display_scale.setVec(llmax(1.f / mWindow->getPixelAspectRatio(), 1.f), llmax(mWindow->getPixelAspectRatio(), 1.f));
     display_scale *= ui_scale_factor;

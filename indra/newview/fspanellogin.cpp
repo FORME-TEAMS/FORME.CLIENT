@@ -708,10 +708,10 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         const S32 hero_width = std::max<S32>(220, width - hero_left - margin);
         const S32 hero_top = std::max<S32>(24, height / 24);
 
-        LLView* portrait = getChildView("forme_launcher_portrait", false);
+        LLView* portrait = launcher->findChildView("forme_launcher_portrait", false);
         if (portrait)
         {
-            const bool show_portrait = width >= 900;
+            const bool show_portrait = wide;
             portrait->setVisible(show_portrait);
             if (show_portrait)
             {
@@ -782,7 +782,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                     if (!show_features) continue;
                     card->setShape(LLRect(x, features_height - top,
                                           x + feature_width, features_height - top - feature_height));
-                    const bool dense_card = feature_height < 120;
+                    const bool dense_card = feature_height < 128;
                     const S32 art_height = feature_height;
                     const S32 art_width = std::min<S32>(feature_width, art_height * 242 / 156);
                     const S32 fitted_art_height = art_width * 156 / 242;
@@ -813,8 +813,8 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
             // smaller windows they are intentionally withheld instead of
             // being clipped; a scrollable launcher surface is a separate task.
             const S32 lower_top = feature_top + features_height + 16;
-            const bool show_lower = show_features && width >= 1280 && height >= lower_top + 220;
-            const S32 lower_height = std::max<S32>(180, height - lower_top - margin);
+            const bool show_lower = show_features && width >= 1280 && height >= lower_top + margin + 252;
+            const S32 lower_height = std::min<S32>(280, height - lower_top - margin);
             const S32 lower_gap = 12;
             const S32 lower_width = (width - margin * 2 - lower_gap * 2) / 3;
             const char* lower_names[] = {"forme_launcher_event", "forme_launcher_news", "forme_launcher_quick"};
@@ -831,11 +831,11 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                                                x + lower_width, height - lower_top - lower_height));
                         if (i == 0)
                         {
-                            const S32 art_width = lower_width - 30;
+                            const S32 art_width = std::min<S32>(lower_width - 30, (lower_height - 54) * 488 / 186);
                             const S32 art_height = art_width * 186 / 488;
                             place(panel, "forme_launcher_event_heading", lower_height, 16, 10,
                                   lower_width - 32, 26);
-                            place(panel, "forme_launcher_event_art", lower_height, 15, 42,
+                            place(panel, "forme_launcher_event_art", lower_height, (lower_width - art_width) / 2, 42,
                                   art_width, art_height);
                             place(panel, "forme_launcher_event_tag", lower_height, 36,
                                   std::max<S32>(48, art_height / 2), lower_width - 72, 18);
@@ -884,8 +884,8 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
     if (login_widgets)
     {
         const S32 outer_margin = 16;
-        const S32 card_width = std::min<S32>(570, std::max<S32>(300, width - outer_margin * 2));
-        const S32 card_height = std::min<S32>(742, std::max<S32>(480, height - 96));
+        const S32 card_width = std::min<S32>(444, std::max<S32>(300, width - outer_margin * 2));
+        const S32 card_height = std::min<S32>(584, std::max<S32>(420, height - 32));
         const S32 card_left = width >= 900
             ? std::max<S32>(outer_margin, width - card_width - outer_margin)
             : std::max<S32>(outer_margin, (width - card_width) / 2);
@@ -893,13 +893,13 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         login_widgets->setShape(LLRect(card_left, height - card_top,
                                        card_left + card_width, height - card_top - card_height));
 
-        const S32 pad = card_width < 390 ? 16 : 38;
+        const S32 pad = card_width < 390 ? 16 : 26;
         const S32 inner_width = card_width - pad * 2;
-        const bool short_card = card_height < 620;
-        const S32 field_height = short_card ? 40 : 48;
+        const bool short_card = card_height < 560;
+        const S32 field_height = short_card ? 32 : 36;
         const S32 label_height = 20;
         const S32 login_top = short_card ? 12 : 18;
-        const S32 login_height = short_card ? 230 : 320;
+        const S32 login_height = short_card ? 202 : 264;
         place(login_widgets, "login", card_height, pad, login_top, inner_width, login_height);
 
         LLPanel* login = login_widgets->getChild<LLPanel>("login", false);
@@ -907,22 +907,23 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         {
             place(login, "forme_login_brand", login_height, 0, 0, inner_width, 20);
             place(login, "forme_login_title", login_height, 0, short_card ? 20 : 24, inner_width, 32);
-            place(login, "forme_login_lead", login_height, 0, short_card ? 54 : 64,
-                  inner_width, short_card ? 28 : 36);
-            const S32 user_label_top = short_card ? 74 : 108;
+            if (LLView* lead = login->findChildView("forme_login_lead", false))
+                lead->setVisible(!short_card);
+            place(login, "forme_login_lead", login_height, 0, 58, inner_width, 38);
+            const S32 user_label_top = short_card ? 54 : 100;
             const S32 user_field_top = user_label_top + label_height + 2;
-            const S32 pass_label_top = short_card ? 144 : user_field_top + field_height + 10;
+            const S32 pass_label_top = user_field_top + field_height + 6;
             const S32 pass_field_top = pass_label_top + label_height + 2;
-            const S32 check_top = short_card ? 208 : pass_field_top + field_height + 10;
+            const S32 check_top = pass_field_top + field_height + 8;
             place(login, "username_text", login_height, 0, user_label_top, inner_width, label_height);
             place(login, "username_combo", login_height, 0, user_field_top,
                   inner_width - 34, field_height);
-            place(login, "remove_user_btn", login_height, inner_width - 28, user_field_top + 8, 24, 24);
+            place(login, "remove_user_btn", login_height, inner_width - 28, user_field_top + (field_height - 24) / 2, 24, 24);
             place(login, "password_text", login_height, 0, pass_label_top, inner_width, label_height);
             place(login, "password_edit", login_height, 0, pass_field_top,
                   inner_width - 34, field_height);
-            place(login, "password_show_btn", login_height, inner_width - 28, pass_field_top + 8, 24, 24);
-            place(login, "password_hide_btn", login_height, inner_width - 28, pass_field_top + 8, 20, 20);
+            place(login, "password_show_btn", login_height, inner_width - 28, pass_field_top + (field_height - 24) / 2, 24, 24);
+            place(login, "password_hide_btn", login_height, inner_width - 28, pass_field_top + (field_height - 20) / 2, 20, 20);
             place(login, "remember_username_check", login_height, 0, check_top,
                   inner_width / 2 - 4, 22);
             place(login, "remember_check", login_height, inner_width / 2 + 4, check_top,
@@ -930,39 +931,39 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         }
 
         const S32 location_top = login_top + login_height + (short_card ? 10 : 12);
-        const S32 location_height = short_card ? 58 : 68;
+        const S32 location_height = short_card ? 54 : 60;
         place(login_widgets, "forme_start_stack", card_height, pad, location_top,
               inner_width, location_height);
-        LLPanel* start_stack = login_widgets->getChild<LLPanel>("forme_start_stack", false);
+        LLLayoutStack* start_stack = login_widgets->findChild<LLLayoutStack>("forme_start_stack", false);
         LLPanel* start_panel = start_stack ? start_stack->getChild<LLPanel>("start_location_panel", false) : nullptr;
         if (start_panel)
         {
             start_panel->setShape(LLRect(0, location_height, inner_width, 0));
             place(start_panel, "start_location_text", location_height, 0, 0, inner_width, 20);
             place(start_panel, "start_location_combo", location_height, 0, 22, inner_width,
-                  short_card ? 34 : 42);
+                  field_height);
         }
 
         const S32 server_top = location_top + location_height + (short_card ? 6 : 8);
-        const S32 server_height = short_card ? 58 : 72;
+        const S32 server_height = short_card ? 54 : 60;
         place(login_widgets, "forme_hidden_grid", card_height, pad, server_top,
               inner_width, server_height);
-        LLPanel* server_stack = login_widgets->getChild<LLPanel>("forme_hidden_grid", false);
+        LLLayoutStack* server_stack = login_widgets->findChild<LLLayoutStack>("forme_hidden_grid", false);
         LLPanel* server_panel = server_stack ? server_stack->getChild<LLPanel>("grid_panel", false) : nullptr;
         if (server_panel)
         {
             server_panel->setShape(LLRect(0, server_height, inner_width, 0));
-            place(server_panel, "forme_login_server_label", server_height, 0, 0, inner_width, 20);
+            place(server_panel, "forme_login_server_label", server_height, 0, 0, inner_width / 2, 20);
             place(server_panel, "server_combo", server_height, 0, 22, inner_width,
-                  short_card ? 34 : 42);
-            place(server_panel, "grid_builder_text", server_height, 0, 68, inner_width, 18);
+                  field_height);
+            place(server_panel, "grid_builder_text", server_height, inner_width / 2, 0, inner_width / 2, 20);
         }
 
         const S32 connect_top = server_top + server_height + (short_card ? 6 : 8);
         place(login_widgets, "connect_btn", card_height, pad, connect_top,
-              inner_width, short_card ? 42 : 48);
+              inner_width, short_card ? 34 : 40);
         place(login_widgets, "create_new_account_text", card_height, pad,
-              connect_top + (short_card ? 46 : 54), inner_width, 22);
+              connect_top + (short_card ? 38 : 46), inner_width, 22);
         if (LLView* support = login_widgets->getChildView("forme_login_support", false))
         {
             support->setVisible(!short_card);
