@@ -11,7 +11,7 @@
     </text>
   <scroll_container name="compact_preferences_scroll">
     <panel name="compact_preferences_body">
-    <check_box label="Отправить отчет об ошибке на firestormviewer.org" name="checkSendCrashReports" />
+    <check_box label="Отправить отчет об ошибке на ForMe.World" name="checkSendCrashReports" />
     <check_box label="Всегда спрашивать перед отправкой" name="checkSendCrashReportsAlwaysAsk" />
     <check_box label="Включая файлы настроек" name="checkSendSettings" />
     <text name="textSendSettings">

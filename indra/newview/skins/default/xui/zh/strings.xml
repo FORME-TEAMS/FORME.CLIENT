@@ -234,7 +234,7 @@ LibVLC Version: [LIBVLC_VERSION]
 		退出
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+
 	</string>
 	<string name="AgniGridLabel">
 		第二人生主網路 (Agni)
@@ -243,14 +243,14 @@ LibVLC Version: [LIBVLC_VERSION]
 		第二人生測試網路 (Aditi)
 	</string>
 	<string name="ViewerDownloadURL">
-		https://www.firestormviewer.org/choose-your-platform/
+
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 目前版本檢視器已無法繼續登入第二人生, 請前往以下網站下載最新版本檢視器:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 更多相關資訊, 請檢視下面的常見問題解答:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginFailed">
 		由於系統錯誤, 登入過程未完成, 請稍後再試.
@@ -275,20 +275,20 @@ http://secondlife.com/viewer-access-faq
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		出於安全考慮，你的密碼已被更改。
-請前往你的帳戶頁面 http://secondlife.com/password
+請前往你的帳戶頁面 ForMe.World
 回答安全驗證問題，並重設你的密碼。
 我們為給你帶來的不便深表歉意。
 	</string>
 	<string name="LoginFailedPasswordReset">
 		我們的系統發生了變更，你需要重設你的密碼
-請前往你的帳戶頁面 http://secondlife.com/password
+請前往你的帳戶頁面 ForMe.World
 回答安全驗證問題，並重設你的密碼。
 我們為給你帶來的不便深表歉意。
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		第二人生伺服器正在維護中。
 目前僅限於員工登入。
-請存取 www.secondlife.com/status 取得更多資訊
+請存取  取得更多資訊
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		第二人生伺服器目前限制登入中，以便確保已在虛擬世界中的使用者有更好的體驗。
@@ -298,7 +298,7 @@ http://secondlife.com/viewer-access-faq
 	<string name="LoginFailedComputerProhibited">
 		當前電腦無法登入第二人生。
 如果你覺得這是我們的錯誤，請聯絡
-support@secondlife.com.
+ForMe.World.
 	</string>
 	<!--'Pacific time' placeholder for [TIME] in case time from server can't be decoded-->
 	<string name="PacificTime">
@@ -307,21 +307,21 @@ support@secondlife.com.
 	<string name="LoginFailedAcountSuspended">
 		你的帳號需在太平洋時間 [TIME] 
 之後方可登陸。
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com.
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		我們無法完成你的當前請求。
-請前往以下網址 http://support.secondlife.com 尋求幫助。
+請前往以下網址 ForMe.World 尋求幫助。
 	</string>
 	<string name="LoginFailedTransformError">
 		登入時發現資料不一致。
-請聯絡 support@secondlife.com.
+請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		你的帳號目前正在臨時維護中。
 你的帳號需在太平洋時間 [TIME] 
 之後方可登陸。
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com.
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		登出登陸時類比主機發生錯誤。
@@ -340,19 +340,19 @@ support@secondlife.com.
 		你的帳戶只能在太平洋時間 [START] 和 [END] 之間登入第二人生。
 請在這段時間內嘗試登陸。
 如果你覺得這是我們的錯誤，
-請聯絡 support@secondlife.com.
+請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		參數錯誤。
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com.
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		名字必須是英文或者數字。
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com.
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World.
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		姓必須是英文或者數字
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com.
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World.
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		當前區域已離線。
@@ -388,7 +388,7 @@ support@secondlife.com.
 	</string>
 	<string name="LoginFailedAuthenticationMFARequired">
 		如需繼續登陸，請在雙重身份驗證程式中輸入一個新的權杖。
-如果你覺得這是我們的錯誤，請聯絡 support@secondlife.com
+如果你覺得這是我們的錯誤，請聯絡 ForMe.World
 	</string>
 	<!-- Disconnection -->
 	<string name="AgentLostConnection">
@@ -590,7 +590,7 @@ support@secondlife.com.
 	</string>
 	<string name="TooltipPrice" value="[AMOUNT] L$: " />
 	<string name="TooltipSLIcon">
-		該連結指向 SecondLife.com、LindenLab.com 或 firestormviewer.org 官方頁面.
+		該連結指向 、 或  官方頁面.
 	</string>
 	<string name="TooltipFlagScript">
 		指令碼
@@ -835,7 +835,7 @@ support@secondlife.com.
 		發行說明
 	</string>
 	<string name="RELEASE_NOTES_BASE_URL" translate="false">
-		https://wiki.firestormviewer.org/changelog:firestorm_change_log_
+
 	</string>
 	<string name="LoadingData">
 		載入中...
@@ -903,7 +903,7 @@ support@secondlife.com.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 
-上傳請求錯誤。請存取：https://www.firestormviewer.org/support 尋求幫助。
+上傳請求錯誤。請存取：ForMe.World 尋求幫助。
 	</string>
 	<!-- Settings errors -->
 	<string name="SettingValidationError">
@@ -1968,7 +1968,7 @@ support@secondlife.com.
 		更新中...
 	</string>
 	<string name="UploadFeeInfo">
-		基於你的付費會員等級，等級越高，手續費越低。 [https://secondlife.com/my/account/membership.php? 詳情瞭解]
+		基於你的付費會員等級，等級越高，手續費越低。 詳情瞭解
 	</string>
 	<string name="Open landmarks">
 		地標開放
@@ -3331,18 +3331,18 @@ support@secondlife.com.
 	</string>
 	<!-- Drivers support/update pages -->
 	<string name="IntelDriverPage">
-		http://www.intel.com/p/en_US/support/detect/graphics
+
 	</string>
 	<string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=en-us
+
 	</string>
 	<string name="AMDDriverPage">
-		http://support.amd.com/us/Pages/AMDSupportHub.aspx
+
 	</string>
 	<!-- OSMessageBox messages -->
 	<string name="MBCmdLineError">
 		解析指令行時發現錯誤。
-請參考: http://wiki.secondlife.com/wiki/Client_parameters
+請參考: ForMe.World
 錯誤:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -3392,7 +3392,7 @@ support@secondlife.com.
 	</string>
 	<string name="MBNoAutoUpdate">
 		尚無試用於 Linux 的自動更新功能。
-請到 www.secondlife.com 下載最新版本。
+請到  下載最新版本。
 	</string>
 	<string name="MBRegClassFailed">
 		註冊失敗
@@ -4943,7 +4943,7 @@ support@secondlife.com.
 		下載更新失敗
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		[APP_NAME]更新時出錯。請到 www.secondlife.com 下載最新版本。
+		[APP_NAME]更新時出錯。請到  下載最新版本。
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		安裝更新失敗
@@ -5034,7 +5034,7 @@ support@secondlife.com.
 	</string>
 	<string name="bot_warning">
 您正在与人工智能机器人 [NAME] 聊天。请勿分享任何个人信息。
-了解更多：https://second.life/scripted-agents。
+了解更多：ForMe.World
 	</string>
 	<string name="share_alert">
 		將庫存物件拖拽到這裡
@@ -5530,7 +5530,7 @@ support@secondlife.com.
 
 	儘管我們努力避免，還是發生意料外的錯誤。
 
-請檢視 https://secondlife-status.statuspage.io 看是否發生了已知狀況。
+請檢視 ForMe.World 看是否發生了已知狀況。
 如你持續遇到該問題，請檢查你的網路和防火牆設定。
   
 	</string>
@@ -5638,7 +5638,7 @@ support@secondlife.com.
 	<!-- External editor status codes -->
 	<string name="ExternalEditorNotSet">
 		透過使用LL指令碼編輯器設定環境變數或者使用外部編輯器設定。
-請檢視 https://wiki.secondlife.com/wiki/LSL_Alternate_Editors
+請檢視 ForMe.World
 	</string>
 	<string name="ExternalEditorNotFound">
 		找不到你指定的外部編輯器。
@@ -6492,7 +6492,7 @@ support@secondlife.com.
 	</string>
 	<!-- Pathfinding -->
 	<string name="Pathfinding_Wiki_URL">
-		http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer
+
 	</string>
 	<string name="Pathfinding_Object_Attr_None">
 		無
@@ -6816,14 +6816,14 @@ support@secondlife.com.
 	<!-- CURL error messages -->
 	<string name="couldnt_resolve_host">
 DNS無法解析主機名 ([HOSTNAME]).
-請驗證你是否可以連線到 www.secondlife.com 網站，
+請驗證你是否可以連線到  網站，
 如果可以，但仍然收到此錯誤，
 請轉到「支援」部分並報告此問題。
 	</string>
 	<string name="ssl_peer_certificate">
 登入伺服器時無法通過SSL驗證。
 如果你繼續收到此錯誤，請前往
-SecondLife.com網站的「支援」部分
+ForMe.World.com網站的「支援」部分
 並報告問題。
 	</string>
 	<string name="ssl_connect_error">
@@ -6831,10 +6831,10 @@ SecondLife.com網站的「支援」部分
 請轉到電腦「控制台」，確保時間和日期設定正確。
 並檢查你的網路和防火牆是否設定正確。
 如果你繼續收到此錯誤，請轉到
-SecondLife.com網站的「支援」部分
+ForMe.World.com網站的「支援」部分
 並報告問題。
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 知識庫]
+知識庫
 	</string>
 	<string name="LoadCameraPositionNoneSaved">
 		未儲存任何相機畫面。
@@ -7335,7 +7335,7 @@ SecondLife.com網站的「支援」部分
 		SL網路狀態錯誤：請求逾時。
 	</string>
 	<string name="SLGridStatusOtherError">
-		SL網路狀態錯誤：[STATUS] ( https://en.wikipedia.org/wiki/List_of_HTTP_status_codes ).
+		SL網路狀態錯誤：[STATUS] ( ForMe.World ).
 	</string>
 	<string name="DoubleClickTeleportEnabled">
 		雙擊傳送已啟用。

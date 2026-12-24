@@ -5,7 +5,7 @@
       <tab_container name="tabs" tab_min_width="50" tab_position="top" label="Setup" left="1" right="-1" top="5" bottom="-1" follows="all" layout="topleft">
         <panel top_pad="5" bottom="-1" left="1" right="-1" follows="all" label="Connection" name="tab-conn">
           <text type="string" length="1" follows="left|top" height="10" layout="topleft" left="15" name="Maximum bandwidth" mouse_opaque="false" top_pad="15" width="500">
-			Maximum bandwidth ([https://wiki.firestormviewer.org/fs_speedtest need a suggestion?]):
+			Maximum bandwidth (need a suggestion?):
 		</text>
           <icon color="Slidermark" height="14" image_name="Rounded_Square" layout="topleft" left="23" name="NetworkLowGraphicsDivet" top_delta="21" width="2" />
           <icon color="Slidermark" height="14" image_name="Rounded_Square" layout="topleft" left_pad="61" name="NetworkMidGraphicsDivet" top_delta="0" width="2" />

@@ -50,7 +50,7 @@
 		<radio_item label="DeepL翻訳" name="deepl"/>
 	</radio_group>
 	<text name="azure_links_text">
-		[https://learn.microsoft.com/ja-jp/azure/cognitive-services/translator/create-translator-resource セットアップ]
+		セットアップ
 	</text>
 	<text name="azure_api_endoint_label">
 		エンドポイント：
@@ -65,11 +65,11 @@
 	<line_editor default_text="グローバルサービスの場合は空のままにすることができます。" name="azure_api_region"/>
 	<button label="認証" name="verify_azure_api_key_btn"/>
 	<text name="google_api_key_label">
-		Google [https://docs.cloud.google.com/translate/docs/authentication?hl=ja#api-keys ＡＰＩキー]：
+		Google ＡＰＩキー：
 	</text>
 	<line_editor default_text="Google APIキーを入力して「認証」ボタンをクリックしてください。" name="google_api_key"/>
 	<button label="認証" name="verify_google_api_key_btn"/>
-	<text name="google_links_text">[https://cloud.google.com/translate/pricing?csw=1&amp;hl=ja 価格]｜[https://console.cloud.google.com/apis/dashboard 統計]</text>
+	<text name="google_links_text">価格｜統計</text>
 	<text name="deepl_api_domain_label">
 		エンドポイント：
 	</text>
@@ -82,7 +82,7 @@
 	</combo_box>
 	<line_editor default_text="DeepL APIのキーを入力して「認証」をクリックしてください。" name="deepl_api_key"/>
 	<button label="認証" name="verify_deepl_api_key_btn"/>
-	<text name="deepl_links_text">[https://www.deepl.com/pro/select-country?cta=header-prices 価格]</text>
+	<text name="deepl_links_text">価格</text>
 	<button label=" ＯＫ" name="ok_btn"/>
 	<button label=" キャンセル" name="cancel_btn"/>
 </floater>

@@ -308,7 +308,7 @@
         top_delta="-2"
         width="16"
         commit_callback.function="Primfeed.Info"
-        commit_callback.parameter="https://docs.primfeed.com/featured-content/public-gallery"
+        commit_callback.parameter=""
         />
         <check_box
         enabled_control="FSPrimfeedAddToPublicGallery"
@@ -332,7 +332,7 @@
         name="info_btn_commercial_content"
         width="16"
         commit_callback.function="Primfeed.Info"
-        commit_callback.parameter="https://docs.primfeed.com/legal/terms-of-service#commercial-content"
+        commit_callback.parameter=""
         />
     <combo_box
         control_name="FSPrimfeedPhotoRating"
@@ -372,7 +372,7 @@
         top_delta="0"
         width="16"
         commit_callback.function="Primfeed.Info"
-        commit_callback.parameter="https://docs.primfeed.com/help-and-faq/maturity-ratings"
+        commit_callback.parameter=""
         />
   </panel>
   <panel

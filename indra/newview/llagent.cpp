@@ -6517,18 +6517,8 @@ void LLAgent::sendAgentSetAppearance()
     // to compensate for the COLLISION_TOLERANCE ugliness we will have
     // to tweak this number again
 
-    // <FS:BEQ> Havok hover adjustment is not present on OS
-    // const LLVector3 body_size = gAgentAvatarp->mBodySize + gAgentAvatarp->mAvatarOffset;
-    // msg->addVector3Fast(_PREHASH_Size, body_size);
-    if(!LLGridManager::getInstance()->isInSecondLife())
-    {
-        msg->addVector3Fast(_PREHASH_Size, gAgentAvatarp->mBodySize);
-    }
-    else
-    {
-        const LLVector3 body_size = gAgentAvatarp->mBodySize + gAgentAvatarp->mAvatarOffset;
-        msg->addVector3Fast(_PREHASH_Size, body_size);
-    }//</FS:BEQ>
+    // RWS-006 consumes full avatar dimensions. Visual hover is not body mass.
+    msg->addVector3Fast(_PREHASH_Size, gAgentAvatarp->mBodySize);
 
     // To guard against out of order packets
     // Note: always start by sending 1.  This resets the server's count. 0 on the server means "uninitialized"

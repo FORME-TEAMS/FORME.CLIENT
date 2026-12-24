@@ -358,7 +358,7 @@ Paste Rotation
 [LOWTRIS]
 [LOWESTTRIS]
         </string>
-      <string name="ll_lod_tooltip_msg">Linden Lab Second Life Viewer default ([FACTOR])</string>
+      <string name="ll_lod_tooltip_msg">ForMe.World default ([FACTOR])</string>
       <string name="fs_lod_tooltip_msg">[APP_NAME] Viewer default ([FACTOR])</string>
       <string name="user_lod_label_string">[FACTOR]</string>
       <string name="LODSwapFormatString" visible="false">

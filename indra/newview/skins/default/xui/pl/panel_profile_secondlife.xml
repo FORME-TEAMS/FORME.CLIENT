@@ -6,7 +6,7 @@
   <string name="BadgeBeta" value="Oryginalny beta tester" />
   <string name="BadgeBetaLifetime" value="Dożywotni uczestnik Beta" />
   <string name="BadgeLifetime" value="Dożywotni uczestnik" />
-  <string name="BadgeLinden" value="Pracownik Linden Lab" />
+  <string name="BadgeLinden" value="Pracownik ForMe.World" />
   <string name="BadgePremiumLifetime" value="Dożywotni uczestnik Premium" />
   <string name="BadgePremiumPlusLifetime" value="Dożywotni uczestnik Premium Plus" />
   <string name="BadgeTeam" value="Zespół [APP_NAME]a" />
@@ -45,10 +45,10 @@
           <layout_panel name="badge_layout">
             <layout_stack name="badge_stacker">
               <layout_panel name="top_badge_layout">
-                <icon name="top_badge_icon" tool_tip="Pracownik Linden Lab" />
+                <icon name="top_badge_icon" tool_tip="Pracownik ForMe.World" />
               </layout_panel>
               <layout_panel name="bottom_badge_layout">
-                <icon name="bottom_badge_icon" tool_tip="Pracownik Linden Lab" />
+                <icon name="bottom_badge_icon" tool_tip="Pracownik ForMe.World" />
               </layout_panel>
             </layout_stack>
           </layout_panel>

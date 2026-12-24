@@ -16,7 +16,7 @@
 	<string name="BadgeLifetime"
 		value="Lebenszeit-Mitglied" />
 	<string name="BadgeLinden"
-		value="Linden Lab-Mitarbeiter" />
+		value="ForMe.World-Mitarbeiter" />
 	<string name="BadgePremiumLifetime"
 		value="Premium Lebenszeit" />
 	<string name="BadgePremiumPlusLifetime"
@@ -24,12 +24,12 @@
 	<string name="BadgeTeam"
 		value="[APP_NAME]-Mitglied" />
 	<string name="payment_update_link_url">
-		http://www.secondlife.com/account/billing.php?lang=de
+
 	</string>
 	<string name="partner_edit_link_url">
-		http://www.secondlife.com/account/partners.php?lang=de
+
 	</string>
-	<string name="my_account_link_url" value="http://secondlife.com/account"/>
+	<string name="my_account_link_url" value=""/>
 	<string name="no_partner_text" value="Kein Partner"/>
 	<string name="no_group_text" value="Keine"/>
 	<string name="name_text_args">

@@ -31,7 +31,7 @@ Dettagli errore: La notifica denominata &apos;[_NAME]&apos; non è stata trovata
 		<usetemplate name="okcancelbuttons" notext="Annulla" yestext="Si"/>
 	</notification>
 	<notification name="BadInstallation">
-		Il programma [APP_NAME] ha riscontrato un&apos;errore durante il tentativo di aggiornamento.  [https://www.firestormviewer.org/downloads Scarica l&apos;ultima versione] del viewer.
+		Il programma [APP_NAME] ha riscontrato un&apos;errore durante il tentativo di aggiornamento.  Scarica l&apos;ultima versione del viewer.
 	</notification>
 	<notification name="LoginFailedNoNetwork">
 		Non è possibile collegarsi alla [CURRENT_GRID].
@@ -742,7 +742,7 @@ Sposta tutti gli oggetti che vuoi acquisire su una sola regione.
 
 Vai su [_URL] per informazioni sull&apos;acquisto di L$?
 		<url name="url">
-			http://secondlife.com/app/currency/?lang=it-IT
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Annulla" />
 	</notification>
@@ -1202,7 +1202,7 @@ Offri l&apos;amicizia a [NAME]?
 		Sembra che il dizionario [DIC_NAME] non includa un file &quot;aff&quot;; ciò indica che di tratta di un dizionario &quot;secondario&quot;.
 Può essere usato come dizionario aggiuntivo, ma non come dizionario principale.
 
-Vedi https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+Vedi ForMe.World
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		Copia non eseguita da
@@ -1407,12 +1407,12 @@ Puoi comunque usare [CURRENT_GRID] normalmente e gli altri residenti ti vedranno
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		La [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 complessità del tuo avatar] è [AGENT_COMPLEXITY].
+		La complessità del tuo avatar è [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="Avvisami se la complessità del mio avatar è eccessiva" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		La [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 complessità del tuo avatar] è [AGENT_COMPLEXITY].
+		La complessità del tuo avatar è [AGENT_COMPLEXITY].
 		<usetemplate ignoretext="Avvisami dei cambiamenti nella complessità del mio avatar" name="notifyignore"/>
 	</notification>
 	<notification name = "HUDComplexityWarning">
@@ -1641,7 +1641,7 @@ Imposta l&apos;oggetto per la vendita e riprova.
 	</notification>
 	<notification name="RequiredUpdate">
 		Per effettuare l&apos;accesso è richiesta la versione [VERSION]. 
-Scaricala dal sito https://secondlife.com/support/downloads/
+Scaricala dal sito ForMe.World
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="PauseForUpdate">
@@ -1676,7 +1676,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Lancia il browser per consultare una pagina web" name="okcancelignore" notext="Annulla" />
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		Vuoi andare su [http://secondlife.com/account/ Dashboard] per gestire il tuo account?
+		Vuoi andare su Dashboard per gestire il tuo account?
 		<usetemplate ignoretext="Lancia il browser per gestire il mio account" name="okcancelignore" notext="Annulla" />
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1795,16 +1795,16 @@ Ogni richiesta di adesione ad un gruppo verrà rifiutata automaticamente. Non ve
 		Hai raggiunto il numero massimo di gruppi. Abbandona almeno un gruppo prima di aderire o crearne uno nuovo.
 	</notification>
 	<notification name="GroupLimitInfo">
-		Il limite dei gruppi per gli account normali è [MAX_BASIC], per gli account [https://secondlife.com/premium/ premium] è [MAX_PREMIUM].
+		Il limite dei gruppi per gli account normali è [MAX_BASIC], per gli account premium è [MAX_PREMIUM].
 Se sei sceso a normale, dovrai diminuire i gruppi a [MAX_BASIC] prima di poter aderire ad altri.
 
-[https://secondlife.com/my/account/membership.php Passa a premium ora!]
+Passa a premium ora!
 		<usetemplate name="okbutton" yestext="Chiudi"/>
 	</notification>
 	<notification name="GroupLimitInfoPlus">
 		I residenti con un'iscrizione Base possono aderire fino a [MAX_BASIC] gruppi.
 Le iscrizioni Premium consentono fino a [MAX_PREMIUM]. Le iscrizioni Premium Plus 
-consentono fino a [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/membership.php? Per saperne di più o per l'aggiornamento]
+consentono fino a [MAX_PREMIUM_PLUS]. Per saperne di più o per l'aggiornamento
 		<usetemplate name="okbutton" yestext="Chiudi"/>
 	</notification>
 	<notification name="KickUser">
@@ -1846,7 +1846,7 @@ consentono fino a [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/members
 	<notification name="SetDisplayNameSuccess">
 		Ciao [DISPLAY_NAME]!
 
-Come nel modo reale, prima che tutti conoscano il tuo nuovo nome ci vorrà del tempo. Saranno necessari alcuni giorni per [http://wiki.secondlife.com/wiki/Setting_your_display_name l&apos;aggiornamento del nome] in oggetti, script, ricerca, ecc.
+Come nel modo reale, prima che tutti conoscano il tuo nuovo nome ci vorrà del tempo. Saranno necessari alcuni giorni per l&apos;aggiornamento del nome in oggetti, script, ricerca, ecc.
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		Non puoi cambiare il tuo nome visualizzato. Se ritieni che si tratti di un errore, contatta l&apos;assistenza.
@@ -1865,7 +1865,7 @@ Riprova con un nome più corto.
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		Devi aspettare ancora prima di cambiare il nome visualizzato.
 
-Vedi http://wiki.secondlife.com/wiki/Setting_your_display_name
+Vedi ForMe.World
 
 Riprova più tardi.
 	</notification>
@@ -1948,7 +1948,7 @@ Rimuovere l&apos;alias?
 	<notification label="Cambia la tipologia della proprietà Linden" name="ChangeLindenEstate">
 		Stai per apportare modifiche ad una proprietà che appartiene a Linden (continente, teen grid, orientamento e così via).
 
-Questa è un&apos;operazione da effettuare con molta cautela, in quanto può incidere profondamente sulla vita dei residenti in Second Life.  Sul continente, l&apos;azione modificherà migliaia di regioni e creerà un grosso carico sul server.
+Questa è un&apos;operazione da effettuare con molta cautela, in quanto può incidere profondamente sulla vita dei residenti in ForMe.World.  Sul continente, l&apos;azione modificherà migliaia di regioni e creerà un grosso carico sul server.
 
 Vuoi procedere?
 		<usetemplate name="okcancelbuttons" notext="Annulla" />
@@ -2061,7 +2061,7 @@ Continuare?
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		La regione che cerchi di visitare include contenuti [REGIONMATURITY] accessibili solo ad adulti.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Attraversamento regione: la regione che cerchi di visitare include contenuti accessibili solo ad adulti." name="okcancelignore" notext="Chiudi" yestext="Passa alla Base conoscenze"/>
 	</notification>
@@ -2088,7 +2088,7 @@ Continuare?
 	<notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		La regione che cerchi di visitare include contenuti [REGIONMATURITY] accessibili solo ad adulti.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Teleport: la regione che cerchi di visitare include contenuti accessibili solo ad adulti." name="okcancelignore" notext="Chiudi" yestext="Passa alla Base conoscenze"/>
 	</notification>
@@ -2118,7 +2118,7 @@ Continuare?
 		Si è verificato un problema con il teleport a causa di un errore di sincronizzazione delle preferenze con il server.
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
-		Impossibile entrare nella regione. &apos;[REGION_NAME]&apos; è una regione per giochi di abilità e per entrare è necessario soddisfare alcuni requisiti. Per dettagli, leggi le [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Skill_Gaming_in_Second_Life domande frequenti sui giochi di abilità].
+		Impossibile entrare nella regione. &apos;[REGION_NAME]&apos; è una regione per giochi di abilità e per entrare è necessario soddisfare alcuni requisiti. Per dettagli, leggi le domande frequenti sui giochi di abilità.
 	</notification>
 	<notification name="PreferredMaturityChanged">
 		Non riceverai più notifiche se stai per visitare una regione con contenuti [RATING]. In futuro potrai modificare le preferenze relative ai contenuti selezionando Io &gt; Preferenze &gt; Generale nella barra del menu.
@@ -2132,7 +2132,7 @@ Continuare?
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		Solo gli adulti possono richiedere questo terreno.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Solo gli adulti possono richiedere questo terreno." name="okcancelignore" notext="Chiudi" yestext="Passa alla Base conoscenze"/>
 	</notification>
@@ -2156,7 +2156,7 @@ Continuare?
 	<notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		Solo gli adulti possono acquistare questo terreno.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Solo gli adulti possono acquistare questo terreno." name="okcancelignore" notext="Chiudi" yestext="Passa alla Base conoscenze"/>
 	</notification>
@@ -2352,7 +2352,7 @@ Trasferisci gli elementi nell&apos;inventario?
 		Non ci sono elementi in questo oggetto che si possano copiare.
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		Vai al [http://secondlife.com/account/ Dashboard] per vedere la cronologia del tuo account?
+		Vai al Dashboard per vedere la cronologia del tuo account?
 		<usetemplate ignoretext="Lancia il browser per vedere la cronologia del mio account" name="okcancelignore" notext="Annulla" yestext="Vai alla pagina"/>
 	</notification>
 	<notification name="ConfirmAddingChatParticipants">
@@ -2447,9 +2447,9 @@ Inserendo una descrizione accurata ci aiuti a gestire ed elaborare le segnalazio
 
 Ci risulta che tu stia segnalando una violazione di proprietà intellettuale. Per segnalare correttamente la violazione:
 
-(1) Definizione di abuso. Puoi inviare una segnalazione di abuso se ritieni che un residente stia sfruttando il sistema di permessi di [CURRENT_GRID], per esempio usando CopyBot o simili strumenti di copia, per rubare i diritti di proprietà intellettuale. L&apos;Ufficio abusi investigherà e deciderà adeguate azioni disciplinari per comportamenti che violano i [http://secondlife.com/corporate/tos.php Termini del servizio] di  [CURRENT_GRID] oppure gli  [http://secondlife.com/corporate/cs.php Standard della comunità]. Tieni comunque presente che l&apos;Ufficio abusi non gestisce e non risponde alle richieste di rimozione di contenuti da [CURRENT_GRID].
+(1) Definizione di abuso. Puoi inviare una segnalazione di abuso se ritieni che un residente stia sfruttando il sistema di permessi di [CURRENT_GRID], per esempio usando CopyBot o simili strumenti di copia, per rubare i diritti di proprietà intellettuale. L&apos;Ufficio abusi investigherà e deciderà adeguate azioni disciplinari per comportamenti che violano i Termini del servizio di  [CURRENT_GRID] oppure gli  Standard della comunità. Tieni comunque presente che l&apos;Ufficio abusi non gestisce e non risponde alle richieste di rimozione di contenuti da [CURRENT_GRID].
 
-(2) DMCA o rimozione di contenuti. Per richiedere la rimozione di contenuti da [CURRENT_GRID], devi compilare una denuncia valida di violazione come definito nelle nostra  [http://secondlife.com/corporate/dmca.php Regole DMCA] (leggi sul copyright).
+(2) DMCA o rimozione di contenuti. Per richiedere la rimozione di contenuti da [CURRENT_GRID], devi compilare una denuncia valida di violazione come definito nelle nostra  Regole DMCA (leggi sul copyright).
 
 Per continuare con il procedimento di abuso, chiudi questa finestra e completa la compilazione della segnalazione.  È possibile che dovrai specificare la categoria CopyBot o Sfruttamento dei diritti.
 
@@ -2600,7 +2600,7 @@ Inserirlo in una pagina web per dare ad altri un accesso facile a questa ubicazi
 		Posizione limitata a persone maggiori di 18 anni di età.
 	</notification>
 	<notification name="Cannot enter parcel: no payment info on file">
-		Per poter visitare questa zona devi avere devi aver fornito informazioni di pagamento a Linden Lab.  Vuoi andare sul sito di [CURRENT_GRID] ed impostarle?
+		Per poter visitare questa zona devi avere devi aver fornito informazioni di pagamento a ForMe.World.  Vuoi andare sul sito di [CURRENT_GRID] ed impostarle?
 
 [_URL]
 		<usetemplate ignoretext="Manca la registrazione delle informazioni di pagamento" name="okcancelignore" notext="No" yestext="Si"/>
@@ -2879,7 +2879,7 @@ Prova a selezionare una parte di terreno più piccola.
 	</notification>
 	<notification name="NoQuickTime">
 		Il software QuickTime di Apple sembra non essere installato sul tuo computer.
-Se vuoi vedere contenuto multimediale in streaming sui lotti che lo supportano, vai alla pagina [http://www.apple.com/quicktime QuickTime] e installa il Player QuickTime.
+Se vuoi vedere contenuto multimediale in streaming sui lotti che lo supportano, vai alla pagina QuickTime e installa il Player QuickTime.
 	</notification>
 	<notification name="NoPlugin">
 		Non è stato trovato alcun plugin multimediale per gestire il tipo mime [MIME_TYPE].  Il media di questo tipo non è disponibile.
@@ -3351,7 +3351,7 @@ Non consentire l&apos;accesso se non comprendi perfettamente il motivo per cui d
 
 Il tuo saldo in L$ sarà aggiornato al termine dell&apos;elaborazione. Se l&apos;elaborazione dovesse impiegare più di 20 minuti, la transazione verrà annullata. In quel caso l&apos;ammontare dell&apos;acquisto verrà accreditato sul tuo saldo in US$.
 
-Potrai controllare lo stato del pagamento nella pagina della cronologia delle transazioni nel tuo [http://secondlife.com/account/ Dashboard]
+Potrai controllare lo stato del pagamento nella pagina della cronologia delle transazioni nel tuo Dashboard
 	</notification>
 	<notification name="FirstOverrideKeys">
 		I tuoi movimenti della tastiera vengono ora gestiti da un oggetto.
@@ -3475,7 +3475,7 @@ Il pulsante verrà visualizzato quando lo spazio sarà sufficiente.
 	<notification name="MeshUploadError">
 		[LABEL] non è stato caricato: [MESSAGE]
 
-Per informazioni dettagliate, vedi il file del registro firestorm.log
+Per informazioni dettagliate, vedi il file del registro ForMe.World.log
 	</notification>
 	<notification name="MeshUploadPermError">
 		Errore durante la richiesta di autorizzazione al caricamento della mesh.
@@ -4046,7 +4046,7 @@ Per i dettagli vedere FIRE-17710.
 		La cache del viewer è vuota. Sono possibili rallentamenti nel framerate e nel caricamento dell&apos;inventario per un breve tempo, mentre vengono caricati i nuovi contenuti.
 	</notification>
 	<notification name="FirstJoinSupportGroup2">
-		Benvenuti al gruppo di supporto di Phoenix/Firestorm!
+		Benvenuti al gruppo di supporto di ForMe.World!
 
 Per rendere il supporto più efficace, raccomandiamo di annunciare la versione del programma al gruppo. Il numero di versione può essere allegato ad ogni chat inviata al gruppo. I membri del gruppo di supporto possono dare suggerimenti più efficaci se conoscono la versione usata.
 
@@ -4773,7 +4773,7 @@ Prova a selezionare un pezzo di terreno più piccolo.
 	<notification name="InventoryValidationFailed" label="Errori di convalida dell'inventario">
 		Gli elementi nel tuo inventario sono stati corrotti.
 Contatta [HELP] con il seguente elenco di problemi.
-Potrai utilizzare http://opensimulator.org/wiki/inventory per risolvere i problemi.
+Potrai utilizzare ForMe.World per risolvere i problemi.
 
 [ERRORS]
 		<usetemplate ignoretext="Avvisami se sono stati rilevati errori di convalida dell'inventario." name="okignore" />
@@ -5002,7 +5002,7 @@ Autorizzare [APP_NAME] a pubblicare su Flickr?
 		Autenticazione Flickr fallita. Riprovare dopo aver controllato il codice di verifica.
 	</notification>
 	<notification name="ExodusFlickrUploadComplete">
-		La foto può essere vista [https://www.flickr.com/photos/me/[ID] qui].
+		La foto può essere vista qui.
 	</notification>
 	<notification name="RegionTrackerAdd">
 		Inserire l&apos;etichetta che si vuole usare
@@ -5226,7 +5226,7 @@ Tieni presente che non è possibile selezionare "Ambiente condiviso" o "Basato s
 	</notification>
 	<notification name="FSAOScriptedNotification">
 		ForMe.World Animation Overrider (AO): [AO_MESSAGE]
-		<usetemplate ignoretext="Avvisami quando un oggetto scriptato richiede l'accesso all'AO di Firestorm" name="notifyignore" />
+		<usetemplate ignoretext="Avvisami quando un oggetto scriptato richiede l'accesso all'AO di ForMe.World" name="notifyignore" />
 	</notification>
 	<notification name="WarnForceLoginURL">
 		L'URL della schermata iniziale è stato sovrascritto a scopo di test.
@@ -5257,7 +5257,7 @@ Alcuni programmi antivirus potrebbero bloccare erroneamente parti di [APP_NAME],
 
 Per istruzioni dettagliate su come autorizzare [APP_NAME], che includono l'elenco di file e cartelle da escludere, consulta la nostra guida:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
 
 	<notification name="FSSetTitleRegion">

@@ -43,15 +43,15 @@
 		<radio_item initial_value="google" label="Google Translate" name="google"/>
 	</radio_group>
 	<text name="bing_api_key_label">
-		Bing [http://www.bing.com/developers/createapp.aspx AppID]:
+		Bing AppID:
 	</text>
 	<button label="Təsdiq et" name="verify_bing_api_key_btn"/>
 	<text name="google_api_key_label">
-		Google [https://docs.cloud.google.com/translate/docs/authentication#api-keys API açarı]:
+		Google API açarı:
 	</text>
 	<button label="Təsdiq et" name="verify_google_api_key_btn"/>
 	<text name="google_links_text">
-		[https://cloud.google.com/products/translate/pricing Qiymətlər] | [https://console.cloud.google.com/apis/dashboard Statistika]
+		Qiymətlər | Statistika
 	</text>
 	<button label="OK" name="ok_btn"/>
 	<button label="Ləğv et" name="cancel_btn"/>

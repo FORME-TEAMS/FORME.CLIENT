@@ -287,46 +287,7 @@ bool LLFloaterModelPreview::postBuild()
         }
     }
 
-    // <Ansariel> Changed grid detection and validation URL generation
-    //            because of grid manager. This will need adjustments
-    //            when OpenSims become mesh-capable!
-    //std::string current_grid = LLGridManager::getInstance()->getGridId();
-    //std::transform(current_grid.begin(),current_grid.end(),current_grid.begin(),::tolower);
-    //std::string validate_url;
-    //if (current_grid == "agni")
-    //{
-    //  validate_url = "http://secondlife.com/my/account/mesh.php";
-    //}
-    //else if (current_grid == "damballah")
-    //{
-    //  // Staging grid has its own naming scheme.
-    //  validate_url = "http://secondlife-staging.com/my/account/mesh.php";
-    //}
-    //else
-    //{
-    //  validate_url = llformat("http://secondlife.%s.lindenlab.com/my/account/mesh.php",current_grid.c_str());
-    //}
-
-    std::string current_grid = LLGridManager::getInstance()->getGridId();
-    std::transform(current_grid.begin(),current_grid.end(),current_grid.begin(),::tolower);
-
-    std::string validate_url;
-    if (LLGridManager::getInstance()->isInSLMain())
-    {
-        validate_url = "http://secondlife.com/my/account/mesh.php";
-    }
-    else if (LLGridManager::getInstance()->isInSLBeta())
-    {
-        validate_url = llformat("http://secondlife.%s.lindenlab.com/my/account/mesh.php", current_grid.c_str());
-    }
-#ifdef OPENSIM // <FS:AW optional opensim support>
-    else
-    {
-        // TODO: Opensim: Set it to something reasonable
-        validate_url = LLGridManager::getInstance()->getLoginPage();
-    }
-#endif // OPENSIM <FS:AW optional opensim support>
-    // </Ansariel>
+    const std::string validate_url = LLGridManager::getInstance()->getLoginPage();
 
     getChild<LLTextBox>("warning_message")->setTextArg("[VURL]", validate_url);
 

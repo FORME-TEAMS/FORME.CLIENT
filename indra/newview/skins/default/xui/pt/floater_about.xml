@@ -40,9 +40,9 @@ Versão Qt Webkit: [QT_WEBKIT_VERSION]
 	</floater.string>
 	<tab_container name="about_tab">
 		<panel label="Info" name="support_panel">
-			<text name="support_intro">    
+			<text name="support_intro">
 For the latest information about ForMe.World, visit
-https://www.firestormviewer.org
+http://185.173.93.200:8002/web/index.html
     		</text>
 			<button label="Copiar" name="copy_btn"/>
 			<button label="Checar atualizações" name="update_btn"/>

@@ -11,7 +11,7 @@
 	<string name="CAPITALIZED_APP_NAME">ForMe.World</string>
 	<string name="SECOND_LIFE_GRID">ForMe.World Grid</string>
 	<string name="SUPPORT_SITE">ForMe.World Support Portal</string>
-	<string name="DOWNLOAD_URL">https://www.firestormviewer.org/choose-your-platform/</string>
+	<string name="DOWNLOAD_URL"></string>
 	<string name="CURRENT_GRID"/> <!-- Will be set in fsgridhandler.cpp / llviewernetwork.cpp -->
 	<string name="VIEWER_GENERATION">Viewer [VERSION]</string>
 	<string name="SHORT_VIEWER_GENERATION">V[VERSION]</string>
@@ -134,20 +134,20 @@ LibVLC Version: [LIBVLC_VERSION]
 	<string name="LoginFailedNoNetwork">Network error: Could not establish connection, please check your network connection.</string>
 	<string name="LoginFailedHeader">Login failed.</string>
 	<string name="Quit">Quit</string>
-	<string name="create_account_url">https://www.firestormviewer.org/join-secondlife/</string>
+	<string name="create_account_url">http://185.173.93.200:8002/web/register.html</string>
 	
 	<string name="AgniGridLabel">ForMe.World Main Grid (Agni)</string>
 	<string name="AditiGridLabel">ForMe.World Beta Test Grid (Aditi)</string>
     <string name="AgniGridLabelShort">Agni (production)</string>
     <string name="AditiGridLabelShort">Aditi (beta)</string>
 	
-	<string name="ViewerDownloadURL">https://www.firestormviewer.org/choose-your-platform/</string>
+	<string name="ViewerDownloadURL"></string>
 	<string name="LoginFailedViewerNotPermitted">
 The viewer you are using can no longer access ForMe.World. Please visit the following page to download a new viewer:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 For more information, see our FAQ below:
-http://secondlife.com/viewer-access-faq</string>
+ForMe.World</string>
 	<string name="LoginFailed">Login process did not complete due to system issues. Try again in a few minutes.
 If you feel this is an error, please contact the grid support.</string>
 	<string name="LoginIntermediateOptionalUpdateAvailable">Optional viewer update available: [VERSION]</string>
@@ -161,35 +161,35 @@ Please check to make sure you entered the right
     * Second Factor Token (if enabled)
 Also, please make sure your Caps Lock key is off.</string>
 	<string name="LoginFailedPasswordChanged">As a security precaution your password has been changed.
-Please go to your account page at http://secondlife.com/password
+Please go to your account page at ForMe.World
 and answer the security question to reset your password.
 We are very sorry for the inconvenience.</string>
 	<string name="LoginFailedPasswordReset">We made some changes to our system and you will need to reset your password.
-Please go to your account page at http://secondlife.com/password
+Please go to your account page at ForMe.World
 and answer the security question to reset your password.
 We are very sorry for the inconvenience.</string>
 	<string name="LoginFailedEmployeesOnly">ForMe.World is temporarily closed for maintenance.
 Logins are currently restricted to employees only.
-Check www.secondlife.com/status for updates.</string>
+Check ForMe.World for updates.</string>
 	<string name="LoginFailedPremiumOnly">ForMe.World logins are temporarily restricted in order to make sure that those in-world have the best possible experience.
 
 People with free accounts will not be able to access ForMe.World during this time, to make room for those who have paid for ForMe.World.</string>
 	<string name="LoginFailedComputerProhibited">ForMe.World cannot be accessed from this computer.
 If you feel this is an error, please contact
-support@secondlife.com.</string>
+ForMe.World.</string>
   <!--'Pacific time' placeholder for [TIME] in case time from server can't be decoded-->
   <string name="PacificTime">Pacific Time</string>
 	<string name="LoginFailedAcountSuspended">Your account is not accessible until
 [TIME].
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LoginFailedAccountDisabled">We are unable to complete your request at this time.
-Please contact ForMe.World support for assistance at http://support.secondlife.com.</string>
+Please contact ForMe.World support for assistance.</string>
 	<string name="LoginFailedTransformError">Data inconsistency found during login.
-Please contact support@secondlife.com.</string>
+Please contact ForMe.World.</string>
 	<string name="LoginFailedAccountMaintenance">Your account is undergoing minor maintenance.
 Your account is not accessible until
 [TIME].
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LoginFailedPendingLogoutFault">Request for logout responded with a fault from simulator.</string>
 	<string name="LoginFailedPendingLogout">The system is logging you out right now.
 Please wait a minute before you try logging in again.</string>
@@ -198,13 +198,13 @@ Please wait a minute before you try logging in again.</string>
 	<string name="LoginFailedRestrictedHours">Your account can only access ForMe.World
 between [START] and [END] Pacific Time.
 Please come back during those hours.
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LoginFailedIncorrectParameters">Incorrect parameters.
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">First name parameter must be alphanumeric.
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">Last name parameter must be alphanumeric.
-If you feel this is an error, please contact support@secondlife.com.</string>
+If you feel this is an error, please contact ForMe.World.</string>
 	<string name="LogoutFailedRegionGoingOffline">Region is going offline.
 Please try logging in again in a minute.</string>
 	<string name="LogoutFailedAgentNotInRegion">Agent not in region.
@@ -222,7 +222,7 @@ Please try logging in again in a minute.</string>
 	<string name="LoginFailedLoggingOutSession">The system has begun logging out your last session.
 Please try logging in again in a minute.</string>
         <string name="LoginFailedAuthenticationMFARequired">To continue logging in, enter a new token from your multifactor authentication app.
-If you feel this is an error, please contact support@secondlife.com</string>
+If you feel this is an error, please contact ForMe.World</string>
 
 	<!-- Disconnection -->
 	<string name="LoginSystemFoldersFailed">Could not load the required inventory folders. Restart the viewer and try logging in again.</string>
@@ -297,7 +297,7 @@ If you feel this is an error, please contact support@secondlife.com</string>
 	<string name="TooltipMustSingleDrop">Only a single item can be dragged here</string>
 	<string name="TooltipTooManyWearables">You can't wear a folder containing more than [AMOUNT] items.  You can change this limit in Advanced &gt; Show Debug Settings &gt; WearFolderLimit.</string>
 	<string name="TooltipPrice" value="L$[AMOUNT]: "/>
-	<string name="TooltipSLIcon">This links to a page on the official SecondLife.com, LindenLab.com, or firestormviewer.org domain.</string>
+	<string name="TooltipSLIcon">This links to a page on the ForMe.World domain.</string>
 	<string name="TooltipFlagScript">Script</string>
 	<string name="TooltipFlagPhysics">Physics</string>
 	<string name="TooltipFlagTouch">Touch</string>
@@ -409,7 +409,7 @@ are allowed.
 
 	<string name="ReleaseNotes">Release Notes</string>
 	<!-- Always mark translate="false" for strings that are nothing but URLs, as they don't need translation. -->
-	<string name="RELEASE_NOTES_BASE_URL" translate="false">https://wiki.firestormviewer.org/changelog:firestorm_change_log_</string>
+	<string name="RELEASE_NOTES_BASE_URL" translate="false"></string>
 
 	<!-- Indicates something is being loaded. Maybe should be merged with RetrievingData -->
 	<string name="LoadingData">Loading...</string>
@@ -450,7 +450,7 @@ are allowed.
 	<string name="AssetUploadServerUnavaliable">Service not available or upload timeout was reached.</string>
 	<string name="AssetUploadRequestInvalid">
 Error in upload request.  Please visit 
-https://www.firestormviewer.org/support for help fixing this problem.
+ForMe.World for help fixing this problem.
 </string>
 
 	<!-- Settings errors -->
@@ -603,10 +603,10 @@ https://www.firestormviewer.org/support for help fixing this problem.
 
 	<string name="ScriptQuestionCautionChatGranted">'[OBJECTNAME]', an object owned by '[OWNERNAME]', located in [REGIONNAME] at [REGIONPOS], has been granted permission to: [PERMISSIONS].</string>
 	<string name="ScriptQuestionCautionChatDenied">'[OBJECTNAME]', an object owned by '[OWNERNAME]', located in [REGIONNAME] at [REGIONPOS], has been denied permission to: [PERMISSIONS].</string>
-	<string name="ScriptTakeMoneyCaution">The object &apos;&lt;nolink&gt;[OBJECTNAME]&lt;/nolink&gt;&apos; wants total access to your Linden Dollars account. If you allow access, it can remove funds from your account at any time, or empty your account completely, on an ongoing basis with no additional warnings.</string>
+	<string name="ScriptTakeMoneyCaution">The object &apos;&lt;nolink&gt;[OBJECTNAME]&lt;/nolink&gt;&apos; wants total access to your K account. If you allow access, it can remove funds from your account at any time, or empty your account completely, on an ongoing basis with no additional warnings.</string>
 	<string name="PrivilegedLandAccessCaution">The object &apos;&lt;nolink&gt;[OBJECTNAME]&lt;/nolink&gt;&apos; wants privileged access to your land. If you allow access it may sell your land with no additional warnings.</string>
 	<string name="AdditionalPermissionsRequestHeader">If you allow access to your account, you will also be allowing the object to:</string>
-	<string name="ScriptTakeMoney">Take Linden dollars (L$) from you</string>
+	<string name="ScriptTakeMoney">Take K (L$) from you</string>
 	<string name="ActOnControlInputs">Act on your control inputs</string>
 	<string name="RemapControlInputs">Remap your control inputs</string>
 	<string name="AnimateYourAvatar">Animate your avatar</string>
@@ -881,7 +881,7 @@ The [[MARKETPLACE_CREATE_STORE_URL] Marketplace store] is returning errors.
 	<string name="MarketplaceNoStock">out of stock</string>
 	<string name="MarketplaceUpdating">updating...</string>
 
-	<string name="UploadFeeInfo">Fee is based on your subscription level. Higher levels are charged lower fees. [https://secondlife.com/my/account/membership.php? Learn more]</string>
+	<string name="UploadFeeInfo">Fee is based on your subscription level. Higher levels are charged lower fees. Learn more</string>
 
 	<string name="Open landmarks">Open landmarks</string>
   <string name="Unconstrained">Unconstrained</string>
@@ -1121,7 +1121,7 @@ The [[MARKETPLACE_CREATE_STORE_URL] Marketplace store] is returning errors.
   <string name="AcctTypeResident">Resident</string>
   <string name="AcctTypeTrial">Trial</string>
   <string name="AcctTypeCharterMember">Charter Member</string>
-  <string name="AcctTypeEmployee">Linden Lab Employee</string>
+  <string name="AcctTypeEmployee">ForMe.World member</string>
   <string name="PaymentInfoUsed">Payment Info Used</string>
   <string name="PaymentInfoOnFile">Payment Info On File</string>
   <string name="NoPaymentInfoOnFile">No Payment Info On File</string>
@@ -1482,15 +1482,15 @@ Expected .wav, .tga, .bmp, .jpg, .jpeg, or .anim
 	<string name="StreamtitleNowPlaying">Now playing: [TITLE]</string>
 
 	<!-- Drivers support/update pages -->
-	<string name="IntelDriverPage">http://www.intel.com/p/en_US/support/detect/graphics</string>
-	<string name="NvidiaDriverPage">http://www.nvidia.com/Download/index.aspx?lang=en-us</string>
-	<string name="AMDDriverPage">http://support.amd.com/us/Pages/AMDSupportHub.aspx</string>
+	<string name="IntelDriverPage"></string>
+	<string name="NvidiaDriverPage"></string>
+	<string name="AMDDriverPage"></string>
 
 
 	<!-- OSMessageBox messages -->
 	<string name="MBCmdLineError">
 		An error was found parsing the command line.
-Please see: http://wiki.secondlife.com/wiki/Client_parameters
+Please see: ForMe.World
 Error:
 	</string>
 	<string name="MBCmdLineUsg">[APP_NAME] Command line usage:</string>
@@ -1518,7 +1518,7 @@ If this message persists, restart your computer.
 Would you like to send a crash report?
 	</string>
     <string name="MBFreezeDetected">
-        [APP_NAME] appears to have frozen. If this issue occurs regularly, please contact support at https://www.firestormviewer.org/support.
+        [APP_NAME] appears to have frozen. If this issue occurs regularly, please contact support at ForMe.World
     </string>
 	<string name="MBAlert">Notification</string>
 	<string name="MBNoDirectX">
@@ -1530,7 +1530,7 @@ Do you wish to continue?
 	<string name="MBWarning">Warning</string>
 	<string name="MBNoAutoUpdate">
 		Automatic updating is not yet implemented for Linux.
-Please download the latest version from www.secondlife.com.
+Please download the latest version from .
 	</string>
 	<string name="MBRegClassFailed">RegisterClass failed</string>
 	<string name="MBError">Error</string>
@@ -2165,7 +2165,7 @@ Please reinstall viewer from [DOWNLOAD_URL] and contact [SUPPORT_SITE] if issue 
 	  Failed to download update
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-	  An error occurred while updating [APP_NAME]. Please download the latest version from www.secondlife.com.
+	  An error occurred while updating [APP_NAME]. Please download the latest version from .
 	</string>
 	<string name="UpdaterFailInstallTitle">
 	  Failed to install update
@@ -2226,7 +2226,7 @@ Please reinstall viewer from [DOWNLOAD_URL] and contact [SUPPORT_SITE] if issue 
   </string>
   <string name="bot_warning">
   You are chatting with a bot, [NAME]. Do not share any personal information.
-Learn more at https://second.life/scripted-agents.
+Learn more at ForMe.World
   </string>
   <string name="share_alert">
     Drag items from inventory here
@@ -2330,9 +2330,9 @@ If the message does not appear in the next few minutes, it may have been dropped
   <string name="Home position set.">Home position set.</string>
 
 
-  <string name="lindenhomes_get_home_url">https://secondlife.com/land/lindenhomes/member.php</string>
-  <string name="lindenhomes_my_home_url">https://land.secondlife.com/en-Us/lindenhomes/my-home.php</string>
-  <string name="membership_url">https://secondlife.com/my/account/membership.php</string>
+  <string name="lindenhomes_get_home_url"></string>
+  <string name="lindenhomes_my_home_url"></string>
+  <string name="membership_url"></string>
 
   <!-- Financial operations strings -->
   <string name="paid_you_ldollars">[NAME] paid you L$[AMOUNT] [REASON].</string>
@@ -2491,7 +2491,7 @@ Abuse Report</string>
   <string name="server_is_down">
 	Despite our best efforts, something unexpected has gone wrong.
 
-Please check https://secondlife-status.statuspage.io to see if there is a known problem with the service.
+Please check ForMe.World to see if there is a known problem with the service.
 If you continue to experience problems, please check your network and firewall setup.
   </string>
 
@@ -2542,7 +2542,7 @@ If you continue to experience problems, please check your network and firewall s
 
  <!-- External editor status codes -->
  <string name="ExternalEditorNotSet">Select an editor by setting the environment variable LL_SCRIPT_EDITOR or the ExternalEditor setting.
-See https://wiki.secondlife.com/wiki/LSL_Alternate_Editors</string>
+See ForMe.World</string>
  <string name="ExternalEditorNotFound">Cannot find the external editor you specified.
 Try enclosing path to the editor with double quotes.
 (e.g. "/path to my/editor" "%s")</string>
@@ -2856,7 +2856,7 @@ name="Command_360_Capture_Label">360° Snapshot</string>
   <string name="Normal">Normal</string>
 
   <!-- Pathfinding -->
-  <string name="Pathfinding_Wiki_URL">http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer</string>
+  <string name="Pathfinding_Wiki_URL"></string>
   <string name="Pathfinding_Object_Attr_None">None</string>
   <string name="Pathfinding_Object_Attr_Permanent">Affects navmesh</string>
   <string name="Pathfinding_Object_Attr_Character">Character</string>
@@ -3010,14 +3010,14 @@ name="Command_360_Capture_Label">360° Snapshot</string>
   <!-- CURL error messages -->
   <string name="couldnt_resolve_host">
 DNS could not resolve the host name ([HOSTNAME]).
-Please verify that you can connect to the www.secondlife.com
+Please verify that you can connect to the
 web site. If you can, but continue to receive this error,
 please go to the support section and report this problem.
   </string>
   <string name="ssl_peer_certificate">
 The login server couldn't verify itself via SSL.
 If you continue to receive this error, please go
-to the Support section of the SecondLife.com web site
+to the Support section of the  web site
 and report the problem.
   </string>
   <string name="ssl_connect_error">
@@ -3026,10 +3026,10 @@ Please go to Control Panels and make sure the time and date
 are set correctly.
 Also check that your network and firewall are set up correctly.
 If you continue to receive this error, please go
-to the Support section of the SecondLife.com web site
+to the Support section of the  web site
 and report the problem.
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Knowledge Base]
+Knowledge Base
   </string>
 
   <string name="LoadCameraPositionNoneSaved">No camera view has been saved yet.</string>
@@ -3245,7 +3245,7 @@ Your current position: [AVATAR_POS]
 
   <string name="SLGridStatusInvalidMsg">SL Grid Status error: Invalid message format. Try again later.</string>
   <string name="SLGridStatusTimedOut">SL Grid Status error: Request timed out.</string>
-  <string name="SLGridStatusOtherError">SL Grid Status error: [STATUS] ( https://en.wikipedia.org/wiki/List_of_HTTP_status_codes ).</string>
+  <string name="SLGridStatusOtherError">SL Grid Status error: [STATUS] ( ForMe.World ).</string>
 
   <string name="DoubleClickTeleportEnabled">DoubleClick Teleport enabled.</string>
   <string name="DoubleClickTeleportDisabled">DoubleClick Teleport disabled.</string>

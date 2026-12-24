@@ -20,7 +20,7 @@
 		<radio_item label="Accesso libero" name="estate_public_access" />
 	</radio_group>
 	<check_box label="Deve avere almeno 18 anni" name="limit_age_verified" tool_tip="Per poter visitare questa proprietà immobiliare gli utenti devono avere almeno 18 anni. Visita il [SUPPORT_SITE] per maggiori informazioni."/>
-	<check_box label="Deve avere le informazioni di pagamento" name="limit_payment" tool_tip="Per poter visitare questa proprietà immobiliare gli utenti devono aver fornito informazioni di pagamento a Linden Lab.  Visita il [SUPPORT_SITE] per maggiori informazioni."/>
+	<check_box label="Deve avere le informazioni di pagamento" name="limit_payment" tool_tip="Per poter visitare questa proprietà immobiliare gli utenti devono aver fornito informazioni di pagamento a ForMe.World.  Visita il [SUPPORT_SITE] per maggiori informazioni."/>
 	<check_box label="Non deve essere un agente scriptato (bot)" name="limit_bots" tool_tip="Gli agenti scriptati (bot) non possono accedere a questa proprietà immobiliare. Visita il [SUPPORT_SITE] per maggiori informazioni." />
 	<check_box label="I proprietari dei lotti possono restringere i permessi" name="parcel_access_override"/>
 

@@ -30,7 +30,7 @@
                 <menu_item_call.on_click
                  function="PromptShowURL"
                  name="ManageMyAccount_url"
-                 parameter="WebLaunchJoinNow,http://secondlife.com/account/" />
+                 parameter="WebLaunchJoinNow,http://185.173.93.200:8002/web/index.html" />
                 <menu_item_call.on_visible
                  function="GridCheck"
                  parameter="secondlife"/>
@@ -1069,13 +1069,13 @@
              function="GridFeatureCheck"
              parameter="destination_guide"/>
         </menu_item_call>
-        <menu_item_call
+        <menu_item_call visible="false"
              label="Events"
              name="Events"
              shortcut="control|E">
             <menu_item_call.on_click
              function="Advanced.ShowURL"
-             parameter="https://secondlife.com/my/community/events"/>
+             parameter=""/>
             <menu_item_call.on_visible
              function="GridCheck"
              parameter="secondlife"/>
@@ -5896,69 +5896,69 @@
          label="Help"
          name="DeprecatedHelp"
          tear_off="true">
-            <menu_item_call
-             label="Official Linden Blog"
+            <menu_item_call visible="false"
+             label="ForMe.World"
              name="Official Linden Blog">
                 <menu_item_call.on_click
                  function="PromptShowURL"
                  name="OfficialLindenBlog_url"
-                 parameter="WebLaunchSupportWiki,http://blog.secondlife.com/" />
+                 parameter="" />
             </menu_item_call>
-            <menu_item_call
+            <menu_item_call visible="false"
              label="Scripting Portal"
              name="Scripting Portal">
                 <menu_item_call.on_click
                  function="PromptShowURL"
                  name="ScriptingPortal_url"
-                 parameter="WebLaunchLSLWiki,http://wiki.secondlife.com/wiki/LSL_Portal" />
+                 parameter="" />
             </menu_item_call>
             <menu
              create_jump_keys="true"
              label="Bug Reporting"
              name="Bug Reporting"
              tear_off="true">
-                <menu_item_call
+                <menu_item_call visible="false"
                  label="Public Issue Tracker"
                  name="Public Issue Tracker">
                     <menu_item_call.on_click
                      function="PromptShowURL"
                      name="PublicIssueTracker_url"
-                     parameter="WebLaunchPublicIssue,https://feedback.secondlife.com/" />
+                     parameter="" />
                 </menu_item_call>
-                <menu_item_call
+                <menu_item_call visible="false"
                  label="Public Issue Tracker Help"
                  name="Publc Issue Tracker Help">
                     <menu_item_call.on_click
                      function="PromptShowURL"
                      name="PublicIssueTrackerHelp_url"
-                     parameter="WebLaunchPublicIssueHelp,http://wiki.secondlife.com/wiki/Issue_tracker" />
+                     parameter="" />
                 </menu_item_call>
 
                 <menu_item_separator/>
 
-                <menu_item_call
+                <menu_item_call visible="false"
                  label="Bug Reporting 101"
                  name="Bug Reporing 101">
                     <menu_item_call.on_click
                      function="PromptShowURL"
                      name="BugReporting101_url"
-                     parameter="WebLaunchBugReport101,http://wiki.secondlife.com/wiki/Bug_Reporting_101" />
+                     parameter="" />
                 </menu_item_call>
-                <menu_item_call
+                <menu_item_call visible="false"
                  label="Security Issues"
                  name="Security Issues">
                     <menu_item_call.on_click
                      function="PromptShowURL"
                      name="SecurityIssues_url"
-                     parameter="WebLaunchSecurityIssues,http://wiki.secondlife.com/wiki/Security_issues" />
+                     parameter="" />
                 </menu_item_call>
-                <menu_item_call
+                <menu_item_call visible="false"
                  label="QA Wiki"
                  name="QA Wiki">
                     <menu_item_call.on_click
                      function="PromptShowURL"
                      name="QAWiki_url"
-                     parameter="WebLaunchQAWiki,http://wiki.secondlife.com/wiki/QA_Portal" />
+                     parameter="" />
                 </menu_item_call>
             </menu>
         </menu>

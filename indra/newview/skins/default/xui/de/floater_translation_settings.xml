@@ -50,7 +50,7 @@
 		<radio_item label="DeepL Translator" name="deepl"/>
 	</radio_group>
 	<text name="azure_links_text">
-		[https://learn.microsoft.com/de-de/azure/cognitive-services/translator/create-translator-resource Einrichtung]
+		Einrichtung
 	</text>
 	<text name="azure_api_endoint_label">
 		Endpunkt:
@@ -65,12 +65,12 @@
 	<line_editor default_text="Optional für globale Dienste" name="azure_api_region"/>
 	<button label="Verifizieren" name="verify_azure_api_key_btn"/>
 	<text name="google_api_key_label">
-		Google-[https://docs.cloud.google.com/translate/docs/authentication#api-keys API-Key]:
+		Google-API-Key:
 	</text>
 	<line_editor default_text="API-Key eingeben &amp; &quot;Verifizieren&quot;" name="google_api_key"/>
 	<button label="Verifizieren" name="verify_google_api_key_btn"/>
 	<text name="google_links_text">
-		[https://cloud.google.com/products/translate/pricing Preise] | [https://console.cloud.google.com/apis/dashboard Statistik]
+		Preise | Statistik
 	</text>
 	<text name="deepl_api_domain_label">
 		Endpunkt:
@@ -81,7 +81,7 @@
 	<line_editor default_text="API-Key eingeben &amp; &quot;Verifizieren&quot;" name="deepl_api_key"/>
 	<button label="Verifizieren" name="verify_deepl_api_key_btn"/>
 	<text name="deepl_links_text">
-		[https://www.deepl.com/pro/select-country?cta=header-prices Preise]
+		Preise
 	</text>
 	<button label="OK" name="ok_btn"/>
 	<button label="Abbrechen" name="cancel_btn"/>

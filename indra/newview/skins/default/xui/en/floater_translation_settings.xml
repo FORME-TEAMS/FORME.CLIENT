@@ -165,7 +165,7 @@
    top_pad="-262"
    type="string"
    width="100">
-    [https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource Setup]
+    Setup
   </text>
 
   <text
@@ -190,24 +190,24 @@
    right="-10"
    top_delta="-4"
    max_chars="512"
-   value="https://api.cognitive.microsofttranslator.com"
+   value=""
    combo_button.scale_image="true">
    <combo_box.item
-     label="https://api.cognitive.microsofttranslator.com"
+     label="—"
      name="global"
-     value="https://api.cognitive.microsofttranslator.com" />
+     value="" />
    <combo_box.item
-     label="https://api-apc.cognitive.microsofttranslator.com"
+     label="—"
      name="api-apc"
-     value="https://api-apc.cognitive.microsofttranslator.com" />
+     value="" />
    <combo_box.item
-     label="https://api-eur.cognitive.microsofttranslator.com"
+     label="—"
      name="api-eur"
-     value="https://api-eur.cognitive.microsofttranslator.com" />
+     value="" />
    <combo_box.item
-     label="https://api-nam.cognitive.microsofttranslator.com"
+     label="—"
      name="api-nam"
-     value="https://api-nam.cognitive.microsofttranslator.com" />
+     value="" />
   </combo_box>
 
  <text
@@ -274,7 +274,7 @@
   top_pad="53"
   type="string"
   width="95">
-  Google [https://docs.cloud.google.com/translate/docs/authentication#api-keys API key]:
+  Google API key:
  </text>
  <line_editor
   default_text="Enter Google API key and click &quot;Verify&quot;"
@@ -306,7 +306,7 @@
   top_delta="-23"
   type="string"
   width="100">
-  [https://cloud.google.com/products/translate/pricing Pricing] | [https://console.cloud.google.com/apis/dashboard Stats] 
+  Pricing | Stats
  </text>
 
     <text
@@ -331,16 +331,16 @@
       width="140"
       top_delta="-4"
       max_chars="512"
-      value="https://api-free.deepl.com"
+      value=""
       combo_button.scale_image="true">
         <combo_box.item
           label="DeepL Free"
           name="global"
-          value="https://api-free.deepl.com" />
+          value="" />
         <combo_box.item
           label="DeepL Pro"
           name="api-apc"
-          value="https://api.deepl.com" />
+          value="" />
     </combo_box>
     
     <text
@@ -387,7 +387,7 @@
      top_delta="-53"
      type="string"
      width="100">
-        [https://www.deepl.com/pro/select-country?cta=header-prices Pricing]
+        Pricing
     </text>
 
  <button

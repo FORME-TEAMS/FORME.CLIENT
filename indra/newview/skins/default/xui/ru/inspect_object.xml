@@ -32,7 +32,7 @@
 	</text>
 	<icon name="secure_browsing" tool_tip="Безопасный просмотр"/>
 	<text name="object_media_url">
-		http://www.superdupertest.com
+
 	</text>
 	<button label="Купить" name="buy_btn"/>
 	<button label="Заплатить" name="pay_btn"/>

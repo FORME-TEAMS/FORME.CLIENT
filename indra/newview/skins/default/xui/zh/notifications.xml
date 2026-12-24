@@ -41,11 +41,11 @@
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="BadInstallation">
-		[APP_NAME] 更新時出錯。請在 [https://www.firestormviewer.org/downloads 下載] 最新版本的檢視器。
+		[APP_NAME] 更新時出錯。請在 下載 最新版本的檢視器。
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="FoundLegacyNsisInstallation">
-		[APP_NAME]偵測到已安裝舊版本[VERSION]。若要解除安裝舊版本，請依照此說明操作：[https://community.secondlife.com/knowledgebase/english/how-to-uninstall-and-reinstall-second-life-r524 資訊手冊]。
+		[APP_NAME]偵測到已安裝舊版本[VERSION]。若要解除安裝舊版本，請依照此說明操作：資訊手冊。
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -1330,7 +1330,7 @@
 		[DIC_NAME] 字典似乎沒有 "aff" 檔案，這表示該字典是「次級」字典。
 它可用做附著字典，但不得作為主要字典。
 
-參見 https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+參見 ForMe.World
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		無法複製 [FROM_NAME]
@@ -1566,12 +1566,12 @@
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		你的[https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 化身複雜度]是[AGENT_COMPLEXITY]。
+		你的化身複雜度是[AGENT_COMPLEXITY]。
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="警告我化身的複雜度是否可能過高" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		你的[https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 化身複雜度]是[AGENT_COMPLEXITY]。
+		你的化身複雜度是[AGENT_COMPLEXITY]。
 		<usetemplate ignoretext="警告我化身複雜度發生改變" name="notifyignore"/>
 	</notification>
 	<notification name="HUDComplexityWarning">
@@ -1829,7 +1829,7 @@ SHA1指紋：[MD5_DIGEST]
 	</notification>
 	<notification name="RequiredUpdate">
 		必須用[VERSION]版本登錄。
-請到 http://secondlife.com/support/ 下載更新版
+請到 ForMe.World 下載更新版
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="PauseForUpdate">
@@ -1868,7 +1868,7 @@ URL:[UNTRUSTED_URL]
 		<usetemplate ignoretext="啟用我的網頁瀏覽器去檢視網頁" name="okcancelignore" notext="取消" yestext="確定"/>
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		前往你的[http://secondlife.com/account/ 塗鴉墻]以進行管理你的帳戶？
+		前往你的塗鴉墻以進行管理你的帳戶？
 		<usetemplate ignoretext="啟用我的瀏覽器以管理我的帳戶" name="okcancelignore" notext="取消" yestext="確定"/>
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1994,13 +1994,13 @@ URL:[UNTRUSTED_URL]
 	</notification>
 	<notification name="GroupLimitInfo">
 		基礎會員最多可以加入 [MAX_BASIC] 個群組。
-高級會員最多可以加入 [MAX_PREMIUM] 個群組。[更多資訊或升級 https://secondlife.com/my/account/membership.php?]
+高級會員最多可以加入 [MAX_PREMIUM] 個群組。[更多資訊或升級 ForMe.World]
 		<usetemplate name="okbutton" yestext="關閉"/>
 	</notification>
 	<notification name="GroupLimitInfoPlus">
 		基礎會員最多可以加入 [MAX_BASIC] 個群組。
 高級會員最多可以加入 [MAX_PREMIUM] 個群組。高級Plus會員
-最多可以加入 [MAX_PREMIUM_PLUS] 個群組。[更多資訊或升級 https://secondlife.com/my/account/membership.php?]
+最多可以加入 [MAX_PREMIUM_PLUS] 個群組。[更多資訊或升級 ForMe.World]
 		<usetemplate name="okbutton" yestext="關閉"/>
 	</notification>
 	<notification name="KickUser">
@@ -2046,7 +2046,7 @@ URL:[UNTRUSTED_URL]
 	<notification name="SetDisplayNameSuccess">
 		[DISPLAY_NAME]，你好！
 
-瞭解適應一個新名字是需要時間的，正如現實生活那樣。  請給我們幾天時間針對所有物件、指令碼、搜尋等方面 [http://wiki.secondlife.com/wiki/Setting_your_display_name 更新你的名字]。
+瞭解適應一個新名字是需要時間的，正如現實生活那樣。  請給我們幾天時間針對所有物件、指令碼、搜尋等方面 更新你的名字。
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		抱歉，你無法更改你的顯示名。 如你認為有出錯，請聯絡支援人員。
@@ -2065,7 +2065,7 @@ URL:[UNTRUSTED_URL]
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		抱歉，你必須再等一段時間才能更改你的顯示名。
 
-參見 http://wiki.secondlife.com/wiki/Setting_your_display_name
+參見 ForMe.World
 
 請稍候再試一次。
 	</notification>
@@ -2265,7 +2265,7 @@ URL:[UNTRUSTED_URL]
 	<notification name="RegionEntryAccessBlocked">
 		你所欲前往的區域含有超過你目前偏好的分級的內容。  你可以到「我自己 &gt; 偏好設定 &gt; 一般設定」變更你的偏好設定。
 
-完整的年齡分級資訊請訪問這裡 [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/)]
+完整的年齡分級資訊請訪問這裡 [ForMe.World]
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="EstateChangeCovenant">
@@ -2278,7 +2278,7 @@ URL:[UNTRUSTED_URL]
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		你所欲前往的區域含有 [REGIONMATURITY] 的分級內容，僅限成人。
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="跨越區域：你所欲前往的區域含有限制給成人的內容。" name="okcancelignore" notext="關閉" yestext="前往知識庫"/>
 	</notification>
@@ -2303,13 +2303,13 @@ URL:[UNTRUSTED_URL]
 	<notification name="TeleportEntryAccessBlocked">
 		你所欲前往的區域含有超過你目前偏好的分級的內容。  你可以到「我自己 &gt; 偏好設定 &gt; 一般設定」變更你的偏好設定。
 
-完整的年齡分級資訊請訪問這裡 [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/]
+完整的年齡分級資訊請訪問這裡 [ForMe.World]
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		你所欲前往的區域含有 [REGIONMATURITY] 的分級內容，僅限成人。
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="瞬間傳送：你所欲前往的區域含有限制給成人的內容。" name="okcancelignore" notext="關閉" yestext="前往知識庫"/>
 	</notification>
@@ -2340,7 +2340,7 @@ URL:[UNTRUSTED_URL]
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
-		無法進入區域。 '[REGION_NAME]' 是個「技巧性博奕」(Skill Gaming)區域，你必須符合一定條件才可進入。 欲知詳情，請參閱 [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Skill_Gaming_in_Second_Life 技巧性博奕常見問題集]。
+		無法進入區域。 '[REGION_NAME]' 是個「技巧性博奕」(Skill Gaming)區域，你必須符合一定條件才可進入。 欲知詳情，請參閱 技巧性博奕常見問題集。
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="PreferredMaturityChanged">
@@ -2354,13 +2354,13 @@ URL:[UNTRUSTED_URL]
 	<notification name="LandClaimAccessBlocked">
 		你所欲收取的土地含有超過你目前偏好的分級內容。  你可以到「我自己 &gt; 偏好設定 &gt; 一般設定」變更你的偏好設定。
 
-完整的年齡分級資訊請訪問這裡 [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/]
+完整的年齡分級資訊請訪問這裡 [ForMe.World]
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		只有成人才能收取這土地。
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="只有成人才能收取這土地。" name="okcancelignore" notext="關閉" yestext="前往知識庫"/>
 	</notification>
@@ -2381,13 +2381,13 @@ URL:[UNTRUSTED_URL]
 	<notification name="LandBuyAccessBlocked">
 		你所欲購買的土地的內容分級超過你目前所設偏好。  你可以到「我自己 &gt; 偏好設定 &gt; 一般設定」變更你的偏好設定。
 
-完整的年齡分級資訊請訪問這裡 [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/]
+完整的年齡分級資訊請訪問這裡 [ForMe.World]
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		只有成人才能購買這土地。
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="只有成人才能購買這土地。" name="okcancelignore" notext="關閉" yestext="前往知識庫"/>
 	</notification>
@@ -2595,7 +2595,7 @@ URL:[UNTRUSTED_URL]
 		這物件中沒有任何準許你複製的物件。
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		前往你的[http://secondlife.com/account/ 塗鴉墻]以檢視你的帳戶歷史紀錄？
+		前往你的塗鴉墻以檢視你的帳戶歷史紀錄？
 		<usetemplate ignoretext="啟用我的瀏覽器以檢視我的帳戶歷史紀錄" name="okcancelignore" notext="取消" yestext="前往頁面"/>
 	</notification>
 	<notification name="ConfirmAddingChatParticipants">
@@ -2698,9 +2698,9 @@ URL:[UNTRUSTED_URL]
 
 你似乎正在檢舉有人侵犯智慧財產權。 請確定你檢舉內容確鑿無誤：
 
-(1) 違規檢舉處理程式。 你若相信有居民利用 [CURRENT_GRID] 權限遂行侵犯智慧財產權，如使用複製機器人(CopyBot)或其他類似複製工具，可以檢舉此行為。 違規處理小組會就任何違反[CURRENT_GRID][http://secondlife.com/corporate/tos.php 服務條款]或[http://secondlife.com/corporate/cs.php 社群準則]的行為展開調查，並採取適當處置。 然而，違規處理小組並不受理要求將某內容自[CURRENT_GRID]虛擬世界刪除，這類要求將不予回應。
+(1) 違規檢舉處理程式。 你若相信有居民利用 [CURRENT_GRID] 權限遂行侵犯智慧財產權，如使用複製機器人(CopyBot)或其他類似複製工具，可以檢舉此行為。 違規處理小組會就任何違反[CURRENT_GRID]服務條款或社群準則的行為展開調查，並採取適當處置。 然而，違規處理小組並不受理要求將某內容自[CURRENT_GRID]虛擬世界刪除，這類要求將不予回應。
 
-(2) DMCA（刪除內容操作程式）。 若欲要求刪除[CURRENT_GRID]內容，你必須按照[http://secondlife.com/corporate/dmca.php DMCA 政策]提出有效的侵權通知。
+(2) DMCA（刪除內容操作程式）。 若欲要求刪除[CURRENT_GRID]內容，你必須按照DMCA 政策提出有效的侵權通知。
 
 如果你仍希望繼續，請關閉此視窗，完成檢舉。  你可能需要選擇「CopyBot 或違規權限」這一具體類別。
 
@@ -3186,7 +3186,7 @@ URL：[AUDIOURL]
 	</notification>
 	<notification name="NoQuickTime">
 		你的系統似乎未安裝 Apple 的 QuickTime 軟體。
-如果你要在支援串串流媒體的地塊上觀看這類媒體，請到[http://www.apple.com/quicktime QuickTime 網站]安裝 QuickTime 播放器。
+如果你要在支援串串流媒體的地塊上觀看這類媒體，請到QuickTime 網站安裝 QuickTime 播放器。
 	</notification>
 	<notification name="NoPlugin">
 		找不到可以運行"[MIME_TYPE]"的媒體外掛程式。此檔案類型的媒體不可用。
@@ -3271,7 +3271,7 @@ URL：[AUDIOURL]
 	<notification name="RegionTPAccessBlocked">
 		你所欲前往的區域含有超過你當前偏好的分級的內容。  你可以到「我自己 &gt; 偏好設定 &gt; 一般設定」變更你的偏好設定。
 
-完整的年齡分級資訊請存取這裡 [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/]
+完整的年齡分級資訊請存取這裡 [ForMe.World]
 	</notification>
 	<notification name="RegionAboutToShutdown">
 	您正試圖進入的區域即將關閉。
@@ -3669,7 +3669,7 @@ URL：[AUDIOURL]
 
 處理完成後，你的 L$ 餘額將會更新。 如果處理過程超過 20 分鐘，你的交易可能被取消。 在這狀況下，購買金額將退回給你的 US$ 餘額。
 
-你可以到你的[http://secondlife.com/account/ 塗鴉牆]上的交易歷史記錄頁面，檢視付款狀態。
+你可以到你的塗鴉牆上的交易歷史記錄頁面，檢視付款狀態。
 	</notification>
 	<notification name="FirstOverrideKeys">
 		你的方向鍵現在被一個物件控制。
@@ -3811,12 +3811,12 @@ URL：[AUDIOURL]
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] 無法上傳：[MESSAGE]
 
-[DETAILS] 詳情請檢視Firestorm.log檔案。
+[DETAILS] 詳情請檢視the client log檔案。
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL] 上傳失敗：[MESSAGE]
 
-詳情請檢視Firestorm.log檔案。
+詳情請檢視the client log檔案。
 	</notification>
 	<notification name="MeshUploadPermError">
 		請求網格模型上傳權限時出錯。
@@ -5178,7 +5178,7 @@ switch語句在沒有預設標籤情況下的行為不正確已被修正。
 	<notification name="InventoryValidationFailed" label="庫存驗證錯誤">
 		檢測到您的庫存損壞。
 請聯繫[HELP]並提供以下錯誤列表。
-您可以通過 http://opensimulator.org/wiki/inventory 來糾正這些檢測到的錯誤。
+您可以通過 ForMe.World 來糾正這些檢測到的錯誤。
 
 [ERRORS]
 		<usetemplate ignoretext="在檢測到庫存驗證錯誤時發出警告" name="okignore"/>
@@ -5425,7 +5425,7 @@ Flickr 驗證失敗。請重試並檢查輸入的程式碼。
 		<usetemplate name="okbutton" yestext="確定"/>
 	</notification>
 	<notification name="ExodusFlickrUploadComplete">
-現在可以在這裡 https://www.flickr.com/photos/me/[ID] 檢視相片。
+現在可以在這裡 ForMe.World 檢視相片。
 	</notification>
 	<notification name="FSPrimfeedUploadComplete">
 		Primfeed發佈已完成，可以[在這裡[PF_POSTURL]]查看。
@@ -5483,8 +5483,8 @@ Flickr 驗證失敗。請重試並檢查輸入的程式碼。
 	</notification>
 	<notification name="CurrencyURIOverrideReceived">
 此區域選擇使用第三方貨幣入口網站。
-請注意，在 Firestorm 檢視器內進行的貨幣購買是您（使用者）與貨幣提供商或賣家之間的交易。
-Firestorm 檢視器、Phoenix Firestorm 檢視器專案公司或其團隊不對因這些交易直接或間接產生的任何費用或損害承擔責任。
+請注意，在 ForMe.World 檢視器內進行的貨幣購買是您（使用者）與貨幣提供商或賣家之間的交易。
+ForMe.World 檢視器、Phoenix ForMe.World 檢視器專案公司或其團隊不對因這些交易直接或間接產生的任何費用或損害承擔責任。
 如果您不同意這些使用條款，不應在使用此檢視器時進行任何財務交易。
 		<usetemplate ignoretext="當區域更改貨幣入口網站 URL 時警告我" name="okignore" yestext="確定"/>
 	</notification>
@@ -5716,14 +5716,14 @@ gzip級別6壓縮的測試結果，對[FILE]檔案大小[SIZE] KB：
 
 有關如何將 [APP_NAME] 加入防毒軟體白名單的詳細說明，包括需要排除的檔案與資料夾清單，請參閱我們的指南：
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		目前有一個或多個檢視器程序正在以管理員身分執行。已知這可能會導致一些問題，例如媒體和網頁無法正常顯示。
 
 請確保檢視器程序未以管理員身分執行。如需更多資訊，請參閱
 
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+ForMe.World
 		<usetemplate ignoretext="當檢視器以管理員身分執行時發出警告" name="okignore" yestext="確定" />
 	</notification>
 	<notification label="確認覆蓋姿勢" name="ConfirmPoserOverwrite">

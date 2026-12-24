@@ -14,7 +14,7 @@
 		Uzunavataradı Farukkalaycigillerdendegil
 	</text>
 	<text name="object_slurl">
-		http://slurl.com/Ahern/50/50/50
+
 	</text>
 	<button label="Harita" name="map_btn"/>
 	<button label="Engelle" name="block_btn"/>

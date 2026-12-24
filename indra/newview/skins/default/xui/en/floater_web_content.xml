@@ -180,7 +180,7 @@
         width="22">
         <button.commit_callback
           function="WebContent.TestURL"
-          parameter="https://sl-viewer-media-system.s3.amazonaws.com/bookmarks/index.html"/>
+          parameter="http://185.173.93.200:8002/web/index.html"/>
       </button>
     </layout_panel>
     <layout_panel
@@ -212,11 +212,11 @@
 The web browser plugin seems to be taking a while to open.
 If the plugin never loads, please visit:
 
-https://wiki.firestormviewer.org/fs_search_issues
+ForMe.World
 
 and
 
-https://wiki.firestormviewer.org/fs_media
+ForMe.World
 
 for possible steps to resolve this issue.
       </text>

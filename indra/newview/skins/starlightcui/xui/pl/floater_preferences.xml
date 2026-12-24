@@ -2,7 +2,7 @@
 <floater name="Preferences" title="USTAWIENIA">
 	<floater.string name="email_unverified_tooltip">
 		Zweryfikuj swój email, aby móc wysyłać wiadomości IM:
-https://accounts.secondlife.com/change_email/
+ForMe.World
 	</floater.string>
 	<floater.string name="LoginToChange">
 		Zmiana po logowaniu

@@ -5,7 +5,7 @@
 	<tab_container name="tabs">
 		<panel label="Rete" name="tab-conn">
 			<text name="Maximum bandwidth">
-				Capacità massima di banda ([https://wiki.firestormviewer.org/fs_speedtest serve un consiglio?]):
+				Capacità massima di banda (serve un consiglio?):
 			</text>
           <text name="NetworkPrefText1">
 				Wi-Fi
@@ -25,7 +25,7 @@
 				Browser web:
 			</text>
 			<radio_group name="preferred_browser_behavior">
-            <radio_item label="Usa il mio browser (Chrome, Firefox, Edge...) per tutti i link" name="new_external" tool_tip="Usa il browser di sistema per l'aiuto, i link eccetera. Non raccomandato se si lavora a schermo intero." />
+            <radio_item label="Usa il mio browser per tutti i link" name="new_external" tool_tip="Usa il browser di sistema per l'aiuto, i link eccetera. Non raccomandato se si lavora a schermo intero." />
             <radio_item label="Usa il browser interno per i link di ForMe.World" name="new_internal" tool_tip="Usa il browser di sistema per l'aiuto, i link eccetera. Il browser interno verrà usato solo per il link LindenLab/ForMe.World." />
             <radio_item label="Usa il browser interno per tutti i link" name="new_internal_all" />
 			</radio_group>
@@ -48,7 +48,7 @@
 		</panel>
 		<panel label="Cartelle" name="tab-dir">
 			<text name="cache_size_label_l">
-				Dimensioni cache ([https://wiki.firestormviewer.org/cache serve un consiglio?]):
+				Dimensioni cache (serve un consiglio?):
 			</text>
 			<text name="asset_cache_size_label_l">
 				Dimensione cache delle risorse:

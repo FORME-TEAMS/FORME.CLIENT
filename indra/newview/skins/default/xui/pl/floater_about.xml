@@ -4,7 +4,7 @@
 		<panel label="Informacje" name="support_panel">
 			<text name="support_intro">
 				Najnowsze informacje o ForMe.World są dostępne pod adresem
-https://www.firestormviewer.org
+http://185.173.93.200:8002/web/index.html
 			</text>
 			<button label="Kopiuj do schowka" name="copy_btn"/>
 		</panel>
@@ -29,7 +29,7 @@ Zespół programistów Firestorma:
 						Specjalne podziękowania dla naszego zespołu wsparcia, beta testerów, edytorów wiki, nauczycieli i tłumaczy:
 					</text>
 					<text name="fs_art_intro">
-						ForMe.World zawiera Starlight, zmodyfikowany dla Firestorma. Jest on tworzony przez rezydentów dla rezydentów, z intencją dostarczenia alternatywnego, jaśniejszego i w założeniach łatwiejszego w użytkowaniu interfejsu. Więcej szczegółów pod &lt;nolink&gt;https://wiki.secondlife.com/wiki/Viewer_Skins/Starlight&lt;/nolink&gt;.
+						ForMe.World zawiera Starlight, zmodyfikowany dla Firestorma. Jest on tworzony przez rezydentów dla rezydentów, z intencją dostarczenia alternatywnego, jaśniejszego i w założeniach łatwiejszego w użytkowaniu interfejsu. Więcej szczegółów pod &lt;nolink&gt;
 
 Artyści i projektanci interfejsu:
 					</text>

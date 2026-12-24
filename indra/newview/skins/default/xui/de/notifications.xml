@@ -82,7 +82,7 @@ Fehlerdetails: The notification called &apos;[_NAME]&apos; was not found in noti
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="BadInstallation">
-		Installation von [APP_NAME] ist defekt. Bitte [https://www.firestormviewer.org/downloads laden Sie neue Kopie des Viewers herunter] und installieren Sie erneut.
+		Installation von [APP_NAME] ist defekt. Bitte laden Sie neue Kopie des Viewers herunter und installieren Sie erneut.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -621,7 +621,7 @@ Sind Sie sicher, dass Sie fortfahren wollen?
 	<notification name="PromptGoToEventsPage">
 		Zur [CURRENT_GRID] Events-Webseite?
 		<url name="url">
-			http://secondlife.com/events/?lang=de-DE
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
@@ -661,7 +661,7 @@ Möchten Sie den Viewer schließen und anschließend manuell neu starten, um die
 	<notification name="GoToAuctionPage">
 		Zur [CURRENT_GRID]-Webseite, um Auktionen anzuzeigen oder ein Gebot abzugeben?
 		<url name="url">
-			http://secondlife.com/auctions/auction-detail.php?id=[AUCTION_ID]
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
@@ -735,7 +735,7 @@ Das Objekt ist möglicherweise außer Reichweite oder wurde gelöscht.
 
 Weitere Informationen finden Sie auf [_URL].
 		<url name="url" option="0">
-			https://wiki.firestormviewer.org/fs_system_requirements
+
 		</url>
 		<usetemplate ignoretext="Meine Hardware wird nicht unterstützt" name="okcancelignore" notext="Nein" yestext="Ja"/>
 	</notification>
@@ -834,7 +834,7 @@ Verschieben Sie alle betreffenden Objekte in dieselbe Region.
 
 [_URL] für Informationen zum Kauf von L$ öffnen?
 		<url name="url">
-			http://secondlife.com/app/currency/?lang=de-DE
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
@@ -1329,7 +1329,7 @@ Sind Sie sicher, dass Sie diese Liste löschen möchten?
 		Das Wörterbuch [DIC_NAME] scheint keine „aff“-Datei zu haben und ist deshalb ein sekundäres Wörterbuch.
 Es kann als zusätzliches Wörterbuch verwendet werden, aber nicht als Hauptwörterbuch.
 
-Weitere Informationen finden Sie unter https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries.
+Weitere Informationen finden Sie unter ForMe.World
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		Kopieren nicht möglich:
@@ -1567,12 +1567,12 @@ Sie können [APP_NAME] normal verwenden. Andere Benutzer können Sie korrekt dar
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		Ihre [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 Avatarkomplexität] ist [AGENT_COMPLEXITY].
+		Ihre Avatarkomplexität ist [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="Warnen, falls Avatarkomplexität zu hoch ist" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		Ihre [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 Avatarkomplexität] ist [AGENT_COMPLEXITY].
+		Ihre Avatarkomplexität ist [AGENT_COMPLEXITY].
 		<usetemplate ignoretext="Warnung anzeigen, wenn sich die Komplexität meines Avatars ändert" name="notifyignore"/>
 	</notification>
 	<notification name="HUDComplexityWarning">
@@ -1590,7 +1590,7 @@ Falls Sie [CURRENT_GRID] zum ersten Mal verwenden, müssen Sie zuerst ein Konto 
 
 Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen, oder klicken Sie auf Teleportieren, um nach Hause zu teleportieren.
 		<url name="url">
-			https://www.firestormviewer.org/support/
+
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
@@ -1603,7 +1603,7 @@ Falls Sie [CURRENT_GRID] zum ersten Mal verwenden, müssen Sie zuerst ein Konto 
 
 Überprüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut, oder klicken Sie auf Hilfe, um zu [SUPPORT_SITE] zu gelangen.
 		<url name="url">
-			https://www.firestormviewer.org/support/
+
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
@@ -1834,7 +1834,7 @@ Geben Sie das Objekt zum Verkauf frei und versuchen Sie es erneut.
 	</notification>
 	<notification name="RequiredUpdate">
 		Für die Anmeldung ist Version [VERSION] erforderlich. 
-Bitte laden Sie die Datei unter https://secondlife.com/support/downloads/ herunter.
+Bitte laden Sie die Datei unter ForMe.World herunter.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="PauseForUpdate">
@@ -1868,7 +1868,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Meinen Browser starten, um eine Webseite anzuzeigen" name="okcancelignore" notext="Abbrechen" yestext="OK"/>
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		Möchten Sie Ihre [http://secondlife.com/account/ Startseite] aufrufen, um Ihr Konto zu verwalten?
+		Möchten Sie Ihre Startseite aufrufen, um Ihr Konto zu verwalten?
 		<usetemplate ignoretext="Meinen Browser starten, um mein Konto zu verwalten" name="okcancelignore" notext="Abbrechen" yestext="OK"/>
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1993,13 +1993,13 @@ Eingehende Gruppeneinladungen werden jetzt automatisch abgewiesen. Sie erhalten 
 	</notification>
 	<notification name="GroupLimitInfo">
 		Einwohner mit Basic-Mitgliedschaft können bis zu [MAX_BASIC] Gruppen beitreten.
-Premium-Mitgliedschaften erlauben bis zu [MAX_PREMIUM]. [https://secondlife.com/my/account/membership.php? Mehr Informationen oder Upgrade]
+Premium-Mitgliedschaften erlauben bis zu [MAX_PREMIUM]. Mehr Informationen oder Upgrade
 		<usetemplate name="okbutton" yestext="Schließen"/>
 	</notification>
 	<notification name="GroupLimitInfoPlus">
 		Einwohner mit Basic-Mitgliedschaft können bis zu [MAX_BASIC] Gruppen beitreten.
 Premium-Mitgliedschaften erlauben bis zu [MAX_PREMIUM]. Premium-Plus-Mitgliedschaften 
-erlauben bis zu [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/membership.php? Mehr Informationen oder Upgrade]
+erlauben bis zu [MAX_PREMIUM_PLUS]. Mehr Informationen oder Upgrade
 		<usetemplate name="okbutton" yestext="Schließen"/>
 	</notification>
 	<notification name="KickUser">
@@ -2045,7 +2045,7 @@ erlauben bis zu [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/membershi
 	<notification name="SetDisplayNameSuccess">
 		Hallo [DISPLAY_NAME],
 
-wir bitten Sie um Geduld, während Ihr Name im System geändert wird. Es kann einige Tage dauern, bis Ihr [http://wiki.secondlife.com/wiki/Setting_your_display_name neuer Name] in Objekten, Skripts, Suchen usw. erscheint.
+wir bitten Sie um Geduld, während Ihr Name im System geändert wird. Es kann einige Tage dauern, bis Ihr neuer Name in Objekten, Skripts, Suchen usw. erscheint.
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		Ihr Anzeigename kann leider nicht geändert werden. Wenn Sie der Ansicht sind, dass Sie diese Meldung fälschlicherweise erhalten haben, wenden Sie sich bitte an den Support des entsprechenden Grids.
@@ -2064,7 +2064,7 @@ Wählen Sie einen kürzeren Namen.
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		Sie müssen leider noch ein bisschen warten, bevor Sie Ihren Anzeigenamen ändern können.
 
-Weitere Informationen finden Sie unter http://wiki.secondlife.com/wiki/Setting_your_display_name.
+Weitere Informationen finden Sie unter ForMe.World
 
 Versuchen Sie es später erneut.
 	</notification>
@@ -2269,7 +2269,7 @@ Fortfahren?
 	<notification name="RegionEntryAccessBlocked">
 		Die Region, die Sie besuchen möchten, besitzt eine Alterseinstufung, die Ihre aktuellen Einstellungen überschreiten. Sie können Ihre Einstellungen unter „Avatar“ &gt; „Einstellungen“ &gt; „Allgemein“ ändern.
 		
-Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/ hier].
+Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="SLM_UPDATE_FOLDER">
@@ -2278,7 +2278,7 @@ Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		Die Region, die Sie besuchen möchten, enthält [REGIONMATURITY]-Inhalte, die nur für Erwachsene zugänglich sind.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview/de
+
 		</url>
 		<usetemplate ignoretext="Regionswechsel: Die Region, die Sie besuchen möchten, enthält Inhalte, die nur für Erwachsene zugänglich sind." name="okcancelignore" notext="Schließen" yestext="Zur Knowledge Base gehen"/>
 	</notification>
@@ -2303,13 +2303,13 @@ Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.
 	<notification name="TeleportEntryAccessBlocked">
 		Die Region, die Sie besuchen möchten, besitzt eine Alterseinstufung, die Ihre aktuellen Einstellungen überschreiten. Sie können Ihre Einstellungen unter „Avatar“ &gt; „Einstellungen“ &gt; „Allgemein“ ändern.
 
-Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/ hier].
+Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		Die Region, die Sie besuchen möchten, enthält [REGIONMATURITY]-Inhalte, die nur für Erwachsene zugänglich sind.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview/de
+
 		</url>
 		<usetemplate ignoretext="Teleport: Die Region, die Sie besuchen möchten, enthält Inhalte, die nur für Erwachsene zugänglich sind." name="okcancelignore" notext="Schließen" yestext="Zur Knowledge Base gehen"/>
 	</notification>
@@ -2340,7 +2340,7 @@ Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
-		Betreten der Region nicht gestattet. „[REGION_NAME]“ ist eine Region für Geschicklichkeitsspiele. Der Zugang ist Einwohnern vorbehalten, die bestimmte Kriterien erfüllen. Weitere Details finden Sie unter [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Skill_Gaming_in_Second_Life Skill Gaming FAQ].
+		Betreten der Region nicht gestattet. „[REGION_NAME]“ ist eine Region für Geschicklichkeitsspiele. Der Zugang ist Einwohnern vorbehalten, die bestimmte Kriterien erfüllen. Weitere Details finden Sie unter Skill Gaming FAQ.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="PreferredMaturityChanged">
@@ -2354,13 +2354,13 @@ Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.
 	<notification name="LandClaimAccessBlocked">
 		Die Alterseinstufung des Landes, das Sie in Besitz nehmen möchten, überschreitet Ihre aktuellen Einstellungen. Sie können Ihre Einstellungen unter „Avatar“ &gt; „Einstellungen“ &gt; „Allgemein“ ändern.
 
-Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/ hier].
+Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		Nur Erwachsene können dieses Land in Besitz nehmen.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview/de
+
 		</url>
 		<usetemplate ignoretext="Nur Erwachsene können dieses Land in Besitz nehmen." name="okcancelignore" notext="Schließen" yestext="Zur Knowledge Base gehen"/>
 	</notification>
@@ -2381,13 +2381,13 @@ Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.
 	<notification name="LandBuyAccessBlocked">
 		Die Alterseinstufung des Landes, das Sie kaufen möchten, überschreitet Ihre aktuellen Einstellungen. Sie können Ihre Einstellungen unter „Avatar“ &gt; „Einstellungen“ &gt; „Allgemein“ ändern.
 
-Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/ hier].
+Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		Nur Erwachsene können dieses Land kaufen.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview/de
+
 		</url>
 		<usetemplate ignoretext="Nur Erwachsene können dieses Land kaufen." name="okcancelignore" notext="Schließen" yestext="Zur Knowledge Base gehen"/>
 	</notification>
@@ -2595,7 +2595,7 @@ Inventarobjekt(e) verschieben?
 		Sie haben keine Berechtigung zum Kopieren von Elementen in diesem Objekt.
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		Möchten Sie Ihre [http://secondlife.com/account/ Startseite] aufrufen, um Ihre Konto-Statistik anzuzeigen?
+		Möchten Sie Ihre Startseite aufrufen, um Ihre Konto-Statistik anzuzeigen?
 		<usetemplate ignoretext="Meinen Browser starten, um meine Konto-Statistik anzuzeigen" name="okcancelignore" notext="Abbrechen" yestext="Gehe zu Seite"/>
 	</notification>
 	<notification name="ConfirmAddingChatParticipants">
@@ -2690,15 +2690,15 @@ Eine möglichst genaue Beschreibung mit Namen und Einzelheiten hilft uns, Fälle
 
 Sie melden eine Urheberrechtsverletzung. Sind Sie wirklich sicher, dass Sie eine Verletzung des Urheberrechts melden möchten?
 
-1. Missbrauch melden. Wenn Sie der Meinung sind, ein Einwohner nutzt das Berechtigungssystem von [CURRENT_GRID] auf unerlaubte Weise zu seinem Vorteil aus, indem er zum Beispiel einen CopyBot oder ähnliche Kopiertools verwendet und damit eine Urheberrechtsverletzung begeht, können Sie diesen Missbrauch melden. Das Missbrauchsteam untersucht gemeldete Verstöße gegen die  [CURRENT_GRID] [http://secondlife.com/corporate/tos.php Servicebedingungen] oder [http://secondlife.com/corporate/cs.php Community-Standards] und verhängt entsprechende Maßnahmen. Das Missbrauchsteam ist jedoch nicht dafür zuständig, Inhalte aus der  [CURRENT_GRID]-Welt zu entfernen und reagiert auch nicht auf entsprechende Anfragen.
+1. Missbrauch melden. Wenn Sie der Meinung sind, ein Einwohner nutzt das Berechtigungssystem von [CURRENT_GRID] auf unerlaubte Weise zu seinem Vorteil aus, indem er zum Beispiel einen CopyBot oder ähnliche Kopiertools verwendet und damit eine Urheberrechtsverletzung begeht, können Sie diesen Missbrauch melden. Das Missbrauchsteam untersucht gemeldete Verstöße gegen die  [CURRENT_GRID] Servicebedingungen oder Community-Standards und verhängt entsprechende Maßnahmen. Das Missbrauchsteam ist jedoch nicht dafür zuständig, Inhalte aus der  [CURRENT_GRID]-Welt zu entfernen und reagiert auch nicht auf entsprechende Anfragen.
 
-2. Der DMCA oder das Entfernen von Inhalten. Sie können das Entfernen von Inhalten aus  [CURRENT_GRID] beantragen. Dazu MÜSSEN Sie eine Urheberrechtsverletzung gemäß den in unserer DMCA-Richtlinie unter  [http://secondlife.com/corporate/dmca.php] dargelegten Anweisungen einreichen.
+2. Der DMCA oder das Entfernen von Inhalten. Sie können das Entfernen von Inhalten aus  [CURRENT_GRID] beantragen. Dazu MÜSSEN Sie eine Urheberrechtsverletzung gemäß den in unserer DMCA-Richtlinie unter  [ForMe.World] dargelegten Anweisungen einreichen.
 
 Wenn Sie mit der Missbrauchmeldung jetzt fortfahren möchten, schließen Sie bitte dieses Fenster und senden Sie Ihren Bericht ein.  Möglicherweise müssen Sie Kategorie „CopyBot oder Berechtigungs-Exploit“ auswählen.
 
 Vielen Dank,
 
-Linden Lab
+ForMe.World
 	</notification>
 	<notification name="FailedRequirementsCheck">
 		Die folgenden erforderlichen Komponenten fehlen in [FLOATER]:
@@ -2871,7 +2871,7 @@ Die Einstellungen können nicht mit lokalen Texturen gespeichert werden.
 
 [_URL]
 		<url name="url" option="0">
-			https://secondlife.com/account/index.php?lang=de
+
 		</url>
 		<usetemplate ignoretext="Meine Zahlungsinformation ist nicht gespeichert" name="okcancelignore" notext="Nein" yestext="Ja"/>
 	</notification>
@@ -3100,7 +3100,7 @@ Wählen Sie eine kleinere Landfläche.
 	</notification>
 	<notification name="NoQuickTime">
 		AppleQuickTime ist auf Ihrem System anscheinend nicht installiert.
-Laden Sie QuickTime von der [http://www.apple.com/quicktime QuickTime-Webseite]  herunter, um auf Parzellen, die diese Funktion unterstützen, Streaming-Inhalte wiederzugeben.
+Laden Sie QuickTime von der QuickTime-Webseite  herunter, um auf Parzellen, die diese Funktion unterstützen, Streaming-Inhalte wiederzugeben.
 	</notification>
 	<notification name="NoPlugin">
 		Es wurde kein Medien-Plugin gefunden, das &quot;[MIME_TYPE]&quot; ausführen kann.  Medien dieses Dateityps sind nicht verfügbar.
@@ -3188,7 +3188,7 @@ Hier funktionieren nur Skripts, die dem Landeigentümer gehören.
 	<notification name="RegionTPAccessBlocked">
 		Die Region, die Sie besuchen möchten, besitzt eine Alterseinstufung, die Ihre aktuellen Einstellungen überschreiten. Sie können Ihre Einstellungen unter „Avatar“ &gt; „Einstellungen“ &gt; „Allgemein“ ändern.
 
-Vollständige Informationen zu Alterseinstufungen finden Sie [https://community.secondlife.com/knowledgebase/deutsche-knowledge-base/inhaltseinstufungen-r90/ hier].
+Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 	</notification>
 	<notification name="RegionAboutToShutdown">
 		Die Region, die Sie gerade betreten möchte, fährt gerade herunter.
@@ -3584,7 +3584,7 @@ Erlauben Sie keinen Zugriff wenn Sie sich nicht vollständig sicher sind, warum 
 
 Ihr L$-Kontostand wird aktualisiert, sobald die Bearbeitung abgeschlossen ist. Falls die Bearbeitung länger als 20 min dauert, ist es möglich, dass Ihre Transaktion abgebrochen wird. In diesem Fall wird der Kaufbetrag in US$ auf Ihrem Konto gutgeschrieben.
 
-Der Zahlungsstatus kann auf Ihrer [http://secondlife.com/account/ Startseite] unter Transaktionsübersicht überprüft werden.
+Der Zahlungsstatus kann auf Ihrer Startseite unter Transaktionsübersicht überprüft werden.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Ihre Bewegungstasten werden jetzt von einem Objekt gesteuert.
@@ -3727,12 +3727,12 @@ Die Schaltfläche wird angezeigt, wenn genügend Platz vorhanden ist.
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] konnte nicht hochgeladen werden: [MESSAGE]
 
-[DETAILS] Siehe Firestorm.log für Details.
+[DETAILS] Siehe the client log für Details.
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL] konnte nicht hochgeladen werden: [MESSAGE]
 
-Siehe Firestorm.log für Details.
+Siehe the client log für Details.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Fehler beim Anfordern der Berechtigungen zum Hochladen des Netzes
@@ -4842,7 +4842,7 @@ Wählen Sie eine kleinere Landfläche aus.
 	<notification name="InventoryValidationFailed" label="Inventar-Validierungsfehler">
 		Eine Beschädigung Ihrers Inventars wurde erkannt.
 Bitte kontaktieren Sie [HELP] mit der folgenden Liste an Fehlern.
-Diese können anhand von http://opensimulator.org/wiki/inventory die erkannten Fehler korrigieren.
+Diese können anhand von ForMe.World die erkannten Fehler korrigieren.
 
 [ERRORS]
 		<usetemplate ignoretext="Warnen, wenn Fehler bei der Inventar-Validierung festgestellt wurden" name="okignore" yestext="OK"/>
@@ -5456,7 +5456,7 @@ URL: [AUDIOURL]
 	</notification>
 
 	<notification name="FirstJoinSupportGroup2">
-Willkommen in der Phoenix/Firestorm Viewer Support-Gruppe!
+Willkommen in der ForMe.World Support-Gruppe!
 
 Um den Support zu vereinfachen wird empfohlen, die aktuelle Version Ihres Viewers der Gruppe mitzuteilen. Diese Information beinhaltet Viewer-Version, Viewer-Skin, Betriebssystem und RLVa-Status. Sie können daher entscheiden, ob Sie die Version Ihres Viewers jeder Nachricht in diesem Gruppenchat voranstellen möchten. Unser Support-Team kann Ihnen eine sinnvollere Hilfestellung geben, wenn es direkt weiß, welche Viewer-Version Sie benutzen.
 
@@ -5739,7 +5739,7 @@ Flickr-Verifikation fehlgeschlagen. Bitte erneut versuchen sowie den eingegebene
 	</notification>
 
 	<notification name="ExodusFlickrUploadComplete">
-Das Foto kann jetzt [https://www.flickr.com/photos/me/[ID] hier] betrachtet werden.
+Das Foto kann jetzt hier betrachtet werden.
 	</notification>
 	<notification name="FSPrimfeedUploadComplete">
 Der Primfeed-Post kann jetzt [[PF_POSTURL] hier] betrachtet werden.
@@ -5838,14 +5838,14 @@ Einige Antivirus-Programme können fälschlicherweise Teile von [APP_NAME] block
 
 Detaillierte Instruktionen zum whitelisten von [APP_NAME] - inklusive einer Liste von Dateien und Verzeichnissen - finden Sie in unserem Ratgeber:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Einer oder mehrere Viewer-Prozesse werden aktuell als Administrator ausgeführt. Dieses ist dafür bekannt Probleme zu verursachen, wie z.B. dass Medien und Webseiten nicht korrekt angezeigt werden.
 
 Bitte stellen Sie sicher, dass die Viewer-Prozesse nicht als Administrator ausgeführt werden. Für weitere Informationen siehe
 
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+ForMe.World
 		<usetemplate ignoretext="Warnen, wenn der Viewer als Administrator ausgeführt wird" name="okignore" yestext="OK" />
 	</notification>
 	<notification name="ConfirmPoserOverwrite">

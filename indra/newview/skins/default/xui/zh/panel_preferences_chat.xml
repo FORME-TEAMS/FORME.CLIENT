@@ -155,7 +155,7 @@
 			<check_box name="FSOpenIMContainerOnOfflineMessage" label="連線時顯示離線訊息" />
           <check_box name="FSRestoreOpenIMs" label="啟動時恢復上次登入時開啟的私聊訊息" />
 			<text name="email_settings">
-				[https://accounts.secondlife.com/change_email 設定離線私聊的電子郵件通知]
+				設定離線私聊的電子郵件通知
 			</text>
 			<check_box label="如果我離線，則通過電子郵件傳送私聊 ([EMAIL])" name="send_im_to_email" />
 			<text name="email_settings_login_to_change">登入以更改離線私聊傳送到電子郵件的設定</text>
@@ -226,7 +226,7 @@
 		</panel>
 		<panel label="指令" name="tab-CmdLine">
 			<text name="FSCmdLineDoc_txt">
-				[https://wiki.firestormviewer.org/preferences_chat_tab#cmdline_tab 文件]
+				文件
 			</text>
 			<check_box label="使用聊天欄傳送指令行" name="chat_cmd_toggle" />.
 			<text name="FSCmdLineCalc_txt">計算表達式（例如：cmd SIN(2+2)）</text>

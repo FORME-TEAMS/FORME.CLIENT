@@ -6,7 +6,7 @@
 	<string name="BadgeBeta" value="Оригинальный бета-тестер" />
 	<string name="BadgeBetaLifetime" value="Участник бета-версии пожизненно" />
 	<string name="BadgeLifetime" value="Член пожизненно" />
-	<string name="BadgeLinden" value="Сотрудник лаборатории Линден" />
+	<string name="BadgeLinden" value="Участник ForMe.World" />
 	<string name="BadgePremiumLifetime" value="Премиум пожизненно" />
 	<string name="BadgePremiumPlusLifetime" value="Премиум Плюс пожизненно" />
 	<string name="BadgeTeam" value="Член [APP_NAME]" />
@@ -42,10 +42,10 @@
 				<layout_panel name="badge_layout">
 					<layout_stack name="badge_stacker">
 						<layout_panel name="top_badge_layout">
-							<icon name="top_badge_icon" tool_tip="Сотрудник лаборатории Линден"/>
+							<icon name="top_badge_icon" tool_tip="Участник ForMe.World"/>
 						</layout_panel>
 						<layout_panel name="bottom_badge_layout">
-							<icon name="bottom_badge_icon" tool_tip="Сотрудник лаборатории Линден"/>
+							<icon name="bottom_badge_icon" tool_tip="Участник ForMe.World"/>
 						</layout_panel>
 					</layout_stack>
 				</layout_panel>

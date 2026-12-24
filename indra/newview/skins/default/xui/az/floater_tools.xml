@@ -268,7 +268,7 @@
 				Döngə daxil edin
 [VALUE]
 			</panel.string>
-      <string name="ll_lod_tooltip_msg">Linden Lab Second Life Viewer susmaya görə ([FACTOR])</string>
+      <string name="ll_lod_tooltip_msg">ForMe.World susmaya görə ([FACTOR])</string>
       <string name="fs_lod_tooltip_msg">[APPNAME] susmaya görə ([FACTOR])</string>
       <scroll_container name="compact_build_object_scroll">
         <panel name="compact_build_object_body">

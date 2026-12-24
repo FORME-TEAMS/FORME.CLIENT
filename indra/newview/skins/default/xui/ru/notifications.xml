@@ -37,7 +37,7 @@
 		[MESSAGE]
 	</notification>
     <notification name="BadInstallation">
-		Произошла ошибка при обновлении [APP_NAME]. [https://www.firestormviewer.org/downloads Загрузите последнюю версию] клиента.
+		Произошла ошибка при обновлении [APP_NAME]. Загрузите последнюю версию клиента.
 	</notification>
     <notification name="LoginFailedNoNetwork">
 		Не удалось подключиться к [CURRENT_GRID].
@@ -591,7 +591,7 @@
     <notification name="GoToAuctionPage">
 		Перейти на веб-страницу [CURRENT_GRID], чтобы посмотреть подробности аукциона или сделать ставку?
 		<url name="url">
-			http://secondlife.com/auctions/auction-detail.php?id=[AUCTION_ID]
+
 		</url>
         <usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
     </notification>
@@ -664,7 +664,7 @@
 
 Найти более подробную информацию на [_URL]?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+
 		</url>
         <usetemplate ignoretext="Оборудование моего компьютера не поддерживается" name="okcancelignore" notext="Нет" yestext="Да" />
     </notification>
@@ -780,7 +780,7 @@
 
 Перейти на [_URL] для получения информации о покупке L$?
 		<url name="url">
-			http://secondlife.com/app/currency/
+
 		</url>
         <usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
     </notification>
@@ -1247,7 +1247,7 @@
 		Словарь [DIC_NAME] не является aff-файлом, т. е. это "вспомогательный" словарь.
 Он может использоваться как дополнительный, но не как основной словарь.
 
-См. https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+См. ForMe.World
 	</notification>
     <notification name="SpellingDictImportFailed">
 		Невозможно скопировать
@@ -1481,12 +1481,12 @@
         </form>
     </notification>
     <notification name="AgentComplexityWithVisibility">
-		Ваша [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 сложность аватара]: [AGENT_COMPLEXITY].
+		Ваша сложность аватара: [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="Предупредить о превышении сложности аватара" name="notifyignore" />
     </notification>
     <notification name="AgentComplexity">
-		Ваша [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 сложность аватара]: [AGENT_COMPLEXITY].
+		Ваша сложность аватара: [AGENT_COMPLEXITY].
 		<usetemplate ignoretext="Предупредить об изменении сложности аватара" name="notifyignore" />
     </notification>
     <notification name="HUDComplexityWarning">
@@ -1511,7 +1511,7 @@
 
 Вы можете проверить подключение к интернету, повторить попытку через несколько минут, нажать кнопку «Помощь» для перехода на [SUPPORT_SITE] или нажать кнопку «Телепортация», чтобы телепортироваться домой.
 		<url name="url">
-			http://secondlife.com/support/
+
 		</url>
         <form name="form">
             <button name="OK" text="OK" />
@@ -1743,7 +1743,7 @@
 	</notification>
     <notification name="RequiredUpdate">
 		Для входа необходима версия [VERSION].
-Скачайте обновление с веб-сайта https://secondlife.com/support/downloads/
+Скачайте обновление с веб-сайта ForMe.World
 	</notification>
     <notification name="PauseForUpdate">
 		Для входа необходима версия [VERSION].
@@ -1780,7 +1780,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Запустить браузер для просмотра веб-страницы" name="okcancelignore" notext="Отмена" yestext="Да" />
     </notification>
     <notification name="WebLaunchJoinNow">
-		Перейти на [http://secondlife.com/account/ личный кабинет] для управления вашим аккаунтом?
+		Открыть личный кабинет для управления вашим аккаунтом?
 		<usetemplate ignoretext="Запустить браузер для управления аккаунтом" name="okcancelignore" notext="Отмена" yestext="Да" />
     </notification>
     <notification name="WebLaunchSecurityIssues">
@@ -1796,7 +1796,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Запустить браузер для использования общедоступного средства исследования проблем" name="okcancelignore" notext="Отмена" yestext="Перейти на страницу" />
     </notification>
     <notification name="WebLaunchSupportWiki">
-		Перейти на официальный блог Linden для просмотра свежих новостей и прочей информации.
+		Перейти на сайт ForMe.World для просмотра свежих новостей и прочей информации.
 		<usetemplate ignoretext="Запустить браузер для просмотра блога" name="okcancelignore" notext="Отмена" yestext="Да" />
     </notification>
     <notification name="WebLaunchLSLGuide">
@@ -1901,13 +1901,13 @@ URL: [UNTRUSTED_URL]
 	</notification>
     <notification name="GroupLimitInfo">
 		Резиденты с Базовым аккаунтом могут присоединиться к [MAX_BASIC] группам.
-Премиум аккаунт разрешает до [MAX_PREMIUM]. [https://secondlife.com/my/account/membership.php? Узнайте больше или расширьте свой аккаунт]
+Премиум аккаунт разрешает до [MAX_PREMIUM]. Узнайте больше или расширьте свой аккаунт
 		<usetemplate name="okbutton" yestext="Закрыть" />
     </notification>
     <notification name="GroupLimitInfoPlus">
 		Резиденты с Базовым аккаунтом могут присоединиться к [MAX_BASIC] группам.
 Премиум аккаунт разрешает до [MAX_PREMIUM]. Премиум Плюс аккаунт разрешает до [MAX_PREMIUM_PLUS].
-[https://secondlife.com/my/account/membership.php? Узнайте больше или расширьте свой аккаунт]
+Узнайте больше или расширьте свой аккаунт
 		<usetemplate name="okbutton" yestext="Закрыть" />
     </notification>
     <notification name="KickUser">
@@ -1953,7 +1953,7 @@ URL: [UNTRUSTED_URL]
     <notification name="SetDisplayNameSuccess">
 		Привет, [DISPLAY_NAME]!
 
-Как и в реальной жизни, должно пройти какое-то время, прежде чем все узнают ваше новое имя.  Подождите несколько дней, пока [http://wiki.secondlife.com/wiki/Setting_your_display_name ваше имя не будет обновлено] в объектах, скриптах, поиске и т.д.
+Как и в реальной жизни, должно пройти какое-то время, прежде чем все узнают ваше новое имя.  Подождите несколько дней, пока ваше имя не будет обновлено в объектах, скриптах, поиске и т.д.
 	</notification>
     <notification name="SetDisplayNameBlocked">
 		Вы не можете сменить свое отображаемое имя. Если вы считаете, что это ошибка, обратитесь в службу поддержки.
@@ -1972,7 +1972,7 @@ URL: [UNTRUSTED_URL]
     <notification name="AgentDisplayNameUpdateThresholdExceeded">
 		Вам надо подождать, прежде чем вы сможете сменить свое отображаемое имя.
 
-См. http://wiki.secondlife.com/wiki/Setting_your_display_name
+См. ForMe.World
 
 Повторите попытку позже.
 	</notification>
@@ -2170,7 +2170,7 @@ URL: [UNTRUSTED_URL]
     <notification name="RegionEntryAccessBlocked">
 		Регион, который вы собираетесь посетить, имеет рейтинг зрелости, превышающий ваш максимальный уровень зрелости. Попробуйте изменить настройки в меню "Аватар &gt; Настройки &gt; Общие".
 
-Полную информацию о рейтингах зрелости можно найти [https://community.secondlife.com/t5/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B0%D1%8F-%D0%B1%D0%B0%D0%B7%D0%B0-%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%A0%D0%B5%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%D0%B8-%D0%B7%D1%80%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D0%B8/ta-p/1613715 здесь].
+Проверьте возрастные ограничения в настройках аккаунта.
 	</notification>
     <notification name="SLM_UPDATE_FOLDER">
 		[MESSAGE]
@@ -2182,7 +2182,7 @@ URL: [UNTRUSTED_URL]
     <notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		Вы пытаетесь посетить регион, контент в котором имеет рейтинг [REGIONMATURITY] и предназначен только для взрослых.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
         <usetemplate ignoretext="Пересечение региона: вы пытаетесь посетить регион, контент в котором предназначен только для взрослых." name="okcancelignore" notext="Закрыть" yestext="Перейти в Базу знаний" />
     </notification>
@@ -2206,12 +2206,12 @@ URL: [UNTRUSTED_URL]
     <notification name="TeleportEntryAccessBlocked">
 		Регион, который вы собираетесь посетить, имеет рейтинг зрелости, превышающий ваш максимальный уровень зрелости. Попробуйте изменить настройки в меню "Аватар &gt; Настройки &gt; Общие".
 
-Полную информацию о рейтингах зрелости можно найти [https://community.secondlife.com/t5/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B0%D1%8F-%D0%B1%D0%B0%D0%B7%D0%B0-%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%A0%D0%B5%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%D0%B8-%D0%B7%D1%80%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D0%B8/ta-p/1613715 здесь].
+Проверьте возрастные ограничения в настройках аккаунта.
 	</notification>
     <notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		Вы пытаетесь посетить регион, контент в котором имеет рейтинг [REGIONMATURITY] и предназначен только для взрослых.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
         <usetemplate ignoretext="Телепортация: вы пытаетесь посетить регион, контент в котором предназначен только для взрослых." name="okcancelignore" notext="Закрыть" yestext="Перейти в Базу знаний" />
     </notification>
@@ -2241,7 +2241,7 @@ URL: [UNTRUSTED_URL]
 		При телепортации возникли технические проблемы, так как ваши настройки не синхронизированы с сервером.
 	</notification>
     <notification name="RegionTPSpecialUsageBlocked">
-		Не удалось войти в регион. "[REGION_NAME]" - это регион развивающих игр, и для входа в него надо соответствовать определенным условиям. Подробнее см. на странице [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Skill_Gaming_in_Second_Life Skill Gaming FAQ].
+		Не удалось войти в регион. "[REGION_NAME]" - это регион развивающих игр, и для входа в него надо соответствовать определенным условиям. Подробнее см. на странице Skill Gaming FAQ.
 	</notification>
     <notification name="PreferredMaturityChanged">
 		Вы больше не будете получать уведомлений о посещении региона с контентом рейтинга [RATING]. Настройки для контента можно изменить на будущее с помощью команд меню "Аватар &gt; Настройки &gt; Общие".
@@ -2252,12 +2252,12 @@ URL: [UNTRUSTED_URL]
     <notification name="LandClaimAccessBlocked">
 		Регион, который вы собираетесь посетить, имеет рейтинг зрелости, превышающий ваш максимальный уровень зрелости. Попробуйте изменить настройки в меню "Аватар &gt; Настройки &gt; Общие".
 
-Полную информацию о рейтингах зрелости можно найти [https://community.secondlife.com/t5/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B0%D1%8F-%D0%B1%D0%B0%D0%B7%D0%B0-%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%A0%D0%B5%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%D0%B8-%D0%B7%D1%80%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D0%B8/ta-p/1613715 здесь].
+Проверьте возрастные ограничения в настройках аккаунта.
 	</notification>
     <notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		На эту землю могут претендовать только взрослые.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
         <usetemplate ignoretext="На эту землю могут претендовать только взрослые." name="okcancelignore" notext="Закрыть" yestext="Перейти в Базу знаний" />
     </notification>
@@ -2278,12 +2278,12 @@ URL: [UNTRUSTED_URL]
     <notification name="LandBuyAccessBlocked">
 		Вы пытаетесь купить землю, рейтинг зрелости контента на которой не соответствует вашим настройкам. Попробуйте изменить настройки в меню "Аватар &gt; Настройки &gt; Общие".
 
-Полную информацию о рейтингах зрелости можно найти [https://community.secondlife.com/t5/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B0%D1%8F-%D0%B1%D0%B0%D0%B7%D0%B0-%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%A0%D0%B5%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%D0%B8-%D0%B7%D1%80%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D0%B8/ta-p/1613715 здесь].
+Проверьте возрастные ограничения в настройках аккаунта.
 	</notification>
     <notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		Эту землю могут купить только взрослые.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
         <usetemplate ignoretext="Эту землю могут купить только взрослые." name="okcancelignore" notext="Закрыть" yestext="Перейти в Базу знаний" />
     </notification>
@@ -2479,7 +2479,7 @@ URL: [UNTRUSTED_URL]
 		В этом объекте нет вещей, которые вам разрешено копировать.
 	</notification>
     <notification name="WebLaunchAccountHistory">
-		Перейти на [http://secondlife.com/account/ информационную панель], чтобы увидеть историю аккаунта?
+		Перейти на информационную панель, чтобы увидеть историю аккаунта?
 		<usetemplate ignoretext="Запустить браузер для просмотра истории аккаунта" name="okcancelignore" notext="Отмена" yestext="Перейти на страницу" />
     </notification>
     <notification name="ConfirmAddingChatParticipants">
@@ -2577,15 +2577,15 @@ URL: [UNTRUSTED_URL]
 
 Вы уведомляете о нарушении прав интеллектуальной собственности. Убедитесь, что ваше уведомление составлено правильно:
 
-(1) Процесс регистрации нарушения. Вы можете отправить уведомление о нарушении, если считаете, что какой-либо житель злоупотребляет системой разрешений [CURRENT_GRID], например, с помощью CopyBot или аналогичных инструментов копирования, и нарушает таким образом права интеллектуальной собственности. Наш отдел борьбы с нарушениями расследует такие случаи и принимает соответствующие дисциплинарные меры к нарушителям [http://secondlife.com/corporate/tos.php Пользовательского соглашения] или [http://secondlife.com/corporate/cs.php стандартов сообщества] [CURRENT_GRID] . Однако отдел борьбы с нарушениями не рассматривает просьбы об удалении контента из мира [CURRENT_GRID] и не отвечает на них.
+(1) Процесс регистрации нарушения. Вы можете отправить уведомление о нарушении, если считаете, что какой-либо житель злоупотребляет системой разрешений [CURRENT_GRID], например, с помощью CopyBot или аналогичных инструментов копирования, и нарушает таким образом права интеллектуальной собственности. Наш отдел борьбы с нарушениями расследует такие случаи и принимает соответствующие дисциплинарные меры к нарушителям Пользовательского соглашения или стандартов сообщества [CURRENT_GRID] . Однако отдел борьбы с нарушениями не рассматривает просьбы об удалении контента из мира [CURRENT_GRID] и не отвечает на них.
 
-(2) Процесс DMCA или удаления контента. Для запроса об удалении контента из [CURRENT_GRID] следует ОБЯЗАТЕЛЬНО представить действительное уведомление о нарушении в соответствии с требованиями нашей [http://secondlife.com/corporate/dmca.php политики DMCA].
+(2) Процесс DMCA или удаления контента. Для запроса об удалении контента из [CURRENT_GRID] следует ОБЯЗАТЕЛЬНО представить действительное уведомление о нарушении в соответствии с требованиями нашей политики DMCA.
 
 Если вы все же хотите продолжить процесс регистрации нарушения, закройте это окно, составьте уведомление и отправьте его.  При необходимости выберите категорию "CopyBot или Нарушение Разрешений".
 
 С уважением,
 
-компания Linden Lab
+компания ForMe.World
 	</notification>
     <notification name="FailedRequirementsCheck">
 		[FLOATER] не содержит следующих обязательных компонентов:
@@ -2755,7 +2755,7 @@ URL: [UNTRUSTED_URL]
 
 [_URL]
 		<url name="url">
-			https://secondlife.com/account/
+
 		</url>
         <usetemplate ignoretext="У меня не зарегистрирована информация о платежах" name="okcancelignore" notext="Нет" yestext="Да" />
     </notification>
@@ -3054,7 +3054,7 @@ URL: [AUDIOURL]
 	</notification>
     <notification name="NoQuickTime">
 		В вашей системе не установлено программное обеспечение Apple QuickTime.
-Для просмотра потокового медиа на участках, которые поддерживают его, перейдите на сайт [http://www.apple.com/quicktime QuickTime] и установите QuickTime Player.
+Для просмотра потокового медиа на участках, которые поддерживают его, перейдите на сайт QuickTime и установите QuickTime Player.
 	</notification>
     <notification name="NoPlugin">
 		Не найден медиа-плагин для обработки данных типа MIME "[MIME_TYPE]".  Медиа этого типа будет недоступно.
@@ -3138,7 +3138,7 @@ URL: [AUDIOURL]
     <notification name="RegionTPAccessBlocked">
 		Регион, который вы собираетесь посетить, имеет рейтинг зрелости, превышающий ваш максимальный уровень зрелости. Попробуйте изменить настройки в меню "Аватар &gt; Настройки &gt; Общие".
 
-Полную информацию о рейтингах зрелости можно найти [https://community.secondlife.com/t5/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B0%D1%8F-%D0%B1%D0%B0%D0%B7%D0%B0-%D0%B7%D0%BD%D0%B0%D0%BD%D0%B8%D0%B9/%D0%A0%D0%B5%D0%B9%D1%82%D0%B8%D0%BD%D0%B3%D0%B8-%D0%B7%D1%80%D0%B5%D0%BB%D0%BE%D1%81%D1%82%D0%B8/ta-p/1613715 здесь].
+Проверьте возрастные ограничения в настройках аккаунта.
 	</notification>
     <notification name="RegionAboutToShutdown">
 		Регион, в который вы пытаетесь попасть, сейчас недоступен
@@ -3534,7 +3534,7 @@ URL: [AUDIOURL]
 
 По окончании обработки баланс вашего счета в L$ будет обновлен. Если обработка займет более 20 мин, ваша транзакция может быть отменена. В этом случае сумма платежа будет записана на ваш баланс в долларах США.
 
-Состояние ваших платежей можно проверить на странице "Журнал транзакций" в вашем [http://secondlife.com/account/ личном кабинете].
+Состояние ваших платежей можно проверить на странице "Журнал транзакций" в вашем личном кабинете.
 	</notification>
     <notification name="FirstOverrideKeys">
 		Ваши клавиши перемещения теперь обрабатываются объектом.
@@ -3663,12 +3663,12 @@ URL: [AUDIOURL]
 	</notification>
     <notification name="MeshUploadErrorDetails">
 		[LABEL] не удалось загрузить: [MESSAGE]
-[DETAILS] Смотри подробности в файле журнала Firestorm.log
+[DETAILS] Смотри подробности в журнале клиента
 	</notification>
     <notification name="MeshUploadError">
 		Не удалось загрузить [LABEL]: [MESSAGE]
 
-Подробности смотрите в файле журнала Firestorm.log.
+Подробности смотрите в журнале клиента.
 	</notification>
     <notification name="MeshUploadPermError">
 		Ошибка при запросе разрешений на загрузку меша.
@@ -3838,7 +3838,7 @@ URL: [AUDIOURL]
     <notification label="Инвентарь" name="HintInventory">
 		В вашем инвентаре можно искать разнообразные вещи. Самые новые вещи представлены на вкладке "Недавние".
 	</notification>
-    <notification label="Вы получили Linden-доллары!" name="HintLindenDollar">
+    <notification label="Вы получили валюту мира!" name="HintLindenDollar">
 		Вот ваш текущий баланс в L$. Чтобы купить еще Linden-долларов, нажмите "Купить L$".
 	</notification>
     <notification name="LowMemory">
@@ -4957,7 +4957,7 @@ URL: [AUDIOURL]
         <usetemplate name="okignore" ignoretext="Предупредить если были обнаружены ошибки проверки инвентаря." />
 В вашем инвентаре обнаружено повреждение.
 Пожалуйста, свяжитесь с [HELP] со следующим списком проблем.
-Они могут использовать http://opensimulator.org/wiki/inventory чтобы устранить проблемы.
+Они могут использовать ForMe.World чтобы устранить проблемы.
 
 [ERRORS]
 	</notification>
@@ -5194,7 +5194,7 @@ URL: [AUDIOURL]
 		Flickr проверка не удалась. Пожалуйста, попробуйте еще раз, и проверьте код подтверждения.
 	</notification>
     <notification name="ExodusFlickrUploadComplete">
-		Ваш снимок теперь может быть просмотрен [https://www.flickr.com/photos/me/[ID] тут].
+		Ваш снимок теперь может быть просмотрен тут.
 	</notification>
     <notification name="FSPrimfeedUploadComplete">
 		Ваш пост Primfeed теперь можно просмотреть [[PF_POSTURL] здесь].
@@ -5483,7 +5483,7 @@ URL: [AUDIOURL]
 
 Для получения подробных инструкций о том, как внести [APP_NAME] в белый список, включая список файлов и папок, которые необходимо исключить, ознакомьтесь с нашим руководством:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
     <notification label="Подтвердить перезапись позы" name="ConfirmPoserOverwrite">
 		Перезаписать существующую позу “[POSE_NAME]”?

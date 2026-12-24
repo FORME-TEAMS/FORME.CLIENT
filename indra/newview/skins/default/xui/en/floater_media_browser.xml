@@ -13,11 +13,11 @@
  width="820" header_height="44" header_vpad="10" header_icon="Forme_UI_Window" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" bg_opaque_color="White" bg_alpha_color="White" header_font="SansSerif" header_font.size="WMapRegion" header_font.style="BOLD">
     <floater.string
      name="home_page_url">
-        http://www.secondlife.com
+
     </floater.string>
     <floater.string
      name="support_page_url">
-        http://support.secondlife.com
+
     </floater.string>
     <layout_stack
      bottom="440"
@@ -210,7 +210,7 @@
 The web browser plugin seems to be taking a while to open.
 If the plugin never loads, please visit:
 
-https://wiki.firestormviewer.org/fs_media
+ForMe.World
 
 for possible steps to resolve this issue.
           </text>

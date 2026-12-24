@@ -22,7 +22,7 @@
 	<string name="no_groups_msg">
 		您不是任何群組的成員。
 
-瞭解更多 [https://community.secondlife.com/knowledgebase/joining-and-participating-in-groups-r51/ 群組]。
+瞭解更多 群組。
 	</string>
 	<string name="MiniMapToolTipMsg" value="[REGION]（雙擊以開啟地圖，按下 shift 鍵拖拽來平移）" />
 	<string name="AltMiniMapToolTipMsg" value="[REGION]（雙擊以瞬間傳送，按下 shift 鍵拖拽來平移）" />

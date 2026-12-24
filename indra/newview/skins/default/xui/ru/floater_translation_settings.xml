@@ -50,7 +50,7 @@
 		<radio_item label="Переводчик DeepL" name="deepl"/>
 	</radio_group>
 	<text name="azure_links_text">
-		[https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource Установка]
+		Установка
 	</text>
 	<text name="azure_api_endoint_label">
 		Конечная точка:
@@ -65,12 +65,12 @@
 	<line_editor default_text="Можно оставить пустым для глобальных служб" name="azure_api_region"/>
 	<button label="Проверить" name="verify_azure_api_key_btn"/>
 	<text name="google_api_key_label">
-		Google [https://docs.cloud.google.com/translate/docs/authentication#api-keys Ключ API]:
+		Google Ключ API:
 	</text>
 	<line_editor default_text="Введите ключ API Google и нажмите &quot;Проверить&quot;" name="google_api_key"/>
 	<button label="Проверить" name="verify_google_api_key_btn"/>
 	<text name="google_links_text">
-		[https://cloud.google.com/products/translate/pricing Цены] | [https://console.cloud.google.com/apis/dashboard Статистика]
+		Цены | Статистика
 	</text>
 	<text name="deepl_api_domain_label">
 		Конечная точка:
@@ -84,7 +84,7 @@
 	</text>
 	<line_editor default_text="Введите ключ API DeepL и нажмите &quot;Проверить&quot;" name="deepl_api_key"/>
 	<button label="Проверить" name="verify_deepl_api_key_btn"/>
-	<text name="deepl_links_text">[https://www.deepl.com/pro/select-country?cta=header-prices Цены]</text>
+	<text name="deepl_links_text">Цены</text>
 	<button label="OK" name="ok_btn"/>
 	<button label="Отмена" name="cancel_btn"/>
 </floater>

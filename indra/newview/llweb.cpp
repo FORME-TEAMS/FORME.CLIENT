@@ -27,7 +27,6 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "formeurlpolicy.h"
-#include "formeviewerdata.h"
 
 #include "llweb.h"
 
@@ -68,14 +67,14 @@ void LLWeb::loadURLInternal(const std::string& url, const std::string&, const st
 // static
 void LLWeb::loadURLExternal(const std::string& url, const std::string& uuid)
 {
-    if (ForMeURL::blockedWeb(url) && !ForMeViewerData::allowedDownload(url)) return;
+    if (url.empty() || ForMeURL::blockedWeb(url)) return;
     loadURLExternal(url, true, uuid);
 }
 
 // static
 void LLWeb::loadURLExternal(const std::string& url, bool async, const std::string& uuid)
 {
-    if (ForMeURL::blockedWeb(url) && !ForMeViewerData::allowedDownload(url)) return;
+    if (url.empty() || ForMeURL::blockedWeb(url)) return;
 
     if(gSavedSettings.getBOOL("DisableExternalBrowser"))
     {
@@ -99,6 +98,7 @@ bool on_load_url_external_response(const LLSD& notification, const LLSD& respons
     {
         LLSD payload = notification["payload"];
         std::string url = payload["url"].asString();
+        if (url.empty() || ForMeURL::blockedWeb(url)) return false;
         std::string escaped_url = LLWeb::escapeURL(url);
         if (gViewerWindow)
         {

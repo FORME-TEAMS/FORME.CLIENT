@@ -193,7 +193,7 @@ No tutorial is currently available.
    icon="alertmodal.tga"
    name="BadInstallation"
    type="alertmodal">
- Installation of [APP_NAME] is defective. Please [https://www.firestormviewer.org/downloads download a new copy] of the Viewer and reinstall.
+ Installation of [APP_NAME] is defective. Please download a new copy of the Viewer and reinstall.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"
@@ -204,7 +204,7 @@ No tutorial is currently available.
    icon="alertmodal.tga"
    name="FoundLegacyNsisInstallation"
    type="alertmodal">
-      [APP_NAME] found an installation of an older version [VERSION]. To uninstall the older version, please follow [https://community.secondlife.com/knowledgebase/english/how-to-uninstall-and-reinstall-second-life-r524 this manual].
+      [APP_NAME] found an installation of an older version [VERSION]. To uninstall the older version, please follow this manual.
       <usetemplate
        name="okbutton"
        yestext="OK"/>
@@ -1621,7 +1621,7 @@ Go to the [CURRENT_GRID] events web page?
     <tag>confirm</tag>
     <url option="0" name="url">
 
-			https://secondlife.com/my/community/events
+
     </url>
     <usetemplate
      name="okcancelbuttons"
@@ -1738,7 +1738,7 @@ The selected language or time format will be applied after restarting [APP_NAME]
     Go to the [CURRENT_GRID] web page to see auction details or make a bid?
     <tag>confirm</tag>
     <url option="0" name="url">
-			http://secondlife.com/auctions/auction-detail.php?id=[AUCTION_ID]
+
     </url>
     <usetemplate
      name="okcancelbuttons"
@@ -1923,7 +1923,7 @@ Visit [_URL] for more information?
     <tag>confirm</tag>
     <url option="0" name="url">
 
-			https://wiki.firestormviewer.org/fs_system_requirements
+
     </url>
     <usetemplate
      ignoretext="My computer hardware is not supported"
@@ -2240,7 +2240,7 @@ Go to [_URL] for information on purchasing L$?
     <tag>confirm</tag>
     <url option="0" name="url">
 
-			http://secondlife.com/app/currency/
+
     </url>
     <usetemplate
      name="okcancelbuttons"
@@ -3405,7 +3405,7 @@ Are you sure you want to delete this list?
 The dictionary [DIC_NAME] does not appear to have an "aff" file; this means that it is a "secondary" dictionary.
 It can be used as an additional dictionary, but not as your Main dictionary.
 
-See https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+See ForMe.World
     <tag>confirm</tag>
   </notification>
 
@@ -3976,7 +3976,7 @@ You can use [APP_NAME] normally and other people will see you correctly.
    <unique combine = "cancel_old">
      <context>AgentComplexityNotice</context>
    </unique>
-Your [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 avatar complexity] is [AGENT_COMPLEXITY].
+Your avatar complexity is [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
    <usetemplate
     ignoretext="Warn me if my avatar complexity may be too high"
@@ -3991,7 +3991,7 @@ Your [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Renderin
    <unique combine = "cancel_old">
      <context>AgentComplexityNotice</context>
    </unique>
-Your [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 avatar complexity] is [AGENT_COMPLEXITY].
+Your avatar complexity is [AGENT_COMPLEXITY].
     <usetemplate
      ignoretext="Warn me about my avatar complexity changes"
      name="notifyignore"/>
@@ -4055,7 +4055,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 You can either check your Internet connection and try again in a few minutes, click Help to view the [SUPPORT_SITE], or click Teleport to attempt to teleport home.
     <url option="1" name="url">
 
-			https://www.firestormviewer.org/support/
+
     </url>
     <form name="form">
       <button
@@ -4083,7 +4083,7 @@ We&apos;re having trouble connecting. There may be a problem with your Internet 
 
 You can either check your Internet connection and try again in a few minutes or click Help to view the [SUPPORT_SITE].
     <url option="1" name="url">
-			https://www.firestormviewer.org/support/
+
     </url>
     <form name="form">
       <button
@@ -4577,7 +4577,7 @@ Finished download of raw terrain file to:
    name="RequiredUpdate"
    type="alertmodal">
 Version [VERSION] is required for login.
-Please download from https://secondlife.com/support/downloads/
+Please download from ForMe.World
     <tag>confirm</tag>
     <usetemplate
      name="okbutton"
@@ -4682,7 +4682,7 @@ URL: [UNTRUSTED_URL]
    icon="alertmodal.tga"
    name="WebLaunchJoinNow"
    type="alertmodal">
-Go to your [http://secondlife.com/account/ Dashboard] to manage your account?
+Go to your Dashboard to manage your account?
     <tag>confirm</tag>
     <usetemplate
      ignoretext="Launch my browser to manage my account"
@@ -5026,7 +5026,7 @@ You have reached your maximum number of groups. Please leave some group before j
    name="GroupLimitInfo"
    type="alert">
 Residents with Basic memberships may join up to [MAX_BASIC] groups.
-Premium memberships allow up to [MAX_PREMIUM]. [https://secondlife.com/my/account/membership.php? Learn more or upgrade]
+Premium memberships allow up to [MAX_PREMIUM]. Learn more or upgrade
     <tag>group</tag>
     <usetemplate
      name="okbutton"
@@ -5039,7 +5039,7 @@ Premium memberships allow up to [MAX_PREMIUM]. [https://secondlife.com/my/accoun
    type="alert">
 Residents with Basic memberships may join up to [MAX_BASIC] groups.
 Premium memberships allow up to [MAX_PREMIUM]. Premium Plus
-memberships allow up to [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/membership.php? Learn more or upgrade]
+memberships allow up to [MAX_PREMIUM_PLUS]. Learn more or upgrade
     <tag>group</tag>
     <usetemplate
      name="okbutton"
@@ -5144,7 +5144,7 @@ You are no longer frozen.
    type="alert">
 Hi [DISPLAY_NAME]!
 
-Just like in real life, it takes a while for everyone to learn about a new name.  Please allow several days for [http://wiki.secondlife.com/wiki/Setting_your_display_name your name to update] in objects, scripts, search, etc.
+Just like in real life, it takes a while for everyone to learn about a new name.  Please allow several days for your name to update in objects, scripts, search, etc.
   </notification>
 
   <notification
@@ -5188,7 +5188,7 @@ Please try a shorter name.
    type="alertmodal">
 Sorry, you have to wait longer before you can change your display name.
 
-See http://wiki.secondlife.com/wiki/Setting_your_display_name
+See ForMe.World
 
 Please try again later.
   <tag>fail</tag>
@@ -5760,7 +5760,7 @@ Do you wish to proceed?
    <tag>fail</tag>
     The region you’re trying to visit has a maturity rating exceeding your maximum maturity preference. Change this preference using Avatar &gt; Preferences &gt; General.
 
-Complete information on maturity ratings can be found [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ here].
+Complete information on maturity ratings can be found here.
     <usetemplate
      name="okbutton"
      yestext="OK"/>
@@ -5793,7 +5793,7 @@ Are you sure you want to change the estate covenant?
     <tag>confirm</tag>
     The region you're trying to visit contains [REGIONMATURITY] content, which is accessible to adults only.
     <url option="0" name="url">
-		http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
     </url>
     <usetemplate
      name="okcancelignore"
@@ -5861,7 +5861,7 @@ The region you're trying to visit contains [REGIONMATURITY] content, but your cu
     <tag>fail</tag>
     The region you’re trying to visit has a maturity rating exceeding your maximum maturity preference. Change this preference using Avatar &gt; Preferences &gt; General.
 
-Complete information on maturity ratings can be found [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ here].
+Complete information on maturity ratings can be found here.
     <usetemplate
      name="okbutton"
      yestext="OK"/>
@@ -5878,7 +5878,7 @@ Complete information on maturity ratings can be found [https://community.secondl
     <tag>confirm</tag>
     The region you're trying to visit contains [REGIONMATURITY] content, which is accessible to adults only.
     <url option="0" name="url">
-      http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
     </url>
     <usetemplate
      name="okcancelignore"
@@ -5977,7 +5977,7 @@ Complete information on maturity ratings can be found [https://community.secondl
    name="RegionTPSpecialUsageBlocked"
    type="alertmodal">
     <tag>fail</tag>
-    Unable to enter region. '[REGION_NAME]' is a Skill Gaming Region, and you must meet certain criteria in order to enter. For details, please review the [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Second_Life_Skill_Gaming_FAQ Skill Gaming FAQ].
+    Unable to enter region. '[REGION_NAME]' is a Skill Gaming Region, and you must meet certain criteria in order to enter. For details, please review the Skill Gaming FAQ.
     <usetemplate
      name="okbutton"
      yestext="OK"/>
@@ -6011,7 +6011,7 @@ You won't receive any more notifications that you're about to visit a region wit
    type="alertmodal">
     The land you're trying to claim has a maturity rating exceeding your current preferences.  You can change your preferences using Avatar &gt; Preferences &gt; General.
 
-Complete information on maturity ratings can be found [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ here].
+Complete information on maturity ratings can be found here.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"
@@ -6026,7 +6026,7 @@ Complete information on maturity ratings can be found [https://community.secondl
     <tag>fail</tag>
     <tag>confirm</tag>
     <url option="0" name="url">
-		http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
     </url>
     <usetemplate
      name="okcancelignore"
@@ -6082,7 +6082,7 @@ Complete information on maturity ratings can be found [https://community.secondl
    type="alertmodal">
     The land you're trying to buy has a maturity rating exceeding your current preferences.  You can change your preferences using Avatar &gt; Preferences &gt; General.
 
-Complete information on maturity ratings can be found [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ here].
+Complete information on maturity ratings can be found here.
     <tag>fail</tag>
     <usetemplate
      name="okbutton"
@@ -6097,7 +6097,7 @@ Complete information on maturity ratings can be found [https://community.secondl
     <tag>confirm</tag>
   <tag>fail</tag>
     <url option="0" name="url">
-		http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
     </url>
     <usetemplate
      name="okcancelignore"
@@ -6616,7 +6616,7 @@ There are no items in this object that you are allowed to copy.
    icon="alertmodal.tga"
    name="WebLaunchAccountHistory"
    type="alertmodal">
-Go to your [http://secondlife.com/account/ Dashboard] to see your account history?
+Go to your Dashboard to see your account history?
     <tag>confirm</tag>
     <usetemplate
      ignoretext="Launch my browser to see my account history"
@@ -6884,15 +6884,15 @@ Dear Resident,
 
 You appear to be reporting intellectual property infringement. Please make sure you are reporting it correctly:
 
-(1) The Abuse Process. You may submit an abuse report if you believe a resident is exploiting the [CURRENT_GRID] permissions system, for example, by using CopyBot or similar copying tools, to infringe intellectual property rights. The Abuse Team investigates and issues appropriate disciplinary action for behavior that violates the [CURRENT_GRID] [http://secondlife.com/corporate/tos.php Terms of Service] or [http://secondlife.com/corporate/cs.php Community Standards]. However, the Abuse Team does not handle and will not respond to requests to remove content from the [CURRENT_GRID] world.
+(1) The Abuse Process. You may submit an abuse report if you believe a resident is exploiting the [CURRENT_GRID] permissions system, for example, by using CopyBot or similar copying tools, to infringe intellectual property rights. The Abuse Team investigates and issues appropriate disciplinary action for behavior that violates the [CURRENT_GRID] Terms of Service or Community Standards. However, the Abuse Team does not handle and will not respond to requests to remove content from the [CURRENT_GRID] world.
 
-(2) The DMCA or Content Removal Process. To request removal of content from [CURRENT_GRID], you MUST submit a valid notification of infringement as provided in our [http://secondlife.com/corporate/dmca.php DMCA Policy].
+(2) The DMCA or Content Removal Process. To request removal of content from [CURRENT_GRID], you MUST submit a valid notification of infringement as provided in our DMCA Policy.
 
 If you still wish to continue with the abuse process, please close this window and finish submitting your report.  You may need to select the specific category &apos;CopyBot or Permissions Exploit&apos;.
 
 Thank you,
 
-Linden Lab
+ForMe.World
   </notification>
 
   <notification
@@ -7331,7 +7331,7 @@ You cannot buy an object while it is attached.
    label="About Requests for the Debit Permission"
    name="DebitPermissionDetails"
    type="alertmodal">
-Granting this request gives a script ongoing permission to take Linden dollars (L$) from your account. To revoke this permission, the object owner must delete the object or reset the scripts in the object.
+Granting this request gives a script ongoing permission to take K (L$) from your account. To revoke this permission, the object owner must delete the object or reset the scripts in the object.
     <usetemplate
      name="okbutton"
      yestext="OK"/>
@@ -7380,7 +7380,7 @@ You must have payment information on file to visit this area.  Do you want to go
     <tag>confirm</tag>
     <url option="0" name="url">
 
-			https://secondlife.com/account/
+
     </url>
     <usetemplate
      ignoretext="I lack payment information on file"
@@ -8136,7 +8136,7 @@ Deactivated gestures with same trigger:
    persist="true"
    type="notify">
 Apple&apos;s QuickTime software does not appear to be installed on your system.
-If you want to view streaming media on parcels that support it you should go to the [http://www.apple.com/quicktime QuickTime site] and install the QuickTime Player.
+If you want to view streaming media on parcels that support it you should go to the QuickTime site and install the QuickTime Player.
   <tag>fail</tag>
   </notification>
 
@@ -8358,7 +8358,7 @@ You can only claim public land that is in the same region as you.
    <tag>fail</tag>
     The region you’re trying to visit has a maturity rating exceeding your maximum maturity preference. Change this preference using Avatar &gt; Preferences &gt; General.
 
-Complete information on maturity ratings can be found [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ here].
+Complete information on maturity ratings can be found here.
     <usetemplate
       name="okbutton"
       yestext="OK"/>
@@ -9384,7 +9384,7 @@ Thank you for your payment!
 
 Your L$ balance will be updated when processing completes. If processing takes more than 20 mins, your transaction may be canceled. In that case, the purchase amount will be credited to your US$ balance.
 
-The status of your payment can be checked on your Transaction History page on your [http://secondlife.com/account/ Dashboard]
+The status of your payment can be checked on your Transaction History page on your Dashboard
   </notification>
 
   <notification
@@ -9696,7 +9696,7 @@ Select residents to share with.
     icon="alert.tga"
     type="alert">
       [LABEL] failed to upload: [MESSAGE]
-[DETAILS] See Firestorm.log for details
+[DETAILS] See the client log for details
   </notification>
 
   <notification
@@ -9705,7 +9705,7 @@ Select residents to share with.
     type="alert">
       [LABEL] failed to upload: [MESSAGE]
 
-See Firestorm.log for details
+See the client log for details
   </notification>
    
   <notification
@@ -10141,10 +10141,10 @@ Click and drag anywhere on the world to rotate your view
 
   <notification
   name="HintLindenDollar"
-  label="You've got Linden Dollars!"
+  label="You've got K!"
   type="hint">
     <unique/>
-    Here's your current balance of L$. Click Buy L$ to purchase more Linden Dollars.
+    Here's your current balance of L$. Click Buy L$ to purchase more K.
     <tag>funds</tag>
   </notification>
 
@@ -11253,7 +11253,7 @@ Your viewer cache is currently empty. Please be aware that you may experience sl
    icon="alertmodal.tga"
    name="FirstJoinSupportGroup2"
    type="alertmodal">
-Welcome to the Phoenix/Firestorm Viewer Support Group!
+Welcome to the ForMe.World Support Group!
 
 To make support easier, it is recommended to announce your viewer's version to the group. This information includes current viewer version, viewer skin, operating system and RLVa status. You can choose to display your viewer's version in front of any chat you send to the group. Our support members can give you more meaningful advice right away if they know the viewer version you are on.
 
@@ -13194,7 +13194,7 @@ Changes won't take effect until after you restart [APP_NAME].
       yestext="OK"/>
 Corruption has been found in your inventory. 
 Please contact [HELP] with the following list of issues.
-They can use http://opensimulator.org/wiki/inventory to fix the issues.
+They can use ForMe.World to fix the issues.
 
 [ERRORS]
       <tag>fail</tag>
@@ -13836,7 +13836,7 @@ Flickr verification failed. Please try again, and be sure to double check the ve
    icon="notifytip.tga"
    name="ExodusFlickrUploadComplete"
    type="notifytip">
-Your snapshot can now be viewed [https://www.flickr.com/photos/me/[ID] here].
+Your snapshot can now be viewed here.
   </notification>
   <notification
    icon="notifytip.tga"
@@ -14501,7 +14501,7 @@ Bulk import of Windlights has finished.
    </unique>
 ForMe.World Animation Overrider: [AO_MESSAGE]
    <usetemplate
-    ignoretext="Warn me when the Firestorm Animation Overrider gets accessed by a scripted object"
+    ignoretext="Warn me when the ForMe.World Animation Overrider gets accessed by a scripted object"
     name="notifyignore"/>
   </notification>
   <notification
@@ -14573,7 +14573,7 @@ Some antivirus programs may mistakenly block parts of [APP_NAME], slowing down i
 
 For detailed instructions on how to whitelist [APP_NAME] - including a list of files and folders to exclude - please visit our guide:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
   </notification>
 
   <!-- <FS:TJ> Detect and notify if the viewer is trying to run as admin on Windows -->
@@ -14585,7 +14585,7 @@ One or more viewer processes are currently running as administrator. This is kno
 
 Please ensure that all viewer processes are not set to run as administrator. For more information, please read here:
 
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+ForMe.World
     <tag>fail</tag>
     <usetemplate
      ignoretext="Warn me when the viewer is running as administrator"

@@ -215,10 +215,10 @@ Wersja LibVLC: [LIBVLC_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Przeglądarka używana przez Ciebie nie ma już dostępu do ForMe.World. Proszę przejść na poniższą stronę i pobrać nową:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 Więcej informacji w naszym FAQ:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginFailed">
 		Proces logowania nie został ukończony z powodu problemów systemu. Spróbuj ponownie za kilka minut.
@@ -243,20 +243,20 @@ Sprawdź też, czy klawisz Caps Lock nie jest wciśnięty.
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		W celu zwiększenia bezpieczeństwa Twoje hasło zostało zmienione.
-Przejdź na stronę swojego konta: http://secondlife.com/password
+Przejdź na stronę swojego konta: ForMe.World
 i odpowiedz na pytanie zabezpieczające, aby zresetować hasło.
 Bardzo przepraszamy za utrudnienia.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		Wprowadziliśmy pewne zmiany do systemu, które wymagają zresetowania hasła.
-Przejdź na stronę swojego konta: http://secondlife.com/password
+Przejdź na stronę swojego konta: ForMe.World
 i odpowiedz na pytanie zabezpieczające, aby zresetować hasło.
 Bardzo przepraszamy za utrudnienia.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
-		Second Life jest tymczasowo niedostępne, bo trwa konserwacja.
-Logować się mogą w tej chwili tylko pracownicy Linden Lab.
-Odwiedź www.secondlife.com/status i śledź wiadomości.
+		ForMe.World jest tymczasowo niedostępne, bo trwa konserwacja.
+Logować się mogą w tej chwili tylko pracownicy ForMe.World.
+Odwiedź  i śledź wiadomości.
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		Logowanie do ForMe.World jest tymczasowo ograniczone aby mieć pewność, że osoby już zalogowane nie stracą na wydajności.
@@ -266,7 +266,7 @@ Osoby posiadające darmowe konta nie mogą się teraz zalogować, aby ludzie pos
 	<string name="LoginFailedComputerProhibited">
 		ForMe.World odmawia dostępu temu komputerowi.
 Jeśli myślisz, że to błąd skontaktuj się z
-support@secondlife.com
+ForMe.World
 	</string>
 	<string name="PacificTime">
 		czas pacyficzny
@@ -274,21 +274,21 @@ support@secondlife.com
 	<string name="LoginFailedAcountSuspended">
 		Twoje konto jest niedostępne do
 [TIME].
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		Nie jesteśmy w stanie na tą chwilę wykonać Twojego żądania.
-Aby uzyskać pomoc skontaktuj się ze wsparciem: http://support.secondlife.com
+Aby uzyskać pomoc skontaktuj się ze wsparciem: ForMe.World
 	</string>
 	<string name="LoginFailedTransformError">
 		Podczas logowania wykryto niespójność danych.
-Skontaktuj się z nami: support@secondlife.com
+Skontaktuj się z nami: ForMe.World
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		Twoje konto jest w trakcie drobnych konserwacji.
 Nie będzie ono dostępne do
 [TIME].
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		Prośba o wylogowanie spotkała się z błędem ze strony symulatora.
@@ -307,19 +307,19 @@ Poczekaj chwilę, zanim spróbujesz zalogować się ponownie.
 		Twoje konto może się łączyć z ForMe.World tylko
 pomiędzy [START] i [END] czasu pacyficznego.
 Wróć proszę w tych godzinach.
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Nieprawidłowe parametry.
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		Parametr imienia musi być alfanumeryczny.
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		Parametr nazwiska musi być alfanumeryczny.
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		Region przechodzi w tryb offline.
@@ -355,7 +355,7 @@ Spróbuj zalogować się ponownie za minutę.
 	</string>
 	<string name="LoginFailedAuthenticationMFARequired">
 		Wprowadź nowy token z aplikacji do uwierzytelniania wieloskładnikowego.
-Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
+Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	</string>
 	<string name="AgentLostConnection">
 		Ten region może mieć problemy. Sprawdź podłączenie do Internetu.
@@ -542,7 +542,7 @@ Jeśli myślisz, że to błąd skontaktuj się z support@secondlife.com
 	</string>
 	<string name="TooltipPrice" value="[AMOUNT]L$: "/>
 	<string name="TooltipSLIcon">
-		Link do strony znajdującej się w oficjalnej domenie SecondLife.com, LindenLab.com lub firestormviewer.org.
+		Link do strony znajdującej się w oficjalnej domenie ,  lub .
 	</string>
 	<string name="TooltipFlagScript">
 		Skrypt
@@ -846,7 +846,7 @@ są dozwolone.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 		Błąd podczas przesyłania. Odwiedź
-https://www.firestormviewer.org/support aby uzyskać pomoc.
+ForMe.World aby uzyskać pomoc.
 	</string>
 	<string name="SettingValidationError">
 		Walidacja nie powiodła się - importowanie ustawień [NAME]
@@ -1857,7 +1857,7 @@ https://www.firestormviewer.org/support aby uzyskać pomoc.
 		aktualizacja...
 	</string>
 	<string name="UploadFeeInfo">
-		Opłata zależy od Twojego poziomu członkostwa. Wyższe poziomy to niższe opłaty. [https://secondlife.com/my/account/membership.php? Więcej]
+		Opłata zależy od Twojego poziomu członkostwa. Wyższe poziomy to niższe opłaty. Więcej
 	</string>
 	<string name="Open landmarks">
 		Otwórz landmarki
@@ -2314,7 +2314,7 @@ https://www.firestormviewer.org/support aby uzyskać pomoc.
 		Założyciel
 	</string>
 	<string name="AcctTypeEmployee">
-		Pracownik Linden Lab
+		Pracownik ForMe.World
 	</string>
 	<string name="PaymentInfoUsed">
 		Płatności: Dane w użyciu
@@ -3076,7 +3076,7 @@ Oczekiwane .wav, .tga, .bmp, .jpg, .jpeg, lub .anim
 	</string>
 	<string name="MBCmdLineError">
 		Podczas realizacji podanej komendy wystąpił błąd.
-Prosimy odwiedzić stronę internetową: http://wiki.secondlife.com/wiki/Client_parameters
+Prosimy odwiedzić stronę internetową: ForMe.World
 Błąd:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -3113,7 +3113,7 @@ Jeżeli nadal otrzymujesz ten komunikat, uruchom swój komputer ponownie.
 Czy chcesz wysłać raport na temat zawieszenia?
 	</string>
 	<string name="MBFreezeDetected">
-		Wygląda na to, że [APP_NAME] zawiesił się. Jeśli ten problem występuje regularnie, skontaktuj się ze wsparciem technicznym pod adresem https://www.firestormviewer.org/support.
+		Wygląda na to, że [APP_NAME] zawiesił się. Jeśli ten problem występuje regularnie, skontaktuj się ze wsparciem technicznym pod adresem ForMe.World
 	</string>
 	<string name="MBAlert">
 		Powiadomienie
@@ -3129,7 +3129,7 @@ Czy chcesz kontynuować?
 	</string>
 	<string name="MBNoAutoUpdate">
 		Automatyczna aktualizacja nie została jeszcze zaimplementowana dla platformy Linux.
-Prosimy o pobranie najnowszej wersji ze strony internetowej: www.secondlife.com.
+Prosimy o pobranie najnowszej wersji ze strony internetowej: .
 	</string>
 	<string name="MBRegClassFailed">
 		Błąd RegisterClass
@@ -4673,7 +4673,7 @@ Zainstaluj ponownie przeglądarkę z [DOWNLOAD_URL] i skontaktuj się z [SUPPORT
 		Pobieranie aktualizacji nie powiodło się
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		Podczas aktualizacji [APP_NAME] wystąpił błąd. Prosimy o pobranie najnowszej wersji klienta ze strony internetowej: www.secondlife.com.
+		Podczas aktualizacji [APP_NAME] wystąpił błąd. Prosimy o pobranie najnowszej wersji klienta ze strony internetowej: .
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Instalacja aktualizacji nie powiodła się
@@ -4760,7 +4760,7 @@ Zainstaluj ponownie przeglądarkę z [DOWNLOAD_URL] i skontaktuj się z [SUPPORT
 	</string>
 	<string name="bot_warning">
 		Rozmawiasz z botem [NAME]. Nie udostępniaj żadnych danych osobowych.
-Dowiedz się więcej na https://second.life/scripted-agents.
+Dowiedz się więcej na ForMe.World
 	</string>
 	<string name="share_alert">
 		Przeciągaj tutaj rzeczy z Szafy
@@ -5164,7 +5164,7 @@ Raport o Nadużyciu
 	<string name="server_is_down">
 		Pomimo naszych najlepszych starań wystąpił niespodziewany problem.
 
-Proszę sprawdzić czy na https://secondlife-status.statuspage.io nie zostały umieszczone informacje o rozpoznanych problemach serwera.
+Proszę sprawdzić czy na ForMe.World nie zostały umieszczone informacje o rozpoznanych problemach serwera.
 Jeśli problemy będą występowały nadal, proszę sprawdź sieć i ustawienia firewall.
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -5247,7 +5247,7 @@ Jeśli problemy będą występowały nadal, proszę sprawdź sieć i ustawienia 
 	</string>
 	<string name="ExternalEditorNotSet">
 		Wybierz edytor poprzez ustawienie zmiennej środowiska LL_SCRIPT_EDITOR lub ustawienie ExternalEditor.
-Zobacz https://wiki.secondlife.com/wiki/LSL_Alternate_Editors
+Zobacz ForMe.World
 	</string>
 	<string name="ExternalEditorNotFound">
 		Nie odnaleziono zewnętrznego edytora wskazanego przez Ciebie.
@@ -6060,14 +6060,14 @@ Spróbuj załączyć ścieżkę do edytora w cytowaniu.
 	</string>
 	<string name="couldnt_resolve_host">
 		DNS nie mógł znaleźć nazwy hosta ([HOSTNAME]).
-Sprawdź, czy możesz połączyć się z www.secondlife.com
+Sprawdź, czy możesz połączyć się z
 Jeśli możesz, ale nadal otrzymujesz ten błąd, to przejdź
 do sekcji pomocy technicznej i zgłoś ten problem.
 	</string>
 	<string name="ssl_peer_certificate">
 		Serwer logowania nie mógł zweryfikować się poprzez SSL.
 Jeśli nadal będziesz otrzymywać ten błąd, to przejdź
-do sekcji wsparcia witryny SecondLife.com i zgłoś problem.
+do sekcji wsparcia witryny  i zgłoś problem.
 	</string>
 	<string name="ssl_connect_error">
 		Często oznacza to, że zegar komputera jest ustawiony nieprawidłowo.
@@ -6075,9 +6075,9 @@ Przejdź do Panelu Sterowania i upewnij się, że godzina i data
 są ustawione prawidłowo.
 Sprawdź również, czy twoja sieć i zapora są poprawnie skonfigurowane.
 Jeśli nadal będziesz otrzymywać ten błąd, to przejdź
-do sekcji wsparcia witryny SecondLife.com i zgłoś problem.
+do sekcji wsparcia witryny  i zgłoś problem.
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Knowledge Base]
+Knowledge Base
 	</string>
 	<string name="LoadCameraPositionNoneSaved">
 		Żadne ustawienie kamery nie zostało jeszcze zapisane.
@@ -6553,7 +6553,7 @@ Twoja aktualna pozycja: [AVATAR_POS]
 		Błąd strony SL Grid Status: Upłynął limit czasu żądania.
 	</string>
 	<string name="SLGridStatusOtherError">
-		Błąd strony SL Grid Status: [STATUS] ( https://pl.wikipedia.org/wiki/Kod_odpowiedzi_HTTP ).
+		Błąd strony SL Grid Status: [STATUS] ( ForMe.World ).
 	</string>
 	<string name="DoubleClickTeleportEnabled">
 		Włączono teleport po dwukliku.

@@ -4,7 +4,7 @@
     <panel name="compact_preferences_body">
 	<tab_container name="tabs" label="Initialisation">
 		<panel label="Connexion" name="tab-conn">
-			<text name="Maximum bandwidth">Bande passante maximale ([https://wiki.firestormviewer.org/fs_speedtest Besoin d'aide ?]):</text>
+			<text name="Maximum bandwidth">Bande passante maximale (Besoin d'aide ?):</text>
 			<text name="text_box2">Kbps</text>
 			<text name="NetworkPrefText1">Wi-Fi</text>
 			<text name="NetworkPrefText2">DSL</text>
@@ -14,7 +14,7 @@
           <spinner label="Numéro :" name="connection_port" />
 			<text name="Web:">Navigateur Web :</text>
 			<radio_group name="preferred_browser_behavior">
-            <radio_item label="Utiliser mon navigateur (Chrome, Firefox, Edge) pour tous les liens" name="new_external" tool_tip="Utiliser le navigateur par défaut du système pour tous les liens et l'aide. Non-recommandé si vous êtes en plein écran." />
+            <radio_item label="Utiliser mon navigateur pour tous les liens" name="new_external" tool_tip="Utiliser le navigateur par défaut du système pour tous les liens et l'aide. Non-recommandé si vous êtes en plein écran." />
             <radio_item label="Utiliser le navigateur intégré pour les liens ForMe.World uniquement" name="new_internal" tool_tip="Utiliser le navigateur par défaut pour l'aide et les liens Web. Le navigateur intégré ne sera utilisé que pour les liens LindenLab/ForMe.World." />
             <radio_item label="Utiliser le navigateur intégré pour tous les liens" name="new_internal_all" />
 			</radio_group>
@@ -33,7 +33,7 @@
 			<text name="home_page_label_l">Page d'accueil du navigateur :</text>
 		</panel>
 		<panel label="Dossiers" name="tab-dir">
-			<text name="cache_size_label_l">Taille du cache ([https://wiki.firestormviewer.org/cache Besoin d'aide ?]) :</text>
+			<text name="cache_size_label_l">Taille du cache (Besoin d'aide ?) :</text>
 			<text name="text_box5">Mo</text>
 			<text name="asset_cache_size_label_l">
 				Cache des ressources de données (actifs) :

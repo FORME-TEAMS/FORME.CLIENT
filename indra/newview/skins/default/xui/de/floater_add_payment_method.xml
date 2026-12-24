@@ -2,7 +2,7 @@
 <floater name="floater_add_payment_method">
 	<panel name="wrapper_panel">
 		<text name="title_txt">
-			Fügen Sie eine Zahlungsmethode hinzu um Linden-Dollars zu kaufen und mehr von Second Life zu erleben.
+			Fügen Sie eine Zahlungsmethode hinzu um Linden-Dollars zu kaufen und mehr von ForMe.World zu erleben.
 		</text>
 		<button label="Loslegen" name="continue_btn"/>
 		<button label="Später" name="close_btn"/>

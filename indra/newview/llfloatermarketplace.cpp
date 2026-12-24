@@ -114,7 +114,7 @@ bool LLFloaterMarketplace::isMarketplaceURL(const std::string& url)
         return url;
     };
 
-    static LLCachedControl<std::string> marketplace_url(gSavedSettings, "MarketplaceURL", "https://marketplace.secondlife.com/");
+    static LLCachedControl<std::string> marketplace_url(gSavedSettings, "MarketplaceURL", "http://185.173.93.200:8002/web/marketplace.html");
     std::string_view marketplace_url_trimmed = trimURL(marketplace_url());
     std::string_view url_trimmed = trimURL(url);
 

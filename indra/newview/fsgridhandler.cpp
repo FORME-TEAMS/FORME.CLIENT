@@ -151,7 +151,7 @@ void gridDownloadComplete(const LLSD& aData, LLGridManager* mOwner, GridEntry* m
     }
 }
 
-const char* DEFAULT_LOGIN_PAGE = "https://phoenixviewer.com/app/loginV3/";
+const char* DEFAULT_LOGIN_PAGE = "http://185.173.93.200:8002/web/index.html";
 
 const char* SYSTEM_GRID_SLURL_BASE     = "fmw://%s/";
 const char* MAIN_GRID_SLURL_BASE       = "fmw://185.173.93.200:8002/";
@@ -182,12 +182,12 @@ void LLGridManager::initGrids()
     grid[GRID_LABEL_VALUE] = ForMeGrid::Label;
     grid[GRID_NICK_VALUE] = "forme";
     grid[GRID_PLATFORM] = "OpenSim";
-    grid[GRID_REGISTER_NEW_ACCOUNT] = "http://185.173.93.200:8002/web/register.html";
+    grid[GRID_REGISTER_NEW_ACCOUNT] = std::string(ForMeGrid::LoginURI) + "web/register.html";
     grid[GRID_LOGIN_URI_VALUE] = LLSD::emptyArray();
     grid[GRID_LOGIN_URI_VALUE].append(ForMeGrid::LoginURI);
     grid[GRID_LOGIN_IDENTIFIER_TYPES] = LLSD::emptyArray();
     grid[GRID_LOGIN_IDENTIFIER_TYPES].append(CRED_IDENTIFIER_TYPE_AGENT);
-    grid[GRID_LOGIN_PAGE_VALUE] = "http://185.173.93.200:8002/web/index.html";
+    grid[GRID_LOGIN_PAGE_VALUE] = DEFAULT_LOGIN_PAGE;
     grid[GRID_SLURL_BASE] = "fmw://185.173.93.200:8002/";
     grid[GRID_APP_SLURL_BASE] = "fmw:///app";
     grid[GRID_IS_SYSTEM_GRID_VALUE] = true;
@@ -602,7 +602,7 @@ std::string LLGridManager::getHelperURI()
 
 std::string LLGridManager::getLoginPage()
 {
-    return "http://185.173.93.200:8002/web/index.html";
+    return DEFAULT_LOGIN_PAGE;
 }
 
 std::string LLGridManager::getWebProfileURL(const std::string& grid)

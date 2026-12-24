@@ -11,11 +11,11 @@
   width="1024">
   <panel.string
     name="forgot_password_url">
-    http://secondlife.com/account/request.php
+
   </panel.string>
   <panel.string
     name="sign_up_url">
-    https://www.firestormviewer.org/join-secondlife/
+
   </panel.string>
   <layout_stack
    follows="all"

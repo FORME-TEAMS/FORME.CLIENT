@@ -33,7 +33,7 @@
 		Seleziona il servizio di traduzione:
 	</text>
 	<text name="azure_links_text">
-		[https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource Setup]
+		Setup
 	</text>
 	<!-- <text name="azure_api_key_label">
 		Chiave Azure:
@@ -47,7 +47,7 @@
 	<line_editor default_text="Inserisci la tua chiave API di Google" name="google_api_key" />
 	<button label="Verifica" name="verify_google_api_key_btn" />
 	<text name="google_links_text">
-		[https://cloud.google.com/products/translate/pricing Prezzi] | [https://console.cloud.google.com/apis/dashboard Statistiche]
+		Prezzi | Statistiche
 	</text>
 	<!-- <text name="deepl_api_key_label">
 		Chiave DeepL:
@@ -55,7 +55,7 @@
 	<line_editor default_text="Inserisci la tua chiave di DeepL" name="deepl_api_key" />
 	<button label="Verifica" name="verify_deepl_api_key_btn" />
 	<text name="deepl_links_text">
-		[https://www.deepl.com/pro/select-country?cta=header-prices Prezzi]
+		Prezzi
 	</text>
 	<button label="Annulla" name="cancel_btn"/>
 </floater>

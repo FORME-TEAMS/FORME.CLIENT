@@ -215,9 +215,9 @@ Versão do LibVLC: [LIBVLC_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		O viewer que você está usando não pode mais acessar o ForMe.World. Acesse a página abaixo para baixar um novo viewer:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 Para mais informações, veja o FAQ abaixo:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginFailed">Não foi possível completar o login por problemas no sistema. Tente novamente em alguns minutos.
 Se achar que é um erro, entre em contato com o suporte do grid.
@@ -241,16 +241,16 @@ Além disso, verifique se o Caps Lock está desativado.
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		Sua senha foi alterada por segurança.
-Acesse http://secondlife.com/password e responda à pergunta de segurança para redefinir sua senha.
+Acesse ForMe.World e responda à pergunta de segurança para redefinir sua senha.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		Atualizamos o sistema e você precisa redefinir sua senha.
-Acesse http://secondlife.com/password e responda à pergunta de segurança.
+Acesse ForMe.World e responda à pergunta de segurança.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		O ForMe.World está temporariamente fechado para manutenção.
 No momento, o login está restrito apenas a funcionários.
-Veja atualizações em www.secondlife.com/status.
+Veja atualizações em
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		O login está temporariamente restrito a contas Premium para garantir a melhor experiência inworld.
@@ -259,27 +259,27 @@ Contas gratuitas não podem acessar o ForMe.World neste momento.
 	<string name="LoginFailedComputerProhibited">
 		Não é possível acessar o ForMe.World deste computador.
 Se você acredita que isso é um erro, entre em contato com
-support@secondlife.com.
+ForMe.World.
 	</string>
 	<string name="PacificTime">
 		Horário do Pacífico
 	</string>
 	<string name="LoginFailedAcountSuspended">
 		Sua conta está suspensa até [TIME].
-Se achar que é um erro, entre em contato com support@secondlife.com.
+Se achar que é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		Não foi possível concluir sua solicitação neste momento.
-Entre em contato com o suporte do ForMe.World em http://support.secondlife.com.
+Entre em contato com o suporte do ForMe.World em ForMe.World
 	</string>
 	<string name="LoginFailedTransformError">
 		Inconsistência de dados encontrada durante o login.
-Entre em contato com support@secondlife.com.
+Entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 Sua conta está em manutenção e ficará indisponível até 
 [TIME].
-Se achar que é um erro, entre em contato com support@secondlife.com.
+Se achar que é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		A solicitação de logout retornou falha do simulador.
@@ -298,19 +298,19 @@ Aguarde um minuto antes de tentar fazer login novamente.
 		Sua conta só pode acessar o ForMe.World
 entre [START] e [END] no Horário do Pacífico.
 Volte durante esse período.
-Se você acredita que isso é um erro, entre em contato com support@secondlife.com.
+Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Parâmetros incorretos.
-Se você acredita que isso é um erro, entre em contato com support@secondlife.com.
+Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		O parâmetro de primeiro nome deve ser alfanumérico.
-Se você acredita que isso é um erro, entre em contato com support@secondlife.com.
+Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		O parâmetro de sobrenome deve ser alfanumérico.
-Se você acredita que isso é um erro, entre em contato com support@secondlife.com.
+Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		A região está ficando offline.
@@ -346,7 +346,7 @@ Tente fazer login novamente em um minuto.
 	</string>
 	<string name="LoginFailedAuthenticationMFARequired">
 		Para continuar o login, informe um novo token do seu app de autenticação multifator.
-Se você acredita que isso é um erro, entre em contato com support@secondlife.com.
+Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	</string>
 	<string name="AgentLostConnection">
 		Esta região pode estar com problemas. Verifique sua conexão com a internet.
@@ -535,7 +535,7 @@ Se você acredita que isso é um erro, entre em contato com support@secondlife.c
 		Você não pode vestir uma pasta com mais de [AMOUNT] itens. Você pode alterar esse limite em Avançado &gt; Mostrar configurações de depuração &gt; WearFolderLimit.
 	</string>
 	<string name="TooltipSLIcon">
-		Isso leva a uma página no domínio oficial SecondLife.com, LindenLab.com ou firestormviewer.org.
+		Isso leva a uma página no domínio oficial ,  ou .
 	</string>
 	<string name="TooltipFlagScript">
 		Script
@@ -836,7 +836,7 @@ são permitidas.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 Erro na solicitação de upload. Acesse
-https://www.firestormviewer.org/support para obter ajuda com este problema.
+ForMe.World para obter ajuda com este problema.
 	</string>
 	<string name="SettingValidationError">
 		Falha na validação ao importar a configuração [NAME]
@@ -1820,7 +1820,7 @@ https://www.firestormviewer.org/support para obter ajuda com este problema.
 		atualizando...
 	</string>
 	<string name="UploadFeeInfo">
-		A taxa é baseada no seu nível de assinatura. Níveis mais altos são cobrados taxas mais baixas. [https://secondlife.com/my/account/membership.php? Saiba mais]
+		A taxa é baseada no seu nível de assinatura. Níveis mais altos são cobrados taxas mais baixas. Saiba mais
 	</string>
 	<string name="Open landmarks">
 		Abrir landmarks
@@ -2281,7 +2281,7 @@ https://www.firestormviewer.org/support para obter ajuda com este problema.
 		Membro fundador
 	</string>
 	<string name="AcctTypeEmployee">
-		Funcionário da Linden Lab
+		Funcionário da ForMe.World
 	</string>
 	<string name="PaymentInfoUsed">
 		Usou uma forma de pagamento
@@ -3000,11 +3000,11 @@ Formatos válidos: .wav, .tga, .bmp, .jpg, .jpeg ou .anim
 		Reproduzindo: [TITLE]
 	</string>
 	<string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=pt
+
 	</string>
 	<string name="MBCmdLineError">
 		Ocorreu um erro ao analisar a linha de comando.
-Consulte: http://wiki.secondlife.com/wiki/Client_parameters
+Consulte: ForMe.World
 Erro:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -3048,7 +3048,7 @@ Deseja continuar?
 	</string>
 	<string name="MBNoAutoUpdate">
 		A atualização automática ainda não está implementada para Linux.
-Baixe a versão mais recente em www.secondlife.com.
+Baixe a versão mais recente em .
 	</string>
 	<string name="MBRegClassFailed">
 		Falha em RegisterClass
@@ -4587,7 +4587,7 @@ Reinstale o Viewer de [DOWNLOAD_URL] e entre em contato com [SUPPORT_SITE] se o 
 		Falha no download da atualização
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		Um erro ocorreu ao atualizar [APP_NAME]. Por favor, faça o download da versão mais recente em www.secondlife.com.
+		Um erro ocorreu ao atualizar [APP_NAME]. Por favor, faça o download da versão mais recente em .
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Falha ao instalar a atualização
@@ -4674,7 +4674,7 @@ Reinstale o Viewer de [DOWNLOAD_URL] e entre em contato com [SUPPORT_SITE] se o 
 	</string>
 	<string name="bot_warning">
 		Você está conversando com um bot, [NAME]. Não compartilhe informações pessoais.
-Saiba mais em https://second.life/scripted-agents.
+Saiba mais em ForMe.World
 	</string>
 	<string name="share_alert">
 		Arraste itens do inventário para cá
@@ -5076,7 +5076,7 @@ Denúncia de abuso
 	</string>
 	<string name="server_is_down">
 		Apesar dos nossos melhores esforços, ocorreu um erro inesperado.
-Verifique https://secondlife-status.statuspage.io, para descobrir se há algum problema com o serviço.
+Verifique ForMe.World para descobrir se há algum problema com o serviço.
 Se o erro persistir, verifique as configurações de rede e firewall.
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -5159,7 +5159,7 @@ Se o erro persistir, verifique as configurações de rede e firewall.
 	</string>
 	<string name="ExternalEditorNotSet">
 		Selecione um editor usando a variável de ambiente LL_SCRIPT_EDITOR ou a configuração ExternalEditor.
-Veja https://wiki.secondlife.com/wiki/LSL_Alternate_Editors
+Veja ForMe.World
 	</string>
 	<string name="ExternalEditorNotFound">
 		Não foi possível encontrar o editor externo especificado.
@@ -6064,14 +6064,14 @@ Coloque o caminho do editor entre aspas
 	</string>
 	<string name="couldnt_resolve_host">
 		O DNS não conseguiu resolver o nome do host ([HOSTNAME]) Verifique 
-Por favor, pergunte se você pode acessar o site www.secondlife.com. Se você 
+Por favor, pergunte se você pode acessar o site . Se você
 Consigo acessar o site, mas ainda recebo esta mensagem de erro 
 visite a área de suporte e relate o problema.
 	</string>
 	<string name="ssl_peer_certificate">
 		O servidor de login não pôde verificar-se via SSL. 
 Se você ainda receber esta mensagem de erro, visite 
-Por favor, visite a seção de suporte do site Secondlife.com 
+Por favor, visite a seção de suporte do site
 e relatar o problema.
 	</string>
 	<string name="ssl_connect_error">
@@ -6079,8 +6079,8 @@ e relatar o problema.
 Certifique-se de que a data e a hora no Painel de Controle estejam corretas 
 estão definidos. Verifique também se suas configurações de rede e firewall 
 estão corretos. Se você continuar recebendo esta mensagem de erro, visite 
-Seção de suporte do site Secondlife.com e relate o problema. 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Knowledge-Base]
+Seção de suporte do site  e relate o problema.
+Knowledge-Base
 	</string>
 	<string name="LoadCameraPositionNoneSaved">
 		Nenhuma visualização da câmera foi salva ainda.
@@ -6522,7 +6522,7 @@ Sua posição atual: [AVATAR_POS]
 		Erro de status do grid SL: solicitação expirou.
 	</string>
 	<string name="SLGridStatusOtherError">
-		Erro de status do grid SL: [STATUS] ( https://pt.wikipedia.org/wiki/Anexo:Lista_de_c%C3%B3digos_HTTP ).
+		Erro de status do grid SL: [STATUS] ( ForMe.World ).
 	</string>
 	<string name="DoubleClickTeleportEnabled">
 		Teletransporte com duplo clique: ativado.

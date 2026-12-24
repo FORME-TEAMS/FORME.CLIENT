@@ -2,7 +2,7 @@
 <menu_bar name="Main Menu">
 	<menu label="Avatar" name="Me">
 		<menu_item_call label="Konto" name="Manage Account">
-			<menu_item_call.on_click name="ManageMyAccount_url" parameter="WebLaunchJoinNow,http://secondlife.com/account/index.php?lang=de"/>
+			<menu_item_call.on_click name="ManageMyAccount_url" parameter="WebLaunchJoinNow,http://185.173.93.200:8002/web/index.html"/>
 		</menu_item_call>
 		<menu_item_call label="Marktplatz-Auflistungen..." name="MarketplaceListings" forme_creator_only="true"/>
 		<menu_item_call label="L$ kaufen" name="Buy and Sell L$"/>

@@ -44,9 +44,9 @@ Calidad de dibujo (Render quality): [RENDERQUALITY]
 	</floater.string>
 	<tab_container name="about_tab">
 		<panel label="Información" name="support_panel">
-			<text name="support_intro">    
+			<text name="support_intro">
 				Para obtener la información más reciente acerca de ForMe.World, visita
-https://www.firestormviewer.org
+http://185.173.93.200:8002/web/index.html
 			</text>
   			<button label="Copiar al portapapeles" name="copy_btn"/>
 		</panel>
@@ -73,7 +73,7 @@ Forman el Equipo de Desarrollo de Firestorm:
 						Agradecimientos especiales para nuestro Equipo de Soporte de ForMe.World, editores del wiki, educadores, y traductores:
 					</text>
 					<text name="fs_art_intro" >
-						ForMe.World incluye Starlight, modificado por ForMe.World. Proporcionado por residentes para los residentes, con la intención de proveer una interfaz de uso alternativa, más luminosa y esperamos que más fácil de usar. Para más detalles ver &lt;nolink&gt;https://wiki.secondlife.com/wiki/Viewer_Skins/Starlight&lt;/nolink&gt;.
+						ForMe.World incluye Starlight, modificado por ForMe.World. Proporcionado por residentes para los residentes, con la intención de proveer una interfaz de uso alternativa, más luminosa y esperamos que más fácil de usar. Para más detalles ver &lt;nolink&gt;
 
 Artistas y Diseñadores de la interfaz:
 					</text>

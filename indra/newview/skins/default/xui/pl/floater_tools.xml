@@ -272,7 +272,7 @@ Wklej rozmiar
 Wklej obrót
 [VALUE]
 			</panel.string>
-      <string name="ll_lod_tooltip_msg">Domyślne Linden Lab Second Life Viewer ([FACTOR])</string>
+      <string name="ll_lod_tooltip_msg">Domyślne ForMe.World ([FACTOR])</string>
       <string name="fs_lod_tooltip_msg">Domyślne [APP_NAME] Viewer ([FACTOR])</string>
       <scroll_container name="compact_build_object_scroll">
         <panel name="compact_build_object_body">

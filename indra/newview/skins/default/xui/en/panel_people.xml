@@ -22,7 +22,7 @@ Looking for places with more people?
   <string name="no_groups_msg">
 You are not a member of any groups.
 
-Learn about [https://community.secondlife.com/knowledgebase/joining-and-participating-in-groups-r51/ groups].
+Learn about groups.
   </string>
   <string name="MiniMapToolTipMsg" value="[REGION] (Double-click to open Map, shift-drag to pan)" />
   <string name="AltMiniMapToolTipMsg" value="[REGION] (Double-click to teleport, shift-drag to pan)" />

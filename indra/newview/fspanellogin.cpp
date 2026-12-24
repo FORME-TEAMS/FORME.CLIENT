@@ -1430,7 +1430,7 @@ void FSPanelLogin::onClickConnect(void *)
 // static
 void FSPanelLogin::onClickNewAccount(void*)
 {
-    if (sInstance) LLWeb::loadURLExternal("http://185.173.93.200:8002/web/register.html"); // <FS:ForMe> No upstream account registration.
+    if (sInstance) LLWeb::loadURLExternal(std::string(ForMeGrid::LoginURI) + "web/register.html"); // <FS:ForMe> No upstream account registration.
 }
 
 

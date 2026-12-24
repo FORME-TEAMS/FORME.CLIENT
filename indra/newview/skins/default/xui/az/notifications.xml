@@ -31,7 +31,7 @@ Xəta təfərrüatları: &quot;[_NAME]&quot; adlı bildiriş notifications.xml f
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
 	<notification name="BadInstallation">
-		[APP_NAME] yenilənərkən xəta baş verdi. Klientin [https://www.firestormviewer.org/downloads ən son versiyasını yükləyin].
+		[APP_NAME] yenilənərkən xəta baş verdi. Klientin ən son versiyasını yükləyin.
 	</notification>
 	<notification name="LoginFailedNoNetwork">
 		[CURRENT_GRID] şəbəkəsinə qoşulmaq alınmadı.
@@ -542,7 +542,7 @@ Davam edilsin?
 	<notification name="PromptGoToEventsPage">
 		[CURRENT_GRID] hadisə səhifəsniə keçid icra olunsun?
 		<!-- <url name="url">
-			https://secondlife.com/my/community/events
+
 		</url> -->
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
@@ -582,7 +582,7 @@ Bu dəyişikliyi tətbiq etmək üçün izləyicini bağlamaq və onu əl ilə y
 	<notification name="GoToAuctionPage">
 		Hərrac təfərrüatlarına baxmaq və ya təklif vermək üçün [CURRENT_GRID] veb səhifəsinə keçid olunsun?
 		<url name="url">
-			http://secondlife.com/auctions/auction-detail.php?id=[AUCTION_ID]
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
@@ -655,7 +655,7 @@ Obyekt əhatə dairəsindən kənarda ola və ya silinə bilər.
 
 Ətraflı məlumat üçün [_URL] saytına daxil olmaq istərdinizmi?
 		<url name="url">
-			https://wiki.firestormviewer.org/fs_system_requirements
+
 		</url>
 		<usetemplate ignoretext="Mənim kompüter avadanlığım dəstəklənmir" name="okcancelignore" notext="Xeyr" yestext="Bəli"/>
 	</notification>
@@ -771,7 +771,7 @@ Bütün satın alınan əşyaları eyni bölgəyə köçürün.
 
 L$ almaq haqqında məlumat üçün [_URL] ünvanına keçmək istədiyinə əminsiniz?
 		<url name="url">
-			http://secondlife.com/app/currency/
+
 		</url>
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
@@ -1229,7 +1229,7 @@ Sizin aktiv qrupunuz üçün torpaq almaq hüququnuz yoxdur.
 		[DIC_NAME] sözlüyü aff faylı deyil, yəni &quot;köməkçi&quot; sözlükdür.
 Əlavə olaraq istifadə edilə bilər, lakin əsas sözlük kimi yox.
 
-https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries bax.
+ForMe.World bax.
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		Köçürtmək mümkün deyil:
@@ -1445,12 +1445,12 @@ Siz [APP_NAME] tətbiqindən normal istifadə edə bilərsiniz, digər istifadə
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		[https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 Avatar çətinliyiniz]: [AGENT_COMPLEXITY].
+		Avatar çətinliyiniz: [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="Avatar çətinliyi aşıldığında xəbərdar edin" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		[https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 Avatar çətinliyiniz]: [AGENT_COMPLEXITY].
+		Avatar çətinliyiniz: [AGENT_COMPLEXITY].
 		<usetemplate ignoretext="Avatar çətinliyi dəyişəndə ​​məni xəbərdar edin" name="notifyignore"/>
 	</notification>
 	<notification name="HUDComplexityWarning">
@@ -1475,7 +1475,7 @@ Siz [APP_NAME] tətbiqindən normal istifadə edə bilərsiniz, digər istifadə
 
 Siz internet bağlantınızı yoxlaya və bir neçə dəqiqədən sonra yenidən qoşulmağa cəhd edə bilərsiniz, [SUPPORT_SITE] səhifəsinə getmək üçün «Kömək» düyməsini və ya ev məkanınıza teleportasiya etmək üçün «Teleport» düyməsini basa bilərsiniz.
 		<url name="url">
-			http://secondlife.com/support/
+
 		</url>
 		<form name="form">
 			<button name="OK" text="OK"/>
@@ -1664,7 +1664,7 @@ Obyekti satmaq seçimini təyin edin və yenidən cəhd edin.
 	</notification>
 	<notification name="RequiredUpdate">
 		Daxil olmaq üçün [VERSION] tələb olunur.
-Yeniləməni https://secondlife.com/support/downloads/ ünvanından endirin.
+Yeniləməni ForMe.World ünvanından endirin.
 	</notification>
 	<notification name="PauseForUpdate">
 		Daxil olmaq üçün [VERSION] tələb olunur.
@@ -1701,7 +1701,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Veb səhifəyə baxmaq üçün brauzeri işə salın" name="okcancelignore" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		Hesabınızı idarə etmək üçün [http://secondlife.com/account/ şəxsi kabinetə] keçmək istəyirsiniz?
+		Hesabınızı idarə etmək üçün şəxsi kabinetə keçmək istəyirsiniz?
 		<usetemplate ignoretext="Hesabınızı idarə etmək üçün brauzeri işə salın" name="okcancelignore" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1823,13 +1823,13 @@ Hər kəsdən gələn qrup dəvətləri indi avtomatik olaraq rədd ediləcək. 
 	</notification>
 	<notification name="GroupLimitInfo">
 		Əsas hesablı rezidentlər [MAX_BASIC] qrup sayına qoşula bilərlər.
-Premium hesabı üçün [MAX_PREMIUM] qrup sayına icazə verilir. [https://secondlife.com/my/account/membership.php? Ətraflı məlumat əldə edin və ya abunəliyinizi yüksəldin]
+Premium hesabı üçün [MAX_PREMIUM] qrup sayına icazə verilir. Ətraflı məlumat əldə edin və ya abunəliyinizi yüksəldin
 		<usetemplate name="okbutton" yestext="Bağla"/>
 	</notification>
 	<notification name="GroupLimitInfoPlus">
 		Əsas hesablı rezidentlər [MAX_BASIC] qrup sayına qoşula bilərlər.
 Premium hesabı üçün [MAX_PREMIUM] qrup sayına icazə verilir. Premium Plus hesabı üçün [MAX_PREMIUM_PLUS] qrup sayına icazə verilir.
-[https://secondlife.com/my/account/membership.php? Ətraflı məlumat əldə edin və ya abunəliyinizi yüksəldin]
+Ətraflı məlumat əldə edin və ya abunəliyinizi yüksəldin
 		<usetemplate name="okbutton" yestext="Bağla"/>
 	</notification>
 	<notification name="KickUser">
@@ -1875,7 +1875,7 @@ Premium hesabı üçün [MAX_PREMIUM] qrup sayına icazə verilir. Premium Plus 
 	<notification name="SetDisplayNameSuccess">
 		Salam, [DISPLAY_NAME]!
 
-Real həyatda olduğu kimi, hər kəsin sizin yeni adınızı bilməsi üçün bir az vaxt lazımdır.  Zəhmət olmasa, obyeklərdə, skriptlərdə, axtarışda və s. [http://wiki.secondlife.com/wiki/Setting_your_display_name adınızın yenilənməsi] üçün bir neçə gün gözləyin.
+Real həyatda olduğu kimi, hər kəsin sizin yeni adınızı bilməsi üçün bir az vaxt lazımdır.  Zəhmət olmasa, obyeklərdə, skriptlərdə, axtarışda və s. adınızın yenilənməsi üçün bir neçə gün gözləyin.
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		Siz göstərilən adınızı dəyişə bilməzsiniz. Bunun bir səhv olduğunu düşünürsünüzsə, dəstək xidməti ilə əlaqə saxlayın.
@@ -1894,7 +1894,7 @@ Adınızı qısaltın.
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		Görünən adınızı dəyişməzdən əvvəl gözləməlisiniz.
 
-http://wiki.secondlife.com/wiki/Setting_your_display_name baxın.
+ForMe.World baxın.
 
 Zəhmət olmasa bir az sonra yenə cəhd edin.
 	</notification>
@@ -2092,7 +2092,7 @@ Davam etmək istədiyinizə əminsiniz?
 	<notification name="RegionEntryAccessBlocked">
 		Ziyarət edəcəyiniz regionun yetkinlik reytinqi maksimum yetkinlik səviyyənizdən yüksəkdir. &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyusunda seçimləri dəyişdirməyi sınayın.
 
-Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ burada] tapa bilərsiniz.
+Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="SLM_UPDATE_FOLDER">
 		[MESSAGE]
@@ -2104,7 +2104,7 @@ Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.co
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		Ziyarət etməyə çalışdığınız regionda [REGIONMATURITY] məzmun var və bu, yalnız yetkinlər üçün nəzərə tutulub.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Region keçidi: Ziyarət etməyə çalışdığınız regionda yalnız yetkinlər üçün əlçatan olan məzmun var." name="okcancelignore" notext="Bağla" yestext="Bilik bazasına keç"/>
 	</notification>
@@ -2128,12 +2128,12 @@ Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.co
 	<notification name="TeleportEntryAccessBlocked">
 		Ziyarət edəcəyiniz regionun yetkinlik reytinqi maksimum yetkinlik səviyyənizdən yüksəkdir. &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyusunda seçimləri dəyişdirməyi sınayın.
 
-Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ burada] tapa bilərsiniz.
+Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		Ziyarət etməyə çalışdığınız regionda [REGIONMATURITY] məzmun var və bu, yalnız böyüklər üçün əlçatandır.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Teleport: Ziyarət etməyə çalışdığınız bölgədə yalnız böyüklər üçün əlçatan olan məzmun var." name="okcancelignore" notext="Bağla" yestext="Bilik bazasına keç"/>
 	</notification>
@@ -2163,7 +2163,7 @@ Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.co
 		Seçimləriniz serverlə sinxronlaşdırılmadığı üçün teleportunuzla bağlı texniki çətinliklər yaradıldı.
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
-		Regiona daxil olmaq mümkün deyil. &quot;[REGION_NAME]&quot; Bacarıq Oyunu Regionudur və siz daxil olmaq üçün müəyyən meyarlara cavab verməlisiniz. Təfərrüatlar üçün [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Skill_Gaming_in_Second_Life Skill Gaming FAQ] səhifəsinə baxın.
+		Regiona daxil olmaq mümkün deyil. &quot;[REGION_NAME]&quot; Bacarıq Oyunu Regionudur və siz daxil olmaq üçün müəyyən meyarlara cavab verməlisiniz. Təfərrüatlar üçün Skill Gaming FAQ səhifəsinə baxın.
 	</notification>
 	<notification name="PreferredMaturityChanged">
 		[RATING] məzmunu olan regiona səfər etmək üzrə olduğunuz barədə daha çox bildiriş almayacaqsınız. Siz gələcəkdə &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyu panelindən istifadə etməklə məzmun seçimlərinizi dəyişə bilərsiniz.
@@ -2174,12 +2174,12 @@ Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.co
 	<notification name="LandClaimAccessBlocked">
 		İddia edəcəyiniz regionun yetkinlik reytinqi maksimal yetkinlik səviyyənizdən yüksəkdir. &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyusunda seçimləri dəyişdirməyi sınayın.
 
-Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ burada] tapa bilərsiniz.
+Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		Bu torpağa yalnız yetkinlər iddia edə bilər.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Bu torpağa yalnız yetkinlər iddia edə bilər." name="okcancelignore" notext="Bağla" yestext="Bilik bazasına keç"/>
 	</notification>
@@ -2200,12 +2200,12 @@ Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.co
 	<notification name="LandBuyAccessBlocked">
 		Almağa çalışdığınız torpağın yyetkinlik reytinqi maksimal yetkinlik səviyyənizdən yüksəkdir. &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyusunda seçimləri dəyişdirməyi sınayın.
 
-Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ burada] tapa bilərsiniz.
+Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		Bu torpağı yalnız yetkinlər ala bilər.
 		<url name="url">
-			http://wiki.secondlife.com/wiki/Linden_Lab_Official:Maturity_ratings:_an_overview
+
 		</url>
 		<usetemplate ignoretext="Bu torpağı yalnız yetkinlər ala bilər." name="okcancelignore" notext="Bağla" yestext="Bilik bazasına keç"/>
 	</notification>
@@ -2394,7 +2394,7 @@ Element(lər) daşınılsın?
 		Bu obyektdə köçürtməyə icazə verilən heç bir şey yoxdur.
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		Hesab tarixçəsinə baxmaq üçün [http://secondlife.com/account/ idarə pəncərəsinə] keçmək istədiyinizə əminsiniz?
+		Hesab tarixçəsinə baxmaq üçün idarə pəncərəsinə keçmək istədiyinizə əminsiniz?
 		<usetemplate ignoretext="Hesab tarixçəsinə baxmaq üçün brauzeri işə salın" name="okcancelignore" notext="Ləğv et" yestext="Səhifəyə keç"/>
 	</notification>
 	<notification name="ConfirmAddingChatParticipants">
@@ -2466,15 +2466,15 @@ Göstərişin dəqiqliyi bildirişlərin qeydiyyatını və işlənməsini asanl
 
 Siz əqli mülkiyyət hüquqlarının pozulması barədə məlumat verirsiniz. Bildirişinizin düzgün olduğundan əmin olun:
 
-(1) Pozuntu Qeydiyyat Prosesi. Əgər sakinin əqli mülkiyyət hüquqlarını pozmaq üçün, məsələn, CopyBot və ya oxşar surət çıxarma alətlərindən istifadə etməklə [CURRENT_GRID] icazə sistemindən istifadə etdiyinə inanırsınızsa, siz pozuntu hesabatı təqdim edə bilərsiniz. Pozuntu Komandası [CURRENT_GRID]  [http://secondlife.com/corporate/tos.php Xidmət Şərtlərini] və ya [http://secondlife.com/corporate/cs.php İcma Standartlarını] pozan davranışı araşdırır və müvafiq intizam tədbirləri görür. Bununla belə, Pozuntu Komandası [CURRENT_GRID] dünyasından məzmunun silinməsinə dair sorğuları idarə etmir və onlara cavab verməyəcək.
+(1) Pozuntu Qeydiyyat Prosesi. Əgər sakinin əqli mülkiyyət hüquqlarını pozmaq üçün, məsələn, CopyBot və ya oxşar surət çıxarma alətlərindən istifadə etməklə [CURRENT_GRID] icazə sistemindən istifadə etdiyinə inanırsınızsa, siz pozuntu hesabatı təqdim edə bilərsiniz. Pozuntu Komandası [CURRENT_GRID]  Xidmət Şərtlərini və ya İcma Standartlarını pozan davranışı araşdırır və müvafiq intizam tədbirləri görür. Bununla belə, Pozuntu Komandası [CURRENT_GRID] dünyasından məzmunun silinməsinə dair sorğuları idarə etmir və onlara cavab verməyəcək.
 
-(2) DMCA və ya Məzmun Silinmə Prosesi. [CURRENT_GRID] şəbəkəsindən məzmunun silinməsini tələb etmək üçün [http://secondlife.com/corporate/dmca.php DMCA Siyasətimizdə] nəzərdə tutulmuş qaydada pozulma barədə etibarlı bildiriş təqdim etməlisiniz.
+(2) DMCA və ya Məzmun Silinmə Prosesi. [CURRENT_GRID] şəbəkəsindən məzmunun silinməsini tələb etmək üçün DMCA Siyasətimizdə nəzərdə tutulmuş qaydada pozulma barədə etibarlı bildiriş təqdim etməlisiniz.
 
 Əgər pozuntu prosesinə hələ də davam etmək istəyirsinizsə, zəhmət olmasa, bu pəncərəni bağlayın və şikayətinizi göndərməyi tamamlayın. Lazım olduqda siz xüsusi &apos;CopyBot və ya İcazələrin istismarı&apos; kateqoriyası seçə bilərsiniz.
 
 Təşəküürlər
 
-Linden Lab
+ForMe.World
 	</notification>
 	<notification name="FailedRequirementsCheck">
 		[FLOATER] aşağıdakı tələb olunan komponentləri ehtiva etmir:
@@ -2638,7 +2638,7 @@ Seçimləri yerli teksturalardan istifadə etməklə saxlamaq mümkün deyil.
 
 [_URL]
 		<url name="url">
-			https://secondlife.com/account/
+
 		</url>
 		<usetemplate ignoretext="Qeydiyyatdan keçmiş ödəniş məlumatım yoxdur" name="okcancelignore" notext="Xeyr" yestext="Bəli"/>
 	</notification>
@@ -2909,7 +2909,7 @@ Daha kiçik bir sahə seçməyə çalışın.
 	</notification>
 	<notification name="NoQuickTime">
 		Sisteminizdə Apple QuickTime proqram təminatı quraşdırılmayıb.
-Onu dəstəkləyən saytlarda axın mediasına baxmaq üçün [http://www.apple.com/quicktime QuickTime] ünvanına keçin və QuickTime Player quraşdırın.
+Onu dəstəkləyən saytlarda axın mediasına baxmaq üçün QuickTime ünvanına keçin və QuickTime Player quraşdırın.
 	</notification>
 	<notification name="NoPlugin">
 		&quot;[MIME_TYPE]&quot; MIME tipli datanı idarə etmək üçün heç bir media plaqini tapılmadı. Bu tip media mövcud olmayacaq.
@@ -2993,7 +2993,7 @@ Burada yalnız torpağın sahibinə məxsus skriptlər işləyəcək.
 	<notification name="RegionTPAccessBlocked">
 		Ziyarət edəcəyiniz regionun yetkinlik reytinqi maksimum yetkinlik səviyyənizdən yüksəkdir. &quot;Avatar &gt; Seçimlər &gt; Ümumi&quot; menyusunda seçimləri dəyişdirməyi sınayın.
 
-Yetkinlik reytinqləri haqqında tam məlumatı [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ burada] tapa bilərsiniz.
+Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="RegionAboutToShutdown">
 		Daxil olmağa çalışdığınız region hal-hazırda əlçatan deyil.
@@ -3389,7 +3389,7 @@ Bu obyektin nəyə ehtiyacı olduğunu tam başa düşməyincə hesabınıza gir
 
 L$ balansınız emal tamamlandıqda yenilənəcək. Əgər emal 20 dəqiqədən çox çəkirsə, əməliyyatınız ləğv edilə bilər. Bu halda, alış məbləği ABŞ dolları balansınıza köçürüləcək.
 
-Ödənişinizin statusunu [http://secondlife.com/account/ şəxsi kabinetdə] əməliyyat tarixçənizdə yoxlaya bilərsiniz.
+Ödənişinizin statusunu şəxsi kabinetdə əməliyyat tarixçənizdə yoxlaya bilərsiniz.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Hərəkət düymələriniz indi obyekt tərəfindən idarə olunur.
@@ -3519,12 +3519,12 @@ Bunun üçün kifayət qədər yer olduqda düymə görünəcək.
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		[LABEL] yükləmək alınmadı: [MESSAGE]
-[DETAILS] Ətraflı məlumat üçün Firestorm.log-a baxın
+[DETAILS] Ətraflı məlumat üçün the client log-a baxın
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL] yükləmək alınmadı: [MESSAGE]
 
-Ətraflı məlumat üçün Firestorm.log-a baxın
+Ətraflı məlumat üçün the client log-a baxın
 	</notification>
 	<notification name="MeshUploadPermError">
 		Mesh yükləmə icazələri tələb edilərkən xəta baş verdi.
@@ -4058,7 +4058,7 @@ Defolt halda olmayan switch() ifadələri üçün davranış əvvəllər səhv i
 		İzləyici keşiniz hazırda boşdur. Nəzərə alın ki, yeni məzmun endirərkən qısa müddət ərzində yavaş kadr sürətləri və inventar yüklənməsi ilə qarşılaşa bilərsiniz.
 	</notification>
 	<notification name="FirstJoinSupportGroup2">
-		Phoenix/Firestorm Viewer Dəstək Qrupuna xoş gəlmisiniz!
+		ForMe.World Dəstək Qrupuna xoş gəlmisiniz!
 
 Dəstəyi asanlaşdırmaq üçün qrupa izləyicinizin versiyasını bildirmək tövsiyə olunur. Bu məlumatlara cari izləyici versiyası, izləyici üslubu, əməliyyat sistemi və RLVa statusu daxildir. Siz qrupa göndərdiyiniz hər hansı söhbətin qarşısında izləyicinizin versiyasını göstərməyi seçə bilərsiniz. Dəstək üzvlərimiz istifadə etdiyiniz tamaşaçı versiyasını bilsələr, sizə daha mənalı məsləhət verə bilərlər.
 
@@ -4784,7 +4784,7 @@ Daha kiçik bir sahə seçməyə çalışın.
 		<usetemplate name="okignore" ignoretext="Avadanlıq siyahısı yoxlama xətaları aşkar edilərsə xəbərdar edin."/>
 Avadanlıq siyahınızda zədələnmə aşkarlanıb.
 Lütfən, aşağıdakı xətalar siyahısı ilə [HELP] ilə əlaqə saxlayın.
-Onlar xətaları həll etmək üçün http://opensimulator.org/wiki/inventory istifadə edə bilərlər.
+Onlar xətaları həll etmək üçün ForMe.World istifadə edə bilərlər.
 
 [ERRORS]
 	</notification>
@@ -5018,7 +5018,7 @@ Bu əməliyyatı geri qaytara bilməzsiniz.
 		Flickr doğrulaması alınmadı. Zəhmət olmasa, yenidən cəhd edin və doğrulama kodunu iki dəfə yoxladığınızdan əmin olun.
 	</notification>
 	<notification name="ExodusFlickrUploadComplete">
-		Şəkiliniz indi [https://www.flickr.com/photos/me/[ID] burada] baxıla bilər.
+		Şəkiliniz indi burada baxıla bilər.
 	</notification>
 	<notification name="RegionTrackerAdd">
 		&quot;[REGION]&quot; üçün

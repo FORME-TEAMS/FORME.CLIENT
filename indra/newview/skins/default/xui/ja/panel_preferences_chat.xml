@@ -188,7 +188,7 @@
           <check_box name="FSOpenIMContainerOnOfflineMessage" label="オフラインメッセージを受信したら会話ウィンドウを開く" />
           <check_box name="FSRestoreOpenIMs" label="前回のセッションで開いたＩＭウィンドウを復元する" />
           <check_box label="オフライン時に受け取ったＩＭをメールで受信 ([EMAIL])" name="send_im_to_email" />
-			<text name="email_settings">[https://accounts.secondlife.com/change_email?lang=ja-JP オフライン時のＩＭのメール通知設定を開く]</text>
+			<text name="email_settings">オフライン時のＩＭのメール通知設定を開く</text>
 			<text name="email_settings_login_to_change">
 				オフラインＩＭをメール設定に変更したい場合はログインしてください
 			</text>
@@ -271,7 +271,7 @@
 		</panel>
 		<panel label="コマンドライン" name="tab-CmdLine">
 			<text name="FSCmdLineDoc_txt">
-				[https://wiki.firestormviewer.org/preferences_chat_tab#cmdline_tab ドキュメント]
+				ドキュメント
 			</text>
           <check_box label="チャットバーをコマンドラインとして使用できるようにする" name="chat_cmd_toggle" />
 			<text name="FSCmdLineCalc_txt">

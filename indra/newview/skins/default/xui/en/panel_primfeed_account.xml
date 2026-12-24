@@ -100,7 +100,7 @@
       name="account_learn_more_label"
       top_pad="5"
       type="string">
-      [https://docs.primfeed.com Learn more about Primfeed]
+      Learn more about Primfeed
     </text>
   </panel>
 </panel>

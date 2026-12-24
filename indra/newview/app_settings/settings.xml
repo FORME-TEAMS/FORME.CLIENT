@@ -7557,7 +7557,7 @@
       <key>Type</key>
       <string>String</string>
       <key>Value</key>
-      <string>http://marketplace.secondlife.com</string>
+      <string>http://185.173.93.200:8002/web/marketplace.html</string>
     </map>
     <key>MarketplaceURL_physicsMale</key>
     <map>
@@ -17451,7 +17451,7 @@ Change of this parameter will affect the layout of buttons in notification toast
       <key>Type</key>
       <string>String</string>
       <key>Value</key>
-      <string>English (United States),Second Life Glossary</string>
+      <string>English (United States)</string>
     </map>
     <key>UseNewWalkRun</key>
     <map>
@@ -26895,7 +26895,7 @@ Change of this parameter will affect the layout of buttons in notification toast
     <key>FSUseFSLegacySearch</key>
     <map>
       <key>Comment</key>
-      <string>Uses ForMe.World&apos;s legacy search if enabled - the Linden Lab version instead if disabled</string>
+      <string>Use the legacy ForMe.World search interface</string>
       <key>Persist</key>
       <integer>1</integer>
       <key>Type</key>

@@ -2,7 +2,7 @@
 <floater name="Preferences" title="Preferências">
 	<floater.string name="email_unverified_tooltip">
 		Confirme seu endereço de e-mail em
-https://accounts.secondlife.com/change_email/?lang=pt-BR
+ForMe.World
 	</floater.string>
 	<floater.string name="LoginToChange">
 		Entre para alterar

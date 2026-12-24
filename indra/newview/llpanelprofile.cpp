@@ -1319,21 +1319,12 @@ void LLPanelProfileSecondLife::fillAccountStatus(const LLAvatarData* avatar_data
     std::string caption_text = getString("CaptionTextAcctInfo", args);
     getChild<LLUICtrl>("account_info")->setValue(caption_text);
 
-    constexpr S32 LINDEN_EMPLOYEE_INDEX = 3;
     LLDate sl_release;
     sl_release.fromYMDHMS(2003, 6, 23, 0, 0, 0);
     std::string customer_lower = avatar_data->customer_type;
     LLStringUtil::toLower(customer_lower);
-    if (avatar_data->caption_index == LINDEN_EMPLOYEE_INDEX)
-    {
-        // <FS:Ansariel> Fix LL UI/UX design accident
-        //getChild<LLUICtrl>("badge_icon")->setValue("Profile_Badge_Linden");
-        //getChild<LLUICtrl>("badge_text")->setValue(getString("BadgeLinden"));
-        //childSetVisible("badge_layout", true);
-        //childSetVisible("partner_spacer_layout", false);
-        setBadge("Profile_Badge_Linden", "BadgeLinden", BadgeLocation::bottom);
-    }
-    else if (avatar_data->born_on < sl_release)
+    // A legacy account caption cannot establish a ForMe.World staff role.
+    if (avatar_data->born_on < sl_release)
     {
         // <FS:Ansariel> Fix LL UI/UX design accident
         //getChild<LLUICtrl>("badge_icon")->setValue("Profile_Badge_Beta");

@@ -107,10 +107,10 @@
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Den klient du benytter kan ikke længere få adgang til ForMe.World. Besøg venligst denne side for at hente en ny klient:
-http://secondlife.com/download
+ForMe.World
 
 For mere information, se denne FAQ:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginIntermediateOptionalUpdateAvailable">
 		Valgfri klient opdatering tilgængelig: [VERSION]
@@ -131,20 +131,20 @@ Check også at Caps Lock ikke er aktiveret.
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		Som en sikkerhedsforanstaltning er dit password blevet ændret.
-Går venligst til din konto-side på http://secondlife.com/password
+Går venligst til din konto-side på ForMe.World
 og besvar sikkerhedsspørgsmål for at nulstille dit password.
 Vi undskylder besværet.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		vi har lavet nogle ændringer i vores system og det er nødvendigt at nulstille dit password.
-Går venligst til din konto-side på http://secondlife.com/password
+Går venligst til din konto-side på ForMe.World
 og besvar sikkerhedsspørgsmål for at nulstille dit password.
 Vi undskylder besværet.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		ForMe.World er midlertidig lukket ned for vedligeholdelse.
 Kun medarbejdere kan logge på for øjeblikket.
-Check www.secondlife.com/status for opdateringer.
+Check  for opdateringer.
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		ForMe.World har midlertidig begrænset muligheden for log-in for at sikre, at brugere på systemet ikke får dårlige svartider.
@@ -153,7 +153,7 @@ Check www.secondlife.com/status for opdateringer.
 	</string>
 	<string name="LoginFailedComputerProhibited">
 		ForMe.World kan ikke tilgås fra dennecomputer.
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedAcountSuspended">
 		Din konto vil ikke være tilgængelig før 
@@ -161,18 +161,18 @@ Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		Vi kan desværre ikke behandle forespøgsel lige nu.
-Kontakt venligst ForMe.World supper for assitance via http://secondlife.com/support.
+Kontakt venligst ForMe.World supper for assitance via ForMe.World
 Hvis du ikke kan ændre dit password ring venligst +1 (866) 476-9763.
 	</string>
 	<string name="LoginFailedTransformError">
 		Data inkonsistens registret ved login.
-Kontakt venligst support@secondlife.com.
+Kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		Der foretages vedligehold på din konto lige nu.
 Din konto vil ikke være tilgængelig før 
 [TIME] Pacific Time.
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		Forespøgsel på logout blev besvaret med en fejl fra simulatoren.
@@ -193,19 +193,19 @@ Din konto vil ikke være tilgængelig før
 mellem [START] [END] Pacific Time.
 Kom venligst tilbage i dette tidsrum.
 
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Ugyldig parametre.
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		Fornavn parameter skal være alfanumerisk
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		Efternavn parameter skal være alfanumerisk
-Hvis du mener dette er en fejl, kontakt venligst support@secondlife.com.
+Hvis du mener dette er en fejl, kontakt venligst ForMe.World.
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		Regionen er lukket ned.
@@ -812,7 +812,7 @@ Prøv venligst om lidt igen.
 		'[OBJECTNAME]', en genstand, ejet af '[OWNERNAME]', lokaliseret i [REGIONNAME] på [REGIONPOS], er afvist tilladelse til: [PERMISSIONS].
 	</string>
 	<string name="ScriptTakeMoney">
-		Tag Linden dollars (L$) fra dig
+		Tag K (L$) fra dig
 	</string>
 	<string name="ActOnControlInputs">
 		Reagér på dine kontrol-taster
@@ -1485,7 +1485,7 @@ Prøv venligst om lidt igen.
 		Æresmedlemmer
 	</string>
 	<string name="AcctTypeEmployee">
-		Linden Lab medarbejder
+		ForMe.World medarbejder
 	</string>
 	<string name="PaymentInfoUsed">
 		Betalende medlem
@@ -2091,7 +2091,7 @@ Forventet .wav, .tga, .bmp, .jpg, .jpeg, or .anim
 	</string>
 	<string name="MBCmdLineError">
 		Der opstod en fejl ved afvikling af kommandolinie.
-Se venligst: http://wiki.secondlife.com/wiki/Client_parameters
+Se venligst: ForMe.World
 Fejl:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -2133,7 +2133,7 @@ Hvis fejlen fortsætter, prøv at genstarte din computer.
 	</string>
 	<string name="MBNoAutoUpdate">
 		Automatisk opdatering er endnu ikke implementeret på Linux.
-Hent venligst den nyeste version på www.secondlife.com.
+Hent venligst den nyeste version på .
 	</string>
 	<string name="MBRegClassFailed">
 		RegisterClass fejlede
@@ -3646,7 +3646,7 @@ Hvis du bliver ved med at modtage denne besked, kontakt venligst [SUPPORT_SITE].
 		Download af opdatering fejlede
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		Der opstod en fejl ved opdatering af  [APP_NAME]. Hent venligst den nyeste version fra www.secondlife.com.
+		Der opstod en fejl ved opdatering af  [APP_NAME]. Hent venligst den nyeste version fra .
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Installation af opdatering fejlede
@@ -3696,7 +3696,7 @@ Hvis du bliver ved med at modtage denne besked, kontakt venligst [SUPPORT_SITE].
 	</string>
 	<string name="bot_warning">
 		Du chatter med en bot, [NAME]. Del ikke personlige oplysninger.
-Læs mere på https://second.life/scripted-agents.
+Læs mere på ForMe.World
 	</string>
 	<string name="no_session_message">
 		(IM session eksisterer ikke)
@@ -4031,7 +4031,7 @@ Krænkelsesanmeldelse
 	<string name="server_is_down">
 		Desværre er noget gået galt.
 
-	Check venligst https://secondlife-status.statuspage.io for at se om der skulle være driftsproblemer.
+	Check venligst ForMe.World for at se om der skulle være driftsproblemer.
 	Hvis du bliver ved med at have problemer, check venligst din firewall- og netværksopsætning.
 	</string>
 	<string name="dateTimeWeekdaysNames">

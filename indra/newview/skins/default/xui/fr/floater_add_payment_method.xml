@@ -2,7 +2,7 @@
 <floater name="floater_add_payment_method">
 	<panel name="wrapper_panel">
 		<text name="title_txt">
-			Ajouter un moyen de paiement pour acheter des Lindens et mieux profiter de Second Life.
+			Ajouter un moyen de paiement pour acheter des Lindens et mieux profiter de ForMe.World.
 		</text>
 		<button label="Démarrer" name="continue_btn" />
 		<button label="Plus tard" name="close_btn" />

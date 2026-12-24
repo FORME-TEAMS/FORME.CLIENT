@@ -281,7 +281,7 @@ Coller rotation
       <text name="edit_object">
 				Paramètres de l'objet :
 			</text>
-      <string name="ll_lod_tooltip_msg">Paramètres par défaut du client de Linden Lab Second Life ([FACTOR])</string>
+      <string name="ll_lod_tooltip_msg">Paramètres par défaut du client de ForMe.World ([FACTOR])</string>
       <string name="fs_lod_tooltip_msg">Paramètres par défaut de [APP_NAME] ([FACTOR])</string>
       <scroll_container name="compact_build_object_scroll">
         <panel name="compact_build_object_body">

@@ -34,7 +34,7 @@
 				</layout_panel>
 				<layout_panel name="create_info">
 					<text name="fee_information">
-						A taxa para criar um grupo depende do seu nível de associação. [https://secondlife.com/my/account/membership.php Mais informações]
+						A taxa para criar um grupo depende do seu nível de associação. Mais informações
 					</text>
 					<scroll_list name="membership_list">
 						<scroll_list.rows name="basic" value="Básico (placeholder)"/>

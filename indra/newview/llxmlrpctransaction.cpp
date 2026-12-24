@@ -411,9 +411,9 @@ void LLXMLRPCTransaction::Impl::setStatus(EStatus status,
                 break;
             default:
                 // Usually this means that there's a problem with the login server,
-                // not with the client.  Direct user to status page.
+                // not with the client.
                 mStatusMessage = LLTrans::getString("server_is_down");
-                mStatusURI = "http://status.secondlifegrid.net/";
+                mStatusURI.clear();
         }
     }
 }
@@ -422,7 +422,7 @@ void LLXMLRPCTransaction::Impl::setHttpStatus(const LLCore::HttpStatus &status)
 {
     CURLcode code = static_cast<CURLcode>(status.toULong());
     std::string message;
-    std::string uri = "http://support.secondlife.com";
+    std::string uri;
     LLURI failuri(mURI);
     LLStringUtil::format_map_t args;
 

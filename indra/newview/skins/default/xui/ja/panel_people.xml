@@ -21,7 +21,7 @@
 	<string name="no_groups_msg">
 		あなたはどのグループにも属していません。
 
-[https://community.secondlife.com/knowledgebase/joining-and-participating-in-groups-r51/ Second Lifeのグループ]について学びましょう。
+Second Lifeのグループについて学びましょう。
 	</string>
   <string name="MiniMapToolTipMsg" value="[REGION]（ダブルクリックでマップを開き、Shiftキーを押しながらドラッグして移動します。）" />
   <string name="AltMiniMapToolTipMsg" value="[REGION]（ダブルクリックでテレポート、Shiftキーを押しながらドラッグでパンします。）" />

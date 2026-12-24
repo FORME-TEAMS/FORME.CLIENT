@@ -33,7 +33,7 @@
   Usługa tłumacząca:
  </text>
  <text name="azure_links_text">
-  [https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource Wskazówki]
+  Wskazówki
  </text>
  <text name="azure_api_key_label">
   Klucz Azure:
@@ -44,7 +44,7 @@
  <line_editor default_text="Wpisz klucz Google API i kliknij na &quot;Weryfikuj&quot;" name="google_api_key" />
  <button label="Weryfikuj" name="verify_google_api_key_btn" />
  <text name="google_links_text">
-  [https://cloud.google.com/products/translate/pricing Koszty] | [https://console.cloud.google.com/apis/dashboard Statystyki]
+  Koszty | Statystyki
  </text>
  <text name="deepl_api_key_label">
   Klucz DeepL:
@@ -52,7 +52,7 @@
  <line_editor default_text="Wpisz klucz DeepL i kliknij na &quot;Weryfikuj&quot;" name="deepl_api_key" />
  <button label="Weryfikuj" name="verify_deepl_api_key_btn" />
  <text name="deepl_links_text">
-  [https://www.deepl.com/pro/select-country?cta=header-prices Koszty]
+  Koszty
  </text>
  <button label="Gotowe" name="ok_btn" />
  <button label="Anuluj" name="cancel_btn" />

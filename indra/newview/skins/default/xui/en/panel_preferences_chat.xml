@@ -192,7 +192,7 @@
           <check_box layout="topleft" follows="left|top" top_pad="-2" left="20" width="400" height="18" name="FSRestoreOpenIMs" control_name="FSRestoreOpenIMs" label="Restore conversations with residents from previous session" />
           <check_box enabled="false" layout="topleft" follows="left|top" top_pad="-1" width="400" height="18" label="Email me IMs when I'm offline ([EMAIL])" name="send_im_to_email" />
           <text font="SansSerifSmall" follows="left|top" height="18" layout="topleft" left_delta="5" length="1" name="email_settings" skip_link_underline="true" top_delta="5" type="string" width="400">
-		 [https://accounts.secondlife.com/change_email Open email notification settings for offline IMs]
+		 Open email notification settings for offline IMs
 		</text>
           <text font="SansSerifSmall" follows="left|top" height="18" layout="topleft" length="1" name="email_settings_login_to_change" skip_link_underline="true" top_delta="0" type="string" width="400">
 		 Login to change offline IMs to Email settings
@@ -317,7 +317,7 @@
 	</panel>
         <panel top_pad="3" bottom="-1" left="1" right="-1" follows="all" label="CmdLine" name="tab-CmdLine">
           <text bottom="5" halign="right" follows="right|bottom" height="14" right="-10" name="FSCmdLineDoc_txt" width="150">
-	  [https://wiki.firestormviewer.org/preferences_chat_tab#cmdline_tab Documentation]
+	  Documentation
 	</text>
           <check_box top="10" follows="left|top" height="16" label="Enable usage of chat bar as a command line" left="5" name="chat_cmd_toggle" width="350" control_name="FSCmdLine" />.
 

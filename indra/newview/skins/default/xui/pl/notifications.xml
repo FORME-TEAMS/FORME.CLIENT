@@ -31,10 +31,10 @@ Szczegóły błędu: Błąd o nazwie &apos;[_NAME]&apos; nie został odnaleziony
 		<usetemplate name="okcancelbuttons" notext="Anuluj" yestext="Tak"/>
 	</notification>
 	<notification name="BadInstallation">
-		Instalacja [APP_NAME] jest uszkodzona. Proszę [https://www.firestormviewer.org/downloads pobrać nową kopię] przeglądarki i ponownie ją zainstalować.
+		Instalacja [APP_NAME] jest uszkodzona. Proszę pobrać nową kopię przeglądarki i ponownie ją zainstalować.
 	</notification>
 	<notification name="FoundLegacyNsisInstallation">
-		Program [APP_NAME] wykrył zainstalowaną starszą wersję [VERSION]. Aby odinstalować starszą wersję, postępuj zgodnie z [https://community.secondlife.com/knowledgebase/english/how-to-uninstall-and-reinstall-second-life-r524/ tymi instrukcjami].
+		Program [APP_NAME] wykrył zainstalowaną starszą wersję [VERSION]. Aby odinstalować starszą wersję, postępuj zgodnie z tymi instrukcjami.
 	</notification>
 	<notification name="LoginFailedNoNetwork">
 		Nie można połączyć z [CURRENT_GRID].
@@ -1263,7 +1263,7 @@ Czy na pewno chcesz usunąć tę listę?
 		Wygląda na to, że słownik [DIC_NAME] nie ma pliku "aff"; znaczy to, że jest słownikiem drugorzędnym.
 Może on być użyty jako dodatkowy, ale nie główny słownik.
 
-Zobacz https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+Zobacz ForMe.World
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		Nie można skopiować
@@ -1488,12 +1488,12 @@ Możesz normalnie używać [APP_NAME], inni użytkownicy będą Cię widzieli po
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		Twój [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 stopień złożoności awatara] to [AGENT_COMPLEXITY].
+		Twój stopień złożoności awatara to [AGENT_COMPLEXITY].
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="Ostrzegaj mnie, gdy stopień złożoności mojego awatara jest zbyt wysoki" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		Twój [https://community.secondlife.com/t5/English-Knowledge-Base/Avatar-Rendering-Complexity/ta-p/2967838 stopień złożoności awatara] to [AGENT_COMPLEXITY].
+		Twój stopień złożoności awatara to [AGENT_COMPLEXITY].
 		<usetemplate ignoretext="Ostrzegaj mnie, gdy zmienia się stopień złożoności mojego awatara" name="notifyignore"/>
 	</notification>
 	<notification name="HUDComplexityWarning">
@@ -1745,7 +1745,7 @@ Wybierz obiekt na sprzedaż i spróbuj jeszcze raz.
 	</notification>
 	<notification name="RequiredUpdate">
 		Do zalogowania się wymagana jest wersja [VERSION].
-Pobierz ją z https://secondlife.com/support/downloads/
+Pobierz ją z ForMe.World
 	</notification>
 	<notification name="PauseForUpdate">
 		Do zalogowania się wymagana jest wersja [VERSION].
@@ -1787,7 +1787,7 @@ URL: [UNTRUSTED_URL]
 		<usetemplate ignoretext="Uruchom przeglądarkę internetową by zobaczyć stronę" name="okcancelignore" notext="Anuluj" />
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		By dokonać zmian i aktualizacji swojego konta, odwiedź [http://secondlife.com/account/ Tablicę].
+		By dokonać zmian i aktualizacji swojego konta, odwiedź Tablicę.
 		<usetemplate ignoretext="Uruchom przeglądarkę internetową by dokonać zmian w konfiguracji mojego konta" name="okcancelignore" notext="Anuluj" />
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1901,13 +1901,13 @@ Wszystkie nadchodzące zaproszenia do grup będą automatycznie odrzucane. Nie b
 	</notification>
 	<notification name="GroupLimitInfo">
 		Rezydenci z członkostwem podstawowym mogą dołączyć do [MAX_BASIC] grup.
-Członkostwo premium pozwala na [MAX_PREMIUM]. [https://secondlife.com/my/account/membership.php? Dowiedz się więcej]
+Członkostwo premium pozwala na [MAX_PREMIUM]. Dowiedz się więcej
 		<usetemplate name="okbutton" yestext="Zamknij" />
 	</notification>
 	<notification name="GroupLimitInfoPlus">
 		Rezydenci z członkostwem podstawowym mogą dołączyć do [MAX_BASIC] grup.
 Członkostwo premium pozwala na [MAX_PREMIUM]. Członkostwo
-Premium Plus pozwala na [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/membership.php? Dowiedz się więcej]
+Premium Plus pozwala na [MAX_PREMIUM_PLUS]. Dowiedz się więcej
 		<usetemplate name="okbutton" yestext="Zamknij" />
 	</notification>
 	<notification name="JoinedTooManyGroups">
@@ -1952,7 +1952,7 @@ Premium Plus pozwala na [MAX_PREMIUM_PLUS]. [https://secondlife.com/my/account/m
 	<notification name="SetDisplayNameSuccess">
 		Witaj [DISPLAY_NAME]!
 
-Podobnie jak w realnym życiu potrzeba trochę czasu zanim wszyscy dowiedzą się o nowym imieniu. Kolejne kilka dni zajmie [http://wiki.secondlife.com/wiki/Setting_your_display_name aktualizacja imienia] w obiektach, skryptach, wyszukiwarce, etc.
+Podobnie jak w realnym życiu potrzeba trochę czasu zanim wszyscy dowiedzą się o nowym imieniu. Kolejne kilka dni zajmie aktualizacja imienia w obiektach, skryptach, wyszukiwarce, etc.
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		Przepraszamy, nie można zmienić Twojego Wyświetlanego Imienia. Jeśli uważasz, że jest to spowodowane błędem skontaktuj się z obsługą klienta.
@@ -1971,7 +1971,7 @@ Proszę wprowadzić krótsze imię.
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		Przepraszamy, musisz jeszcze poczekać zanim będzie można zmienić Twoje Wyświetlane Imię.
 
-Zobacz http://wiki.secondlife.com/wiki/Setting_your_display_name
+Zobacz ForMe.World
 
 Proszę spróbować ponownie później.
 	</notification>
@@ -2174,17 +2174,17 @@ Czy chcesz kontynuować?
 		Mamy trudności techniczne z Twoim teleportem, ponieważ Twoje preferencje są rozsynchronizowane z serwerem.
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
-		Nie można wejść do tego regionu. '[REGION_NAME]' jest miejscem z grami (Skill Gaming Region) - musisz spełnić określone wymagania, jeśli chcesz go odwiedzić. Aby dowiedzieć się więcej zapoznaj się z [http://wiki.secondlife.com/wiki/Linden_Lab_Official:Second_Life_Skill_Gaming_FAQ Skill Gaming FAQ].
+		Nie można wejść do tego regionu. '[REGION_NAME]' jest miejscem z grami (Skill Gaming Region) - musisz spełnić określone wymagania, jeśli chcesz go odwiedzić. Aby dowiedzieć się więcej zapoznaj się z Skill Gaming FAQ.
 	</notification>
 	<notification name="RegionEntryAccessBlocked">
 		Region, który próbujesz odwiedzić, ma klasyfikację treści przekraczającą Twoje maksymalne preferencje. Możesz je zmienić używając Awatar &gt; Ustawienia &gt; Ogólne.
 
-Pełne informacje na temat klasyfikacji treści można znaleźć [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ tutaj].
+Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="TeleportEntryAccessBlocked">
 		Region, który próbujesz odwiedzić, ma klasyfikację treści przekraczającą Twoje maksymalne preferencje. Możesz je zmienić używając Awatar &gt; Ustawienia &gt; Ogólne.
 
-Pełne informacje na temat klasyfikacji treści można znaleźć [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ tutaj].
+Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		Region, który próbujesz odwiedzić zawiera treści [REGIONMATURITY], które są dostępne tylko dla dorosłych.
@@ -2239,12 +2239,12 @@ Pełne informacje na temat klasyfikacji treści można znaleźć [https://commun
 	<notification name="LandClaimAccessBlocked">
 		Ziemia, którą próbujesz odzyskać ma klasyfikację treści przekraczającą Twoje obecne preferencje treści. Możesz je zmienić używając Awatar &gt; Ustawienia &gt; Ogólne w pasku menu.
 
-Pełne informacje na temat klasyfikacji treści można znaleźć [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ tutaj].
+Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="LandBuyAccessBlocked">
 		Ziemia, którą próbujesz kupić ma klasyfikację treści przekraczającą Twoje obecne preferencje treści. Możesz je zmienić używając Awatar &gt; Ustawienia &gt; Ogólne w pasku menu.
 
-Pełne informacje na temat klasyfikacji treści można znaleźć [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ tutaj].
+Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		Tylko dorośli mogą odzyskać tą ziemię.
@@ -2455,7 +2455,7 @@ Przenieść obiekty szafy?
 		W tym obiekcie nie ma elementów które możesz skopiować.
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		Przejść na stronę [http://secondlife.com/account/ Tablicy] żeby zobaczyć historię konta?
+		Przejść na stronę Tablicy żeby zobaczyć historię konta?
 		<usetemplate ignoretext="Uruchom przeglądarkę internetową by zobaczyć historię konta" name="okcancelignore" notext="Anuluj" yestext="Idź na stronę"/>
 	</notification>
 	<notification name="ConfirmAddingChatParticipants">
@@ -2550,15 +2550,15 @@ Dokładne dane pomogą nam w klasyfikacji i przetwarzaniu raportu.
 
 Jeżeli składasz raport dotyczący naruszenia praw autorskich proszę się upewnić, że robisz to poprawnie:
 
-(1) Przypadek Nadużycia. Możesz złożyć raport jeżeli sądzisz, że Rezydent narusza system przywilejów [CURRENT_GRID], na przykład używając CopyBot lub podobnych narzędzi robiących kopie, naruszając prawa autorskie. Komisja Nadużyć bada wykroczenia i stosuje akcje dyscyplinarne za zachowania sprzeczne z zasadami Warunków Umowy [http://secondlife.com/corporate/tos.php Warunków Umowy] i [http://secondlife.com/corporate/cs.php Standardów Społeczeństwa] w [CURRENT_GRID]. Komisja Nadużyć nie zajmuje się i nie odpowiada na żądania usunięcia treści ze środowiska [CURRENT_GRID].
+(1) Przypadek Nadużycia. Możesz złożyć raport jeżeli sądzisz, że Rezydent narusza system przywilejów [CURRENT_GRID], na przykład używając CopyBot lub podobnych narzędzi robiących kopie, naruszając prawa autorskie. Komisja Nadużyć bada wykroczenia i stosuje akcje dyscyplinarne za zachowania sprzeczne z zasadami Warunków Umowy Warunków Umowy i Standardów Społeczeństwa w [CURRENT_GRID]. Komisja Nadużyć nie zajmuje się i nie odpowiada na żądania usunięcia treści ze środowiska [CURRENT_GRID].
 
-(2) Przypadek DMCA lub Usuwanie Treści. Aby wystąpić z żądaniem o usunięcie treści ze środowiska [CURRENT_GRID] MUSISZ przedłożyć ważne zawiadomienie o nadużyciu zgodne z naszą polityką DMCA [http://secondlife.com/corporate/dmca.php DMCA Policy].
+(2) Przypadek DMCA lub Usuwanie Treści. Aby wystąpić z żądaniem o usunięcie treści ze środowiska [CURRENT_GRID] MUSISZ przedłożyć ważne zawiadomienie o nadużyciu zgodne z naszą polityką DMCA DMCA Policy.
 
 Jeżeli chcesz kontynuować dalej zamknij to okno i dokończ wysyłanie raportu. Może być potrzebny wybór kategorii &apos;CopyBot albo Nadużycie Przywilejów&apos;.
 
 Dziękujemy,
 
-Linden Lab
+ForMe.World
 	</notification>
 	<notification name="FailedRequirementsCheck">
 		Brak następujących wymaganych komponentów w [FLOATER]:
@@ -3012,7 +3012,7 @@ Spróbuj wybrać mniejszy obszar.
 	</notification>
 	<notification name="NoQuickTime">
 		Wygląda na to, że Apple QuickTime nie jest zainstalowany na Twoim komputerze.
-Jeżeli chcesz odtwarzać media na tej działce, które używają QuickTime idź do [http://www.apple.com/quicktime strony QuickTime] i zainstaluj odtwarzacz.
+Jeżeli chcesz odtwarzać media na tej działce, które używają QuickTime idź do strony QuickTime i zainstaluj odtwarzacz.
 	</notification>
 	<notification name="NoPlugin">
 		Nie znaleziono wtyczki mediów dla typu mime "[MIME_TYPE]". Media tego typu będą niedostępne.
@@ -3096,7 +3096,7 @@ Nie możesz tutaj latać.
 	<notification name="RegionTPAccessBlocked">
 		Region, który próbujesz odwiedzić, ma klasyfikację treści przekraczającą Twoje maksymalne preferencje. Możesz je zmienić używając Awatar &gt; Ustawienia &gt; Ogólne.
 
-Pełne informacje na temat klasyfikacji treści można znaleźć [https://community.secondlife.com/knowledgebase/english/maturity-ratings-r52/ tutaj].
+Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="RegionAboutToShutdown">
 		Region, do którego próbujesz się dostać, właśnie się wyłącza.
@@ -3489,7 +3489,7 @@ Nie zezwalaj na dostęp, jeśli nie rozumiesz, dlaczego chce uzyskać dostęp do
 
 Twój stan konta L$ zostanie zaktualizowany w momencie zakończenia transakcji. Jeżeli zajmie to ponad 20 minut, to Twój balans konta nie ulegnie zmianie, a transakcja zostanie anulowana. W tym przypadku pobrana kwota zostanie zwrócona na stan konta w US$.
 
-Status transakcji możesz sprawdzić odwiedzając Historię Transakcji swojego konta na [http://secondlife.com/account/ Tablicy]
+Status transakcji możesz sprawdzić odwiedzając Historię Transakcji swojego konta na Tablicy
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Twoje klawisze sterujące zostały przejęte przez obiekt.
@@ -3623,11 +3623,11 @@ Przycisk zostanie wyświetlony w przypadku dostatecznej ilości przestrzeni.
 	</notification>
 	<notification name="MeshUploadErrorDetails">
 		Nie można przesłać [LABEL]: [MESSAGE]
-[DETAILS] Zobacz Firestorm.log, aby dowiedzieć się więcej.
+[DETAILS] Zobacz the client log, aby dowiedzieć się więcej.
 	</notification>
 	<notification name="MeshUploadError">
 		Nie można przesłać [LABEL]: [MESSAGE]
-Zobacz Firestorm.log, aby dowiedzieć się więcej.
+Zobacz the client log, aby dowiedzieć się więcej.
 	</notification>
 	<notification name="MeshUploadPermError">
 		Wystąpił błąd podczas pobierania uprawnień przesyłania meszy.
@@ -4222,7 +4222,7 @@ Zobacz FIRE-17710 aby dowiedzieć się więcej.
 		Pamięć podręczna (bufor danych) Twojej Przeglądarki jest pusta. Miej na uwadze, że możesz przez jakiś czas odczuwać obniżoną wydajność i spowolnione doczytywanie obiektów z Szafy.
 	</notification>
 	<notification name="FirstJoinSupportGroup2">
-		Witaj w grupie wsparcia Phoenix/Firestorm!
+		Witaj w grupie wsparcia ForMe.World!
 
 Abyśmy mogli pomóc Ci lepiej zalecamy, aby Twoja Przeglądarka automatycznie prezentowała swoją wersję - będzie ona wyświetlana przed każdą Twoją wypowiedzią na tym czacie grupowym. Informacja te obejmuje aktualną wersję, skórkę, system operacyjny i status RLVa. Osoby z naszej załogi wsparcia będą mogły dać Ci bardziej sensowne porady, jeśli będą znać wersję Twojej Przeglądarki od razu.
 
@@ -4954,7 +4954,7 @@ Spróbuj zaznaczyć mniejszy obszar ziemi.
 	<notification name="InventoryValidationFailed" label="Błędy walidacji Szafy">
 		Rzeczy w Twojej Szafie uległy uszkodzeniu.
 Skontaktuj się z [HELP] z poniższą listą problemów.
-Będzie można użyć http://opensimulator.org/wiki/inventory aby rozwiązać problemy.
+Będzie można użyć ForMe.World aby rozwiązać problemy.
 
 [ERRORS]
 		<usetemplate ignoretext="Ostrzegaj, jeśli wykryto błędy walidacji Szafy." name="okignore" />
@@ -5187,7 +5187,7 @@ Czy chcesz autoryzować [APP_NAME] do przesyłania zdjęć na Flickr?
 		Autoryzacja Flickr nie powiodła się. Spróbuj ponownie i sprawdź dokładnie kod weryfikacyjny.
 	</notification>
 	<notification name="ExodusFlickrUploadComplete">
-		Możesz znaleźć swoje zdjęcie [https://www.flickr.com/photos/me/[ID] tutaj].
+		Możesz znaleźć swoje zdjęcie tutaj.
 	</notification>
 	<notification name="FSPrimfeedUploadComplete">
 		Możesz znaleźć swój post [[PF_POSTURL] tutaj].
@@ -5462,14 +5462,14 @@ Niektóre programy antywirusowe mogą błędnie blokować części [APP_NAME]a, 
 
 Aby uzyskać szczegółowe instrukcje dotyczące umieszczania [APP_NAME]a na białej liście - w tym listę plików i folderów do wykluczenia - zapoznaj się z naszym przewodnikiem:
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
 	<notification name="ViewerProcessRunningAsAdmin">
 		Jeden lub więcej procesów przeglądarki działa obecnie z uprawnieniami administratora. Jest to znana przyczyna wielu problemów oraz zakłóceń w działaniu multimediów i stron internetowych.
 
 Upewnij się, że żaden z procesów przeglądarki nie jest skonfigurowany do uruchamiania z uprawnieniami administratora. Więcej informacji znajdziesz tutaj:
 
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+ForMe.World
 		<usetemplate ignoretext="Ostrzegaj mnie, gdy przeglądarka działa z uprawnieniami administratora" name="okignore" />
 	</notification>
 	<notification label="Potwierdź nadpisanie pozy" name="ConfirmPoserOverwrite">

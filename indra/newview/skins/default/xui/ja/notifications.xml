@@ -39,11 +39,11 @@
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="BadInstallation">
-		[APP_NAME]のアップデート時にエラーが発生しました。[https://www.firestormviewer.org/downloads 最新バージョンのビューアをダウンロード]してください。
+		[APP_NAME]のアップデート時にエラーが発生しました。最新バージョンのビューアをダウンロードしてください。
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="FoundLegacyNsisInstallation">
-		[APP_NAME]は、古いバージョン[VERSION]のインストールを見つけました。古いバージョンをアンインストールするには、[https://community.secondlife.com/knowledgebase/english/how-to-uninstall-and-reinstall-second-life-r524 このマニュアル]を参照してください。
+		[APP_NAME]は、古いバージョン[VERSION]のインストールを見つけました。古いバージョンをアンインストールするには、このマニュアルを参照してください。
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="LoginFailedNoNetwork">
@@ -567,7 +567,7 @@ L$が不足しているので、このグループに参加することができ
 	</notification>
 	<notification name="PromptGoToEventsPage">
 		[CURRENT_GRID]のイベントWebページに移動しますか？
-		<url name="url">https://secondlife.com/my/community/events/?lang=ja-JP</url>
+		<url name="url"></url>
 		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="SelectProposalToView">
@@ -604,7 +604,7 @@ L$が不足しているので、このグループに参加することができ
 	</notification>
 	<notification name="GoToAuctionPage">
 		[CURRENT_GRID]のWebページに移動し、入札あるいはオークションの詳細を確認しますか？
-		<url name="url">http://secondlife.com/auctions/auction-detail.php?id=[AUCTION_ID]&amp;lang=ja-JP</url>
+		<url name="url"></url>
 		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="SaveChanges">
@@ -827,7 +827,7 @@ L$が不足しているので、このグループに参加することができ
 		[EXTRA]
 
 [_URL] に移動してリンデンドル購入に関する情報を確認しますか？
-		<url name="url">https://secondlife.com/my/lindex/?lang=ja-JP</url>
+		<url name="url"></url>
 		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="MuteLimitReached">
@@ -1345,7 +1345,7 @@ L$が不足しているので、このグループに参加することができ
 	<notification name="SpellingDictIsSecondary">
 		辞書[DIC_NAME]に「aff」ファイルがないようです。これはこの辞書が「セカンダリ」辞書であることを意味します。
 この辞書は追加辞書として使用できますが、メイン辞書としては使用できません。詳細については下記をご覧ください。
-https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
+ForMe.World
 	</notification>
 	<notification name="SpellingDictImportFailed">
 		[FROM_NAME]から[TO_NAME]へコピーすることはできません。
@@ -1579,12 +1579,12 @@ https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
 		</form>
 	</notification>
 	<notification name="AgentComplexityWithVisibility">
-		あなたの[https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%82%A2%E3%83%90%E3%82%BF%E3%83%BC%E3%81%AE%E8%A4%87%E9%9B%91%E3%81%95%E3%81%A8%E3%81%AF-r1417/ アバター複雑度]は、[AGENT_COMPLEXITY]です。
+		あなたのアバター複雑度は、[AGENT_COMPLEXITY]です。
 [OVERLIMIT_MSG]
 		<usetemplate ignoretext="アバターの複雑度が高すぎる場合の警告" name="notifyignore"/>
 	</notification>
 	<notification name="AgentComplexity">
-		あなたの[https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%82%A2%E3%83%90%E3%82%BF%E3%83%BC%E3%81%AE%E8%A4%87%E9%9B%91%E3%81%95%E3%81%A8%E3%81%AF-r1417/ アバター複雑度]は、[AGENT_COMPLEXITY]です。
+		あなたのアバター複雑度は、[AGENT_COMPLEXITY]です。
 		<usetemplate ignoretext="アバターの複雑さの変更についての警告" name="notifyignore"/>
 	</notification>
 	<notification name="HUDComplexityWarning">
@@ -1800,7 +1800,7 @@ https://wiki.secondlife.com/wiki/Adding_Spelling_Dictionaries
 	<notification name="RequiredUpdate">
 		ログインするには、バージョン[VERSION]が必要です。
 下記アドレスから最新バージョンをダウンロードしてください。
-https://secondlife.com/support/downloads/
+ForMe.World
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="PauseForUpdate">
@@ -1844,7 +1844,7 @@ https://secondlife.com/support/downloads/
 		<usetemplate ignoretext="ブラウザを起動して、Webページを閲覧するとき" name="okcancelignore" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="WebLaunchJoinNow">
-		[https://secondlife.com/my/account/?lang=ja-JP マイアカウント]ページに移動してアカウントを管理しますか？
+		マイアカウントページに移動してアカウントを管理しますか？
 		<usetemplate ignoretext="ブラウザを起動して、アカウントを管理するとき" name="okcancelignore" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="WebLaunchSecurityIssues">
@@ -1959,11 +1959,11 @@ https://secondlife.com/support/downloads/
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="GroupLimitInfo">
-		ベーシック会員の住民は、最大[MAX_BASIC]個のグループまで参加することができます。プレミアム会員は最大[MAX_PREMIUM]個まで参加可能です。[https://accounts.secondlife.com/change_membership/?lang=ja-JP 詳細またはアップグレード]
+		ベーシック会員の住民は、最大[MAX_BASIC]個のグループまで参加することができます。プレミアム会員は最大[MAX_PREMIUM]個まで参加可能です。詳細またはアップグレード
 		<usetemplate name="okbutton" yestext="閉じる"/>
 	</notification>
 	<notification name="GroupLimitInfoPlus">
-		ベーシック会員の住人は、最大[MAX_BASIC]個までグループに参加できます。プレミアム会員は最大[MAX_PREMIUM]個まで参加可能です。プレミアム・プラス会員は最大[MAX_PREMIUM_PLUS]個です。[https://accounts.secondlife.com/change_membership/?lang=ja-JP 詳細またはアップグレード]
+		ベーシック会員の住人は、最大[MAX_BASIC]個までグループに参加できます。プレミアム会員は最大[MAX_PREMIUM]個まで参加可能です。プレミアム・プラス会員は最大[MAX_PREMIUM_PLUS]個です。詳細またはアップグレード
 		<usetemplate name="okbutton" yestext="閉じる"/>
 	</notification>
 	<notification name="KickUser">
@@ -2002,7 +2002,7 @@ https://secondlife.com/support/downloads/
 		[DISPLAY_NAME]さん、
 
 現実の世界と同じく、Second Lifeでも新しい名前が浸透するには時間がかかります。
-[https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E5%90%8D%E3%81%A8%E8%A1%A8%E7%A4%BA%E5%90%8D-r1333/ ユーザー名と表示名]が、オブジェクトやスクリプト、検索結果などに更新されるまで、数日かかりますのでご了承ください。
+ユーザー名と表示名が、オブジェクトやスクリプト、検索結果などに更新されるまで、数日かかりますのでご了承ください。
 	</notification>
 	<notification name="SetDisplayNameBlocked">
 		申し訳ありませんが、現在表示名は変更できません。システムエラーと思われる場合は、グリッドのサポートにお問い合わせください。
@@ -2021,7 +2021,7 @@ https://secondlife.com/support/downloads/
 	<notification name="AgentDisplayNameUpdateThresholdExceeded">
 		申し訳ありませんが、表示名を変更できるようになるまで、さらに長く待つ必要があります。
 
-https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E5%90%8D%E3%81%A8%E8%A1%A8%E7%A4%BA%E5%90%8D-r1333/ を参照してください。
+ForMe.World を参照してください。
 
 あとでもう一度お試しください。
 	</notification>
@@ -2195,12 +2195,12 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 	<notification name="RegionEntryAccessBlocked">
 		訪問しようとしているリージョンには、現在の初期設定を超えるレーティングのコンテンツが含まれています。「アバター」＞「初期設定」＞「一般」を選択して、初期設定を変更できます。
 
-レーティング制限に関する詳細情報は、[https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E5%8C%BA%E5%88%86-r323/ こちら]をご覧になってください。
+レーティング制限に関する詳細情報は、こちらをご覧になってください。
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="RegionEntryAccessBlocked_AdultsOnlyContent">
 		訪問しようとしているリージョンには、成人のみアクセスできる[REGIONMATURITY]コンテンツが含まれています。
-		<url name="url">https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E5%8C%BA%E5%88%86-r323/</url>
+		<url name="url"></url>
 		<usetemplate ignoretext="リージョンの横断：成人のみアクセスできるコンテンツが含まれているときの警告" name="okcancelignore" notext="閉じる" yestext="ナレッジベースを開く"/>
 	</notification>
 	<notification name="RegionEntryAccessBlocked_Notify">
@@ -2227,7 +2227,7 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 	</notification>
 	<notification name="TeleportEntryAccessBlocked_AdultsOnlyContent">
 		訪問しようとしているリージョンには、成人のみアクセスできる[REGIONMATURITY]コンテンツが含まれています。
-		<url name="url">https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E5%8C%BA%E5%88%86-r323/</url>
+		<url name="url"></url>
 		<usetemplate ignoretext="テレポート：成人のみアクセスできるコンテンツが含まれているときの警告" name="okcancelignore" notext="閉じる" yestext="ナレッジベースを開く"/>
 	</notification>
 	<notification name="TeleportEntryAccessBlocked_Notify">
@@ -2260,7 +2260,7 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 	</notification>
 	<notification name="RegionTPSpecialUsageBlocked">
 		リージョンに入ることができません。「[REGION_NAME]」は、スキルゲーミングリージョンであり、あなたはこのリージョンに入るための特定の基準を満たす必要があります。
-詳しくは、[https://wiki.secondlife.com/wiki/Linden_Lab_Official:Second_Life_Skill_Gaming_FAQ スキルゲーミングのよくある質問]を参照してください。
+詳しくは、スキルゲーミングのよくある質問を参照してください。
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="PreferredMaturityChanged">
@@ -2277,7 +2277,7 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 	</notification>
 	<notification name="LandClaimAccessBlocked_AdultsOnlyContent">
 		この土地を購入できるのは成人のみです。
-		<url name="url">https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E5%8C%BA%E5%88%86-r323/</url>
+		<url name="url"></url>
 		<usetemplate ignoretext="土地を購入：成人のみアクセスできるコンテンツが含まれているときの警告" name="okcancelignore" notext="閉じる" yestext="ナレッジベースを開く"/>
 	</notification>
 	<notification name="LandClaimAccessBlocked_Notify">
@@ -2300,7 +2300,7 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 	</notification>
 	<notification name="LandBuyAccessBlocked_AdultsOnlyContent">
 		この土地を取得できるのは、Adultだけです。
-		<url name="url">https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AC%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E5%8C%BA%E5%88%86-r323/</url>
+		<url name="url"></url>
 		<usetemplate ignoretext="土地の取得：成人のみアクセスできるコンテンツが含まれているときの警告" name="okcancelignore" notext="閉じる" yestext="ナレッジベースを開く"/>
 	</notification>
 	<notification name="LandBuyAccessBlocked_Notify">
@@ -2500,7 +2500,7 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 		このオブジェクトには、あなたがコピーできるアイテムはありません。
 	</notification>
 	<notification name="WebLaunchAccountHistory">
-		[https://secondlife.com/my/account/?lang=ja-JP マイアカウント]
+		マイアカウント
 ページに移動してアカウント履歴を確認しますか？
 		<usetemplate ignoretext="ブラウザを起動してアカウント履歴を見るとき" name="okcancelignore" notext="キャンセル" yestext="ページに移動"/>
 	</notification>
@@ -2592,9 +2592,9 @@ https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83
 
 知的財産権の侵害を報告しているようです。正しく報告していることを確認してください。
 
-⑴嫌がらせの報告の手順。居住者が、[CURRENT_GRID]権限システムを悪用していると思われる場合（たとえば、CopyBotまたは同様のコピーツールを使用して、知的財産権を侵害していると思われる場合）は、不正使用報告を提出することができます。不正行為チームは、[SECOND_LIFE][http://secondlife.com/corporate/tos.php 利用規約]や、[http://jp.secondlife.com/corporate/cs.php コミュニティ・スタンダード]に違反する行為を調査し、に違反する行為に対する適切な処罰を下します。ただし、担当チームは[SECOND_LIFE]の世界からコンテンツを削除して欲しいというリクエストには応じません。
+⑴嫌がらせの報告の手順。居住者が、[CURRENT_GRID]権限システムを悪用していると思われる場合（たとえば、CopyBotまたは同様のコピーツールを使用して、知的財産権を侵害していると思われる場合）は、不正使用報告を提出することができます。不正行為チームは、[SECOND_LIFE]利用規約や、コミュニティ・スタンダードに違反する行為を調査し、に違反する行為に対する適切な処罰を下します。ただし、担当チームは[SECOND_LIFE]の世界からコンテンツを削除して欲しいというリクエストには応じません。
 
-⑵ＤＣＭＡまたはコンテンツ削除プロセス。[CURRENT_GRID]からコンテンツの削除をリクエストするには、[https://www.lindenlab.com/legal/intellectual-property-infringement-notification-policy ＤＣＭＡポリシー]に規定されている有効な権利侵害通知を提出する必要があります。
+⑵ＤＣＭＡまたはコンテンツ削除プロセス。[CURRENT_GRID]からコンテンツの削除をリクエストするには、ＤＣＭＡポリシーに規定されている有効な権利侵害通知を提出する必要があります。
 
 このまま嫌がらせの報告を続けたい場合は、このウィンドウを閉じて報告の送信を完了してください。特定のカテゴリ「コピーＢｏｔ及び権限の悪用」を選択する必要がある場合があります。
 
@@ -2784,7 +2784,7 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 		支払情報が登録されていないため、このエリアを訪れることができません。[CURRENT_GRID]サイトで登録を行いますか？
 
 [_URL]
-		<url name="url" option="0">https://secondlife.com/my/account/index.php?lang=ja-JP</url>
+		<url name="url" option="0"></url>
 		<usetemplate ignoretext="支払情報が登録されていない場合" name="okcancelignore" notext="いいえ" yestext="はい"/>
 	</notification>
 	<notification name="MissingString">
@@ -3067,7 +3067,7 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 	</notification>
 	<notification name="NoQuickTime">
 		Apple QuickTimeソフトウェアがお使いのシステムにインストールされていないようです。
-ストリーミングメディアをサポートする区画で見たい場合は、[http://www.apple.com/jp/quicktime QuickTimeサイト] から QuickTimeプレイヤーをインストールしてください。
+ストリーミングメディアをサポートする区画で見たい場合は、QuickTimeサイト から QuickTimeプレイヤーをインストールしてください。
 	</notification>
 	<notification name="NoPlugin">
 		「[MIME_TYPE]」のmimeタイプを扱うメディアプラグインが見つかりませんでした。
@@ -3532,7 +3532,7 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 	<notification name="BuyLindenDollarSuccess">
 		お支払いただき、ありがとうございます。
 
-あなたのL$残高は、処理が完了するとアップデートされます。処理に２０分以上かかった場合、お取り引きがキャンセルされることがあります。その場合は、購入金額はあなたの US$残高に追加されます。 [https://secondlife.com/my/account/?lang=ja-JP マイアカウント]の取引履歴ページで、支払状況を確認できます。
+あなたのL$残高は、処理が完了するとアップデートされます。処理に２０分以上かかった場合、お取り引きがキャンセルされることがあります。その場合は、購入金額はあなたの US$残高に追加されます。 マイアカウントの取引履歴ページで、支払状況を確認できます。
 	</notification>
 	<notification name="FirstOverrideKeys">
 		あなたの移動キーをオブジェクトが操作しています。
@@ -3675,12 +3675,12 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 	<notification name="MeshUploadErrorDetails">
 		[LABEL]をアップロードできませんでした：[MESSAGE]
 [DETAILS]
-詳しくは、Firestorm.logをご覧ください。
+詳しくは、the client logをご覧ください。
 	</notification>
 	<notification name="MeshUploadError">
 		[LABEL]をアップロードできませんでした：[MESSAGE]
 
-詳しくは、Firestorm.logをご覧ください。
+詳しくは、the client logをご覧ください。
 	</notification>
 	<notification name="MeshUploadPermError">
 		メッシュのアップロード許可をリクエスト時にエラーが発生しました。
@@ -5073,7 +5073,7 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 		<usetemplate ignoretext="インベントリ検証エラーが検出された場合の警告" name="okignore" yestext="ＯＫ"/>
 		インベントリに破損が見つかりました。
 次の問題のリストを添えて[HELP]にお問い合わせください。
-http://opensimulator.org/wiki/inventory を使用して問題を修正できます。
+ForMe.World を使用して問題を修正できます。
 
 [ERRORS]
 	</notification>
@@ -5333,7 +5333,7 @@ http://opensimulator.org/wiki/inventory を使用して問題を修正できま�
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
 	</notification>
 	<notification name="ExodusFlickrUploadComplete">
-		スナップショットは[http://www.flickr.com/photos/upload/edit/?ids=[ID] ここ]から閲覧できます。
+		スナップショットはここから閲覧できます。
 	</notification>
 	<notification name="FSPrimfeedUploadComplete">
 		あなたのPrimfeedへの投稿は[[PF_POSTURL] ここ]から閲覧できます。
@@ -5622,7 +5622,7 @@ Firestorm Viewer、Phoenix Firestorm Viewer Project Inc.、またはそのチー
 
 [APP_NAME]をホワイトリストに登録する方法 (除外するファイルとフォルダのリストを含む) の詳細については、次のガイドをご覧ください。
 
-https://wiki.firestormviewer.org/antivirus_whitelisting
+ForMe.World
 	</notification>
 	<!-- <FS:TJ> Detect and notify if the viewer is trying to run as admin on Windows -->
 	<notification name="ViewerProcessRunningAsAdmin">
@@ -5630,7 +5630,7 @@ https://wiki.firestormviewer.org/antivirus_whitelisting
 
 すべてのビューアプロセスが管理者権限で実行されていないことを確認してください。詳細については、こちらをご覧ください：
 
-https://wiki.firestormviewer.org/fs_media#one_or_more_viewer_processes_are_currently_running_as_administrator_error_message
+ForMe.World
 		<usetemplate ignoretext="管理者権限でビューアを起動したときに警告を出す" name="okignore" yestext="ＯＫ" />
 	</notification>
 	<!-- </FS:TJ> -->

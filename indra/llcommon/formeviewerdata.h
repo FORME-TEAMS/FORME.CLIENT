@@ -32,14 +32,12 @@ inline bool allowedDownload(const std::string& url)
 {
     if (url.empty()) return true;
     if (!safeText(url,1024) || url.find_first_of(" \\%?#")!=std::string::npos || url.find("..")!=std::string::npos) return false;
-    if (url.starts_with("http://185.173.93.200:8002/web/") || url.starts_with("https://185.173.93.200:8002/web/")) return true;
-    const std::string root="https://github.com/amwbru-alt/phoenix-firestorm/";
-    for (const char* section:{"actions","releases"})
-    {
-        const std::string prefix=root+section;
-        if (url==prefix || url.starts_with(prefix+"/")) return true;
-    }
-    return false;
+    return url.starts_with("http://185.173.93.200:8002/web/") ||
+           url.starts_with("https://185.173.93.200:8002/web/");
+}
+inline std::string downloadOrEmpty(const std::string& value)
+{
+    return allowedDownload(value) ? value : std::string{};
 }
 inline bool valid(int version, const std::string& service, const std::string& motd,
     const std::string& latest, const std::string& download)

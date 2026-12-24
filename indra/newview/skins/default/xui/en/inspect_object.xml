@@ -98,7 +98,7 @@ L$30,000
    top_delta="0"
    max_length = "50"
    use_ellipses="true">
-   http://www.superdupertest.com
+
 </text>
   <button
    follows="top|left"

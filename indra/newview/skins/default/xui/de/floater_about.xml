@@ -2,9 +2,9 @@
 <floater name="floater_about" title="Info über [APP_NAME]">
 	<tab_container name="about_tab">
 		<panel label="Info" name="support_panel">
-    <text name="support_intro">    
+    <text name="support_intro">
 Aktuelle Informationen über ForMe.World finden Sie unter
-https://www.firestormviewer.org
+http://185.173.93.200:8002/web/index.html
     </text>
 			<button label="In Zwischenablage kopieren" name="copy_btn"/>
 			<button label="Nach Updates suchen" name="update_btn"/>
@@ -36,7 +36,7 @@ Zusätzlicher Programmcode von:
 Besonderer Dank gilt unserem ForMe.World-Support-Team sowie den Wiki-Autoren, Schulungsleitern und Übersetzern:
 					</text>
 					<text name="fs_art_intro" >
-ForMe.World enthält Starlight, modifiziert für ForMe.World. Es ist von Einwohnern für Einwohner und hat das Ziel, eine alternative, freundlichere und hoffentlich einfacher zu bedienende Oberfläche bereitzustellen. Für weitere Details, siehe &lt;nolink&gt;https://wiki.secondlife.com/wiki/Viewer_Skins/Starlight&lt;/nolink&gt;.
+ForMe.World enthält Starlight, modifiziert für ForMe.World. Es ist von Einwohnern für Einwohner und hat das Ziel, eine alternative, freundlichere und hoffentlich einfacher zu bedienende Oberfläche bereitzustellen. Für weitere Details, siehe &lt;nolink&gt;
 
 UI-Künstler und Designer:
 					</text>

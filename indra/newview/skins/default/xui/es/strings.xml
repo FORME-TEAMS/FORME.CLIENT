@@ -188,14 +188,14 @@ Versión LibVLC: [LIBVLC_VERSION]
 		Salir
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Ya no puedes acceder a ForMe.World con el visor que estás utilizando. Visita la siguiente página para descargar un nuevo visor:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
  
 Si deseas obtener más información, consulta las preguntas frecuentes que aparecen a continuación:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginIntermediateOptionalUpdateAvailable">
 		Actualización opcional del visor disponible: [VERSION]
@@ -215,20 +215,20 @@ Asimismo, asegúrate de que la tecla Bloq. Mayús. esté desactivada.
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		Como precaución de seguridad, se ha modificado tu contraseña.
-Dirígete a la página de tu cuenta en http://secondlife.com/password
+Dirígete a la página de tu cuenta en ForMe.World
 y responde a la pregunta de seguridad para restablecer la contraseña.
 Lamentamos las molestias.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		Hemos realizado unos cambios en nuestro sistema, por lo que deberás restablecer la contraseña.
-Dirígete a la página de tu cuenta en http://secondlife.com/password
+Dirígete a la página de tu cuenta en ForMe.World
 y responde a la pregunta de seguridad para restablecer la contraseña.
 Lamentamos las molestias.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		ForMe.World no está disponible temporalmente debido a tareas de mantenimiento.
 Actualmente, solo se permite iniciar sesión a los empleados.
-Consulta www.secondlife.com/status si deseas más información.
+Consulta  si deseas más información.
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		Las conexiones a ForMe.World se han restringido provisionalmente para garantizar que los usuarios que ya están conectados tengan la mejor experiencia posible.
@@ -238,7 +238,7 @@ Durante este tiempo, las personas con cuentas gratuitas no podrán acceder a For
 	<string name="LoginFailedComputerProhibited">
 		No se puede acceder a ForMe.World desde este ordenador.
 Si crees que se trata de un error, ponte en contacto con
-support@secondlife.com.
+ForMe.World.
 	</string>
 	<string name="LoginFailedAcountSuspended">
 		No se podrá acceder a tu cuenta hasta las
@@ -246,18 +246,18 @@ support@secondlife.com.
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		En este momento no podemos completar la solicitud.
-Si deseas obtener asistencia, ponte en contacto con el departamento de soporte de ForMe.World a través de la página http://secondlife.com/support.
+Si deseas obtener asistencia, ponte en contacto con el departamento de soporte de ForMe.World a través de la página ForMe.World
 Si no puedes cambiar la contraseña, llama al número (866) 476-9763.
 	</string>
 	<string name="LoginFailedTransformError">
 		Se han detectado datos incorrectos en el inicio de sesión.
-Ponte en contacto con support@secondlife.com.
+Ponte en contacto con ForMe.World.
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		Se están realizando tareas rutinarias de mantenimiento en tu cuenta.
 No se podrá acceder a tu cuenta hasta las
 [TIME] (horario de la costa del Pacífico de EEUU).
-Si crees que se trata de un error, ponte en contacto con support@secondlife.com.
+Si crees que se trata de un error, ponte en contacto con ForMe.World.
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		La solicitud de cierre de sesión ha obtenido como resultado un error del simulador.
@@ -276,19 +276,19 @@ Por favor, aguarda un momento antes de intentar conectarte nuevamente.
 		Tu cuenta solo puede acceder a ForMe.World
 entre las [START] y las [END] (horario de la costa del Pacífico de EEUU).
 Inténtalo de nuevo durante ese horario.
-Si crees que se trata de un error, ponte en contacto con support@secondlife.com.
+Si crees que se trata de un error, ponte en contacto con ForMe.World.
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Parámetros incorrectos.
-Si crees que se trata de un error, ponte en contacto con support@secondlife.com.
+Si crees que se trata de un error, ponte en contacto con ForMe.World.
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		El parámetro correspondiente al nombre debe contener caracteres alfanuméricos.
-Si crees que se trata de un error, ponte en contacto con support@secondlife.com.
+Si crees que se trata de un error, ponte en contacto con ForMe.World.
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		El parámetro correspondiente al apellido debe contener caracteres alfanuméricos.
-Si crees que se trata de un error, ponte en contacto con support@secondlife.com.
+Si crees que se trata de un error, ponte en contacto con ForMe.World.
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		La región se está desconectando.
@@ -1647,7 +1647,7 @@ pueden adjuntarse a las notas.
 		actualizando...
 	</string>
 	<string name="UploadFeeInfo">
-		Las tasas se basan en tu nivel de suscripción. Niveles más altos tienen tasas más bajas. [https://secondlife.com/my/account/membership.php? Aprende más al respecto]
+		Las tasas se basan en tu nivel de suscripción. Niveles más altos tienen tasas más bajas. Aprende más al respecto
 	</string>
 	<string name="Open landmarks">
 		Abrir puntos destacados
@@ -2078,7 +2078,7 @@ pueden adjuntarse a las notas.
 		Miembro fundador
 	</string>
 	<string name="AcctTypeEmployee">
-		Empleado de Linden Lab
+		Empleado de ForMe.World
 	</string>
 	<string name="PaymentInfoUsed">
 		Ha usado una forma de pago
@@ -2851,17 +2851,17 @@ Se esperaba .wav, .tga, .bmp, .jpg, .jpeg, o .anim
 		Reproduciendo: [TITLE]
 	</string>
 	<string name="IntelDriverPage">
-		http://www.intel.com/p/en_US/support/detect/graphics
+
 	</string>
 	<string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=es
+
 	</string>
 	<string name="AMDDriverPage">
-		http://support.amd.com/us/Pages/AMDSupportHub.aspx
+
 	</string>
 	<string name="MBCmdLineError">
 		Ha habido un error analizando la línea de comando.
-Por favor, consulta: http://wiki.secondlife.com/wiki/Client_parameters
+Por favor, consulta: ForMe.World
 Error:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -2911,7 +2911,7 @@ Si este mensaje persiste, reinicia tu ordenador.
 	</string>
 	<string name="MBNoAutoUpdate">
 		Las actualizaciones automáticas no están todavía implementadas para Linux.
-Por favor, descarga la última versión desde www.secondlife.com.
+Por favor, descarga la última versión desde .
 	</string>
 	<string name="MBRegClassFailed">
 		Fallo en RegisterClass
@@ -4455,7 +4455,7 @@ Si sigues recibiendo este mensaje, contacta con [SUPPORT_SITE].
 		Fallo en la descarga de la actualización
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		Ha habido un error actualizando [APP_NAME]. Por favor, descarga la última versión desde www.secondlife.com.
+		Ha habido un error actualizando [APP_NAME]. Por favor, descarga la última versión desde .
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Fallo al instalar la actualización
@@ -4536,7 +4536,7 @@ Si sigues recibiendo este mensaje, contacta con [SUPPORT_SITE].
 	</string>
 	<string name="bot_warning">
 		Estás conversando con un bot, [NAME]. No compartas información personal.
-Más información en https://second.life/scripted-agents.
+Más información en ForMe.World
 	</string>
 	<string name="inventory_item_offered_rlv">
 		Ofrecido ítem de inventario a [NAME]
@@ -5009,7 +5009,7 @@ Denuncia de infracción
 	<string name="server_is_down">
 		Parece que hay algún problema que ha escapado a nuestros controles.
 
-Visita https://secondlife-status.statuspage.io para ver si hay alguna incidencia conocida que esté afectando al servicio.
+Visita ForMe.World para ver si hay alguna incidencia conocida que esté afectando al servicio.
         Si sigues teniendo problemas, comprueba la configuración de la red y del servidor de seguridad.
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -5799,7 +5799,7 @@ Inténtalo incluyendo la ruta de acceso al editor entre comillas
 		Normal
 	</string>
 	<string name="Pathfinding_Wiki_URL">
-		http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer
+
 	</string>
 	<string name="Pathfinding_Object_Attr_None">
 		Ninguno
@@ -6077,14 +6077,14 @@ Inténtalo incluyendo la ruta de acceso al editor entre comillas
 	</string>
 	<string name="couldnt_resolve_host">
 		Error de DNS al resolver el nombre del host([HOSTNAME]). 
-Por favor verifica si puedes conectarte al sitio web www.secondlife.com. 
+Por favor verifica si puedes conectarte al sitio web .
 Si puedes conectarte, pero aún recibes este error, por favor accede a 
 la sección Soporte y genera un informe del problema.
 	</string>
 	<string name="ssl_peer_certificate">
 		El servidor de inicio de sesión no pudo verificarse vía SSL. 
 Si aún recibes este error, por favor accede a 
-la sección Soporte del sitio web Secondlife.com 
+la sección Soporte del sitio web
 y genera un informe del problema.
 	</string>
 	<string name="ssl_connect_error">
@@ -6092,8 +6092,8 @@ y genera un informe del problema.
 Por favor accede al Panel de control y asegúrate de que la hora y la fecha estén 
 bien configurados. Verifica también que tu red y tu cortafuegos estén bien 
 configurados. Si aún recibes este error, por favor accede a la sección Soporte 
-del sitio web Secondlife.com y genera un informe del problema. 
+del sitio web  y genera un informe del problema.
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Base de conocimientos]
+Base de conocimientos
 	</string>
 </strings>

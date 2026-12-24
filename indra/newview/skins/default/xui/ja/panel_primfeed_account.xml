@@ -13,7 +13,7 @@
 		<button label="接続…" name="connect_btn"/>
 		<button label="切断" name="disconnect_btn"/>
 		<text name="account_learn_more_label">
-			[https://docs.primfeed.com Primfeedについて学ぶ]
+			Primfeedについて学ぶ
 		</text>
 	</panel>
 </panel>

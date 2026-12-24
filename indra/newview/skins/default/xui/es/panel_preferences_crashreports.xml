@@ -12,7 +12,7 @@ separadamente si crees que pueden contener información adicional.
 	</text>
   <scroll_container name="compact_preferences_scroll">
     <panel name="compact_preferences_body">
-      <check_box label="Enviar reportes de fallos a firestormviewer.org" name="checkSendCrashReports" />
+      <check_box label="Enviar reportes de fallos a ForMe.World" name="checkSendCrashReports" />
       <check_box label="Preguntar siempre antes de enviar" name="checkSendCrashReportsAlwaysAsk" />
       <check_box label="Incluir settings.xml" name="checkSendSettings" />
       <text name="textSendSettings">

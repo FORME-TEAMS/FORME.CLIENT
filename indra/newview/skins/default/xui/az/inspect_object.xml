@@ -32,7 +32,7 @@ sahibi fmw:///app/agent/0e346d8b-4433-4d66-a6b0-fd37083abc4c/about
 	</text>
 	<icon name="secure_browsing" tool_tip="Təhlükəsiz baxış"/>
 	<text name="object_media_url">
-		http://www.superdupertest.com
+
 	</text>
 	<button label="Almaq" name="buy_btn"/>
 	<button label="Ödə" name="pay_btn"/>

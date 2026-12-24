@@ -17,7 +17,7 @@
 		Local:
 	</text>
 	<text name="object_slurl">
-		http://slurl.com/Ahern/50/50/50
+
 	</text>
 	<button label="Mapa" name="map_btn"/>
 	<button label="Bloquear" name="block_btn"/>

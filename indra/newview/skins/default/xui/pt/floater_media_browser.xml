@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <floater name="floater_about" title="Navegador de mídia">
 	<floater.string name="home_page_url">
-		https://www.secondlife.com/
+
 	</floater.string>
 	<floater.string name="support_page_url">
-		https://support.secondlife.com/?lang=pt
+
 	</floater.string>
 	<layout_stack name="stack1">
 		<layout_panel name="nav_controls">
@@ -26,7 +26,7 @@
 O plugin do navegador de mídia está demorando para carregar.
 Se o plugin não carregar, consulte as informações para resolver o problema em
 
-https://wiki.firestormviewer.org/fs_media
+ForMe.World
 			</text>
 			<button label="Abrir no meu navegador" name="open_browser"/>
 			<check_box label="Sempre abrir no meu navegador" name="open_always"/>

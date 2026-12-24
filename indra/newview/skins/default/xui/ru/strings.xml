@@ -220,7 +220,7 @@ SLURL: &lt;nolink&gt;[SLURL]&lt;/nolink&gt;
 		Выйти
 	</string>
     <string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+
 	</string>
     <string name="AgniGridLabel">
 		ForMe.World Главная Сетка (Agni)
@@ -229,14 +229,14 @@ SLURL: &lt;nolink&gt;[SLURL]&lt;/nolink&gt;
 		ForMe.World Бета-тест Сетка (Aditi)
 	</string>
     <string name="ViewerDownloadURL">
-		https://www.firestormviewer.org/choose-your-platform/
+
 	</string>
     <string name="LoginFailedViewerNotPermitted">
 		У клиента, которым вы пользуетесь, больше нет доступа к игре ForMe.World. Загрузить новую версию клиента можно по адресу:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 Дополнительные сведения смотрите в разделе вопросов и ответов по адресу:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
     <string name="LoginFailed">
 		Процесс входа не завершен из-за системных проблем. Повторите попытку через несколько минут.
@@ -261,20 +261,20 @@ http://secondlife.com/viewer-access-faq
 	</string>
     <string name="LoginFailedPasswordChanged">
 		В качестве меры предосторожности ваш пароль изменен.
-Перейдите на страницу своего аккаунта по адресу http://secondlife.com/password
+Перейдите на страницу своего аккаунта
 и ответьте на контрольный вопрос, чтобы восстановить свой пароль
 Приносим извинения за неудобство.
 	</string>
     <string name="LoginFailedPasswordReset">
 		В нашу систему внесены изменения, поэтому вам следует восстановить свой пароль.
-Перейдите на страницу своего аккаунта по адресу http://secondlife.com/password
+Перейдите на страницу своего аккаунта
 и ответьте на контрольный вопрос, чтобы восстановить свой пароль
 Приносим извинения за неудобство.
 	</string>
     <string name="LoginFailedEmployeesOnly">
 		ForMe.World временно закрыт на техническое обслуживание.
 В данное время входить могут только сотрудники.
-Обновление состояния смотрите на сайте www.secondlife.com/status.
+Обновление состояния смотрите на сайте
 	</string>
     <string name="LoginFailedPremiumOnly">
 		Вход в ForMe.World временно ограничен, чтобы сохранить наивысшее качество игрового мира для текущих пользователей.
@@ -284,7 +284,7 @@ http://secondlife.com/viewer-access-faq
     <string name="LoginFailedComputerProhibited">
 		Доступ в ForMe.World с данного компьютера запрещен!
 Если вы считаете, что это ошибка, отправьте сообщение по адресу
-support@secondlife.com.
+ForMe.World.
 	</string>
     <string name="PacificTime">
 		Тихоокеанское время
@@ -295,17 +295,17 @@ support@secondlife.com.
 	</string>
     <string name="LoginFailedAccountDisabled">
 		В данное время нам не удается выполнить ваш запрос.
-Обратитесь за помощью в службу поддержки ForMe.World по адресу http://secondlife.com/support.
+Обратитесь за помощью в службу поддержки ForMe.World
 	</string>
     <string name="LoginFailedTransformError">
 		При входе обнаружена несогласованность данных.
-Пожалуйста, сообщите об этом support@secondlife.com.
+Пожалуйста, сообщите об этом ForMe.World.
 	</string>
     <string name="LoginFailedAccountMaintenance">
 		Выполняется техническое обслуживание вашего аккаунта.
 Ваш аккаунт не будет доступен до
 [TIME]
-Если вы считаете, что это ошибка, отправьте сообщение по адресу support@secondlife.com.
+Если вы считаете, что это ошибка, обратитесь в поддержку ForMe.World.
 	</string>
     <string name="LoginFailedPendingLogoutFault">
 		В ответ на запрос выхода, симулятор вернул сообщение о сбое.
@@ -324,19 +324,19 @@ support@secondlife.com.
 		Ваш аккаунт имеет доступ в ForMe.World только
 с [START] до [END] по тихоокеанскому времени (PST).
 Заходите в это время.
-Если вы считаете, что это ошибка, отправьте сообщение по адресу support@secondlife.com.
+Если вы считаете, что это ошибка, обратитесь в поддержку ForMe.World.
 	</string>
     <string name="LoginFailedIncorrectParameters">
 		Неправильные параметры.
-Если вы считаете, что это ошибка, отправьте сообщение по адресу support@secondlife.com.
+Если вы считаете, что это ошибка, обратитесь в поддержку ForMe.World.
 	</string>
     <string name="LoginFailedFirstNameNotAlphanumeric">
 		Имя пользователя должно содержать только буквы и цифры.
-Если вы считаете, что это ошибка, отправьте сообщение по адресу support@secondlife.com.
+Если вы считаете, что это ошибка, обратитесь в поддержку ForMe.World.
 	</string>
     <string name="LoginFailedLastNameNotAlphanumeric">
 		Фамилия пользователя должно содержать только буквы и цифры.
-Если вы считаете, что это ошибка, отправьте сообщение по адресу support@secondlife.com.
+Если вы считаете, что это ошибка, обратитесь в поддержку ForMe.World.
 	</string>
     <string name="LogoutFailedRegionGoingOffline">
 		Регион на данный момент отключен.
@@ -372,7 +372,7 @@ support@secondlife.com.
 	</string>
     <string name="LoginFailedAuthenticationMFARequired">
 		Чтобы продолжить вход в систему, введите новый токен из приложения многофакторной аутентификации.
-Если вы считаете, что это ошибка, пожалуйста, свяжитесь с support@secondlife.com
+Если вы считаете, что это ошибка, пожалуйста, свяжитесь с ForMe.World
 	</string>
     <string name="LoginSystemFoldersFailed">
 		Не удалось загрузить обязательные папки инвентаря. Перезапустите клиент и попробуйте войти снова.
@@ -571,7 +571,7 @@ support@secondlife.com.
 	</string>
     <string name="TooltipPrice" value="L$[AMOUNT]: " />
     <string name="TooltipSLIcon">
-		Это ссылка на страницу официального домена SecondLife.com, LindenLab.com или firestormviewer.org.
+		Ссылка на страницу ForMe.World.
 	</string>
     <string name="TooltipFlagScript">
 		Скрипт
@@ -843,8 +843,7 @@ support@secondlife.com.
 		Сервис недоступен или истекло время загрузки.
 	</string>
     <string name="AssetUploadRequestInvalid">
-Ошибка в запросе на загрузку.  Пожалуйста, посетите
-https://www.firestormviewer.org/support за помощь в решении этой проблемы.
+Ошибка запроса на загрузку. Обратитесь в поддержку ForMe.World.
 	</string>
     <string name="SettingValidationError">
 		Ошибка при импорте настроек [NAME]
@@ -1237,7 +1236,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Разрешив доступ к своему аккаунту, вы также разрешите объекту:
 	</string>
     <string name="ScriptTakeMoney">
-		У вас берут Линден доллары (L$)
+		С вашего счёта списывается валюта мира
 	</string>
     <string name="ActOnControlInputs">
 		Действия ваших элементов управления
@@ -1337,7 +1336,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Материк / Полный регион
 	</string>
     <string name="Linden Homes / Full Region">
-		Linden Дома / Полный регион
+		Дома / Полный регион
 	</string>
     <string name="all_files">
 		Все файлы
@@ -1763,7 +1762,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
     <string name="MarketplaceNoStock">нет в наличии</string>
     <string name="MarketplaceUpdating">обновление…</string>
     <string name="UploadFeeInfo">
-		Плата зависит от вашего уровня подписки. С подписок более высокого уровня взимаются более низкие сборы. [https://secondlife.com/my/account/membership.php? Узнать больше]
+		Плата зависит от вашего уровня подписки. С подписок более высокого уровня взимаются более низкие сборы. Узнать больше
 	</string>
     <string name="Open landmarks">
 		Открыть сохраненные локации
@@ -2251,7 +2250,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Учредитель
 	</string>
     <string name="AcctTypeEmployee">
-		Сотрудник Linden Lab
+		Участник ForMe.World
 	</string>
     <string name="PaymentInfoUsed">
 		Платежная информация использовалась
@@ -2724,7 +2723,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Для данного острова нет соглашения
 	</string>
     <string name="RegionNoCovenantOtherOwner">
-		Нет соглашения для данного острова. Земля на этом острове продается его владельцем, а не компанией Linden Lab. Чтобы узнать подробности о продаже, обратитесь к землевладельцу.
+		Нет соглашения для данного острова. Земля на этом острове продается его владельцем, а не компанией ForMe.World. Чтобы узнать подробности о продаже, обратитесь к землевладельцу.
 	</string>
     <string name="covenant_last_modified" value="Последнее изменение: " />
     <string name="none_text" value=" (нет) " />
@@ -3016,17 +3015,17 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Сейчас играет: [TITLE]
 	</string>
     <string name="IntelDriverPage">
-		http://www.intel.com/p/ru_RU/support/detect/graphics
+
 	</string>
     <string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=ru
+
 	</string>
     <string name="AMDDriverPage">
-		http://support.amd.com/ru/Pages/AMDSupportHub.aspx
+
 	</string>
     <string name="MBCmdLineError">
 		При анализе командной строки была обнаружена ошибка.
-Пожалуйста, прочтите: http://wiki.secondlife.com/wiki/Client_parameters
+Пожалуйста, прочтите: ForMe.World
 Ошибка:
 	</string>
     <string name="MBCmdLineUsg">
@@ -3076,7 +3075,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 	</string>
     <string name="MBNoAutoUpdate">
 		В ОС Linux автоматическое обновление еще не реализовано.
-Загрузите новую версию на сайте www.secondlife.com.
+Загрузите новую версию на сайте .
 	</string>
     <string name="MBRegClassFailed">
 		Ошибка RegisterClass
@@ -4622,7 +4621,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Не удалось загрузить обновление
 	</string>
     <string name="UpdaterFailUpdateDescriptive">
-		При обновлении приложения [APP_NAME] возникла ошибка. Загрузите новую версию на сайте www.secondlife.com.
+		При обновлении приложения [APP_NAME] возникла ошибка. Загрузите новую версию на сайте .
 	</string>
     <string name="UpdaterFailInstallTitle">
 		Не удалось установить обновление
@@ -4711,7 +4710,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 	</string>
     <string name="bot_warning">
 Вы общаетесь с ботом [NAME]. Не передавайте личные данные.
-Подробнее на https://second.life/scripted-agents.
+Подробнее на ForMe.World
 	</string>
     <string name="share_alert">
 		Перетащите элементы из инвентаря сюда
@@ -5191,7 +5190,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
     <string name="server_is_down">
 		Несмотря на наши усилия, что-то неожиданно пошло не так.
 
-Ознакомьтесь с описанием известных проблем в работе этой службы на сайте https://secondlife-status.statuspage.io
+Ознакомьтесь с описанием известных проблем в работе этой службы на сайте ForMe.World
 Если проблемы продолжаются, то проверьте подключение к сети и настройки брандмауэра.
 	</string>
     <string name="dateTimeWeekdaysNames">
@@ -5286,7 +5285,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 	</string>
     <string name="ExternalEditorNotSet">
 		Выберите редактор, установив переменную среды LL_SCRIPT_EDITOR или параметр Внешнего Редактора.
-смотрите https://wiki.secondlife.com/wiki/LSL_Alternate_Editors
+смотрите ForMe.World
 	</string>
     <string name="ExternalEditorNotFound">
 		Не удается найти указанный внешний редактор.
@@ -5818,7 +5817,7 @@ https://www.firestormviewer.org/support за помощь в решении эт
 		Нормальный
 	</string>
     <string name="Pathfinding_Wiki_URL">
-		http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer
+
 	</string>
     <string name="Pathfinding_Object_Attr_None">
 		Нет
@@ -6125,14 +6124,14 @@ https://www.firestormviewer.org/support за помощь в решении эт
 	</string>
     <string name="couldnt_resolve_host">
 		DNS не удалось разрешить имя узла ([HOSTNAME]).
-Проверьте возможность подключения к веб-сайту www.secondlife.com.
+Проверьте возможность подключения к веб-сайту .
 Если вы продолжаете получать эту ошибку, перейдите в раздел
 поддержки и сообщите о проблеме.
 	</string>
     <string name="ssl_peer_certificate">
 		Серверу входа в систему не удалось пройти аутентификацию с помощью
 протокола SSL. Если вы продолжаете получать эту ошибку,
-перейдите в раздел поддержки на веб-сайте SecondLife.com
+перейдите в раздел поддержки на веб-сайте
 и сообщите о проблеме.
 	</string>
     <string name="ssl_connect_error">
@@ -6140,9 +6139,9 @@ https://www.firestormviewer.org/support за помощь в решении эт
 Перейдите, пожалуйста, на Панели управления и убедитесь в правильной
 установке времени и даты. Также проверьте правильность настройки сети
 и брандмауэра. Если вы продолжаете получать эту ошибку, перейдите в
-раздел поддержки на веб-сайте SecondLife.com и сообщите о проблеме.
+раздел поддержки на веб-сайте  и сообщите о проблеме.
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 База знаний]
+База знаний
 	</string>
     <string name="LoadCameraPositionNoneSaved">
 		Положение камеры не было сохранено.
@@ -6579,7 +6578,7 @@ ID объекта: [INSPECTING_KEY]
 		Ошибка статуса сетки SL: Истекло время запроса.
 	</string>
     <string name="SLGridStatusOtherError">
-		Ошибка статуса сетки SL: [STATUS] ( https://en.wikipedia.org/wiki/List_of_HTTP_status_codes ).
+		Ошибка статуса сетки SL: [STATUS] ( ForMe.World ).
 	</string>
     <string name="DoubleClickTeleportEnabled">
 		Телепортация двойным нажатием включена

@@ -190,7 +190,7 @@
 			<check_box name="FSRestoreOpenIMs" label="Restaurar IMs abertas ao iniciar" />
 			<check_box label="Enviar IMs por e-mail quando estou off-line ([EMAIL])" name="send_im_to_email" />
 			<text name="email_settings">
-				[https://accounts.secondlife.com/change_email Abrir configurações de notificação por e-mail para IMs offline]
+				Abrir configurações de notificação por e-mail para IMs offline
 			</text>
 			<text name="email_settings_login_to_change">
 				Faça login para personalizar a notificação de IMs off-line por e-mail

@@ -34,7 +34,7 @@
 				</layout_panel>
 				<layout_panel name="create_info">
 					<text name="fee_information">
-						Les frais de création d'un groupe dépendent de votre niveau d'abonnement. [https://secondlife.com/my/account/membership.php Plus d'informations]
+						Les frais de création d'un groupe dépendent de votre niveau d'abonnement. Plus d'informations
 					</text>
 					<scroll_list name="membership_list">
 						<scroll_list.rows name="basic" value="Basique (remplissage)"/>

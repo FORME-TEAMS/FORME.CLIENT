@@ -58,8 +58,9 @@ void FSData::startDownload()
         catch (...) { return; }
         const auto status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
         if (!status || !result.isMap() || !result["version"].isInteger() || !result["service"].isString()
-            || !result["message_of_the_day"].isString() || !result["latest_version"].isString() || !result["download_url"].isString()) return;
-        const auto motd=result["message_of_the_day"].asString(), latest=result["latest_version"].asString(), url=result["download_url"].asString();
+            || !result["message_of_the_day"].isString() || !result["latest_version"].isString()) return;
+        const auto motd=result["message_of_the_day"].asString(), latest=result["latest_version"].asString();
+        const auto url = ForMeViewerData::downloadOrEmpty(result["download_url"].asString());
         if (!ForMeViewerData::valid(result["version"].asInteger(),result["service"].asString(),motd,latest,url)) return;
         mOpenSimMOTD=motd; mLatestVersion=latest; mDownloadURL=url;
         if (!motd.empty()) gAgent.mMOTD=motd;

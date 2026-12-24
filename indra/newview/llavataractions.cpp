@@ -735,27 +735,9 @@ void LLAvatarActions::unfreeze(const LLUUID& id)
 }
 
 //static
-void LLAvatarActions::csr(const LLUUID& id, std::string name)
+void LLAvatarActions::csr(const LLUUID& id, std::string)
 {
-    if (name.empty()) return;
-
-    std::string url = "http://csr.lindenlab.com/agent/";
-
-    // slow and stupid, but it's late
-    auto len = name.length();
-    for (size_t i = 0; i < len; i++)
-    {
-        if (name[i] == ' ')
-        {
-            url += "%20";
-        }
-        else
-        {
-            url += name[i];
-        }
-    }
-
-    LLWeb::loadURL(url);
+    if (id.notNull()) showProfile(id);
 }
 
 //static

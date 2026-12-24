@@ -288,7 +288,7 @@
 				Rotation einfügen
 [VALUE]
 			</panel.string>
-      <string name="ll_lod_tooltip_msg">Linden Lab Second-Life-Viewer-Standard ([FACTOR])</string>
+      <string name="ll_lod_tooltip_msg">ForMe.World-Viewer-Standard ([FACTOR])</string>
       <string name="fs_lod_tooltip_msg">[APP_NAME]-Viewer-Standard ([FACTOR])</string>
       <scroll_container name="compact_build_object_scroll">
         <panel name="compact_build_object_body">

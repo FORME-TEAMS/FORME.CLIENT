@@ -4,7 +4,7 @@
     <panel name="compact_preferences_body">
 	<tab_container name="tabs" label="初始化">
 		<panel label="連線" name="tab-conn">
-			<text name="Maximum bandwidth">最大頻寬（[https://wiki.firestormviewer.org/fs_speedtest 需要幫助？]）：</text>
+			<text name="Maximum bandwidth">最大頻寬（需要幫助？）：</text>
 			<text name="text_box2">Kbps</text>
 			<text name="NetworkPrefText1">Wi-Fi</text>
 			<text name="NetworkPrefText2">DSL</text>
@@ -14,7 +14,7 @@
 			<spinner label="號碼：" name="connection_port" />
 			<text name="Web:">網路瀏覽器：</text>
 			<radio_group name="preferred_browser_behavior">
-				<radio_item label="使用我的瀏覽器（Chrome、Firefox、Edge）打開所有連結" name="new_external" tool_tip="使用系統預設瀏覽器打開所有連結和幫助。如果您在全螢幕模式下，不建議使用此選項。" />
+				<radio_item label="使用我的瀏覽器打開所有連結" name="new_external" tool_tip="使用系統預設瀏覽器打開所有連結和幫助。如果您在全螢幕模式下，不建議使用此選項。" />
 				<radio_item label="僅使用內建瀏覽器打開Second Life連結" name="new_internal" tool_tip="使用預設瀏覽器打開幫助和Web連結。僅當涉及到LindenLab/SecondLife連結時才會使用內建瀏覽器。" />
 				<radio_item label="使用內建瀏覽器打開所有連結" name="new_internal_all" />
 			</radio_group>
@@ -33,7 +33,7 @@
 			<text name="home_page_label_l">瀏覽器首頁：</text>
 		</panel>
 		<panel label="檔案夾" name="tab-dir">
-			<text name="cache_size_label_l">快取大小（[https://wiki.firestormviewer.org/cache 需要幫助？]）：</text>
+			<text name="cache_size_label_l">快取大小（需要幫助？）：</text>
 			<text name="text_box5">mb</text>
 			<text name="asset_cache_size_label_l">
 				資料資源（資產）快取：

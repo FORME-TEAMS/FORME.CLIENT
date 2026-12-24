@@ -2,12 +2,12 @@
 <menu_bar name="Main Menu">
 	<menu label="Avatar" name="Me">
 		<menu_item_call label="Conta" name="Manage Account">
-			<menu_item_call.on_click name="ManageMyAccount_url" parameter="WebLaunchJoinNow,https://secondlife.com/my/account/index.php?lang=pt-BR"/>
+			<menu_item_call.on_click name="ManageMyAccount_url" parameter="WebLaunchJoinNow,http://185.173.93.200:8002/web/index.html"/>
 		</menu_item_call>
 		<menu_item_call label="Listagens do Marketplace..." name="MarketplaceListings" forme_creator_only="true"/>
 		<menu_item_call label="Comprar L$" name="Buy and Sell L$"/>
 		<menu_item_call label="Premium ForMe.World" name="Membership">
-			<menu_item_call.on_click function="Advanced.ShowURL" parameter="https://accounts.secondlife.com/change_membership/?lang=pt-BR"/>
+			<menu_item_call.on_click function="Advanced.ShowURL" parameter=""/>
 		</menu_item_call>
 
 		<menu_item_check label="Inventário" name="Inventory"/>

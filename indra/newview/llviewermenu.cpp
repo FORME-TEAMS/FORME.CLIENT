@@ -320,7 +320,6 @@ bool check_show_xui_names();
 
 // Debug UI
 
-void handle_buy_currency_test();
 void handle_save_to_xml(void*);
 void handle_load_from_xml(void*);
 
@@ -1679,14 +1678,6 @@ class LLAdvancedTerrainDeleteLocalPaintMap : public view_listener_t
 /////////////
 
 
-class LLAdvancedBuyCurrencyTest : public view_listener_t
-    {
-    bool handleEvent(const LLSD& userdata)
-    {
-        handle_buy_currency_test();
-        return true;
-    }
-};
 
 
 /////////////////////
@@ -11450,21 +11441,6 @@ void handle_report_bug(const LLSD& param)
     // </FS:Ansariel>
 }
 
-void handle_buy_currency_test()
-{
-    std::string url =
-        "http://sarahd-sl-13041.webdev.lindenlab.com/app/lindex/index.php?agent_id=[AGENT_ID]&secure_session_id=[SESSION_ID]&lang=[LANGUAGE]";
-
-    LLStringUtil::format_map_t replace;
-    replace["[AGENT_ID]"] = gAgent.getID().asString();
-    replace["[SESSION_ID]"] = gAgent.getSecureSessionID().asString();
-    replace["[LANGUAGE]"] = LLUI::getLanguage();
-    LLStringUtil::format(url, replace);
-
-    LL_INFOS() << "buy currency url " << url << LL_ENDL;
-
-    LLFloaterReg::showInstance("buy_currency_html", LLSD(url));
-}
 
 //-- SUNSHINE CLEANUP - is only the request update at the end needed now?
 void handle_rebake_textures()
@@ -12897,7 +12873,6 @@ void initialize_menus()
     // Advanced > UI
     commit.add("Advanced.ShowURL", boost::bind(&handle_show_url, _2));
     commit.add("Advanced.ReportBug", boost::bind(&handle_report_bug, _2));
-    view_listener_t::addMenu(new LLAdvancedBuyCurrencyTest(), "Advanced.BuyCurrencyTest");
     view_listener_t::addMenu(new LLAdvancedDumpSelectMgr(), "Advanced.DumpSelectMgr");
     view_listener_t::addMenu(new LLAdvancedDumpInventory(), "Advanced.DumpInventory");
     commit.add("Advanced.DumpTimers", boost::bind(&handle_dump_timers) );

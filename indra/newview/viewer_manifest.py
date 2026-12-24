@@ -229,7 +229,7 @@ class ViewerManifest(LLManifest,FSViewerManifest):
             #build_data.json.  Standard with exception handling is fine.  If we can't open a new file for writing, we have worse problems
             #platform is computed above with other arg parsing
             build_data_dict = {"Type":"viewer","Version":'.'.join(self.args['version']),
-                            "Channel Base": CHANNEL_VENDOR_BASE,
+                            "Channel Base": self.channel(),
                             "Channel":self.channel_with_pkg_suffix(),
                             "Platform":self.build_data_json_platform,
                             "Address Size":self.address_size,

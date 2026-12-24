@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <panel name="panel_login">
-	<panel.string name="forgot_password_url">https://accounts.secondlife.com/forgot_password/?lang=ja-JP</panel.string>
+	<panel.string name="forgot_password_url"></panel.string>
 	<layout_stack name="main_stack">
 		<layout_panel name="center_stage">
 			<layout_stack name="ui_stack">

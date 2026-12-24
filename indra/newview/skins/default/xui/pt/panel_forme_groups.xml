@@ -23,7 +23,7 @@ Procurando lugares com mais pessoas?
 	<string name="no_groups_msg" value="Você não participa de nenhum grupo.">
 		Você não participa de nenhum grupo.
 
-Saiba mais sobre [https://community.secondlife.com/knowledgebase/joining-and-participating-in-groups-r51/ grupos].
+Saiba mais sobre grupos.
 	</string>
 	<string name="MiniMapToolTipMsg" value="[REGION] (Duplo clique para abrir o mapa; Shift + arrastar para mover a visualização)"/>
 	<string name="AltMiniMapToolTipMsg" value="[REGION] (Duplo clique para teleportar; Shift + arrastar para mover a visualização)"/>

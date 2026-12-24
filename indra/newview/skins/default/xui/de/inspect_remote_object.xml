@@ -17,7 +17,7 @@
 		Standort:
 	</text>
 	<text name="object_slurl">
-		http://slurl.com/Ahern/50/50/50
+
 	</text>
 	<button label="Karte" name="map_btn"/>
 	<button label="Ignorieren" name="block_btn"/>

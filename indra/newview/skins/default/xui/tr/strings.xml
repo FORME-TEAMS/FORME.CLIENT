@@ -191,7 +191,7 @@ LibVLC Sürümü: [LIBVLC_VERSION]
 		Çık
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+
 	</string>
 	<string name="AgniGridLabel">
 		ForMe.World Ana Ağı (Agni)
@@ -200,14 +200,14 @@ LibVLC Sürümü: [LIBVLC_VERSION]
 		ForMe.World Beta Test Ağı (Aditi)
 	</string>
 	<string name="ViewerDownloadURL">
-		http://secondlife.com/download
+
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		Kullandığınız görüntüleyici ile artık ForMe.World&apos;a erişemezsiniz. Yeni bir görüntüleyiciyi karşıdan yüklemek için lütfen şu sayfayı ziyaret edin:
-http://secondlife.com/download
+ForMe.World
 
 Daha fazla bilgi edinmek için asağıdaki SSS sayfamızı ziyaret edin:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginIntermediateOptionalUpdateAvailable">
 		Opsiyonel görüntüleyici güncelleştirmesi mevcut: [VERSION]
@@ -227,20 +227,20 @@ Ayrıca lütfen Caps Lock tuşuna basmadığınıza emin olun.
 	</string>
 	<string name="LoginFailedPasswordChanged">
 		Güvenlik önlemi olarak parolanız değiştirildi.
-Lütfen hesap sayfanıza gidin: http://secondlife.com/password
+Lütfen hesap sayfanıza gidin: ForMe.World
 ve parolanızı sıfırlamak için güvenlik sorusunu yanıtlayın.
 Bu sorun için özür dileriz.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		Sistemimizde bazı değişiklikler yaptık, parolanızı sıfırlamanız gerekecek.
-Lütfen hesap sayfanıza gidin: http://secondlife.com/password
+Lütfen hesap sayfanıza gidin: ForMe.World
 ve parolanızı sıfırlamak için güvenlik sorusunu yanıtlayın.
 Bu sorun için özür dileriz.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		ForMe.World bakım amacıyla geçici olarak kapatıldı.
 Şu anda sadece çalışanlar oturum açabilir.
-Güncelleştirmeler için www.secondlife.com/status adresini kontrol edin.
+Güncelleştirmeler için  adresini kontrol edin.
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		ForMe.World üzerindeki aktif kullanıcıların olası en iyi deneyimi yaşamasını sağlamak için, oturum açılması geçici olarak kısıtlanmıştır.
@@ -250,7 +250,7 @@ ForMe.World için ödeme yapmış olan kişilere öncelik tanımak amacıyla, ü
 	<string name="LoginFailedComputerProhibited">
 		ForMe.World&apos;a bu bilgisayardan erişemezsiniz.
 Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun:
-support@secondlife.com.
+ForMe.World.
 	</string>
 	<string name="LoginFailedAcountSuspended">
 		Hesabınıza şu zamana kadar erişemeyeceksiniz:
@@ -258,17 +258,17 @@ Pasifik Saati ile [TIME].
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		Talebinizi şu anda tamamlayamıyoruz. 
-Lütfen yardım almak için http://support.secondlife.com adresinden ForMe.World destek bölümüyle iletişime geçin.
+Lütfen yardım almak için ForMe.World adresinden ForMe.World destek bölümüyle iletişime geçin.
 	</string>
 	<string name="LoginFailedTransformError">
 		Oturum açılması sırasında veri tutarsızlığı saptandı.
-Lütfen şu adrese başvurun: support@secondlife.com
+Lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		Hesabınızda küçük çaplı bir bakım işlemi sürüyor.
 Hesabınıza şu zamana kadar erişemeyeceksiniz:
 Pasifik Saati ile [TIME].
-Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: support@secondlife.com
+Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		Oturum kapatma talebi simülatörden bir hata yanıtı gelmesine neden oldu.
@@ -287,19 +287,19 @@ Lütfen yeniden oturum açmayı denemeden önce bir dakika bekleyin.
 		Hesabınız ForMe.World&apos;a sadece
 Pasifik Saati ile [START] ve [END] arasında erişebilir.
 Lütfen bu saatler arasında tekrar uğrayın.
-Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: support@secondlife.com
+Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Yanlış parametreler.
-Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: support@secondlife.com
+Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		Ad parametresi alfasayısal olmalıdır.
-Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: support@secondlife.com
+Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		Soyadı parametresi alfasayısal olmalıdır.
-Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: support@secondlife.com
+Bunun bir hata olduğunu düşünüyorsanız, lütfen şu adrese başvurun: ForMe.World
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		Bölge şu anda çevrimdışı oluyor.
@@ -491,7 +491,7 @@ Lütfen bir dakika içerisinde tekrar oturum açmayı deneyin.
 	</string>
 	<string name="TooltipPrice" value="L$[AMOUNT]:"/>
 	<string name="TooltipSLIcon">
-		Bu bağlantı, resmi SecondLife.com, LindenLab.com ya da firestormviewer.org etki alanındaki bir sayfaya gider.
+		Bu bağlantı, resmi ,  ya da  etki alanındaki bir sayfaya gider.
 	</string>
 	<string name="TooltipOutboxDragToWorld">
 		Pazaryeri İlanları klasöründen öğe oluşturamazsınız
@@ -730,7 +730,7 @@ kartlarına eklenebilir.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 		Karşıya yükleme talebinde hata. Bu sorunu çözmek için lütfen 
-http://secondlife.com/support adresini ziyaret edin.
+ForMe.World adresini ziyaret edin.
 	</string>
 	<string name="SettingValidationError">
 		[NAME] ayarlarının içeri aktarılması için doğrulama başarısız oldu
@@ -1630,7 +1630,7 @@ http://secondlife.com/support adresini ziyaret edin.
 		güncelleniyor...
 	</string>
 	<string name="UploadFeeInfo">
-		Ücret, üyelik seviyene göre belirlenir. Yüksek seviyelere daha düşük ücretler uygulanır. [https://secondlife.com/my/account/membership.php? Daha fazla bilgi al]
+		Ücret, üyelik seviyene göre belirlenir. Yüksek seviyelere daha düşük ücretler uygulanır. Daha fazla bilgi al
 	</string>
 	<string name="Open landmarks">
 		Açık alanlar
@@ -2085,7 +2085,7 @@ http://secondlife.com/support adresini ziyaret edin.
 		Ayrıcalıklı Üye
 	</string>
 	<string name="AcctTypeEmployee">
-		Linden Lab Çalışanı
+		ForMe.World Çalışanı
 	</string>
 	<string name="PaymentInfoUsed">
 		Kullanılan Ödeme Bilgisi
@@ -2861,17 +2861,17 @@ http://secondlife.com/support adresini ziyaret edin.
 		Ortamı Oynat/Durdur
 	</string>
 	<string name="IntelDriverPage">
-		http://www.intel.com/p/en_US/support/detect/graphics
+
 	</string>
 	<string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=en-us
+
 	</string>
 	<string name="AMDDriverPage">
-		http://support.amd.com/us/Pages/AMDSupportHub.aspx
+
 	</string>
 	<string name="MBCmdLineError">
 		Komut satırı ayrıştırılırken bir hata oluştu.
-Lütfen bakınız: http://wiki.secondlife.com/wiki/Client_parameters
+Lütfen bakınız: ForMe.World
 Hata:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -2913,7 +2913,7 @@ Devam etmek istiyor musunuz?
 	</string>
 	<string name="MBNoAutoUpdate">
 		Linux için henüz otomatik güncelleştirme uygulanmamıştır.
-Lütfen www.secondlife.com adresinden son sürümü karşıdan yükleyin.
+Lütfen  adresinden son sürümü karşıdan yükleyin.
 	</string>
 	<string name="MBRegClassFailed">
 		RegisterClass başarısız oldu
@@ -4457,7 +4457,7 @@ Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
 		Güncelleştirmenin karşıdan yüklenmesi başarılamadı
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		[APP_NAME] güncellenirken bir hata oluştu. Lütfen www.secondlife.com adresinden son sürümü karşıdan yükleyin.
+		[APP_NAME] güncellenirken bir hata oluştu. Lütfen  adresinden son sürümü karşıdan yükleyin.
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Güncelleştirmenin yüklenmesi başarılamadı
@@ -4532,7 +4532,7 @@ Bu iletiyi almaya devam ederseniz, lütfen [SUPPORT_SITE] bölümüne başvurun.
 	</string>
 	<string name="bot_warning">
 Bir bot ile sohbet ediyorsunuz, [NAME]. Kişisel bilgilerinizi paylaşmayın.
-Daha fazla bilgi için: https://second.life/scripted-agents.
+Daha fazla bilgi için: ForMe.World
 	</string>
 	<string name="share_alert">
 		Envanterinizden buraya öğeler sürükleyin
@@ -5001,7 +5001,7 @@ Daha fazla bilgi için: https://second.life/scripted-agents.
 	<string name="server_is_down">
 		Tüm çabalarımıza rağmen beklenmeyen bir hata meydana geldi.
 
-Hizmetle ilişkili bilinen bir sorun olup olmadığını görmek için lütfen https://secondlife-status.statuspage.io adresine bakın.
+Hizmetle ilişkili bilinen bir sorun olup olmadığını görmek için lütfen ForMe.World adresine bakın.
         Sorun yaşamaya devam ederseniz lütfen ağınızın ve güvenlik duvarınızın ayarlarına bakın.
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -5676,7 +5676,7 @@ Düzenleyici yolunu çift tırnakla çevrelemeyi deneyin.
 		Normal
 	</string>
 	<string name="Pathfinding_Wiki_URL">
-		http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer
+
 	</string>
 	<string name="Pathfinding_Object_Attr_None">
 		Hiçbiri
@@ -5842,23 +5842,23 @@ Düzenleyici yolunu çift tırnakla çevrelemeyi deneyin.
 	</string>
 	<string name="couldnt_resolve_host">
 		DNS sunucusu ana bilgisayar adını çözümleyemedi ([HOSTNAME]). 
-Lütfen www.secondlife.com web sitesine bağlanabildiğinizi doğrulayın. 
+Lütfen  web sitesine bağlanabildiğinizi doğrulayın.
 Bağlanabiliyor, ancak bu hatayı almaya devam ediyorsanız, lütfen 
 destek bölümüne gidin ve bu sorunu bildirin.
 	</string>
 	<string name="ssl_peer_certificate">
 		Oturum açma sunucusu SSL aracılığıyla kendini doğrulayamadı. 
 Bu hatayı almaya devam ederseniz, lütfen 
-SecondLife.com web sitesinin Destek 
+ web sitesinin Destek
 bölümüne gidin ve sorunu bildirin.
 	</string>
 	<string name="ssl_connect_error">
 		Çoğunlukla, bu durum, bilgisayarınızın saatinin yanlış ayarlandığı anlamına gelir. 
 Lütfen Denetim Masası&apos;na gidin ve tarih ve saat ayarlarının doğru yapıldığından emin olun. 
 Ayrıca, ağınızın ve güvenlik duvarınızın doğru şekilde ayarlanıp ayarlanmadığını kontrol edin. 
-Bu hatayı almaya devam ederseniz, lütfen SecondLife.com web sitesinin Destek bölümüne 
+Bu hatayı almaya devam ederseniz, lütfen  web sitesinin Destek bölümüne
 gidin ve sorunu bildirin. 
 
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Bilgi Bankası]
+Bilgi Bankası
 	</string>
 </strings>

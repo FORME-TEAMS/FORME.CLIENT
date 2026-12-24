@@ -215,7 +215,7 @@ LibVLC versiyası: [LIBVLC_VERSION]
 		Çıxış
 	</string>
 	<string name="create_account_url">
-		https://www.firestormviewer.org/join-secondlife/
+
 	</string>
 	<string name="AgniGridLabel">
 		ForMe.World Əsas Şəbəkəsi (Agni)
@@ -225,10 +225,10 @@ LibVLC versiyası: [LIBVLC_VERSION]
 	</string>
 	<string name="LoginFailedViewerNotPermitted">
 		İstifadə etdiyiniz klientin artıq ForMe.World oyununa girişi yoxdur. Siz müştərinin yeni versiyasını bu ünvandan yükləyə bilərsiniz:
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 Ətraflı məlumat üçün FAQ bölməsinə baxın:
-http://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginFailed">
 		Şəbəkəyə daxil olmaqda xəta baş verdi.
@@ -253,20 +253,20 @@ Həmçinin, lütfən Caps Lock rejiminin söndürüldüyündən əmin olun.
 </string>
 	<string name="LoginFailedPasswordChanged">
 	Tədbirlərin təhlükəsizliyi üçün, sizin şifrəniz dəyişdirilmişdir.
-Öz hesabınızın səhifəsinə http://secondlife.com/password ünvanında keçin 
+Öz hesabınızın səhifəsinə ForMe.World ünvanında keçin
 və şifrənizi bərpa etmək üçün nəzarət sualına cavab verin.
 Narahatçılıq üçün üzr istəyirik.
 	</string>
 	<string name="LoginFailedPasswordReset">
 		Sistemimizdə dəyişikliklər olduğu üçün, şifrənizi bərpa etmək lazımdır.
-Öz hesabınızın səhifəsinə http://secondlife.com/password ünvanında keçin 
+Öz hesabınızın səhifəsinə ForMe.World ünvanında keçin
 və şifrənizi bərpa etmək üçün nəzarət sualına cavab verin.
 Narahatçılıq üçün üzr istəyirik.
 	</string>
 	<string name="LoginFailedEmployeesOnly">
 		ForMe.World müvəqqəti olaraq texniki xidmətdədir.
 Yalnız işçilər giriş edə bilər.
-Status yeniliklərini www.secondlife.com/status saytında izləyə bilərsiniz.
+Status yeniliklərini  saytında izləyə bilərsiniz.
 	</string>
 	<string name="LoginFailedPremiumOnly">
 		Cari istifadəçilər üçün oyun dünyasının ən yüksək keyfiyyətini qorumaq üçün ForMe.World-a giriş müvəqqəti olaraq məhdudlaşdırılıb.
@@ -276,7 +276,7 @@ Bu müddət ərzində pulsuz hesabları olan istifadəçilər ForMe.World-a daxi
 	<string name="LoginFailedComputerProhibited">
 		Siz bu kompüterdə ForMe.World-a daxil ola bilməzsiniz.
 Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin:
-support@secondlife.com.
+ForMe.World.
 	</string>
 	<string name="PacificTime">
 		Sakit okean vaxtı.
@@ -287,17 +287,17 @@ support@secondlife.com.
 	</string>
 	<string name="LoginFailedAccountDisabled">
 		Hazırda sorğunuzu tamamlaya bilmirik. 
-Yardım üçün http://support.secondlife.com ünvanında ForMe.World Dəstək ilə əlaqə saxlayın.
+Yardım üçün ForMe.World ünvanında ForMe.World Dəstək ilə əlaqə saxlayın.
 	</string>
 	<string name="LoginFailedTransformError">
 		Giriş zamanı məlumat uyğunsuzluğu aşkar edildi.
-support@secondlife.com ünvanına mesaj göndərin.
+ForMe.World ünvanına mesaj göndərin.
 	</string>
 	<string name="LoginFailedAccountMaintenance">
 		Hesabınızda kiçik texniki xidmət aparılır.
 Hesabınız bu vaxta qədər əlçatan olmayacaq:
 [TIME]
-Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: support@secondlife.com.
+Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: ForMe.World.
 	</string>
 	<string name="LoginFailedPendingLogoutFault">
 		Çıxış sorğusuna cavab olaraq simulyator xəta mesajı qaytardı.
@@ -316,19 +316,19 @@ Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: support@
 		Sizin ForMe.World hesabınız yalnız
 	[START]-[END] saatları arasında Sakit Okean vaxtı (PST) ilə giriş etməyə icazə verilir.
 	Bu vaxtda giriş edin.
-	Bu bir xəta olduğunu düşünürsəniz, support@secondlife.com ünvanına məktub göndərin.																												   
+	Bu bir xəta olduğunu düşünürsəniz, ForMe.World ünvanına məktub göndərin.
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		Yanlış seçimlər.
-	Bu bir xəta olduğunu düşünürsəniz, support@secondlife.com ünvanına məktub göndərin.
+	Bu bir xəta olduğunu düşünürsəniz, ForMe.World ünvanına məktub göndərin.
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		Istifadəçi adı yalnız hərflər və rəqəmlərdən ibarət olmalıdır.
-	Bu bir xəta olduğunu düşünürsəniz, support@secondlife.com ünvanına məktub göndərin.
+	Bu bir xəta olduğunu düşünürsəniz, ForMe.World ünvanına məktub göndərin.
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		Istifadəçi soyadı yalnız hərflər və rəqəmlərdən ibarət olmalıdır.
-	Bu bir xəta olduğunu düşünürsəniz, support@secondlife.com ünvanına məktub göndərin.
+	Bu bir xəta olduğunu düşünürsəniz, ForMe.World ünvanına məktub göndərin.
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		Bölgə hal hazırda söndürülüb.
@@ -364,7 +364,7 @@ Bir dəqiqədən sonra yenidən daxil olmağa çalışın.
 	</string>
 	<string name="LoginFailedAuthenticationMFARequired">
 		Daxil olmağa davam etmək üçün çoxfaktorlu autentifikasiya proqramından yeni token daxil edin.
-Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: support@secondlife.com.
+Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: ForMe.World.
 	</string>
 	<string name="AgentLostConnection">
 		Bu bölgədə, ola bilsin ki, problemlər ola bilər.  Şəbəkə bağlantınızı yoxlayın.
@@ -546,7 +546,7 @@ Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: support@
 	</string>
 	<string name="TooltipPrice" value="L$[AMOUNT]: "/>
 	<string name="TooltipSLIcon">
-		Bu bir SecondLife.com, LindenLab.com və ya firestormviewer.org rəsmi domen səhifəsinə keçiddir.
+		Bu bir ,  və ya  rəsmi domen səhifəsinə keçiddir.
 	</string>
 	<string name="TooltipFlagScript">
 		Skript
@@ -839,7 +839,7 @@ bu bölgədə şərh kartı.
 	</string>
 	<string name="AssetUploadRequestInvalid">
 Transfer sorğusu zamanı xəta baş verdi. Bu problemi həll 
-etmək haqqında kömək almaq üçün http://secondlife.com/support ünvanına keçin.
+etmək haqqında kömək almaq üçün ForMe.World ünvanına keçin.
 	</string>
 	<string name="SettingValidationError">
 		[NAME] seçimlərini idxal etmək üçün doğrulamaq alınmadı
@@ -1805,7 +1805,7 @@ etmək haqqında kömək almaq üçün http://secondlife.com/support ünvanına 
 		yeniləmə...
 	</string>
 	<string name="UploadFeeInfo">
-		Tarif abunəliyiniz növündən asılıdır. Uzatılmış paketlərin sahibləri üçün tariflər daha aşağıdır. [https://secondlife.com/my/account/membership.php? Ətraflı]
+		Tarif abunəliyiniz növündən asılıdır. Uzatılmış paketlərin sahibləri üçün tariflər daha aşağıdır. Ətraflı
 	</string>
 	<string name="Open landmarks">
 		Saxlanmış yerləri açın	
@@ -2265,7 +2265,7 @@ etmək haqqında kömək almaq üçün http://secondlife.com/support ünvanına 
 		Təsisçisi
 	</string>
 	<string name="AcctTypeEmployee">
-		Linden Lab əməkdaşı
+		ForMe.World əməkdaşı
 	</string>
 	<string name="PaymentInfoUsed">
 		Ödənişlər haqqında məlumat var
@@ -2738,7 +2738,7 @@ etmək haqqında kömək almaq üçün http://secondlife.com/support ünvanına 
 		Bu yer mülkiyyəti ilə bağlı heç bir müqavilə yoxdur.
 	</string>
 	<string name="RegionNoCovenantOtherOwner">
-		Bu yer mülkiyyəti ilə bağlı heç bir müqavilə yoxdur. Bu yer mülkiyyətindəki torpaq sahəsi Linden Lab tərəfindən deyil, sahibi tərəfindən satılır.  Satış haqqında ətraflı məlumat üçün yer sahibi ilə əlaqə saxlayın.
+		Bu yer mülkiyyəti ilə bağlı heç bir müqavilə yoxdur. Bu yer mülkiyyətindəki torpaq sahəsi ForMe.World tərəfindən deyil, sahibi tərəfindən satılır.  Satış haqqında ətraflı məlumat üçün yer sahibi ilə əlaqə saxlayın.
 	</string>
 	<string name="covenant_last_modified" value="Son Dəyişiklik Tarixi: "/><!-- use value="" to keep the trailing space -->
 	<string name="none_text" value="(yox)"/>
@@ -3034,17 +3034,17 @@ Gözlənilən uzantılar: WAV, TGA, BMP, JPG, JPEG və ya BVH
 		İndi oynadılır: [TITLE]
 	</string>
 	<string name="IntelDriverPage">
-		http://www.intel.com/p/en_US/support/detect/graphics
+
 	</string>
 	<string name="NvidiaDriverPage">
-		http://www.nvidia.com/Download/index.aspx?lang=az
+
 	</string>
 	<string name="AMDDriverPage">
-		http://support.amd.com/us/Pages/AMDSupportHub.aspx
+
 	</string>
 	<string name="MBCmdLineError">
 		Əmr sətirini təhlil edərkən xəta baş verdi.
-Baxın: http://wiki.secondlife.com/wiki/Client_parameters
+Baxın: ForMe.World
 Xəta:
 	</string>
 	<string name="MBCmdLineUsg">
@@ -3094,7 +3094,7 @@ Davam et?
 	</string>
 	<string name="MBNoAutoUpdate">
 		Linux ƏS-də avtomatik yeniləmə hələ həyata keçirilməyib.
-Yeni versiyanı www.secondlife.com saytından yükləyin.
+Yeni versiyanı  saytından yükləyin.
 	</string>
 	<string name="MBRegClassFailed">
 		RegisterClass Xətası
@@ -4637,7 +4637,7 @@ Bu mesaj göstərilməyə davam edərsə, [SUPPORT_SITE] saytına daxil olun.
 		Yeniləməni yükləmək alınmadı
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		[APP_NAME] tətbiqini yeniləyərkən xəta baş verdi. Yeni versiyanı www.secondlife.com saytından yükləyin.
+		[APP_NAME] tətbiqini yeniləyərkən xəta baş verdi. Yeni versiyanı  saytından yükləyin.
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		Yeniləməni quraşdırmaq alınmadı
@@ -5192,7 +5192,7 @@ Mesaj növbəti bir neçə dəqiqə ərzində görünməzsə, o, server tərəfi
 	<string name="server_is_down">
 		Bizim qüvvətimizə baxmayaraq, gözlənilmədən bir şey səhv oldu.
 
-Bu xidmətlə bağlı məlum problemlər üçün http://status.secondlifegrid.net saytına baxın.
+Bu xidmətlə bağlı məlum problemlər üçün ForMe.World saytına baxın.
 Problemlər davam edərsə, şəbəkə bağlantınızı və firewall seçimlərini yoxlayın.
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -5820,7 +5820,7 @@ Dəyişdiricinin yolunu qoşa dırnaq içərisində qoymağa çalışın
 		Normal
 	</string>
 	<string name="Pathfinding_Wiki_URL">
-		http://wiki.secondlife.com/wiki/Pathfinding_Tools_in_the_Second_Life_Viewer
+
 	</string>
 	<string name="Pathfinding_Object_Attr_None">
 		Yox
@@ -6125,24 +6125,24 @@ Dəyişdiricinin yolunu qoşa dırnaq içərisində qoymağa çalışın
 	</string>
 	<string name="couldnt_resolve_host">
 		DNS domen adını ([HOSTNAME]) birləşdirə bilmədi. 
-www.secondlife.com saytına qoşula bildiyinizi yoxlayın. 
+ saytına qoşula bildiyinizi yoxlayın.
 Bu xətanı almağa davam etsəniz, dəstək bölgəsinə keçin 
 və xəta xaqqında bildirin.
 	</string>
 	<string name="ssl_peer_certificate">
 		Giriş serveri SSL protokolu ilə daxil ola bilmədi.
 Bu xətanı almağa davam etsəniz,
-SecondLife.com veb-saytının dəstək bölməsinə keçin
+ veb-saytının dəstək bölməsinə keçin
 və məsələni bildirin.
 	</string>
 	<string name="ssl_connect_error">
 		Çox vaxt bu, kompüterin saatının düzgün qurulmaması deməkdir. 
 Zəhmət olmasa İdarəetmə Panelinə gedin, vaxtın və tarixin düzgün qurulduğundan əmin olun.
 Həmçinin şəbəkə və brandmauer seçimlərinin düzgün olub olmadığını yoxlayın. 
-Bu xətanı almağa davam etsəniz, SecondLife.com saytında dəstək bölgəsinə keçin 
+Bu xətanı almağa davam etsəniz,  saytında dəstək bölgəsinə keçin
 və xəta xaqqında bildirin. 
 																											  
-[https://community.secondlife.com/knowledgebase/english/error-messages-r520/#Section__3 Bilik bazası]
+Bilik bazası
 	</string>
 	<string name="LoadCameraPositionNoneSaved">
 		Kamera yerləşməsi yadda saxlanmayıb.
@@ -6579,7 +6579,7 @@ Yerləşməniz: [AVATAR_POS]
 		SL şəbəkə vəziyyəti xətası: Sorğunun vaxtı bitdi.
 	</string>
 	<string name="SLGridStatusOtherError">
-		SL şəbəkə vəziyyəti xətası: [STATUS] (https://en.wikipedia.org/wiki/List_of_HTTP_status_codes).
+		SL şəbəkə vəziyyəti xətası: [STATUS] (ForMe.World
 	</string>
 	<string name="DoubleClickTeleportEnabled">
 		İki dəfə kliklə teleportasiya aktivləşdirildi

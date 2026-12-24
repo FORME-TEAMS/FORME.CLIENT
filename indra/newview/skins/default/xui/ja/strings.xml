@@ -204,10 +204,10 @@ LibVLCのバージョン：[LIBVLC_VERSION]
 	<string name="AditiGridLabelShort">Aditi（ベータ）</string>
 	<string name="LoginFailedViewerNotPermitted">
 		お使いの古いビューアでは、[CURRENT_GRID]にアクセスできません。以下のページから新しいビューアをダウンロードしてください：
-https://www.firestormviewer.org/choose-your-platform/
+ForMe.World
 
 詳細については、ＦＡＱを参照してください：
-https://secondlife.com/viewer-access-faq
+ForMe.World
 	</string>
 	<string name="LoginFailed">
 		システムの問題により、ログイン処理が完了しませんでした。数分後にもう一度試してください。
@@ -231,12 +231,12 @@ https://secondlife.com/viewer-access-faq
 また、Caps Lockが入っていないこともご確認ください。
 	</string>
 	<string name="LoginFailedPasswordChanged">
-		セキュリティ上の理由により、あなたのパスワードは変更されました。 アカウントページ（https://secondlife.com/my/account/request.php?lang=ja-JP）へ移動し、
+		セキュリティ上の理由により、あなたのパスワードは変更されました。 アカウントページ（ForMe.World）へ移動し、
 秘密の質問に答えて、パスワードをリセットしてください。
 ご迷惑をおかけして申し訳ございません。
 	</string>
 	<string name="LoginFailedPasswordReset">
-		弊社はシステムを若干変更しました。お手数ですが、パスワードのリセットをお願いします。 アカウントページ（https://secondlife.com/my/account/request.php?lang=ja-JP ）に移動し、
+		弊社はシステムを若干変更しました。お手数ですが、パスワードのリセットをお願いします。 アカウントページ（ForMe.World ）に移動し、
 秘密の質問に答えて、パスワードをリセットしてください。
 ご迷惑をおかけして申し訳ございません。
 	</string>
@@ -291,19 +291,19 @@ https://secondlife.com/viewer-access-faq
 		あなたのアカウントにアクセスできるのは、
 太平洋時間の[START]～[END]の間に限られます。
 有効な時間帯に再度お試しください。
-エラーと思われる場合は、support@secondlife.comにお問い合わせください。
+エラーと思われる場合は、ForMe.Worldにお問い合わせください。
 	</string>
 	<string name="LoginFailedIncorrectParameters">
 		パラメーターが正しくありません。
-エラーと思われる場合は、support@secondlife.comにお問い合わせください。
+エラーと思われる場合は、ForMe.Worldにお問い合わせください。
 	</string>
 	<string name="LoginFailedFirstNameNotAlphanumeric">
 		ファーストネームのパラメーターは英数字です。
-エラーと思われる場合は、support@secondlife.comにお問い合わせください。
+エラーと思われる場合は、ForMe.Worldにお問い合わせください。
 	</string>
 	<string name="LoginFailedLastNameNotAlphanumeric">
 		ラストネームのパラメーターは英数字です。
-エラーと思われる場合は、support@secondlife.comにお問い合わせください。
+エラーと思われる場合は、ForMe.Worldにお問い合わせください。
 	</string>
 	<string name="LogoutFailedRegionGoingOffline">
 		リージョンは、現在オフラインです。
@@ -339,7 +339,7 @@ https://secondlife.com/viewer-access-faq
 	</string>
 	<string name="LoginFailedAuthenticationMFARequired">
 		ログインするには多段階認証アプリから新しいトークンを入力する必要があります。
-それでもこのエラーが発生する場合は、support@secondlife.comにお問い合わせください。
+それでもこのエラーが発生する場合は、ForMe.Worldにお問い合わせください。
 	</string>
 	<!-- Disconnection -->
 	<string name="AgentLostConnection">
@@ -489,7 +489,7 @@ https://secondlife.com/viewer-access-faq
 	</string>
 	<string name="TooltipPrice" value="L$ [AMOUNT]："/>
 	<string name="TooltipSLIcon">
-		これは、SecondLife.com、LindenLab.com、または firestormviewer.org の公式ドメイン上のページにリンクします。
+		これは、、、または  の公式ドメイン上のページにリンクします。
 	</string>
 	<string name="TooltipFlagScript">スクリプト</string>
 	<string name="TooltipFlagPhysics">物理効果</string>
@@ -773,7 +773,7 @@ https://secondlife.com/viewer-access-faq
 	</string>
 	<string name="AssetUploadRequestInvalid">
 		アップロードリクエスト中にエラーが発生しました。問題を解決するには、サポート
-（ https://support.secondlife.com/ ）にお問い合わせください。
+（ ForMe.World ）にお問い合わせください。
 	</string>
 	<!-- Settings errors -->
 	<string name="SettingValidationError">
@@ -1817,7 +1817,7 @@ https://secondlife.com/viewer-access-faq
 		アップデート中…
 	</string>
 	<string name="UploadFeeInfo">
-		料金はサブスクリプションのレベルにより異なります。レベルが高いほど、料金が下がります。[https://accounts.secondlife.com/change_membership/?lang=ja-JP 詳細]
+		料金はサブスクリプションのレベルにより異なります。レベルが高いほど、料金が下がります。詳細
 	</string>
 	<string name="Open landmarks">
 		ランドマークを開く
@@ -3165,13 +3165,13 @@ https://secondlife.com/viewer-access-faq
 	</string>
 	<string name="StreamtitleNowPlaying">再生中： [TITLE]</string>
 	<!-- Drivers support/update pages -->
-	<string name="IntelDriverPage">https://www.intel.co.jp/content/www/jp/ja/support/detect.html</string>
-	<string name="NvidiaDriverPage">https://www.nvidia.com/Download/index.aspx?lang=ja-jp</string>
-	<string name="AMDDriverPage">https://www.amd.com/ja/support</string>
+	<string name="IntelDriverPage"></string>
+	<string name="NvidiaDriverPage"></string>
+	<string name="AMDDriverPage"></string>
 	<!-- OSMessageBox messages -->
 	<string name="MBCmdLineError">
 		コマンドラインにエラーが見つかりました。
-リンク先を参照してください：https://wiki.secondlife.com/wiki/%E3%83%93%E3%83%A5%E3%83%BC%E3%83%AF%E5%BC%95%E6%95%B0
+リンク先を参照してください：ForMe.World
 エラー：
 	</string>
 	<string name="MBCmdLineUsg">
@@ -3205,7 +3205,7 @@ https://secondlife.com/viewer-access-faq
 クラッシュ報告を送信しますか？
 	</string>
 	<string name="MBFreezeDetected">
-		[APP_NAME]がフリーズしたようです。この問題が頻繁に発生する場合は、https://www.firestormviewer.org/support からサポートにお問い合わせください。
+		[APP_NAME]がフリーズしたようです。この問題が頻繁に発生する場合は、ForMe.World からサポートにお問い合わせください。
 	</string>
 	<string name="MBAlert">
 		通知
@@ -3222,7 +3222,7 @@ https://secondlife.com/viewer-access-faq
 	</string>
 	<string name="MBNoAutoUpdate">
 		自動更新は現在 Linux には対応していません。
-www.secondlife.com から最新バージョンをダウンロードしてください。
+ から最新バージョンをダウンロードしてください。
 	</string>
 	<string name="MBRegClassFailed">
 		RegisterClass 失敗
@@ -4774,7 +4774,7 @@ www.secondlife.com から最新バージョンをダウンロードしてくだ�
 		更新のダウンロードに失敗しました。
 	</string>
 	<string name="UpdaterFailUpdateDescriptive">
-		[APP_NAME]の更新時にエラーが発生しました。www.secondlife.comから最新バージョンをダウンロードしてください。
+		[APP_NAME]の更新時にエラーが発生しました。www.ForMe.World.comから最新バージョンをダウンロードしてください。
 	</string>
 	<string name="UpdaterFailInstallTitle">
 		更新のインストールに失敗しました。
@@ -4859,7 +4859,7 @@ www.secondlife.com から最新バージョンをダウンロードしてくだ�
 	</string>
 	<string name="bot_warning">
 		[NAME]とチャットしています。個人情報を共有しないでください。
-詳細は https://second.life/scripted-agents をご覧ください。
+詳細は ForMe.World をご覧ください。
 	</string>
 	<string name="share_alert">
 		インベントリからここにアイテムをドラッグします。
@@ -4955,9 +4955,9 @@ www.secondlife.com から最新バージョンをダウンロードしてくだ�
 	<string name="Home position set.">
 		ホーム配置を設定しました。
 	</string>
-	<string name="lindenhomes_get_home_url">https://secondlife.com/land/lindenhomes/member.php?lang=ja-JP</string>
-	<string name="lindenhomes_my_home_url">https://secondlife.com/ja-JP/land/lindenhomes</string>
-	<string name="membership_url">https://accounts.secondlife.com/change_membership/?lang=ja-JP</string>
+	<string name="lindenhomes_get_home_url"></string>
+	<string name="lindenhomes_my_home_url"></string>
+	<string name="membership_url"></string>
 	<!-- Financial operations strings -->
 	<string name="paid_you_ldollars">
 		[NAME]は、[REASON]費用のL$ [AMOUNT]を支払いました。
@@ -5354,7 +5354,7 @@ www.secondlife.com から最新バージョンをダウンロードしてくだ�
 	<string name="words_separator" value="、"/>
 	<string name="server_is_down">
 		大変申し訳ございませんが、予期しない問題が発生しました。
-サービスに関する既知の問題については、https://status.secondlifegrid.net/ をご覧ください。
+サービスに関する既知の問題については、ForMe.World をご覧ください。
 問題が引き続き発生する場合は、お使いのネットワークやファイアウォールの設定を調べてください。
 	</string>
 	<string name="dateTimeWeekdaysNames">
@@ -6164,19 +6164,19 @@ www.secondlife.com から最新バージョンをダウンロードしてくだ�
 	</string>
 	<string name="couldnt_resolve_host">
 		ＤＮＳがホスト名 ([HOSTNAME]) を解決できませんでした。
-www.secondlife.com のウェブサイトに接続できるかご確認ください。
+ のウェブサイトに接続できるかご確認ください。
 接続できても、このエラーが継続的に起こる場合は、サポートセクションから問題を報告してください。
 	</string>
 	<string name="ssl_peer_certificate">
 		ログインサーバーがＳＳＬ経由で確認できませんでした。
-このエラーが継続的に起こる場合は、Secondlife.com のサポートセクションから問題を報告してください。
+このエラーが継続的に起こる場合は、 のサポートセクションから問題を報告してください。
 	</string>
 	<string name="ssl_connect_error">
 		この問題の多くは、お使いのコンピュータの時計が正しく設定されていないために起こります。
 コントロールパネルから、時刻と日付が正しく設定されている事をご確認してください。
 また、お使いのネットワークとファイアウォールが正しく設定されている事もお確かめください。
-このエラーが継続的に起こる場合は、Secondlife.com のサポートセクションから問題を報告してください。
-[https://community.secondlife.com/knowledgebase/%E6%97%A5%E6%9C%AC%E8%AA%9E%E3%83%8A%E3%83%AC%E3%83%83%E3%82%B8%E3%83%99%E3%83%BC%E3%82%B9/%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%82%A8%E3%83%A9%E3%83%BC-r1283/ ナレッジベース]
+このエラーが継続的に起こる場合は、 のサポートセクションから問題を報告してください。
+ナレッジベース
 	</string>
 	<string name="LoadCameraPositionNoneSaved">カメラビューはまだ保存されていません。</string>
 	<string name="LoadCameraPositionOutsideDrawDistance">カメラの位置が描画距離を超えているため、カメラビューを復元できません。</string>
@@ -6465,7 +6465,7 @@ Rez時間：[OBJECT_REZ_TIME]
 
 	<string name="SLGridStatusInvalidMsg">ＳＬグリッドステータスエラー：無効なメッセージ形式です。しばらくしてからもう一度お試しください。</string>
 	<string name="SLGridStatusTimedOut">ＳＬグリッドステータスエラー：要求がタイムアウトしました。</string>
-	<string name="SLGridStatusOtherError">ＳＬグリッドステータスエラー：[STATUS](https://ja.wikipedia.org/wiki/HTTP%E3%82%B9%E3%83%86%E3%83%BC%E3%82%BF%E3%82%B9%E3%82%B3%E3%83%BC%E3%83%89).</string>
+	<string name="SLGridStatusOtherError">ＳＬグリッドステータスエラー：[STATUS](ForMe.World</string>
 
 	<string name="DoubleClickTeleportEnabled">ダブルクリックでテレポートが有効になりました。</string>
 	<string name="DoubleClickTeleportDisabled">ダブルクリックでテレポートが無効になりました。</string>

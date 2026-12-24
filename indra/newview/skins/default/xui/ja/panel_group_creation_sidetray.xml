@@ -33,7 +33,7 @@
 					</panel>
 				</layout_panel>
 				<layout_panel name="create_info">
-					<text name="fee_information">グループを作成するための料金は、メンバーシップレベルに基づいています。[https://accounts.secondlife.com/change_membership/?lang=ja-JP 詳細]</text>
+					<text name="fee_information">グループを作成するための料金は、メンバーシップレベルに基づいています。詳細</text>
 					<scroll_list name="membership_list">
 						<scroll_list.rows name="basic" value="基本（プレースホルダ）"/>
 						<scroll_list.rows name="premium" value="プレミアム（プレースホルダ）"/>

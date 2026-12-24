@@ -5,7 +5,7 @@
 	</floater.string>
 	<floater.string name="description_txt_inventory">
 		Vous pouvez désormais ajouter des images de prévisualisation aux articles d'inventaire et afficher un dossier dans sa propre fenêtre.
-		En savoir plus [https://community.secondlife.com/blogs/entry/13637-new-features-inventory-item-preview-and-single-folder-view/ blogpost]
+		En savoir plus blogpost
 	</floater.string>
 	<text name="title_txt">
 		Nouvelle fonctionnalité

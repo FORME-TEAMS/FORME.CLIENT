@@ -264,7 +264,7 @@
 					# partículas
 				</text>
 				<button name="Reset_Particle_Cnt" label="R" tool_tip="Restablecer valor por defecto."/>
-				<text name="T_Terrain_Scale" tool_tip="Establece la calidad de la textura por defecto del suelo (terreno) de Linden Lab">
+				<text name="T_Terrain_Scale" tool_tip="Establece la calidad de la textura por defecto del suelo (terreno) de ForMe.World">
 					Esc. terreno
 				</text>
 				<button name="Reset_Terrain_Scale" label="R" tool_tip="Restablecer valor por defecto."/>

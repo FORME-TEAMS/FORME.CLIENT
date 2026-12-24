@@ -2,7 +2,7 @@
 <floater name="Preferences" title="偏好設定">
 	<floater.string name="email_unverified_tooltip">
 		為了傳送私聊，請驗證您的電子郵件位址：
-https://accounts.secondlife.com/change_email/
+ForMe.World
 	</floater.string>
 	<floater.string name="LoginToChange">
 		登入後更改

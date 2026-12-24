@@ -190,7 +190,7 @@
 			<check_box name="FSRestoreOpenIMs" label="Przywróć rozmowy z rezydentami z poprzedniej sesji" />
           <check_box label="Ślij IM-y na mój e-mail, gdy jestem offline ([EMAIL])" name="send_im_to_email" />
 			<text name="email_settings">
-				[https://accounts.secondlife.com/change_email Pokaż opcje powiadomień e-mail dla IM-ów offline]
+				Pokaż opcje powiadomień e-mail dla IM-ów offline
 			</text>
 			<text name="email_settings_login_to_change">
 				Zaloguj się, by ustawić opcje e-mail dla IM-ów offline
@@ -274,7 +274,7 @@
 		</panel>
 		<panel label="Polecenia" name="tab-CmdLine">
 			<text name="FSCmdLineDoc_txt">
-				[https://wiki.firestormviewer.org/preferences_chat_tab#cmdline_tab Dokumentacja]
+				Dokumentacja
 			</text>
 			<check_box label="Używaj paska czatu jak wiersza poleceń" name="chat_cmd_toggle" />
 			<text name="FSCmdLineCalc_txt">

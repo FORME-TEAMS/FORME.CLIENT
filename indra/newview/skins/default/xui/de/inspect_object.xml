@@ -35,7 +35,7 @@ Besitzer fmw:///app/agent/0e346d8b-4433-4d66-a6b0-fd37083abc4c/about
 		Dies ist eine wirklich lange Beschreibung für ein Objekt, mindestens 80 Zeichen lang oder jetzt schon mindestens 120 Zeichen lang und länger als der englische Originaltext. Niemand weiß es genau.
 	</text>
 	<text name="object_media_url">
-		http://www.superdupertest.com
+
 	</text>
 	<button label="Kaufen" name="buy_btn"/>
 	<button label="Bezahlen" name="pay_btn"/>

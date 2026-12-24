@@ -5,7 +5,7 @@
 	<tab_container name="tabs">
 		<panel label="Qoşulma" name="tab-conn">
 			<text name="Maximum bandwidth">
-				Maksimum kanal genişliyi ([https://wiki.firestormviewer.org/fs_speedtest İpuculara ehtiyac var?] (İngiliscə)):
+				Maksimum kanal genişliyi (İpuculara ehtiyac var? (İngiliscə)):
 			</text>
 			<text name="NetworkPrefText3">
 				Kabel
@@ -19,7 +19,7 @@
 				Web brauzer:
 			</text>
 			<radio_group name="preferred_browser_behavior">
-				<radio_item label="Bütün linklər üçün mənim brauzerimi (Chrome, Firefox, IE) istifadə et" name="new_external" tool_tip="Sistem brauzerini linklərin açılması üçün istifadə et. Tam ekran rejimində olduqda məsləhət görülmür." />
+				<radio_item label="Bütün linklər üçün mənim brauzerimi istifadə et" name="new_external" tool_tip="Sistem brauzerini linklərin açılması üçün istifadə et. Tam ekran rejimində olduqda məsləhət görülmür." />
 				<radio_item label="Yalnız ForMe.World linkləri üçün daxili brauzer istifadə et" name="new_internal" tool_tip="Yalnız ForMe.World linkləri üçün daxili brauzer istifadə et" />
 				<radio_item label="Bütün linklər üçün daxili brauzer istifadə et" name="new_internal_all" />
 			</radio_group>
@@ -43,7 +43,7 @@
 		</panel>
 		<panel label="Kataloqlar" name="tab-dir">
 			<text name="cache_size_label_l">
-				Tekstur keşinin ölçüsü ([https://wiki.firestormviewer.org/cache İpuculara ehtiyac var?] (İngiliscə)):
+				Tekstur keşinin ölçüsü (İpuculara ehtiyac var? (İngiliscə)):
 			</text>
 			<text name="text_box5">
 				MB

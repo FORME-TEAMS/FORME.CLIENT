@@ -34,7 +34,7 @@
 				</layout_panel>
 				<layout_panel name="create_info">
 					<text name="fee_information">
-						La tariffa per la creazione di un gruppo dipende dal tuo piano di abbonamento. [https://secondlife.com/my/account/membership.php Maggiori informazioni]
+						La tariffa per la creazione di un gruppo dipende dal tuo piano di abbonamento. Maggiori informazioni
 					</text>
 					<scroll_list name="membership_list">
 						<scroll_list.rows name="basic" value="Basic (riempitivo)"/>

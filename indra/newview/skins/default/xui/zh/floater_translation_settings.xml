@@ -50,7 +50,7 @@
 		<radio_item label="DeepL 翻譯" name="deepl" />
 	</radio_group>
 	<text name="azure_links_text">
-		[https://learn.microsoft.com/en-us/azure/cognitive-services/translator/create-translator-resource 設定]
+		設定
 	</text>
 	<text name="azure_api_endoint_label">
 		API端點：
@@ -65,12 +65,12 @@
 	<line_editor default_text="對全球服務可選" name="azure_api_region" />
 	<button label="驗證" name="verify_azure_api_key_btn" />
 	<text name="google_api_key_label">
-		Google-[https://docs.cloud.google.com/translate/docs/authentication#api-keys API 金鑰]:
+		Google-API 金鑰:
 	</text>
 	<line_editor default_text="輸入 API 金鑰 &amp; 點選&quot;驗證&quot;" name="google_api_key" />
 	<button label="驗證" name="verify_google_api_key_btn" />
 	<text name="google_links_text">
-		[https://cloud.google.com/products/translate/pricing 價格] | [https://console.cloud.google.com/apis/dashboard 統計]
+		價格 | 統計
 	</text>
 	<text name="deepl_api_domain_label">
 		API端點：
@@ -81,7 +81,7 @@
 	<line_editor default_text="輸入 API 金鑰 &amp; 點選&quot;驗證&quot;" name="deepl_api_key" />
 	<button label="驗證" name="verify_deepl_api_key_btn" />
 	<text name="deepl_links_text">
-		[https://www.deepl.com/pro/select-country?cta=header-prices 價格]
+		價格
 	</text>
 	<button label="確定" name="ok_btn" />
 	<button label="取消" name="cancel_btn" />

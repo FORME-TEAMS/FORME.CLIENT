@@ -23,7 +23,7 @@ Sie suchen nach Orten mit mehr Leuten?
 	<string name="no_groups_msg" value="Suchen Sie nach Gruppen? Versuchen Sie es mit der [fmw:///app/search/groups Suche].">
 		Sie sind kein Mitglied einer Gruppe.
 
-Lernen Sie über [https://community.secondlife.com/knowledgebase/joining-and-participating-in-groups-r51/ Gruppen].
+Lernen Sie über Gruppen.
 	</string>
 	<string name="MiniMapToolTipMsg" value="[REGION] (Doppelklicken, um Karte zu öffnen; Umschalttaste gedrückt halten und ziehen, um zu schwenken)"/>
 	<string name="AltMiniMapToolTipMsg" value="[REGION] (Doppelklicken, um zu teleportieren; Umschalttaste gedrückt halten und ziehen, um zu schwenken)"/>

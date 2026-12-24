@@ -73,11 +73,11 @@
     value="Not Age-verified" />
    <string
     name="partner_edit_link_url">
-       http://www.secondlife.com/account/partners.php?lang=en
+
    </string>
    <string
     name="my_account_link_url">
-       http://secondlife.com/my
+
    </string>
    <string
     name="no_partner_text"

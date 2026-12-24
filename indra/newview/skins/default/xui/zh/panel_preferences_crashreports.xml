@@ -5,7 +5,7 @@
   <text name="textInformation3">如果您認為它們可能包含額外資訊，請通過電子郵件傳送。</text>
   <scroll_container name="compact_preferences_scroll">
     <panel name="compact_preferences_body">
-	<check_box label="傳送錯誤報告至 firestormviewer.org" name="checkSendCrashReports" />
+	<check_box label="傳送錯誤報告至 ForMe.World" name="checkSendCrashReports" />
 	<check_box label="始終在傳送前詢問" name="checkSendCrashReportsAlwaysAsk" />
 	<check_box label="包括 settings.xml 檔案" name="checkSendSettings" />
 	<text name="textSendSettings">(包含第二人生使用者名稱)</text>
