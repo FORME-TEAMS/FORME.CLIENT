@@ -59,7 +59,7 @@
       <button.commit_callback function="ForMe.HudAction" parameter="close" />
     </button>
     <panel name="forme_hud_page_map" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
-      <net_map name="forme_local_map" layout="topleft" left="0" top="1"
+      <panel name="forme_local_map_host" background_visible="false" layout="topleft" left="0" top="1"
                width="120" height="120" visible="false" tab_stop="false" />
       <!-- Read-only preview. Keep legacy minimap actions out of the HUD. -->
       <panel name="forme_map_cover" layout="topleft" left="0" top="1"

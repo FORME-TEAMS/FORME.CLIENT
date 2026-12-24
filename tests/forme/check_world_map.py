@@ -32,6 +32,16 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / 'indra/newview/skins/default'
+# A hidden net_map still reads the camera when the startup XML is built.
+hud = ET.parse(BASE / 'xui/en/panel_forme_inworld_hud.xml')
+assert hud.find('.//net_map') is None
+assert hud.find(".//panel[@name='forme_local_map_host']").get('visible') == 'false'
+window = (ROOT / 'indra/newview/llviewerwindow.cpp').read_text()
+preview = window.split('static void updateForMeMap(', 1)[1].split('LLUICtrlFactory::create<LLNetMap>(params, host)', 1)
+assert len(preview) == 2
+assert 'const bool show = ready &&' in preview[0]
+assert 'LLViewerCamera::getInstance() && gMenuHolder' in preview[0]
+assert 'if (show && !host->findChildView("forme_local_map", false))' in preview[0]
 source = (ROOT / 'indra/newview/llfloaterworldmap.cpp').read_text()
 source = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', '', source)
 request_cards = source.split('void LLFloaterWorldMap::loadRegionCards(', 1)[1].split(

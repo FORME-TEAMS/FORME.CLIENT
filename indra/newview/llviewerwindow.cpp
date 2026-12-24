@@ -2320,7 +2320,22 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
         const bool ready = allowed && region && !region->getName().empty();
-        page->childSetVisible("forme_local_map", ready && page->getRect().getWidth() >= 460);
+        // main_view.xml loads before the camera and menu holder. LLNetMap
+        // reads the camera in its constructor, even for an invisible widget.
+        if (auto* host = page->findChild<LLPanel>("forme_local_map_host", false))
+        {
+            const bool show = ready && page->getRect().getWidth() >= 460
+                && LLViewerCamera::getInstance() && gMenuHolder;
+            if (show && !host->findChildView("forme_local_map", false))
+            {
+                LLNetMap::Params params;
+                params.name = "forme_local_map";
+                params.rect = host->getLocalRect();
+                params.tab_stop = false;
+                LLUICtrlFactory::create<LLNetMap>(params, host);
+            }
+            host->setVisible(show);
+        }
         std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
         if (ready)
         {
