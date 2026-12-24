@@ -27,6 +27,7 @@
 */
 
 #include "linden_common.h"
+#include "formestreamurl.h"
 
 #include "llgl.h"
 #include "llplugininstance.h"
@@ -301,8 +302,11 @@ void MediaPluginLibVLC::eventCallbacks(const libvlc_event_t* event, void* ptr)
 //
 void MediaPluginLibVLC::playMedia()
 {
-    if (mURL.length() == 0)
+    if (!ForMeStream::allowedURL(mURL))
     {
+        if (mLibVLCMediaPlayer) libvlc_media_player_stop(mLibVLCMediaPlayer);
+        if (!mURL.empty()) setStatus(STATUS_ERROR);
+        mURL.clear();
         return;
     }
 

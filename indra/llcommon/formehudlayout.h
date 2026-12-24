@@ -30,6 +30,23 @@
 #include <algorithm>
 namespace ForMeHUD
 {
+struct WorldLayout
+{
+    int dockLeft, dockWidth, chatWidth, chatHeight, chatBottom, stripWidth;
+    bool showChat;
+};
+inline WorldLayout world(int width, int height, bool drawerOpen)
+{
+    const int dock = std::clamp(width - 24, 0, 560);
+    const int chat = std::clamp(width - 24, 0, 380);
+    const bool sideBySide = width >= chat + dock + 36;
+    const int left = sideBySide ? std::max((width - dock) / 2, chat + 24) : (width - dock) / 2;
+    const int bottom = sideBySide ? 12 : (drawerOpen ? 260 : 94);
+    const int available = std::max(0, height - bottom - 82);
+    return {left, dock, chat, std::min(218, available), bottom,
+            std::clamp(width - 260, 0, 420), available >= 126};
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;

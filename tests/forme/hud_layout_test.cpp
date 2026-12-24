@@ -29,6 +29,18 @@
 #include <cassert>
 int main()
 {
+    for (int width = 320; width <= 3840; width += 8)
+        for (int height = 360; height <= 2160; height += 24)
+            for (bool open : {false, true})
+            {
+                const auto v = ForMeHUD::world(width, height, open);
+                assert(v.dockLeft >= 12 && v.dockLeft + v.dockWidth <= width - 12);
+                if (v.showChat)
+                {
+                    assert(v.chatBottom + v.chatHeight <= height - 82);
+                    assert(12 + v.chatWidth + 12 <= v.dockLeft || v.chatBottom >= (open ? 260 : 94));
+                }
+            }
     for (int width = 320; width <= 3840; width += 16)
         for (int digits : {8, 60, 120, 240, 400})
         {

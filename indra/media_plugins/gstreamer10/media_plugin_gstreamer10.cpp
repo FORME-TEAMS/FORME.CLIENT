@@ -29,6 +29,7 @@
 #define FLIP_Y
 
 #include "linden_common.h"
+#include "formestreamurl.h"
 
 #include "llgl.h"
 
@@ -286,6 +287,13 @@ extern "C" {
 
 bool MediaPluginGStreamer10::navigateTo ( const std::string urlIn )
 {
+    if (!ForMeStream::allowedURL(urlIn))
+    {
+        if (mDoneInit && mPlaybin) stop();
+        setStatus(STATUS_ERROR);
+        return false;
+    }
+
     if (!mDoneInit)
         return false; // error
 

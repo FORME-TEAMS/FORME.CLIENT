@@ -9,6 +9,14 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
+for locale in ('en', 'ru'):
+    home = ET.parse(VIEW / f'skins/default/xui/{locale}/floater_forme_home.xml')
+    for name in ('home_nav_play', 'home_nav_world', 'home_start_game', 'home_quick_play'):
+        assert home.find(f".//button[@name='{name}']/button.commit_callback").get('function') == 'ForMe.EnterWorld'
+    assert home.find(".//button[@name='home_nav_map']/button.commit_callback").get('parameter') == 'world_map'
+for plugin in ('libvlc', 'gstreamer10'):
+    source = ROOT / f'indra/media_plugins/{plugin}/media_plugin_{plugin}.cpp'
+    assert 'ForMeStream::allowedURL(' in source.read_text()
 origin = 'http://185.173.93.200:8002'
 policy = (ROOT / 'indra/llcommon/formegridpolicy.h').read_text()
 assert f'LoginURI = "{origin}/"' in policy

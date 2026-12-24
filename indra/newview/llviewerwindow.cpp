@@ -44,6 +44,7 @@
 #include "llcommandhandler.h"
 #include "llcommunicationchannel.h"
 #include "llfloaterreg.h"
+#include "formehudlayout.h"
 #include "llhudicon.h"
 #include "llmeshrepository.h"
 #include "llnotificationhandler.h"
@@ -2206,6 +2207,92 @@ void LLViewerWindow::initGLDefaults()
     gBox.prerender();
 }
 
+static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
+{
+    if (!hud || width < 320 || height < 300) return;
+    auto* drawer = hud->findChild<LLPanel>("forme_hud_action_panel", false);
+    const auto layout = ForMeHUD::world(width, height, drawer && drawer->getVisible());
+    const S32 left = layout.dockLeft;
+    const S32 right = left + layout.dockWidth;
+    if (drawer)
+    {
+        drawer->setShape(LLRect(left, 248, right, 94));
+        const S32 pageWidth = layout.dockWidth - 60;
+        auto place = [](LLView* page, const char* name, S32 x, S32 w)
+        {
+            if (auto* view = page->findChildView(name, false))
+            {
+                const auto rect = view->getRect();
+                view->setShape(LLRect(x, rect.mTop, x + w, rect.mBottom));
+            }
+        };
+        for (const char* key : {"map", "emotes", "actions", "poses", "dances", "photo"})
+        {
+            auto* page = drawer->findChild<LLPanel>(std::string("forme_hud_page_") + key, false);
+            if (!page) continue;
+            page->setShape(LLRect(18, 138, 18 + pageWidth, 16));
+            const bool map = page->getName() == "forme_hud_page_map";
+            const S32 start = map && pageWidth >= 460 ? 136 : 0;
+            place(page, "forme_hud_page_title", start, pageWidth - start);
+            place(page, "forme_hud_page_description", start, pageWidth - start);
+            if (map)
+            {
+                if (auto* cover = page->findChildView("forme_map_cover", false))
+                    cover->setVisible(start != 0);
+                const S32 fieldWidth = pageWidth - start - 110;
+                for (const char* field : {"forme_region_name", "forme_region_result", "forme_region_card"})
+                    place(page, field, start, fieldWidth);
+                if (auto* card = page->findChildView("forme_region_card", false))
+                {
+                    place(card, "region_title", 8, fieldWidth - 16);
+                    place(card, "region_size", 8, fieldWidth - 16);
+                }
+                place(page, "forme_region_find", pageWidth - 100, 100);
+                place(page, "forme_region_go", pageWidth - 100, 100);
+            }
+            else if (page->getName() == "forme_hud_page_emotes")
+            {
+                place(page, "forme_hud_gesture_list", 0, pageWidth - 112);
+                place(page, "forme_hud_gesture_play", pageWidth - 104, 104);
+                place(page, "forme_hud_gesture_refresh", pageWidth - 104, 104);
+            }
+        }
+    }
+    if (auto* dock = hud->findChild<LLPanel>("forme_hud_action_dock", false))
+    {
+        dock->setShape(LLRect(left, 82, right, 12));
+        const char* names[] = {"emotes", "actions", "poses", "dances", "photo"};
+        for (S32 i = 0; i < 5; ++i)
+        {
+            if (auto* button = dock->findChildView(std::string("forme_hud_") + names[i], false))
+            {
+                const S32 span = layout.dockWidth - 12;
+                button->setShape(LLRect(8 + span * i / 5, 62, 4 + span * (i + 1) / 5, 8));
+            }
+        }
+    }
+    if (auto* chat = hud->findChild<LLPanel>("forme_hud_chat", false))
+    {
+        chat->setVisible(layout.showChat);
+        if (layout.showChat)
+        {
+            chat->setShape(LLRect(12, layout.chatBottom + layout.chatHeight,
+                                  12 + layout.chatWidth, layout.chatBottom));
+            if (auto* title = chat->findChildView("forme_hud_chat_title", false))
+                title->setShape(LLRect(14, layout.chatHeight - 8, layout.chatWidth - 14, layout.chatHeight - 32));
+        }
+    }
+    if (auto* strip = hud->findChild<LLPanel>("forme_hud_region_strip", false))
+    {
+        strip->setVisible(layout.stripWidth >= 120);
+        strip->setShape(LLRect(12, height - 12, 12 + layout.stripWidth, height - 58));
+        if (auto* title = strip->findChildView("forme_hud_region_name", false))
+            title->setShape(LLRect(14, 36, layout.stripWidth - 14, 10));
+    }
+    if (auto* tools = hud->findChildView("forme_hud_tools", false))
+        tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
+}
+
 static void updateForMeMap(MainPanel* root, const std::string& action)
 {
     auto* hud = root->findChild<LLPanel>("forme_inworld_hud", false);
@@ -2213,6 +2300,18 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
         ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
     auto* page = drawer && drawer->getVisible()
         ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    if (hud && hud->getVisible())
+    {
+        auto* strip = hud->findChild<LLPanel>("forme_hud_region_strip", false);
+        auto* title = strip && strip->getVisible() ? strip->findChild<LLTextBox>("forme_hud_region_name", false) : nullptr;
+        if (title)
+        {
+            auto* current = gAgent.getRegion();
+            const std::string name = current && RlvActions::canShowLocation() && !current->getName().empty()
+                ? current->getName() : "ForMe.World";
+            if (title->getText() != name) title->setText(name);
+        }
+    }
     auto& search = formeRegionSearch();
     if (page && page->getVisible())
     {
@@ -2221,7 +2320,7 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
         const bool ready = allowed && region && !region->getName().empty();
-        page->childSetVisible("forme_local_map", ready);
+        page->childSetVisible("forme_local_map", ready && page->getRect().getWidth() >= 460);
         std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
         if (ready)
         {
@@ -2262,6 +2361,7 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
             const LLVector3d destination = sim->getGlobalPos(local);
             search = {};
             drawer->setVisible(false);
+            layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
             gAgent.teleportViaLocation(destination);
             return;
         }
@@ -2304,6 +2404,7 @@ void MainPanel::draw()
 void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
+    layoutWorldPanels(findChild<LLPanel>("forme_inworld_hud", false), width, height);
 
     LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
     if (top_bar)
@@ -2374,8 +2475,8 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     // also covers pages created lazily after the first navigation.
     const LLRect page_rect = content_host->getLocalRect();
     LLPanel* home_page = content_host->getChild<LLPanel>("workspace_home_page", false);
-    LLPanel* people_page = content_host->getChild<LLPanel>("workspace_people_page", false);
-    LLPanel* inventory_page = content_host->getChild<LLPanel>("workspace_inventory_page", false);
+    LLPanel* people_page = content_host->findChild<LLPanel>("workspace_people_page", false);
+    LLPanel* inventory_page = content_host->findChild<LLPanel>("workspace_inventory_page", false);
     if (home_page) home_page->setShape(page_rect);
     if (people_page) people_page->setShape(page_rect);
     if (inventory_page) inventory_page->setShape(page_rect);
@@ -2565,10 +2666,17 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
 void MainPanel::navigateTo(const std::string& route)
 {
+    // Keep the current workspace visible behind independent tools.
+    if (route == "style") { LLFloaterReg::showInstance("forme_fitting_room"); return; }
+    if (route == "community") { LLFloaterReg::showInstance("forme_groups"); return; }
+    if (route == "market") { LLFloaterReg::showInstance("market_catalog"); return; }
+    if (route == "settings") { LLFloaterReg::showInstance("preferences"); return; }
+    if (route == "camera") { LLFloaterReg::showInstance("camera"); return; }
+
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
     LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;
-    LLPanel* people_page = content_host ? content_host->getChild<LLPanel>("workspace_people_page", false) : nullptr;
-    LLPanel* inventory_page = content_host ? content_host->getChild<LLPanel>("workspace_inventory_page", false) : nullptr;
+    LLPanel* people_page = content_host ? content_host->findChild<LLPanel>("workspace_people_page", false) : nullptr;
+    LLPanel* inventory_page = content_host ? content_host->findChild<LLPanel>("workspace_inventory_page", false) : nullptr;
     LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
     LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
     LLPanel* inworld_hud = getChild<LLPanel>("forme_inworld_hud", false);
@@ -2594,7 +2702,7 @@ void MainPanel::navigateTo(const std::string& route)
     set_route_toggle(top_bar, "forme_workspace_world", show_world);
     if (sidebar)
     {
-        LLPanel* nav = sidebar->getChild<LLPanel>("forme_sidebar", false);
+        LLPanel* nav = sidebar->findChild<LLPanel>("forme_sidebar", false);
         if (!nav) nav = sidebar;
         set_route_toggle(nav, "forme_sidebar_home", show_home);
         set_route_toggle(nav, "forme_sidebar_world", show_world);
@@ -2703,6 +2811,17 @@ void LLViewerWindow::initBase()
     initialize_volume_controls_callbacks();
     //</FS:KC>
 
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.EnterWorld",
+        [](LLUICtrl*, const LLSD&)
+        {
+            auto* main = gViewerWindow ? gViewerWindow->getMainView() : nullptr;
+            if (!main) return;
+            LLFloaterReg::hideInstance("forme_inventory");
+            LLFloaterReg::hideInstance("forme_home");
+            main->navigateTo("world");
+        });
+
     // Register the ForMe route callback before main_view.xml resolves button callbacks.
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.Navigate",
@@ -2735,9 +2854,11 @@ void LLViewerWindow::initBase()
                 return;
             }
             formeRegionSearch() = {};
-            if (action == "close")
+            if (action == "close" || action == "photo")
             {
                 drawer->setVisible(false);
+                layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
+                if (action == "photo") LLFloaterReg::showInstance("snapshot");
                 return;
             }
 
@@ -2758,6 +2879,7 @@ void LLViewerWindow::initBase()
                 }
             }
             drawer->setVisible(true);
+            layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
             if (action == "emotes")
             {
                 LLPanel* page = drawer->getChild<LLPanel>("forme_hud_page_emotes", false);

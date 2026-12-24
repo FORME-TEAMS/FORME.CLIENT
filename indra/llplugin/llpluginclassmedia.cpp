@@ -30,6 +30,7 @@
 #include "indra_constants.h"
 
 #include "llpluginclassmedia.h"
+#include "formestreamurl.h"
 #include "llpluginmessageclasses.h"
 #include "llcontrol.h"
 
@@ -778,6 +779,11 @@ void LLPluginClassMedia::setCookie(std::string uri, std::string name, std::strin
 
 void LLPluginClassMedia::loadURI(const std::string &uri)
 {
+    if (!ForMeStream::allowedURL(uri))
+    {
+        stop();
+        return;
+    }
     LLPluginMessage message(LLPLUGIN_MESSAGE_CLASS_MEDIA, "load_uri");
 
     message.setValue("uri", uri);
