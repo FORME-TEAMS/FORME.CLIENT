@@ -134,11 +134,13 @@ LLNetMap::LLNetMap (const Params & p)
     mUpdateObjectImage(false),
     mUpdateParcelImage(false),
 // [/SL:KB]
-    mObjectImageCenterGlobal( gAgentCamera.getCameraPositionGlobal() ),
+    // setScale marks both layers dirty. The first draw supplies their centers
+    // after the world and camera exist, even for maps built by startup XML.
+    mObjectImageCenterGlobal(0.0, 0.0, 0.0),
     mObjectRawImagep(),
     mObjectImagep(),
 // [SL:KB] - Patch: World-MinimapOverlay | Checked: 2012-06-20 (Catznip-3.3)
-    mParcelImageCenterGlobal( gAgentCamera.getCameraPositionGlobal() ),
+    mParcelImageCenterGlobal(0.0, 0.0, 0.0),
     mParcelRawImagep(),
     mParcelImagep(),
 // [/SL:KB]
@@ -309,7 +311,7 @@ void LLNetMap::setScale( F32 scale )
 
 void LLNetMap::draw()
 {
-    if (!LLWorld::instanceExists())
+    if (!LLWorld::instanceExists() || !LLViewerCamera::instanceExists())
     {
         return;
     }

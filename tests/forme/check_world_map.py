@@ -32,7 +32,12 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / 'indra/newview/skins/default'
-# A hidden net_map still reads the camera when the startup XML is built.
+# Startup XML creates hidden controls before camera initialization.
+netmap = (ROOT / 'indra/newview/llnetmap.cpp').read_text()
+constructor = netmap.split('LLNetMap::LLNetMap', 1)[1].split('LLNetMap::~LLNetMap', 1)[0]
+assert 'getCameraPositionGlobal' not in constructor and 'LLViewerCamera::' not in constructor
+draw = netmap.split('void LLNetMap::draw()', 1)[1]
+assert draw.index('!LLViewerCamera::instanceExists()') < draw.index('LLViewerCamera::getInstance()')
 hud = ET.parse(BASE / 'xui/en/panel_forme_inworld_hud.xml')
 assert hud.find('.//net_map') is None
 assert hud.find(".//panel[@name='forme_local_map_host']").get('visible') == 'false'
