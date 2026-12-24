@@ -22,7 +22,7 @@ for root in (en, ru):
     viewport = root.find("./scroll_container[@name='workspace_viewport']")
     assert viewport.get("follows") == "all"
     desktop = viewport.find("./panel[@name='workspace_desktop']")
-    assert desktop.get("width") == "1672" and desktop.get("height") == "941"
+    assert desktop.get("width") == "1192" and desktop.get("height") == "650"
     for name, target in (("top_nav_0", "forme_home"), ("top_nav_1", "world_map"),
                          ("top_nav_2", ""), ("top_nav_4", "people"),
                          ("top_nav_5", "fs_nearby_chat")):
@@ -32,15 +32,15 @@ for root in (en, ru):
         if target:
             assert callback.get("parameter") == target, name
     assert child(root, "top_nav_3").tag == "button"
-    assert child(root, "top_nav_active_glow").get("top") == "66"
+    assert child(root, "top_nav_active_glow").get("top") == "49"
 
-    assert child(root, "items_surface").get("left") == "610"
-    assert child(root, "all_items_tab").get("top") == "70"
-    assert child(root, "items_scroll").get("top") == "146"
-    assert child(root, "items_scroll").get("height") == "580"
-    assert child(root, "details_surface").get("left") == "1334"
-    assert child(root, "details_surface").get("width") == "300"
-    assert child(root, "detail_thumbnail").get("width") == "260"
+    assert child(root, "items_surface").get("left") == "418"
+    assert child(root, "all_items_tab").get("top") == "82"
+    assert child(root, "items_scroll").get("top") == "122"
+    assert child(root, "items_scroll").get("height") == "384"
+    assert child(root, "details_surface").get("left") == "946"
+    assert child(root, "details_surface").get("width") == "238"
+    assert child(root, "detail_thumbnail").get("width") == "214"
 
 for name in ("query", "category_all", "category_clothing", "category_accessories",
              "category_objects", "category_animations", "category_favorites", "category_recent", "items_grid", "items_scroll",

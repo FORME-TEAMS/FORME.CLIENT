@@ -186,7 +186,7 @@ assert world_map_xml.find(".//*[@name='Clear']/button.commit_callback").get("fun
 login_xml = ET.parse(XUI / "panel_forme_login.xml").getroot()
 assert login_xml.find(".//*[@name='forme_login_title']") is not None
 assert login_xml.find(".//*[@name='forme_login_title']").text == "Авторизация"
-assert login_xml.find(".//*[@name='username_text']").text == "Email или логин"
+assert login_xml.find(".//*[@name='username_text']").text == "Имя и фамилия аватара"
 assert login_xml.find(".//*[@name='password_text']").text == "Пароль"
 assert login_xml.find(".//*[@name='start_location_combo']/combo_box.item[@value='last']") is not None
 assert login_xml.find(".//*[@name='start_location_combo']/combo_box.item[@value='last']").get("label") == "Последнее место"

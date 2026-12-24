@@ -374,7 +374,6 @@ void FSForMeInventoryBrowser::rebuild()
     }
     const S32 pages = llmax(1, (static_cast<S32>(mVisibleItems.size()) + CARD_COUNT - 1) / CARD_COUNT);
     mPage = llclamp(mPage, 0, pages - 1);
-    auto* grid = getChild<LLPanel>("items_grid");
     for (S32 i = 0; i < CARD_COUNT; ++i)
     {
         const auto suffix = std::to_string(i);
@@ -395,7 +394,6 @@ void FSForMeInventoryBrowser::rebuild()
         select_button->setLabel(selected ? "✦ Выбрано" : "Выбрать");
         select_button->setToggleState(selected);
     }
-    grid->reshape(644, 610);
     const S32 all_count = static_cast<S32>(all.size());
     const S32 favorite_count = static_cast<S32>(std::count_if(all.begin(), all.end(),
         [](const LLUUID& id) { return get_is_favorite(id); }));
@@ -425,7 +423,7 @@ void FSForMeInventoryBrowser::rebuild()
         LLButton* category_button = getChild<LLButton>(entry.first);
         const bool active = mCategory == value;
         category_button->setToggleState(active);
-        category_button->setLabel(active ? std::string("✦ ") + entry.second : entry.second);
+        category_button->setLabel(std::string(entry.second));
     }
     getChild<LLTextBox>("page")->setText(std::to_string(mPage + 1) + " / " + std::to_string(pages));
     getChild<LLButton>("folder_back")->setEnabled(mFolder.notNull() && mFolder != gInventory.getRootFolderID());

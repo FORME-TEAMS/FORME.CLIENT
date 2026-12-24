@@ -297,7 +297,7 @@ CURL *getCurlTemplateHandle()
 #endif
             result = curl_easy_setopt(curlpTemplateHandle, CURLOPT_AUTOREFERER, 1);
             check_curl_code(result, CURLOPT_AUTOREFERER);
-            result = curl_easy_setopt(curlpTemplateHandle, CURLOPT_FOLLOWLOCATION, 1);
+            result = curl_easy_setopt(curlpTemplateHandle, CURLOPT_FOLLOWLOCATION, 0L);
             check_curl_code(result, CURLOPT_FOLLOWLOCATION);
             result = curl_easy_setopt(curlpTemplateHandle, CURLOPT_SSL_VERIFYPEER, 1);
             check_curl_code(result, CURLOPT_SSL_VERIFYPEER);

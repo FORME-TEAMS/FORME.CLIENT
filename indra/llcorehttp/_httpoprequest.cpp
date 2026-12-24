@@ -30,6 +30,7 @@
 #include <algorithm>
 
 #include "httpcommon.h"
+#include "formegridpolicy.h"
 #include "httphandler.h"
 #include "httpresponse.h"
 #include "bufferarray.h"
@@ -203,6 +204,14 @@ HttpOpRequest::~HttpOpRequest()
 void HttpOpRequest::stageFromRequest(HttpService * service)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_NETWORK;
+    // Complete rejected requests through the normal reply queue so callers
+    // are never left waiting for a transport that was not started.
+    if (!ForMeGrid::allowedServiceURI(mReqURL))
+    {
+        mStatus = HttpStatus(HttpStatus::LLCORE, HE_INVALID_ARG);
+        addAsReply();
+        return;
+    }
     HttpOpRequest::ptr_t self(std::dynamic_pointer_cast<HttpOpRequest>(shared_from_this()));
     service->getPolicy().addOp(self);           // transfers refcount
 }
@@ -276,9 +285,13 @@ void HttpOpRequest::visitNotifier(HttpRequest * request)
 
         HttpResponse::TransferStats::ptr_t stats = std::make_shared<HttpResponse::TransferStats>();
 
-        curl_easy_getinfo(mCurlHandle, CURLINFO_SIZE_DOWNLOAD, &stats->mSizeDownload);
-        curl_easy_getinfo(mCurlHandle, CURLINFO_TOTAL_TIME, &stats->mTotalTime);
-        curl_easy_getinfo(mCurlHandle, CURLINFO_SPEED_DOWNLOAD, &stats->mSpeedDownload);
+        // A request denied before transport has no curl handle.
+        if (mCurlHandle)
+        {
+            curl_easy_getinfo(mCurlHandle, CURLINFO_SIZE_DOWNLOAD, &stats->mSizeDownload);
+            curl_easy_getinfo(mCurlHandle, CURLINFO_TOTAL_TIME, &stats->mTotalTime);
+            curl_easy_getinfo(mCurlHandle, CURLINFO_SPEED_DOWNLOAD, &stats->mSpeedDownload);
+        }
 
         response->setTransferStats(stats);
 
@@ -541,7 +554,6 @@ HttpStatus HttpOpRequest::prepareRequest(HttpService * service)
         mCallbackSSLVerify = gpolicy.mSslCtxCallback;
     }
 
-    long follow_redirect(1L);
     long sslPeerV(0L);
     long sslHostV(0L);
     long dnsCacheTimeout(-1L);
@@ -550,14 +562,13 @@ HttpStatus HttpOpRequest::prepareRequest(HttpService * service)
 
     if (mReqOptions)
     {
-        follow_redirect = mReqOptions->getFollowRedirects() ? 1L : 0L;
         sslPeerV = mReqOptions->getSSLVerifyPeer() ? 1L : 0L;
         sslHostV = mReqOptions->getSSLVerifyHost() ? 2L : 0L;
         dnsCacheTimeout = mReqOptions->getDNSCacheTimeout();
         nobody = mReqOptions->getHeadersOnly() ? 1L : 0L;
         lastModified = (curl_off_t)mReqOptions->getLastModified();
     }
-    check_curl_easy_setopt(mCurlHandle, CURLOPT_FOLLOWLOCATION, follow_redirect);
+    check_curl_easy_setopt(mCurlHandle, CURLOPT_FOLLOWLOCATION, 0L);
 
     check_curl_easy_setopt(mCurlHandle, CURLOPT_SSL_VERIFYPEER, sslPeerV);
     check_curl_easy_setopt(mCurlHandle, CURLOPT_SSL_VERIFYHOST, sslHostV);
@@ -760,12 +771,6 @@ HttpStatus HttpOpRequest::prepareRequest(HttpService * service)
         // xfer_timeout *= cpolicy.mPipelining;
         xfer_timeout *= 2L;
 
-        // Also try requesting HTTP/2.
-/******************************/
-        // but for test purposes, only if overriding VIEWERASSET
-        if (getenv("VIEWERASSET"))
-/******************************/
-        check_curl_easy_setopt(mCurlHandle, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
     }
     // *DEBUG:  Enable following override for timeout handling and "[curl:bugs] #1420" tests
     //if (cpolicy.mPipelining)

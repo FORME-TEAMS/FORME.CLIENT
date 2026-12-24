@@ -31,6 +31,7 @@
 #include "llviewermedia.h"
 
 #include "llviewermedia_streamingaudio.h"
+#include "formestreamurl.h"
 
 #include "llmimetypes.h"
 #include "lldir.h"
@@ -51,6 +52,11 @@ LLStreamingAudio_MediaPlugins::~LLStreamingAudio_MediaPlugins()
 
 void LLStreamingAudio_MediaPlugins::start(const std::string& url)
 {
+    if (!url.empty() && !ForMeStream::allowedURL(url))
+    {
+        stop();
+        return;
+    }
     if (!mMediaPlugin) // lazy-init the underlying media plugin
     {
         mMediaPlugin = initializeMedia("audio/mpeg"); // assumes that whatever media implementation supports mp3 also supports vorbis.
@@ -62,7 +68,7 @@ void LLStreamingAudio_MediaPlugins::start(const std::string& url)
 
     if (!url.empty())
     {
-        LL_INFOS() << "Starting internet stream: " << url << LL_ENDL;
+        LL_INFOS() << "Starting region stream" << LL_ENDL;
 
         mURL = url; // keep original url here for comparison purposes
         std::string snt_url = url;

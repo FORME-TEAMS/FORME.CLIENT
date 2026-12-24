@@ -3646,6 +3646,8 @@ void LLViewerRegion::setSeedCapability(const std::string& url)
     mImpl->mEventPoll = NULL;
 
     mImpl->mCapabilities.clear();
+    mViewerAssetUrl.clear();
+    mHttpUrl.clear();
     setCapability("Seed", url);
 
     std::string coroname =
@@ -3667,6 +3669,11 @@ S32 LLViewerRegion::getNumSeedCapRetries()
 
 void LLViewerRegion::setCapability(const std::string& name, const std::string& url)
 {
+    if (!ForMeGrid::allowedServiceURI(url))
+    {
+        return;
+    }
+
     if(name == "EventQueueGet")
     {
         delete mImpl->mEventPoll;
@@ -3687,17 +3694,6 @@ void LLViewerRegion::setCapability(const std::string& name, const std::string& u
         mImpl->mCapabilities[name] = url;
         if(name == "ViewerAsset")
         {
-            /*==============================================================*/
-            // The following inserted lines are a hack for testing MAINT-7081,
-            // which is why the indentation and formatting are left ugly.
-            const char* VIEWERASSET = getenv("VIEWERASSET");
-            if (VIEWERASSET)
-            {
-                mImpl->mCapabilities[name] = VIEWERASSET;
-                mViewerAssetUrl = VIEWERASSET;
-            }
-            else
-            /*==============================================================*/
             mViewerAssetUrl = url;
         }
         // <FS:Ansariel> [UDP Assets]
@@ -3711,31 +3707,15 @@ void LLViewerRegion::setCapability(const std::string& name, const std::string& u
 
 void LLViewerRegion::setCapabilityDebug(const std::string& name, const std::string& url)
 {
+    if (!ForMeGrid::allowedServiceURI(url))
+    {
+        return;
+    }
+
     // Continue to not add certain caps, as we do in setCapability. This is so they match up when we check them later.
     if ( ! ( name == "EventQueueGet" || name == "UntrustedSimulatorMessage" || name == "SimulatorFeatures" ) )
     {
         mImpl->mSecondCapabilitiesTracker[name] = url;
-        if(name == "ViewerAsset")
-        {
-            /*==============================================================*/
-            // The following inserted lines are a hack for testing MAINT-7081,
-            // which is why the indentation and formatting are left ugly.
-            const char* VIEWERASSET = getenv("VIEWERASSET");
-            if (VIEWERASSET)
-            {
-                mImpl->mSecondCapabilitiesTracker[name] = VIEWERASSET;
-                mViewerAssetUrl = VIEWERASSET;
-            }
-            else
-            /*==============================================================*/
-            mViewerAssetUrl = url;
-        }
-        // <FS:Ansariel> [UDP Assets]
-        else if (name == "GetTexture")
-        {
-            mHttpUrl = url;
-        }
-        // </FS:Ansariel> [UDP Assets]
     }
 }
 

@@ -51,3 +51,51 @@ for resource in (VIEW / 'skins').glob('*/xui/*/**/*.xml'):
     count += 1
 assert count > 0
 print(f'PASS {count} localized resources checked for external HTTP destinations')
+
+# Reject untrusted service destinations before the transport acquires a handle.
+transport = (ROOT / 'indra/llcorehttp/_httpoprequest.cpp').read_text()
+dispatch = transport.split('void HttpOpRequest::stageFromRequest(', 1)[1].split('void HttpOpRequest::stageFromReady(', 1)[0]
+assert dispatch.index('!ForMeGrid::allowedServiceURI(mReqURL)') < dispatch.index('addAsReply();') < dispatch.index('addOp(self)')
+assert 'CURLOPT_FOLLOWLOCATION, 0L' in transport
+assert 'VIEWERASSET' not in transport + region
+for function in ('setCapability', 'setCapabilityDebug'):
+    method = region.split('void LLViewerRegion::' + function + '(', 1)[1].split('\n}', 1)[0]
+    assert '!ForMeGrid::allowedServiceURI(url)' in method
+print('PASS fixed service origin and asset source checks')
+
+
+def bounds(node):
+    x, y, w, h = (int(node.get(key, '0')) for key in ('left','top','width','height'))
+    return x, y, x + w, y + h
+
+
+def check_bounds(panel):
+    for control in panel:
+        if 'width' not in control.attrib or control.get('visible') == 'false':
+            continue
+        x, y, right, bottom = bounds(control)
+        if panel.tag != 'scroll_container':
+            assert 0 <= x < right <= int(panel.get('width')), control.get('name')
+            assert 0 <= y < bottom <= int(panel.get('height')), control.get('name')
+        check_bounds(control)
+
+
+for locale in ('en','ru'):
+    for screen in ('home','inventory'):
+        root = ET.parse(VIEW / 'skins/default/xui' / locale / f'floater_forme_{screen}.xml')
+        viewport = root.find('.//scroll_container[@name="workspace_viewport"]')
+        desktop = viewport.find('./panel[@name="workspace_desktop"]')
+        check_bounds(viewport)
+        for dimension in ('width', 'height'):
+            assert int(desktop.get(dimension)) <= int(viewport.get(dimension))
+        if screen == 'home':
+            main = bounds(desktop.find('./panel[@name="home_main_content"]'))
+            news = bounds(desktop.find('.//panel[@name="home_news_panel"]'))
+            quick = bounds(desktop.find('./panel[@name="home_quick_panel"]'))
+            assert main[0] + news[2] < quick[0] and main[1] + news[1] == quick[1]
+        else:
+            canvas = bounds(desktop.find('.//*[@name="avatar_preview_canvas"]'))
+            camera = bounds(desktop.find('.//*[@name="avatar_camera_controls"]'))
+            assert canvas[3] <= camera[1]
+            assert len(desktop.findall('.//panel[@name="items_grid"]/panel')) == 20
+print('PASS home and inventory geometry in both locales')

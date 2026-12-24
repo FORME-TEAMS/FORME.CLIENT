@@ -92,7 +92,6 @@ FSPanelLogin *FSPanelLogin::sInstance = NULL;
 bool FSPanelLogin::sCapslockDidNotification = false;
 bool FSPanelLogin::sCredentialSet = false;
 std::string FSPanelLogin::sPassword = "";
-std::string FSPanelLogin::sPendingNewGridURI{};
 
 // Helper for converting a user name into the canonical "Firstname Lastname" form.
 // For new accounts without a last name "Resident" is added as a last name.
@@ -192,8 +191,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     mPasswordLength(0),
     mLocationLength(0),
     mShowFavorites(false),
-    mInitialized(false),
-    mGridListChangedCallbackConnection()
+    mInitialized(false)
 {
     setBackgroundVisible(false);
     setBackgroundOpaque(true);
@@ -254,13 +252,10 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     favorites_combo->setFocusLostCallback(boost::bind(&FSPanelLogin::onLocationSLURL, this));
 
     LLComboBox* server_choice_combo = getChild<LLComboBox>("server_combo");
-    server_choice_combo->setCommitCallback(boost::bind(&FSPanelLogin::onSelectServer, this));
 #ifdef OPENSIM
     server_choice_combo->setToolTip(getString("ServerComboTooltip"));
 #endif
-#ifdef SINGLEGRID
     server_choice_combo->setEnabled(false);
-#endif
 
     std::string current_grid = LLGridManager::getInstance()->getGrid();
     updateServer();
@@ -293,11 +288,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     create_new_account_text->setClickedCallback(onClickNewAccount, NULL);
 
 
-#ifdef OPENSIM
-    LLTextBox* grid_builder_text = getChild<LLTextBox>("grid_builder_text");
-    grid_builder_text->setClickedCallback(onClickGridBuilder, NULL);
-    grid_builder_text->setVisible(true);
-#endif
+    getChild<LLTextBox>("grid_builder_text")->setVisible(false);
 
     LLSLURL start_slurl(LLStartUp::getStartSLURL());
     // The StartSLURL might have been set either by an explicit command-line
@@ -436,11 +427,6 @@ void FSPanelLogin::addFavoritesToStartLocation()
 
 FSPanelLogin::~FSPanelLogin()
 {
-    if (mGridListChangedCallbackConnection.connected())
-    {
-        mGridListChangedCallbackConnection.disconnect();
-    }
-
     FSPanelLogin::sInstance = NULL;
 
     // Controls having keyboard focus by default
@@ -554,7 +540,7 @@ void FSPanelLogin::onClickCheckUpdates(void*)
     if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
     {
         if (status)
-            status->setText(std::string("Сервер обновлений не настроен. Обратитесь к администратору ForMe World."));
+            status->setText(std::string("Сервер обновлений не настроен. Обратитесь к администратору ForMe.World."));
         return;
     }
 
@@ -588,10 +574,10 @@ void FSPanelLogin::refreshLauncherContent()
         {
             if (sInstance)
             {
-                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("События ForMe World"));
+                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("События ForMe.World"));
                 sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(std::string("Актуальные события появятся здесь после публикации."));
                 sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
-                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe World."));
+                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe.World."));
                 sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(std::string("Новости сообщества"));
                 sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(std::string("Новые объявления появятся здесь."));
             }
@@ -612,7 +598,7 @@ void FSPanelLogin::refreshLauncherContent()
             if (!region.empty())
                 summary += " · " + region;
             sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(
-                title.empty() ? "События ForMe World" : title);
+                title.empty() ? "События ForMe.World" : title);
             sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(
                 summary.empty() ? "Открывай новые активности и встречи." : summary);
         }
@@ -635,7 +621,7 @@ void FSPanelLogin::refreshLauncherContent()
         {
             sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText(std::string("Новости мира"));
             sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe World."));
+            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe.World."));
         }
 
         if (news.isArray() && news.size() > 1)
@@ -953,7 +939,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         if (server_panel)
         {
             server_panel->setShape(LLRect(0, server_height, inner_width, 0));
-            place(server_panel, "forme_login_server_label", server_height, 0, 0, inner_width / 2, 20);
+            place(server_panel, "forme_login_server_label", server_height, 0, 0, inner_width, 20);
             place(server_panel, "server_combo", server_height, 0, 22, inner_width,
                   field_height);
             place(server_panel, "grid_builder_text", server_height, inner_width / 2, 0, inner_width / 2, 20);
@@ -1540,72 +1526,6 @@ void FSPanelLogin::updateLoginButtons()
     login_btn->setEnabled(mUsernameLength != 0 && mPasswordLength != 0);
 }
 
-void FSPanelLogin::onSelectServer()
-{
-    // The user twiddled with the grid choice ui.
-    // apply the selection to the grid setting.
-    LLPointer<LLCredential> credential;
-
-    LLComboBox* server_combo = getChild<LLComboBox>("server_combo");
-    LLSD server_combo_val = server_combo->getSelectedValue();
-#if OPENSIM && !SINGLEGRID
-    LL_INFOS("AppInit") << "grid " << (!server_combo_val.isUndefined() ? server_combo_val.asString() : server_combo->getValue().asString()) << LL_ENDL;
-    if (server_combo_val.isUndefined() && sPendingNewGridURI.empty())
-    {
-        sPendingNewGridURI = server_combo->getValue().asString();
-        LLStringUtil::trim(sPendingNewGridURI);
-        LL_INFOS("AppInit") << "requesting unknown grid " << sPendingNewGridURI << LL_ENDL;
-        // Previously unknown gridname was entered
-        if (mGridListChangedCallbackConnection.connected())
-        {
-            mGridListChangedCallbackConnection.disconnect();
-        }
-        mGridListChangedCallbackConnection = LLGridManager::getInstance()->addGridListChangedCallback(boost::bind(&FSPanelLogin::gridListChanged, this, _1));
-        LLGridManager::getInstance()->addGrid(sPendingNewGridURI);
-    }
-    else
-#endif
-    {
-        LLGridManager::getInstance()->setGridChoice(server_combo_val.asString());
-    }
-
-    /*
-     * Determine whether or not the value in the start_location_combo makes sense
-     * with the new grid value.
-     *
-     * Note that some forms that could be in the location combo are grid-agnostic,
-     * such as "MyRegion/128/128/0".  There could be regions with that name on any
-     * number of grids, so leave them alone.  Other forms, such as
-     * https://grid.example.com/region/Party%20Town/20/30/5 specify a particular
-     * grid; in those cases we want to clear the location.
-     */
-    LLComboBox* location_combo = getChild<LLComboBox>("start_location_combo");
-    S32 index = location_combo->getCurrentIndex();
-    switch (index)
-    {
-    case 0: // last location
-    case 1: // home location
-        // do nothing - these are grid-agnostic locations
-        break;
-
-    default:
-        {
-            std::string location = location_combo->getValue().asString();
-            LLSLURL slurl(location); // generata a slurl from the location combo contents
-            if (location.empty()
-                || (slurl.getType() == LLSLURL::LOCATION
-                    && slurl.getGrid() != LLGridManager::getInstance()->getGrid())
-                   )
-            {
-                // the grid specified by the location is not this one, so clear the combo
-                location_combo->setCurrentByIndex(0); // last location on the new grid
-            }
-        }
-        break;
-    }
-
-    updateServer();
-}
 
 void FSPanelLogin::onLocationSLURL()
 {
@@ -1616,19 +1536,15 @@ void FSPanelLogin::onLocationSLURL()
     LLStartUp::setStartSLURL(location); // calls onUpdateStartSLURL, above
 }
 
-/////////////////////////////
-//   Firestorm functions   //
-/////////////////////////////
-
 std::string canonicalize_username(const std::string& name)
 {
     std::string cname = name;
 
-    size_t arobase = cname.find("@");
-    if (arobase > 0)
+    if (const auto suffix = cname.find('@'); suffix != std::string::npos)
     {
-        cname = cname.substr(0, arobase - 1);
+        cname.erase(suffix);
     }
+    LLStringUtil::trim(cname);
 
     // determine if the username is a first/last form or not.
     size_t separator_index = cname.find_first_of(" ._");
@@ -1768,15 +1684,6 @@ void FSPanelLogin::onRemoveCallback(const LLSD& notification, const LLSD& respon
     }
 }
 
-//static
-
-
-//static
-void FSPanelLogin::onClickGridBuilder(void*)
-{
-    LLWeb::loadURLInternal(gSavedSettings.getString("FSGridBuilderURL"));
-}
-
 void FSPanelLogin::onSelectUser()
 {
     LL_INFOS("AppInit") << "onSelectUser()" << LL_ENDL;
@@ -1847,44 +1754,11 @@ void FSPanelLogin::updateServerCombo()
 {
     if (!sInstance) return;
 
-    // We add all of the possible values, sorted, and then add a bar and the current value at the top
-    LLComboBox* server_choice_combo = sInstance->getChild<LLComboBox>("server_combo");
-    server_choice_combo->removeall();
-
-#if OPENSIM && !SINGLEGRID
-    if (!sPendingNewGridURI.empty())
-    {
-        LLSD grid_name = LLGridManager::getInstance()->getGridByAttribute(GRID_LOGIN_URI_VALUE, sPendingNewGridURI, false);
-        LL_INFOS("AppInit") << "new grid for ["<<sPendingNewGridURI<<"]=["<< ((grid_name.isUndefined() || grid_name.asString().length()==0)?"FAILED TO ADD":grid_name.asString())<< "]"<<LL_ENDL;
-        if(!grid_name.isUndefined() && grid_name.asString().length()!=0)
-        {
-            server_choice_combo->setSelectedByValue(grid_name, true);
-            LLGridManager::getInstance()->setGridChoice(grid_name.asString());
-        }
-    }
-#endif
-
-    std::string current_grid = LLGridManager::getInstance()->getGrid();
-    std::map<std::string, std::string> known_grids = LLGridManager::getInstance()->getKnownGrids();
-
-    for (std::map<std::string, std::string>::iterator grid_choice = known_grids.begin();
-         grid_choice != known_grids.end();
-         grid_choice++)
-    {
-        if (!grid_choice->first.empty() && current_grid != grid_choice->first)
-        {
-            LL_DEBUGS("AppInit") << "adding " << grid_choice->first << LL_ENDL;
-            server_choice_combo->add(grid_choice->second, grid_choice->first);
-        }
-    }
-    server_choice_combo->sortByName();
-    server_choice_combo->addSeparator(ADD_TOP);
-
-    LL_DEBUGS("AppInit") << "adding current " << current_grid << LL_ENDL;
-    server_choice_combo->add(LLGridManager::getInstance()->getGridLabel(current_grid),
-                             current_grid,
-                             ADD_TOP);
-    server_choice_combo->selectFirstItem();
+    auto* choice = sInstance->getChild<LLComboBox>("server_combo");
+    choice->removeall();
+    choice->add(ForMeGrid::Label, LLSD(ForMeGrid::GridID), ADD_TOP);
+    choice->selectFirstItem();
+    choice->setEnabled(false);
 }
 
 // static
@@ -1904,16 +1778,6 @@ std::string FSPanelLogin::credentialName()
 }
 
 
-void FSPanelLogin::gridListChanged(bool success)
-{
-    if (mGridListChangedCallbackConnection.connected())
-    {
-        mGridListChangedCallbackConnection.disconnect();
-    }
-
-    updateServer();
-    sPendingNewGridURI.clear(); // success or fail we clear the pending URI as we will not get another callback.
-}
 
 // static
 bool FSPanelLogin::getShowFavorites()

@@ -2,10 +2,10 @@
 <panel name="panel_login">
   <panel name="login_widgets">
     <panel name="login">
-      <text name="forme_login_brand">ForMe World</text>
+      <text name="forme_login_brand">ForMe.World</text>
       <text name="forme_login_title">Авторизация</text>
-      <text name="forme_login_lead">Войдите в аккаунт, чтобы продолжить путешествие в мир без границ.</text>
-      <text name="username_text">Email или логин</text>
+      <text name="forme_login_lead">Укажите имя аватара и пароль от аккаунта ForMe.World.</text>
+      <text name="username_text">Имя и фамилия аватара</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>
       <button name="password_show_btn" tool_tip="Показать пароль"/>
@@ -26,15 +26,15 @@
     <layout_stack name="forme_hidden_grid">
       <layout_panel name="grid_panel">
         <text name="forme_login_server_label">Сервер</text>
-        <text name="grid_builder_text">Добавить сервер</text>
+        <text name="grid_builder_text">ForMe.World</text>
       </layout_panel>
     </layout_stack>
     <button name="connect_btn" label="Войти"/>
     <text name="create_new_account_text">Создать аккаунт</text>
-    <text name="forme_login_support">Безопасный вход  •  Поддержка 24/7</text>
+    <text name="forme_login_support">Можно использовать формат Имя.Фамилия</text>
   </panel>
   <panel name="forme_launcher">
-    <text name="forme_launcher_brand">ForMe World</text>
+    <text name="forme_launcher_brand">ForMe.World</text>
     <text name="forme_launcher_title">Реальный мир без границ</text>
     <text name="forme_launcher_copy">Общайся, исследуй, создавай, зарабатывай и развивай своего персонажа в живом виртуальном мире.</text>
     <button name="forme_launch_play" label="▷   Начать игру"/>
@@ -53,21 +53,21 @@
   </panel>
   <panel name="forme_launcher_stats">
     <text name="forme_launcher_online">Онлайн: —</text>
-    <text name="forme_launcher_servers">Серверов: —</text>
+    <text name="forme_launcher_servers">ForMe.World</text>
     <text name="forme_launcher_world">В мире: —</text>
     <text name="forme_launcher_season">Сезон: —</text>
   </panel>
   <panel name="forme_launcher_event">
     <text name="forme_launcher_event_heading">Актуальное событие</text>
     <text name="forme_launcher_event_tag">СОБЫТИЕ</text>
-    <text name="forme_launcher_event_title">События ForMe World</text>
+    <text name="forme_launcher_event_title">События ForMe.World</text>
     <text name="forme_launcher_event_copy">Актуальные события появятся здесь после публикации.</text>
   </panel>
   <panel name="forme_launcher_news">
     <text name="forme_launcher_news_tag">Новости мира</text>
     <text name="forme_launcher_news_meta">Обновления мира</text>
     <text name="forme_launcher_news_title">Новости скоро появятся</text>
-    <text name="forme_launcher_news_copy">Следи за новостями и обновлениями ForMe World.</text>
+    <text name="forme_launcher_news_copy">Следи за новостями и обновлениями ForMe.World.</text>
     <text name="forme_launcher_news_meta_housing">Возможности</text>
     <text name="forme_launcher_news_title_housing">Новости сообщества</text>
     <text name="forme_launcher_news_copy_housing">Новые объявления появятся здесь.</text>

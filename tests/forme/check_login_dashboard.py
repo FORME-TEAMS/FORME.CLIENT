@@ -45,8 +45,8 @@ for name in ("forme_login_brand", "forme_login_title", "forme_login_lead",
 for name in ("username_combo", "password_edit", "start_location_combo", "connect_btn"):
     child(en, name)
 assert child(en, "forme_login_lead").get("wrap") == "true"
-assert "Поддержка 24/7" in child(en, "forme_login_support").text
-assert "Поддержка 24/7" in child(ru, "forme_login_support").text
+assert "Имя.Фамилия" in child(en, "forme_login_support").text
+assert "Имя.Фамилия" in child(ru, "forme_login_support").text
 assert int(child(en, "forme_login_lead").get("top")) < int(child(en, "username_text").get("top"))
 assert int(child(en, "password_edit").get("top")) > int(child(en, "password_text").get("top"))
 assert int(child(en, "forme_login_support").get("top")) > int(child(en, "create_new_account_text").get("top"))
@@ -209,12 +209,14 @@ assert '/api/web/launcher/content' in login_source
 assert 'initVVMUpdateCheck();' in login_source
 assert 'velopack_set_progress_callback' in login_source
 assert 'Загрузка обновления: ' in login_source
-assert 'server_choice_combo->setCommitCallback(boost::bind(&FSPanelLogin::onSelectServer, this));' in login_source
+assert 'choice->add(ForMeGrid::Label, LLSD(ForMeGrid::GridID), ADD_TOP);' in login_source
+assert 'choice->setEnabled(false);' in login_source
+assert 'sPendingNewGridURI' not in login_source and 'onClickGridBuilder' not in login_source
 assert 'setClickedCallback(onClickLoginBack, this)' in login_source
 assert 'void FSPanelLogin::showLauncher()' in login_source
 assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
 
-# Full ForMe home dashboard mirrors the supplied 1672x941 desktop composition.
+# Full ForMe home dashboard mirrors the supplied 1192x650 desktop composition.
 home_dashboard_en = ET.parse(XUI / "en/floater_forme_home.xml").getroot()
 home_dashboard_ru = ET.parse(XUI / "ru/floater_forme_home.xml").getroot()
 for root in (home_dashboard_en, home_dashboard_ru):
@@ -223,7 +225,7 @@ for root in (home_dashboard_en, home_dashboard_ru):
     viewport = root.find("./scroll_container[@name='workspace_viewport']")
     assert viewport.get("follows") == "all"
     desktop = viewport.find("./panel[@name='workspace_desktop']")
-    assert desktop.get("width") == "1672" and desktop.get("height") == "941"
+    assert desktop.get("width") == "1192" and desktop.get("height") == "650"
 # Russian locale is a complete native dashboard, not a text-only placeholder.
 for name in ("home_topbar", "home_sidebar", "home_main_content", "home_hero",
              "home_hero_art", "home_world_stats", "home_online_stat",
@@ -305,28 +307,29 @@ for name in ("home_hero_title", "home_features_title", "home_event_heading",
     child(home_dashboard_ru, name)
 # Match the full-width desktop reference: one hero, five feature tiles and a three-panel footer.
 home_main = child(home_dashboard_en, "home_main_content")
-assert home_main.get("width") == "1398"
-assert child(home_dashboard_en, "home_hero").get("width") == "1398"
-assert child(home_dashboard_en, "home_world_stats").get("left") == "282"
-feature_positions = {"explore": 116, "connect": 372, "create": 628, "progress": 884, "earn": 1140}
+assert home_main.get("width") == "1000"
+assert child(home_dashboard_en, "home_hero").get("width") == "1000"
+assert child(home_dashboard_en, "home_world_stats").get("left") == "0"
+feature_positions = {"explore": 0, "connect": 202, "create": 404, "progress": 606, "earn": 808}
 for feature, x in feature_positions.items():
     card = child(home_dashboard_en, "home_feature_" + feature)
-    assert int(card.get("left")) == x and card.get("width") == "242"
-    assert int(card.get("top")) == 340 and card.get("height") == "156"
+    assert int(card.get("left")) == x and card.get("width") == "192"
+    assert int(card.get("top")) == 240 and card.get("height") == "132"
     art = child(card, "feature_" + feature + "_art")
     title = child(card, "feature_" + feature + "_title")
     copy = child(card, "feature_" + feature + "_copy")
     assert int(art.get("top")) + int(art.get("height")) <= int(title.get("top"))
     assert int(title.get("top")) + int(title.get("height")) <= int(copy.get("top"))
-for name, x in (("home_event_panel", 20), ("home_news_panel", 558), ("home_quick_panel", 1012)):
+for name, x, y in (("home_event_panel", 0, 380), ("home_news_panel", 330, 380), ("home_quick_panel", 852, 440)):
     panel = child(home_dashboard_en, name)
-    assert int(panel.get("left")) == x and int(panel.get("top")) == 520
-assert child(home_dashboard_en, "home_quick_access").get("width") == "386"
+    assert int(panel.get("left")) == x and int(panel.get("top")) == y
+assert child(home_dashboard_en, "home_quick_access").get("width") == "330"
 for name in ("home_profile_card", "home_community_card", "home_footer_card"):
     assert child(home_dashboard_en, name).get("visible") == "false"
 
 # Dashboard counters are deliberately placeholders until backed by live server/account APIs.
-for name in ("home_online_stat", "home_server_stat", "home_world_stat",
+assert child(home_dashboard_en, "home_server_stat").text == "Мир: ForMe.World"
+for name in ("home_online_stat", "home_world_stat",
              "home_season_stat", "home_currency_label"):
     assert "—" in child(home_dashboard_en, name).text
 

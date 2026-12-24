@@ -87,14 +87,12 @@ public:
 
     static void clearPassword() { sPassword.clear(); }
 
-    void gridListChanged(bool success);
 private:
     void addFavoritesToStartLocation();
     void addUsersToCombo(bool show_server);
     void onSelectUser();
     void onModeChange(const LLSD& original_value, const LLSD& new_value);
     void onModeChangeConfirm(const LLSD& original_value, const LLSD& new_value, const LLSD& notification, const LLSD& response);
-    void onSelectServer();
     void onLocationSLURL();
     void onUsernameTextChanged();
     void syncShowHidePasswordButton();          // Update which button is shown based on mShowPassword
@@ -108,12 +106,10 @@ private:
     static void updateServerCombo();
     static void onClickRemove(void*);
     static void onRemoveCallback(const LLSD& notification, const LLSD& response);
-    static void onClickGridBuilder(void*);
     static void onShowHidePasswordClick(void*);
     static std::string credentialName();
 
 private:
-    boost::signals2::connection mGridListChangedCallbackConnection;
 
     void updateLoginButtons();
 
@@ -136,7 +132,6 @@ private:
 
     std::string     mPreviousUsername;
     static std::string  sPassword;
-    static std::string  sPendingNewGridURI;
 
     bool            mInitialized;
 };
