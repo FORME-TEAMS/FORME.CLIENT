@@ -5505,7 +5505,7 @@ void LLVOAvatar::updateRootPositionAndRotation(LLAgent& agent, F32 speed, bool w
         LLVector3 pos = mDrawable->getPosition();
         LLQuaternion rotation = mDrawable->getRotation();
         pos += getHoverOffset() * rotation;
-        const auto* parent = getParent();
+        const auto* parent = dynamic_cast<const LLViewerObject*>(getParent());
         const auto* linkset = parent ? parent->getRootEdit() : nullptr;
         const auto pose = linkset ? ForMeWorldEntities::furnitureSeatPose(getID(), linkset->getID())
                                   : ForMeWorldEntities::FurnitureSeatPose{};
@@ -5565,7 +5565,7 @@ void LLVOAvatar::restoreFurnitureNeck()
 
 std::array<F32, 2> LLVOAvatar::applyFurnitureClearance()
 {
-    const auto* parent = getParent();
+    const auto* parent = dynamic_cast<const LLViewerObject*>(getParent());
     const LLDrawable* drawableParent = mDrawable.notNull() ? mDrawable->getParent() : nullptr;
     if (!isSitting() || !parent || !drawableParent || drawableParent->getVObj() != parent || isUIAvatar())
         return {};
