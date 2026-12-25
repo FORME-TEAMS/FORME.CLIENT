@@ -383,14 +383,40 @@ assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_paren
 assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
 assert "const S32 card_width = std::min<S32>(444" in login_cpp
 assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
-assert "portrait_width = std::min<S32>(width / 2, height * 900 / 941)" in login_cpp
 assert "portrait_height * 310 / 808" in login_cpp
 assert "const bool show_features = feature_height >= (compact ? 56 : 80);" in login_cpp
-assert 'sInstance->reshape(rect.getWidth(), rect.getHeight());' in login_cpp
-assert 'getChildView("forme_coast_background")->setVisible(false);' in login_cpp
-assert 'sInstance->getChildView("forme_coast_background")->setVisible(true);' in login_cpp
-assert 'sInstance->getChildView("forme_login_portrait")->setVisible(true);' in login_cpp
-assert 'sInstance->getChildView("forme_login_portrait")->setVisible(false);' in login_cpp
-assert 'sInstance->getChildView("forme_coast_background")->setVisible(false);' in login_cpp
+
+# Authorization artwork is derived from the current stage and viewport in
+# reshape; its numerical geometry is exercised by hud_layout_test.cpp.
+reshape = login_cpp[login_cpp.index("void FSPanelLogin::reshape("):
+                    login_cpp.index("void FSPanelLogin::reshapePanel()")]
+assert "ForMeHUD::loginArtwork(width, height, card_left," in reshape
+assert "login_widgets && login_widgets->getVisible()," in reshape
+assert "launcher && !launcher->getVisible()" in reshape
+assert "backdrop->setVisible(artwork.backdropVisible);" in reshape
+assert 'place(this, "forme_coast_background", height, 0, 0, width, height);' in reshape
+assert "const bool show_portrait = artwork.portraitWidth > 0 && artwork.portraitHeight > 0;" in reshape
+assert "portrait->setVisible(show_portrait);" in reshape
+assert "height - artwork.portraitHeight," in reshape
+assert "artwork.portraitWidth, artwork.portraitHeight);" in reshape
+
+show_login = login_cpp[login_cpp.index("void FSPanelLogin::showLoginWidgets()"):
+                       login_cpp.index("void FSPanelLogin::showLauncher()")]
+show_launcher = login_cpp[login_cpp.index("void FSPanelLogin::showLauncher()"):
+                          login_cpp.index("void FSPanelLogin::onClickLaunch(")]
+resize_call = 'sInstance->reshape(rect.getWidth(), rect.getHeight());'
+for section, stage_changes in (
+    (show_login, ('getChildView("forme_launcher")->setVisible(false);',
+                  'getChildView("login_widgets")->setVisible(true);')),
+    (show_launcher, ('getChildView("login_widgets")->setVisible(false);',
+                     'getChildView("forme_launcher")->setVisible(true);',
+                     'getChildView("forme_coast_background")->setVisible(false);',
+                     'getChildView("forme_login_portrait")->setVisible(false);')),
+):
+    for change in stage_changes:
+        assert section.index(change) < section.index(resize_call)
+for layer in ("forme_coast_background", "forme_login_portrait"):
+    assert f'getChildView("{layer}")->setVisible(true);' not in show_login
+    assert f'getChildView("{layer}")->setVisible(false);' in login_cpp
 
 print("PASS ForMe ForMe login hub and in-world navigation: layout, locale, theme surfaces and native controls")
