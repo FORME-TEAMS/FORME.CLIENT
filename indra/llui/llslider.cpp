@@ -115,7 +115,11 @@ void LLSlider::setValue(F32 value, bool from_event)
 void LLSlider::updateThumbRect()
 {
     const S32 DEFAULT_THUMB_SIZE = 16;
-    F32 t = (getValueF32() - mMinValue) / (mMaxValue - mMinValue);
+    // A fixed range has no travel; range setters can also temporarily leave
+    // the current value outside the new interval while controls refresh.
+    const F32 t = mMaxValue > mMinValue
+        ? llclamp((getValueF32() - mMinValue) / (mMaxValue - mMinValue), 0.f, 1.f)
+        : 0.f;
 
     S32 thumb_width = mThumbImage ? mThumbImage->getWidth() : DEFAULT_THUMB_SIZE;
     S32 thumb_height = mThumbImage ? mThumbImage->getHeight() : DEFAULT_THUMB_SIZE;

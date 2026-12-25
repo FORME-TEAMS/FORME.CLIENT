@@ -2224,14 +2224,20 @@ void LLFloaterPreference::refreshEnabledState()
 
     // <FS:Ansariel> Expose max texture VRAM setting
     auto max_texmem = getChild<LLSliderCtrl>("RenderMaxVRAMBudget");
+    // Match the native 16 MB XUI increment: rounding a non-aligned maximum
+    // could otherwise move the displayed value past that maximum.
+    constexpr U32 texture_budget_step_mb = 16;
+    const U32 aligned_vram_mb = gGLManager.mVRAM - gGLManager.mVRAM % texture_budget_step_mb;
+    // The existing renderer already has this minimum target; it is not a
+    // claim that the hardware has this much available memory.
+    max_texmem->setMaxValue(llmax(MIN_VRAM_BUDGET, static_cast<F32>(aligned_vram_mb)));
     max_texmem->setMinValue(MIN_VRAM_BUDGET);
-    max_texmem->setMaxValue((F32)gGLManager.mVRAM);
     // </FS:Ansariel>
     // <FS:minerjr> [FIRE-35198] Limit VRAM texture usage UI control reverts to default value
-    static LLCachedControl<U32> max_vram_budget(gSavedSettings, "RenderMaxVRAMBudget", 0); // Get the same VRAM value that is used for the Bias calcuation
-    // Set the value of the UI element on after loggin in. (The value was correct and applied correctly, just the Graphics Settings slider defaulted backe to 4096
-    // instead of the last set value by the user.
-    max_texmem->setValue((F32)max_vram_budget, false);
+    static LLCachedControl<U32> max_vram_budget(gSavedSettings, "RenderMaxVRAMBudget", 0);
+    // Refresh the displayed value only. A changed/rounded display is not a
+    // user commit and must not overwrite the persisted budget.
+    max_texmem->setValue(static_cast<F32>(max_vram_budget), true);
     // </FS:minerjr> [FIRE-35198]
 }
 
