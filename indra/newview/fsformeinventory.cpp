@@ -176,6 +176,9 @@ bool FSForMeInventoryBrowser::postBuild()
         });
     for (S32 i = 0; i < CARD_COUNT; ++i)
         getChild<LLButton>("item_favorite_" + std::to_string(i))->setClickedCallback([this, i](LLUICtrl*, const LLSD&) {
+            // The displayed cards still belong to the previous model/page
+            // until draw() rebuilds them. Do not act on an unseen item.
+            if (mDirty) return;
             const S32 index = mPage * CARD_COUNT + i;
             if (index < static_cast<S32>(mVisibleItems.size())) toggle_favorite(mVisibleItems[index]);
         });
@@ -183,6 +186,9 @@ bool FSForMeInventoryBrowser::postBuild()
     getChild<LLButton>("next")->setClickedCallback([this](LLUICtrl*, const LLSD&) { if ((mPage + 1) * CARD_COUNT < static_cast<S32>(mVisibleItems.size())) { ++mPage; mDirty = true; } });
     for (S32 i = 0; i < CARD_COUNT; ++i)
         getChild<LLButton>("item_select_" + std::to_string(i))->setClickedCallback([this, i](LLUICtrl*, const LLSD&) {
+            // The displayed cards still belong to the previous model/page
+            // until draw() rebuilds them. Do not act on an unseen item.
+            if (mDirty) return;
             const S32 index = mPage * CARD_COUNT + i;
             if (index < static_cast<S32>(mVisibleItems.size())) selectItem(mVisibleItems[index]);
         });
