@@ -327,20 +327,29 @@ for name, label in {
 # MainPanel owns responsive geometry and resizes pages created before or after navigation.
 viewer_cpp = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
 viewer_header = (ROOT / "indra/newview/llviewerwindow.h").read_text()
+reshape = viewer_cpp[viewer_cpp.index("void MainPanel::reshape("):
+                     viewer_cpp.index("void MainPanel::navigateTo(")]
 assert "void reshape(S32 width, S32 height, bool called_from_parent = true) override;" in viewer_header
 assert "void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)" in viewer_cpp
-assert 'home_page->setShape(page_rect)' in viewer_cpp
-assert 'people_page->setShape(page_rect)' in viewer_cpp
-assert 'inventory_page->setShape(page_rect)' in viewer_cpp
-assert 'const S32 columns = wide ? 5 : (very_narrow ? 1 : (compact ? 2 : 3));' in viewer_cpp
-assert "const bool compact_nav = width < 600;" in viewer_cpp
-assert "const S32 content_left = width < 560 ? 88 : 100;" in viewer_cpp
-assert "const S32 art_height = art_width * 92 / 164;" in viewer_cpp
-assert "const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;" in viewer_cpp
-assert "const bool show_features = card_height >= 64;" in viewer_cpp
-assert "ForMeHUD::homeLowerRow(usable_width, available_lower_height," in viewer_cpp
-assert "const bool show_lower = lower.visible;" in viewer_cpp
-assert "const S32 lower_height = lower.height;" in viewer_cpp
-assert 'world_card->setVisible(show_lower)' in viewer_cpp
-assert 'shortcuts->setVisible(show_lower)' in viewer_cpp
-assert 'const S32 button_width = lower.shortcutWidth;' in viewer_cpp
+assert 'home_page->setShape(page_rect)' in reshape
+assert 'people_page->setShape(page_rect)' in reshape
+assert 'inventory_page->setShape(page_rect)' in reshape
+assert "const S32 columns = sections.columns;" in reshape
+assert "const bool compact_nav = width < 600;" in reshape
+assert "ForMeHUD::homeViewport(width, height)" in reshape
+assert "content_host->setShape(LLRect(viewport.left, viewport.top, viewport.right, viewport.bottom));" in reshape
+assert "const S32 art_height = art_width * 92 / 164;" in reshape
+assert "ForMeHUD::homeSections(page_width, page_height)" in reshape
+assert "hero->setVisible(sections.heroVisible);" in reshape
+assert "if (hero && sections.heroVisible)" in reshape
+assert 'place(hero, "workspace_home_hero_art", hero_height, 0, 0, hero_width, hero_height);' in reshape
+assert "status->setVisible(sections.statusVisible);" in reshape
+assert "if (status && sections.statusVisible)" in reshape
+assert "const bool show_features = sections.featuresVisible;" in reshape
+assert reshape.index("if (!show_features) continue;") < reshape.index("place_home(card_names[i],")
+assert "ForMeHUD::homeLowerRow(usable_width, available_lower_height," in reshape
+assert "const bool show_lower = lower.visible;" in reshape
+assert "const S32 lower_height = lower.height;" in reshape
+assert 'world_card->setVisible(show_lower)' in reshape
+assert 'shortcuts->setVisible(show_lower)' in reshape
+assert 'const S32 button_width = lower.shortcutWidth;' in reshape

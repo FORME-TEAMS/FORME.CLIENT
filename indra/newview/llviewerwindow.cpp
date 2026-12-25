@@ -2483,8 +2483,8 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
     // Give narrow windows a little more room for content by reducing the
     // rail-to-content gap while retaining the same native page host.
-    const S32 content_left = width < 560 ? 88 : 100;
-    content_host->setShape(LLRect(content_left, height - 100, width - 12, 12));
+    const auto viewport = ForMeHUD::homeViewport(width, height);
+    content_host->setShape(LLRect(viewport.left, viewport.top, viewport.right, viewport.bottom));
 
     // Keep every embedded page aligned with the live content viewport.  This
     // also covers pages created lazily after the first navigation.
@@ -2504,15 +2504,14 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     const S32 page_width = page_rect.getWidth();
     const S32 page_height = page_rect.getHeight();
     const S32 margin = 16;
-    const S32 gap = 12;
-    const S32 usable_width = std::max<S32>(120, page_width - margin * 2);
-    const bool compact = usable_width < 520;
-    const bool very_narrow = usable_width < 360;
-    const bool wide = usable_width >= 850;
-    const S32 hero_height = very_narrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
-    const S32 status_height = compact ? 38 : 44;
-    const S32 base_card_height = compact ? 92 : (wide ? 126 : 108);
-    const S32 desired_lower_height = compact ? 116 : (wide ? 184 : 148);
+    const auto sections = ForMeHUD::homeSections(page_width, page_height);
+    const S32 usable_width = sections.usableWidth;
+    const bool compact = sections.compact;
+    const bool very_narrow = sections.veryNarrow;
+    const bool wide = sections.wide;
+    const S32 hero_height = sections.heroHeight;
+    const S32 status_height = sections.statusHeight;
+    const S32 desired_lower_height = sections.desiredLowerHeight;
 
     auto place = [](LLView* parent, const char* name, S32 parent_height,
                     S32 x, S32 top, S32 w, S32 h)
@@ -2528,11 +2527,13 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         place(home_page, name, page_height, x, top, w, h);
     };
 
-    place_home("workspace_home_hero", margin, margin, usable_width, hero_height);
     LLPanel* hero = home_page->getChild<LLPanel>("workspace_home_hero", false);
-    if (hero)
+    if (hero) hero->setVisible(sections.heroVisible);
+    if (hero && sections.heroVisible)
     {
+        place_home("workspace_home_hero", margin, margin, usable_width, hero_height);
         const S32 hero_width = usable_width;
+        place(hero, "workspace_home_hero_art", hero_height, 0, 0, hero_width, hero_height);
         const S32 text_left = wide ? 250 : 20;
         const S32 text_width = std::max<S32>(120, hero_width - text_left - 20);
         place(hero, "workspace_home_eyebrow", hero_height, text_left, compact ? 8 : 16, text_width, 18);
@@ -2555,11 +2556,12 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         }
     }
 
-    const S32 status_top = margin + hero_height + gap;
-    place_home("workspace_home_status_strip", margin, status_top, usable_width, status_height);
+    const S32 status_top = sections.statusTop;
     LLPanel* status = home_page->getChild<LLPanel>("workspace_home_status_strip", false);
-    if (status)
+    if (status) status->setVisible(sections.statusVisible);
+    if (status && sections.statusVisible)
     {
+        place_home("workspace_home_status_strip", margin, status_top, usable_width, status_height);
         const S32 segment = usable_width / 3;
         place(status, "workspace_home_online", status_height, 16, 8, segment - 24, 24);
         place(status, "workspace_home_divider_one", status_height, segment, 8, 1, 24);
@@ -2573,16 +2575,12 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         if (LLView* divider = status->getChildView("workspace_home_divider_two", false)) divider->setVisible(wide);
     }
 
-    const S32 columns = wide ? 5 : (very_narrow ? 1 : (compact ? 2 : 3));
-    const S32 rows = (5 + columns - 1) / columns;
-    const S32 card_gap = compact ? 8 : 12;
-    const S32 card_width = (usable_width - card_gap * (columns - 1)) / columns;
-    const S32 feature_top = status_top + status_height + gap;
-    const S32 feature_gaps_height = (rows - 1) * card_gap;
-    const S32 feature_available_height = page_height - feature_top - margin - feature_gaps_height;
-    const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;
-    const S32 card_height = std::min(base_card_height, fitted_card_height);
-    const bool show_features = card_height >= 64;
+    const S32 columns = sections.columns;
+    const S32 card_gap = sections.cardGap;
+    const S32 card_width = sections.cardWidth;
+    const S32 feature_top = sections.featureTop;
+    const S32 card_height = sections.cardHeight;
+    const bool show_features = sections.featuresVisible;
     const char* card_names[] = {
         "workspace_home_feature_explore", "workspace_home_feature_social",
         "workspace_home_feature_create", "workspace_home_feature_style",
@@ -2592,13 +2590,13 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     {
         const S32 row = i / columns;
         const S32 column = i % columns;
-        place_home(card_names[i], margin + column * (card_width + card_gap),
-                   feature_top + row * (card_height + card_gap), card_width, card_height);
         LLPanel* card = home_page->getChild<LLPanel>(card_names[i], false);
         if (card)
         {
             card->setVisible(show_features);
             if (!show_features) continue;
+            place_home(card_names[i], margin + column * (card_width + card_gap),
+                       feature_top + row * (card_height + card_gap), card_width, card_height);
             const S32 inner_width = std::max<S32>(64, card_width - 24);
             const char* title_names[] = {
                 "workspace_home_explore_title", "workspace_home_social_title",
@@ -2631,9 +2629,9 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         }
     }
 
-    const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
+    const S32 lower_top = sections.lowerTop;
     const S32 lower_gap = 12;
-    const S32 available_lower_height = page_height - lower_top - margin;
+    const S32 available_lower_height = sections.availableLowerHeight;
     const auto lower = ForMeHUD::homeLowerRow(usable_width, available_lower_height,
                                             desired_lower_height, show_features);
     const S32 lower_width = lower.leftWidth;

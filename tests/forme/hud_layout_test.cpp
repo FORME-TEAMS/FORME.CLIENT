@@ -213,6 +213,77 @@ int main()
                     }
                 }
     std::cout << "Lookbook comparison aspect fit: " << aspectCases << " rectangle cases passed\n";
+    const auto smallViewport = ForMeHUD::homeViewport(320, 360);
+    assert(smallViewport.right - smallViewport.left == 220 && smallViewport.top - smallViewport.bottom == 248);
+    const auto smallHome = ForMeHUD::homeSections(220, 248);
+    assert(smallHome.heroVisible && !smallHome.statusVisible && !smallHome.featuresVisible);
+    const auto tinyViewport = ForMeHUD::homeViewport(200, 360);
+    const auto tinyHome = ForMeHUD::homeSections(tinyViewport.right - tinyViewport.left, 248);
+    assert(tinyHome.usableWidth == 68 && !tinyHome.heroVisible && !tinyHome.statusVisible);
+    assert(!ForMeHUD::homeSections(191, 400).heroVisible);
+    assert(ForMeHUD::homeSections(192, 222).heroVisible);
+    assert(!ForMeHUD::homeSections(192, 221).heroVisible);
+    assert(!ForMeHUD::homeSections(220, 271).statusVisible);
+    assert(ForMeHUD::homeSections(220, 272).statusVisible);
+    const auto emptyViewport = ForMeHUD::homeViewport(0, 0);
+    assert(emptyViewport.left == 0 && emptyViewport.right == 0 && emptyViewport.top == 0 && emptyViewport.bottom == 0);
+    assert(!ForMeHUD::homeSections(-1, -1).heroVisible);
+    unsigned sectionCases = 0;
+    for (int windowWidth = -16; windowWidth <= 3840; windowWidth += 17)
+        for (int windowHeight = -16; windowHeight <= 2160; windowHeight += 13)
+        {
+            const auto v = ForMeHUD::homeViewport(windowWidth, windowHeight);
+            assert(v.left >= 0 && v.right >= v.left && v.right <= std::max(0, windowWidth));
+            assert(v.bottom >= 0 && v.top >= v.bottom && v.top <= std::max(0, windowHeight));
+            const int w = v.right - v.left, h = v.top - v.bottom;
+            const auto home = ForMeHUD::homeSections(w, h);
+            ++sectionCases;
+            assert(home.usableWidth >= 0);
+            if (home.heroVisible)
+            {
+                assert(home.usableWidth + 32 <= w && home.heroHeight + 32 <= h);
+                const int textLeft = home.wide ? 250 : 20;
+                assert(home.usableWidth - textLeft - 20 >= 120);
+                if (home.veryNarrow) assert(home.heroHeight >= 190);
+                else assert(textLeft + (home.compact ? 164 + 132 : 198 + 164) <= home.usableWidth);
+            }
+            if (home.statusVisible)
+                assert(home.heroVisible && home.statusTop + home.statusHeight + 16 <= h);
+            if (home.featuresVisible)
+            {
+                assert(home.statusVisible && home.cardWidth >= 88 && home.cardHeight >= 64);
+                assert(home.columns * home.cardWidth + (home.columns - 1) * home.cardGap <= home.usableWidth);
+                assert(home.featureTop + home.rows * home.cardHeight + (home.rows - 1) * home.cardGap + 16 <= h);
+            }
+            const auto lower = ForMeHUD::homeLowerRow(home.usableWidth, home.availableLowerHeight,
+                                                     home.desiredLowerHeight, home.featuresVisible);
+            if (lower.visible)
+                assert(home.featuresVisible && home.lowerTop + lower.height + 16 == h);
+            // Compare against the previous formula only where its complete
+            // hero and status fit. Normal visible geometry is unchanged.
+            if (home.statusVisible)
+            {
+                const int oldWidth = std::max(120, w - 32);
+                const bool compact = oldWidth < 520, narrow = oldWidth < 360, wide = oldWidth >= 850;
+                const int heroHeight = narrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
+                const int statusHeight = compact ? 38 : 44;
+                const int columns = wide ? 5 : (narrow ? 1 : (compact ? 2 : 3));
+                const int rows = (5 + columns - 1) / columns, gap = compact ? 8 : 12;
+                const int featureTop = 16 + heroHeight + 12 + statusHeight + 12;
+                const int available = h - featureTop - 16 - (rows - 1) * gap;
+                const int cardHeight = std::min(compact ? 92 : (wide ? 126 : 108), available > 0 ? available / rows : 0);
+                assert(home.usableWidth == oldWidth && home.heroHeight == heroHeight &&
+                       home.statusHeight == statusHeight && home.columns == columns &&
+                       home.featureTop == featureTop && home.cardHeight == cardHeight);
+                assert(home.cardWidth == (oldWidth - gap * (columns - 1)) / columns);
+            }
+        }
+    const auto recoveredHome = ForMeHUD::homeSections(1168, 788);
+    assert(recoveredHome.heroVisible && recoveredHome.statusVisible && recoveredHome.featuresVisible);
+    const auto recoveredLower = ForMeHUD::homeLowerRow(recoveredHome.usableWidth, recoveredHome.availableLowerHeight,
+                                                      recoveredHome.desiredLowerHeight, recoveredHome.featuresVisible);
+    assert(recoveredLower.visible && recoveredLower.height == 376);
+    std::cout << "Home bounded sections: " << sectionCases << " viewport cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})
