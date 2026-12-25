@@ -28,6 +28,7 @@
 #include "formehudlayout.h"
 #include <cassert>
 #include <iostream>
+#include <limits>
 int main()
 {
     // The lower row fills the available home viewport when visible and never
@@ -102,6 +103,41 @@ int main()
                     }
                 }
     std::cout << "Login artwork: " << loginCases << " geometry/stage cases passed\n";
+    // Lookbook pagination must never index an unoccupied thumbnail slot,
+    // particularly the oldest-first short page that used to grow the LLSD.
+    assert(ForMeHUD::lookbookThumbnailIndex(1, 4, 0, 0, true) == 0);
+    assert(ForMeHUD::lookbookThumbnailIndex(1, 4, 0, 1, true) == -1);
+    assert(ForMeHUD::lookbookThumbnailIndex(5, 4, 1, 0, false) == 0);
+    assert(ForMeHUD::lookbookThumbnailIndex(5, 4, 1, 1, false) == -1);
+    assert(ForMeHUD::lookbookPageCount(0, 4) == 1);
+    assert(ForMeHUD::lookbookPageCount(4, 4) == 1);
+    assert(ForMeHUD::lookbookPageCount(5, 4) == 2);
+    assert(ForMeHUD::lookbookPageCount(-1, 4) == 1);
+    assert(ForMeHUD::lookbookPageCount(1, 0) == 1);
+    assert(ForMeHUD::lookbookThumbnailIndex(1, 0, 0, 0, true) == -1);
+    constexpr int maxInt = std::numeric_limits<int>::max();
+    assert(ForMeHUD::lookbookPageCount(maxInt, 4) == maxInt / 4 + 1);
+    assert(ForMeHUD::lookbookThumbnailIndex(maxInt, 4, maxInt, 0, true) == -1);
+    assert(ForMeHUD::lookbookThumbnailIndex(maxInt, 4, maxInt / 4, 2, true) == maxInt - 1);
+    assert(ForMeHUD::lookbookThumbnailIndex(maxInt, 4, maxInt / 4, 3, true) == -1);
+    unsigned lookbookCases = 0;
+    for (int count = 0; count <= 128; ++count)
+        for (int slots = 1; slots <= 8; ++slots)
+        {
+            assert(ForMeHUD::lookbookPageCount(count, slots) == std::max(1, (count + slots - 1) / slots));
+            for (int page = -1; page <= ForMeHUD::lookbookPageCount(count, slots); ++page)
+                for (int slot = -1; slot <= slots; ++slot)
+                    for (bool oldest : {false, true})
+                    {
+                        const int offset = page * slots + slot;
+                        const bool valid = page >= 0 && slot >= 0 && slot < slots && offset < count;
+                        const int index = ForMeHUD::lookbookThumbnailIndex(count, slots, page, slot, oldest);
+                        ++lookbookCases;
+                        assert(index == (valid ? (oldest ? offset : count - 1 - offset) : -1));
+                        if (valid) assert(index >= 0 && index < count);
+                    }
+        }
+    std::cout << "Lookbook pagination: " << lookbookCases << " index cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

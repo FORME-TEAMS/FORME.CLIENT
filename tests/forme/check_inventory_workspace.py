@@ -160,6 +160,15 @@ assert "lookbook_fullscreen" in fit_cpp and "mLookbookFullscreenMode" in fit_cpp
 assert "handleKeyHere(KEY key, MASK mask)" in fit_cpp and "KEY_LEFT" in fit_cpp and "KEY_RIGHT" in fit_cpp and "KEY_ESCAPE" in fit_cpp
 assert "navigateLookbookPhoto" in fit_cpp and "setLookbookFullscreenMode" in fit_cpp
 assert "mLookbookOldestFirst" in fit_cpp and "lookbook_sort_order" in fit_cpp
+rebuild_lookbook = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::rebuildLookbook()"):
+                           fit_cpp.index("void FSForMeFittingRoom::drawLookbookThumbnails()")]
+assert "ForMeHUD::lookbookPageCount(count, LOOKBOOK_THUMBNAIL_SLOTS)" in rebuild_lookbook
+assert "ForMeHUD::lookbookThumbnailIndex(" in rebuild_lookbook
+assert "const LLSD& filtered = mFilteredLookbookEntries;" in rebuild_lookbook
+assert "if (index < 0 || index >= count)" in rebuild_lookbook
+assert rebuild_lookbook.index("button->setEnabled(false);") < rebuild_lookbook.index("const LLSD& entry = filtered[index];")
+assert rebuild_lookbook.index("const LLSD& entry = filtered[index];") < rebuild_lookbook.index("getFetchedTextureFromFile(")
+assert "mFilteredLookbookEntries[index]" not in rebuild_lookbook
 assert "lookbook_history_date" in fit_cpp and "captured_at" in fit_cpp
 assert "assignLookbookCompareSlot" in fit_cpp and 'entry["category"] = "Everyday"' in fit_cpp
 assert 'entry["notes"] = ""' in fit_cpp and 'entry["title"] = outfit_name' in fit_cpp
@@ -235,6 +244,20 @@ for locale in ("en", "ru"):
     child(fit_ui, "lookbook_fullscreen")
     child(fit_ui, "lookbook_sort_order")
     child(fit_ui, "lookbook_history_date")
+    # Both active locales must preserve distinct clickable rectangles within
+    # the fixed Lookbook surface at the floater's minimum dimensions.
+    surface = child(fit_ui, "save_surface")
+    rects = []
+    for node in surface:
+        x, y, w, h = (int(node.get(key)) for key in ("left", "top", "width", "height"))
+        assert x >= 0 and y >= 0 and w > 0 and h > 0
+        assert x + w <= int(surface.get("width")) and y + h <= int(surface.get("height"))
+        rects.append((node.get("name"), x, y, x + w, y + h))
+    for i, (name, x1, y1, x2, y2) in enumerate(rects):
+        for other, a1, b1, a2, b2 in rects[i + 1:]:
+            assert x2 <= a1 or a2 <= x1 or y2 <= b1 or b2 <= y1, (locale, name, other)
+    assert int(surface.get("left")) + int(surface.get("width")) <= int(fit_ui.get("min_width"))
+    assert int(surface.get("top")) + int(surface.get("height")) <= int(fit_ui.get("min_height"))
     child(fit_ui, "lookbook_save_metadata")
     child(fit_ui, "lookbook_compare_a")
     child(fit_ui, "lookbook_compare_b")

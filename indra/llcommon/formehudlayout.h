@@ -93,6 +93,24 @@ inline LoginArtwork loginArtwork(int width, int height, int cardLeft,
     return {true, portraitWidth, portraitHeight};
 }
 
+// Lookbook slots are presentation indices, not append positions in the LLSD
+// history. Keep short/empty pages read-only in either display order.
+inline int lookbookPageCount(int count, int slots)
+{
+    if (count <= 0 || slots <= 0) return 1;
+    return count / slots + (count % slots != 0);
+}
+inline int lookbookThumbnailIndex(int count, int slots, int page, int slot,
+                                  bool oldestFirst)
+{
+    if (count <= 0 || slots <= 0 || page < 0 || slot < 0 || slot >= slots)
+        return -1;
+    const long long offset = static_cast<long long>(page) * slots + slot;
+    if (offset >= count) return -1;
+    const int index = static_cast<int>(offset);
+    return oldestFirst ? index : count - 1 - index;
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;

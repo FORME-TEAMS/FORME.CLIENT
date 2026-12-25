@@ -3,6 +3,7 @@
  */
 #include "llviewerprecompiledheaders.h"
 #include "fsforme_fittingroom.h"
+#include "formehudlayout.h"
 #include "llagent.h"
 #include "llapp.h"
 #include "llappearancemgr.h"
@@ -314,7 +315,8 @@ bool FSForMeFittingRoom::postBuild()
         if (mLookbookPage > 0) { --mLookbookPage; rebuildLookbook(); }
     });
     getChild<LLButton>("lookbook_next")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        const S32 pages = std::max(1, (static_cast<S32>(mFilteredLookbookEntries.size()) + LOOKBOOK_THUMBNAIL_SLOTS - 1) / LOOKBOOK_THUMBNAIL_SLOTS);
+        const S32 pages = ForMeHUD::lookbookPageCount(
+            static_cast<S32>(mFilteredLookbookEntries.size()), LOOKBOOK_THUMBNAIL_SLOTS);
         if (mLookbookPage + 1 < pages) { ++mLookbookPage; rebuildLookbook(); }
     });
     getChild<LLButton>("lookbook_view_avatar")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
@@ -884,22 +886,23 @@ void FSForMeFittingRoom::rebuildLookbook()
         mFilteredLookbookEntries.append(*it);
     }
     const S32 count = static_cast<S32>(mFilteredLookbookEntries.size());
-    const S32 page_count = std::max(1, (count + LOOKBOOK_THUMBNAIL_SLOTS - 1) / LOOKBOOK_THUMBNAIL_SLOTS);
+    const S32 page_count = ForMeHUD::lookbookPageCount(count, LOOKBOOK_THUMBNAIL_SLOTS);
     mLookbookPage = llclamp(mLookbookPage, 0, page_count - 1);
     mLookbookIds.assign(LOOKBOOK_THUMBNAIL_SLOTS, std::string());
     mLookbookTextures.clear();
     mLookbookTextures.resize(LOOKBOOK_THUMBNAIL_SLOTS);
+    const LLSD& filtered = mFilteredLookbookEntries;
     for (S32 slot = 0; slot < LOOKBOOK_THUMBNAIL_SLOTS; ++slot)
     {
-        const S32 page_offset = mLookbookPage * LOOKBOOK_THUMBNAIL_SLOTS + slot;
-        const S32 index = mLookbookOldestFirst ? page_offset : count - 1 - page_offset;
+        const S32 index = ForMeHUD::lookbookThumbnailIndex(
+            count, LOOKBOOK_THUMBNAIL_SLOTS, mLookbookPage, slot, mLookbookOldestFirst);
         LLButton* button = getChild<LLButton>("lookbook_thumb_" + std::to_string(slot));
-        if (index < 0)
+        if (index < 0 || index >= count)
         {
             button->setEnabled(false);
             continue;
         }
-        const LLSD& entry = mFilteredLookbookEntries[index];
+        const LLSD& entry = filtered[index];
         const std::string id = entry["id"].asString();
         mLookbookIds[slot] = id;
         button->setEnabled(true);
