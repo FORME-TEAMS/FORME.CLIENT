@@ -212,7 +212,14 @@ void FSForMeInventoryBrowser::onOpen(const LLSD&)
     getChild<LLButton>("camera_front")->setToggleState(true);
     getChild<LLButton>("camera_side")->setToggleState(false);
     getChild<LLButton>("camera_back")->setToggleState(false);
+    clearSelectionDetails();
+    mFolder = gInventory.getRootFolderID();
+    mDirty = true;
+}
+void FSForMeInventoryBrowser::clearSelectionDetails()
+{
     mSelectedItem.setNull();
+    getChild<LLThumbnailCtrl>("detail_thumbnail")->clearTexture();
     getChild<LLTextBox>("detail_name")->setText(std::string("Выберите предмет"));
     getChild<LLTextBox>("detail_type")->setText(std::string(""));
     getChild<LLTextBox>("detail_folder")->setText(std::string(""));
@@ -221,9 +228,10 @@ void FSForMeInventoryBrowser::onOpen(const LLSD&)
     getChild<LLTextBox>("detail_description")->setText(std::string("Информация о выбранном предмете появится здесь."));
     getChild<LLButton>("apply")->setEnabled(false);
     getChild<LLButton>("open_folder")->setEnabled(false);
-    getChild<LLButton>("detail_favorite")->setEnabled(false);
-    mFolder = gInventory.getRootFolderID();
-    mDirty = true;
+    LLButton* favorite = getChild<LLButton>("detail_favorite");
+    favorite->setLabel("В избранное");
+    favorite->setToggleState(false);
+    favorite->setEnabled(false);
 }
 void FSForMeInventoryBrowser::changed(U32)
 {
@@ -367,16 +375,7 @@ void FSForMeInventoryBrowser::rebuild()
     }
     if (mSelectedItem.notNull() && std::find(mVisibleItems.begin(), mVisibleItems.end(), mSelectedItem) == mVisibleItems.end())
     {
-        mSelectedItem.setNull();
-        getChild<LLTextBox>("detail_name")->setText(std::string("Выберите предмет"));
-        getChild<LLTextBox>("detail_type")->setText(std::string(""));
-        getChild<LLTextBox>("detail_folder")->setText(std::string(""));
-        getChild<LLTextBox>("detail_creator")->setText(std::string(""));
-        getChild<LLTextBox>("detail_created")->setText(std::string(""));
-        getChild<LLTextBox>("detail_description")->setText(std::string("Информация о выбранном предмете появится здесь."));
-        getChild<LLButton>("apply")->setEnabled(false);
-        getChild<LLButton>("open_folder")->setEnabled(false);
-        getChild<LLButton>("detail_favorite")->setEnabled(false);
+        clearSelectionDetails();
     }
     const S32 pages = llmax(1, (static_cast<S32>(mVisibleItems.size()) + CARD_COUNT - 1) / CARD_COUNT);
     mPage = llclamp(mPage, 0, pages - 1);
@@ -441,7 +440,7 @@ void FSForMeInventoryBrowser::rebuild()
 void FSForMeInventoryBrowser::selectItem(const LLUUID& id)
 {
     auto* item = gInventory.getItem(id);
-    if (!item) { mSelectedItem.setNull(); mDirty = true; return; }
+    if (!item) { clearSelectionDetails(); mDirty = true; return; }
     mSelectedItem = id;
     const auto icon_name = LLInventoryIcon::getIconName(item->getType(), item->getInventoryType(), item->getFlags());
     getChild<LLThumbnailCtrl>("detail_thumbnail")->setValue(item->getThumbnailUUID().notNull() ? LLSD(item->getThumbnailUUID()) : LLSD(icon_name));

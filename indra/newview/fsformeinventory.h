@@ -22,6 +22,7 @@ private:
     ~FSForMeInventoryBrowser() override;
     void rebuild();
     void selectItem(const LLUUID& id);
+    void clearSelectionDetails();
     void applySelected();
     void cancelPreviewDrag();
     void onClose(bool app_quitting) override;
