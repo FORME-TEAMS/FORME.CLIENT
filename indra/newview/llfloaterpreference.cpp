@@ -2188,9 +2188,10 @@ void LLFloaterPreference::refreshEnabledState()
     ctrl_ssao->setEnabled(enabled);
     ctrl_dof->setEnabled(enabled);
 
-    enabled = enabled && LLFeatureManager::getInstance()->isFeatureAvailable("RenderShadowDetail");
-
-    ctrl_shadow->setEnabled(enabled);
+    // Shadows have their own feature mask. A device may lack SSAO but
+    // still support shadows, so do not inherit SSAO's availability.
+    ctrl_shadow->setEnabled(LLFeatureManager::getInstance()->isFeatureAvailable("RenderShadowDetail"));
+    getChildView("Mirrors")->setEnabled(LLFeatureManager::getInstance()->isFeatureAvailable("RenderMirrors"));
 
     enabled = false;
     if (!LLFeatureManager::instance().isFeatureAvailable("RenderReflectionsEnabled"))
