@@ -28,6 +28,7 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "formegridpolicy.h" // <FS:ForMe> Fixed-grid policy.
+#include "formehudlayout.h"
 
 #include <algorithm>
 
@@ -495,8 +496,6 @@ void FSPanelLogin::showLoginWidgets()
     if (sInstance)
     {
         sInstance->getChildView("forme_launcher")->setVisible(false);
-        sInstance->getChildView("forme_coast_background")->setVisible(true);
-        sInstance->getChildView("forme_login_portrait")->setVisible(true);
         sInstance->getChildView("login_widgets")->setVisible(true);
         sInstance->getChildView("forme_login_back")->setVisible(true);
         LLRect rect = sInstance->getLocalRect();
@@ -667,6 +666,8 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
 
     if (width <= 0 || height <= 0)
     {
+        if (LLView* backdrop = getChildView("forme_coast_background", false)) backdrop->setVisible(false);
+        if (LLView* portrait = getChildView("forme_login_portrait", false)) portrait->setVisible(false);
         return;
     }
 
@@ -852,27 +853,13 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         }
     }
 
-    // The login-stage portrait is a separate image from the launcher art.
-    // Keep its source aspect ratio and give narrow windows the full-width form.
-    if (LLView* login_portrait = getChildView("forme_login_portrait", false))
-    {
-        const bool show_portrait = width >= 900 && login_widgets && login_widgets->getVisible();
-        login_portrait->setVisible(show_portrait);
-        if (show_portrait)
-        {
-            const S32 portrait_width = std::min<S32>(width / 2, height * 900 / 941);
-            const S32 portrait_height = portrait_width * 941 / 900;
-            place(this, "forme_login_portrait", height, 0, height - portrait_height,
-                  portrait_width, portrait_height);
-        }
-    }
-
+    S32 card_left = 0;
     if (login_widgets)
     {
         const S32 outer_margin = 16;
         const S32 card_width = std::min<S32>(444, std::max<S32>(300, width - outer_margin * 2));
         const S32 card_height = std::min<S32>(584, std::max<S32>(420, height - 32));
-        const S32 card_left = width >= 900
+        card_left = width >= 900
             ? std::max<S32>(outer_margin, width - card_width - outer_margin)
             : std::max<S32>(outer_margin, (width - card_width) / 2);
         const S32 card_top = std::max<S32>(outer_margin, (height - card_height) / 2);
@@ -958,6 +945,26 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                       card_height - 34, inner_width, 20);
         }
         place(login_widgets, "mode_combo", card_height, 0, 0, 1, 1);
+    }
+
+    // Derive decorative visibility from the actual stage, not stale artwork
+    // state, and reserve a gap before the native login card.
+    const auto artwork = ForMeHUD::loginArtwork(width, height, card_left,
+        login_widgets && login_widgets->getVisible(),
+        launcher && !launcher->getVisible());
+    if (LLView* backdrop = getChildView("forme_coast_background", false))
+    {
+        backdrop->setVisible(artwork.backdropVisible);
+        if (artwork.backdropVisible)
+            place(this, "forme_coast_background", height, 0, 0, width, height);
+    }
+    if (LLView* portrait = getChildView("forme_login_portrait", false))
+    {
+        const bool show_portrait = artwork.portraitWidth > 0 && artwork.portraitHeight > 0;
+        portrait->setVisible(show_portrait);
+        if (show_portrait)
+            place(this, "forme_login_portrait", height, 0, height - artwork.portraitHeight,
+                  artwork.portraitWidth, artwork.portraitHeight);
     }
 
     LLView* login_back = getChildView("forme_login_back", false);

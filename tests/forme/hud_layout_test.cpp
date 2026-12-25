@@ -70,6 +70,38 @@ int main()
                     assert((desired == 116 ? 70 : 88) <= row.height - 44);
                 }
     std::cout << "Home lower row: " << homeCases << " geometry cases passed\n";
+    const auto loginAt900 = ForMeHUD::loginArtwork(900, 768, 440, true, true);
+    assert(loginAt900.backdropVisible && loginAt900.portraitWidth == 424);
+    assert(ForMeHUD::loginArtwork(899, 768, 440, true, true).portraitWidth == 0);
+    assert(ForMeHUD::loginArtwork(901, 768, 441, true, true).portraitWidth == 425);
+    assert(!ForMeHUD::loginArtwork(900, 0, 440, true, true).backdropVisible);
+    assert(!ForMeHUD::loginArtwork(0, 768, 440, true, true).backdropVisible);
+    assert(!ForMeHUD::loginArtwork(900, 768, 440, true, false).backdropVisible);
+    assert(!ForMeHUD::loginArtwork(900, 768, 440, false, true).backdropVisible);
+    assert(ForMeHUD::loginArtwork(900, 768, 440, true, true).portraitWidth == 424);
+    unsigned loginCases = 0;
+    for (int width = -1; width <= 3840; width += 17)
+        for (int height = -1; height <= 2160; height += 19)
+            for (bool login : {false, true})
+                for (bool launcherHidden : {false, true})
+                {
+                    const int cardWidth = std::min(444, std::max(300, width - 32));
+                    const int cardLeft = width >= 900 ? std::max(16, width - cardWidth - 16)
+                                                      : std::max(16, (width - cardWidth) / 2);
+                    const auto art = ForMeHUD::loginArtwork(width, height, cardLeft, login, launcherHidden);
+                    ++loginCases;
+                    assert(art.backdropVisible == (login && launcherHidden && width > 0 && height > 0));
+                    if (!art.backdropVisible || width < 900 || height < 2)
+                        assert(art.portraitWidth == 0 && art.portraitHeight == 0);
+                    if (art.portraitWidth > 0)
+                    {
+                        assert(art.portraitWidth + 16 <= cardLeft);
+                        assert(art.portraitWidth <= width / 2);
+                        assert(art.portraitHeight <= height);
+                        assert(art.portraitHeight == art.portraitWidth * 941 / 900);
+                    }
+                }
+    std::cout << "Login artwork: " << loginCases << " geometry/stage cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

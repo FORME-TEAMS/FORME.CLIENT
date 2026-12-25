@@ -102,6 +102,16 @@ login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
 assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
 assert "const S32 card_height = std::min<S32>(584" in login_cpp
+assert "ForMeHUD::loginArtwork(width, height, card_left," in login_cpp
+assert "login_widgets && login_widgets->getVisible()" in login_cpp
+assert "launcher && !launcher->getVisible()" in login_cpp
+assert 'place(this, "forme_coast_background", height, 0, 0, width, height);' in login_cpp
+assert 'portrait->setVisible(show_portrait);' in login_cpp
+assert "height - artwork.portraitHeight" in login_cpp
+for name in ("forme_coast_background", "forme_login_portrait"):
+    assert login_art.find(f"./icon[@name='{name}'][@visible='false'][@mouse_opaque='false']") is not None
+assert "removeChild( FSPanelLogin::sInstance )" in login_cpp
+assert "delete sInstance;" in login_cpp
 assert "fitted_art_height = art_width * 156 / 242" in login_cpp
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
 assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text

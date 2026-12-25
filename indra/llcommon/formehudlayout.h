@@ -71,6 +71,28 @@ inline HomeLowerRow homeLowerRow(int usableWidth, int availableHeight,
     return {left, right, availableHeight, (right - 36 - 8) / 2, true};
 }
 
+// Login art is decorative: reserve a separate lane to the left of the
+// native form and never enable it in the launcher stage.
+struct LoginArtwork
+{
+    bool backdropVisible;
+    int portraitWidth, portraitHeight;
+};
+inline LoginArtwork loginArtwork(int width, int height, int cardLeft,
+                                 bool loginVisible, bool launcherHidden)
+{
+    if (!loginVisible || !launcherHidden || width <= 0 || height <= 0)
+        return {false, 0, 0};
+    if (width < 900 || cardLeft <= 16)
+        return {true, 0, 0};
+
+    const int lane = std::min(width / 2, cardLeft - 16);
+    const int portraitWidth = static_cast<int>(std::min<long long>(
+        lane, static_cast<long long>(height) * 900 / 941));
+    const int portraitHeight = static_cast<int>(static_cast<long long>(portraitWidth) * 941 / 900);
+    return {true, portraitWidth, portraitHeight};
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;
