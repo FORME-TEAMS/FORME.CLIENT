@@ -48,6 +48,7 @@ private:
     void updateSelectedOutfitDetails();
     void setCameraPreset(F32 preset);
     void adjustCameraZoom(F32 delta);
+    LLView* avatarInputCanvas() const;
     void drawAvatarPreview();
     std::vector<LLUUID> mWornItems;
     U64 mWearRequest = 0;

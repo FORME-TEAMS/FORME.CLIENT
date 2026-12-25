@@ -528,6 +528,16 @@ void FSForMeFittingRoom::adjustCameraZoom(F32 delta)
 {
     if (mAvatarPreview) mAvatarPreview->adjustDistance(delta);
 }
+LLView* FSForMeFittingRoom::avatarInputCanvas() const
+{
+    // Static Lookbook surfaces are not the live camera input surface.
+    if (!mAvatarPreview || !isInVisibleChain() || isMinimized()
+        || mLookbookPreviewMode || mLookbookCompareMode || mLookbookFullscreenMode)
+        return nullptr;
+    LLView* canvas = findChild<LLView>("avatar_preview_canvas");
+    return canvas && canvas->isInVisibleChain() ? canvas : nullptr;
+}
+
 bool FSForMeFittingRoom::handleMouseDown(S32 x, S32 y, MASK mask)
 {
     if (mLookbookFullscreenMode)
@@ -544,10 +554,10 @@ bool FSForMeFittingRoom::handleMouseDown(S32 x, S32 y, MASK mask)
             return true;
         }
     }
-    LLView* canvas = getChild<LLView>("avatar_preview_canvas");
+    LLView* canvas = avatarInputCanvas();
     LLRect canvas_rect;
     if (canvas && canvas->localRectToOtherView(canvas->getLocalRect(), &canvas_rect, this)
-        && canvas_rect.pointInRect(x, y) && mAvatarPreview)
+        && canvas_rect.pointInRect(x, y))
     {
         mDraggingPreview = true;
         mLastPreviewMouseX = x;
@@ -567,15 +577,20 @@ bool FSForMeFittingRoom::handleMouseUp(S32 x, S32 y, MASK mask)
         if (hasMouseCapture())
         {
             gFocusMgr.setMouseCapture(nullptr);
+            return true;
         }
-        return true;
     }
     return LLFloater::handleMouseUp(x, y, mask);
 }
 
 bool FSForMeFittingRoom::handleHover(S32 x, S32 y, MASK mask)
 {
-    if (mDraggingPreview && hasMouseCapture() && mAvatarPreview)
+    if (mDraggingPreview && (!hasMouseCapture() || !avatarInputCanvas()))
+    {
+        mDraggingPreview = false;
+        if (hasMouseCapture()) gFocusMgr.setMouseCapture(nullptr);
+    }
+    if (mDraggingPreview && hasMouseCapture())
     {
         const S32 delta_x = x - mLastPreviewMouseX;
         const S32 delta_y = y - mLastPreviewMouseY;
@@ -590,10 +605,10 @@ bool FSForMeFittingRoom::handleHover(S32 x, S32 y, MASK mask)
 
 bool FSForMeFittingRoom::handleScrollWheel(S32 x, S32 y, S32 clicks)
 {
-    LLView* canvas = getChild<LLView>("avatar_preview_canvas");
+    LLView* canvas = avatarInputCanvas();
     LLRect canvas_rect;
     if (canvas && canvas->localRectToOtherView(canvas->getLocalRect(), &canvas_rect, this)
-        && canvas_rect.pointInRect(x, y) && mAvatarPreview)
+        && canvas_rect.pointInRect(x, y))
     {
         adjustCameraZoom(-static_cast<F32>(clicks) * 0.22f);
         return true;
