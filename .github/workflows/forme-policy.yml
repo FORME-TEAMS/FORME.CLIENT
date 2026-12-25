@@ -95,3 +95,5 @@ jobs:
         run: python3 tests/forme/test_ci_validation.py
       - name: Check verified package cache and failed download isolation
         run: python3 tests/forme/test_package_cache.py
+      - name: Check renderer OpenGL and GLSL capability diagnostics
+        run: python3 tests/forme/check_graphics_diagnostics.py
