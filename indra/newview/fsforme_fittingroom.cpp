@@ -44,14 +44,19 @@
 class FSForMeAvatarPreview final : public LLViewerDynamicTexture
 {
 public:
-    FSForMeAvatarPreview()
-        : LLViewerDynamicTexture(512, 307, 3, ORDER_MIDDLE, false)
+    explicit FSForMeAvatarPreview(const FSForMeFittingRoom& owner)
+        : LLViewerDynamicTexture(512, 307, 3, ORDER_MIDDLE, false), mOwner(owner)
     {
     }
 
     ~FSForMeAvatarPreview() override = default;
 
-    bool needsRender() override { return mActive; }
+    bool needsRender() override
+    {
+        return ForMeHUD::avatarPreviewShouldRender(mActive, mOwner.isInVisibleChain(), mOwner.isMinimized(),
+            mOwner.mLookbookPreviewMode, mOwner.mLookbookCompareMode, mOwner.mLookbookFullscreenMode,
+            mCaptureRequested);
+    }
     void setPreviewActive(bool active) { mActive = active; }
     void setYaw(F32 yaw) { mYaw = yaw; }
     void rotate(F32 delta) { mYaw += delta; }
@@ -72,7 +77,7 @@ public:
     bool render() override
     {
         LLVOAvatar* avatar = gAgentAvatarp;
-        if (!mActive || !avatar || avatar->isDead() || avatar->mDrawable.isNull())
+        if (!needsRender() || !avatar || avatar->isDead() || avatar->mDrawable.isNull())
             return false;
 
         LLViewerCamera* camera = LLViewerCamera::getInstance();
@@ -117,6 +122,8 @@ public:
     }
 
 private:
+    // The owning floater deletes this dynamic texture before its own base is destroyed.
+    const FSForMeFittingRoom& mOwner;
     bool mActive = false;
     bool mCaptureRequested = false;
     LLPointer<LLImageRaw> mCapturedImage;
@@ -257,7 +264,7 @@ FSForMeFittingRoom::~FSForMeFittingRoom() { gInventory.removeObserver(this); del
 bool FSForMeFittingRoom::postBuild()
 {
     gInventory.addObserver(this);
-    mAvatarPreview = new FSForMeAvatarPreview();
+    mAvatarPreview = new FSForMeAvatarPreview(*this);
     for (const auto& category : {std::make_pair("worn_filter_all", "all"),
                                  std::make_pair("worn_filter_clothing", "clothing"),
                                  std::make_pair("worn_filter_shape", "shape"),

@@ -14,6 +14,7 @@ class LLViewerInventoryItem;
 class FSForMeFittingRoom final : public LLFloater, public LLInventoryObserver
 {
     friend class LLFloaterReg;
+    friend class FSForMeAvatarPreview;
 public:
     bool postBuild() override;
     void onOpen(const LLSD& key) override;

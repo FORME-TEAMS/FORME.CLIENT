@@ -330,6 +330,37 @@ int main()
             }
         }
     std::cout << "Lookbook inset preview/thumbnail: " << insetCases << " rectangle cases passed\n";
+    unsigned admissionCases = 0;
+    for (bool active : {false, true})
+        for (bool shown : {false, true})
+            for (bool minimized : {false, true})
+                for (bool photo : {false, true})
+                    for (bool compare : {false, true})
+                        for (bool fullscreen : {false, true})
+                            for (bool capture : {false, true})
+                            {
+                                ++admissionCases;
+                                const bool allowed = ForMeHUD::avatarPreviewShouldRender(
+                                    active, shown, minimized, photo, compare, fullscreen, capture);
+                                if (!active || !shown || minimized) assert(!allowed);
+                                else if (capture) assert(allowed);
+                                else assert(allowed == !(photo || compare || fullscreen));
+                            }
+    // A capture stays pending when paused. While lifecycle-active, admission
+    // tracks the live owner state; an inactive close/minimized draw still waits
+    // for the original activation path.
+    bool pending = true;
+    assert(!ForMeHUD::avatarPreviewShouldRender(true, true, true, true, false, false, pending));
+    assert(!ForMeHUD::avatarPreviewShouldRender(true, false, false, true, false, false, pending));
+    assert(!ForMeHUD::avatarPreviewShouldRender(false, true, false, true, false, false, pending));
+    assert(ForMeHUD::avatarPreviewShouldRender(true, true, false, true, false, false, pending));
+    pending = false; // consumed only by the unchanged successful capture path
+    assert(!ForMeHUD::avatarPreviewShouldRender(true, true, false, true, false, false, pending));
+    assert(!ForMeHUD::avatarPreviewShouldRender(true, true, false, false, true, false, pending));
+    assert(!ForMeHUD::avatarPreviewShouldRender(true, true, false, false, false, true, pending));
+    assert(ForMeHUD::avatarPreviewShouldRender(true, true, false, false, false, false, pending));
+    assert(!ForMeHUD::avatarPreviewShouldRender(false, true, false, false, false, false, pending));
+    std::cout << "Live avatar preview admission: " << admissionCases << " states and recovery transitions passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

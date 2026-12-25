@@ -277,6 +277,22 @@ assert "generateImpostor(avatar, true, false)" in fit_cpp
 assert "localRectToOtherView" in fit_cpp
 assert "setPerspective(false, 0, 0, getWidth(), getHeight()" in fit_cpp
 assert "setOriginAndLookAt" in fit_cpp and "needsRender() override" in fit_cpp
+preview_class = fit_cpp[fit_cpp.index("class FSForMeAvatarPreview final"):fit_cpp.index("namespace\n{", fit_cpp.index("class FSForMeAvatarPreview final"))]
+assert "friend class FSForMeAvatarPreview;" in fit_header
+assert "explicit FSForMeAvatarPreview(const FSForMeFittingRoom& owner)" in preview_class
+assert "mOwner(owner)" in preview_class and "const FSForMeFittingRoom& mOwner;" in preview_class
+assert "new FSForMeAvatarPreview(*this)" in fit_cpp
+assert "delete mAvatarPreview;" in fit_cpp
+assert "ForMeHUD::avatarPreviewShouldRender(mActive, mOwner.isInVisibleChain(), mOwner.isMinimized()," in preview_class
+assert "mOwner.mLookbookPreviewMode, mOwner.mLookbookCompareMode, mOwner.mLookbookFullscreenMode," in preview_class
+assert "if (!needsRender() || !avatar || avatar->isDead() || avatar->mDrawable.isNull())" in preview_class
+assert preview_class.index("if (!needsRender()") < preview_class.index("LLViewerCamera* camera")
+assert "void requestCapture() { mCaptureRequested = true; }" in preview_class
+assert "if (mCaptureRequested)" in preview_class
+assert preview_class.index("mCapturedImage = image;") < preview_class.index("mCaptureRequested = false;", preview_class.index("mCapturedImage = image;"))
+dynamic_cpp = (ROOT / "indra/newview/lldynamictexture.cpp").read_text()
+assert dynamic_cpp.index("if (dynamicTexture->needsRender())") < dynamic_cpp.index("dynamicTexture->preRender()") < dynamic_cpp.index("if (dynamicTexture->render())")
+assert "LLViewerDynamicTexture::sInstances[order].erase(this);" in dynamic_cpp
 assert "avatar->mDrawable.isNull()" in fit_cpp
 assert "setPreviewActive(!isMinimized())" in fit_cpp
 assert fit_en.get("height") == "730" and fit_ru.get("height") == "730"

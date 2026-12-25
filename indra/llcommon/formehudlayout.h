@@ -287,6 +287,17 @@ inline LookbookFullscreenArrows lookbookFullscreenArrows(int width, int height)
     return {42, width - 42, height / 2, true};
 }
 
+// The live fitting-room texture is useful only while the floater can be
+// shown and its live avatar is selected, or a render was explicitly requested
+// for capture. A paused capture is not discarded by this predicate.
+inline bool avatarPreviewShouldRender(bool active, bool ownerVisible, bool minimized,
+                                      bool photoMode, bool compareMode, bool fullscreenMode,
+                                      bool captureRequested)
+{
+    return active && ownerVisible && !minimized &&
+        ((!photoMode && !compareMode && !fullscreenMode) || captureRequested);
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;
