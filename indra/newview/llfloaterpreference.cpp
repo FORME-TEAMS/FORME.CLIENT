@@ -2202,7 +2202,9 @@ void LLFloaterPreference::refreshEnabledState()
     {
         enabled = gSavedSettings.getBOOL("RenderReflectionsEnabled");
     }
-    getChildView("ReflectionDetail")->setEnabled(enabled);
+    // Safe-mode masks can disable probe detail without disabling reflections.
+    getChildView("ReflectionDetail")->setEnabled(enabled &&
+        LLFeatureManager::instance().isFeatureAvailable("RenderReflectionProbeDetail"));
     getChildView("ReflectionLevel")->setEnabled(enabled);
     //getChildView("ReflectionDetailText")->setEnabled(enabled);
     getChildView("ScreenSpaceReflections")->setEnabled(enabled);

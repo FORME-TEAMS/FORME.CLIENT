@@ -134,3 +134,101 @@ with tempfile.TemporaryDirectory() as temp:
     subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
                     str(file), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)
+
+# Reflection detail has its own mask; the existing parent gate still applies
+# to all three reflection controls. Check the real XUI setting bindings.
+reflection_controls = {
+    "ReflectionDetail": ("combo_box", "RenderReflectionProbeDetail"),
+    "ReflectionLevel": ("combo_box", "RenderReflectionProbeLevel"),
+    "ScreenSpaceReflections": ("check_box", "RenderScreenSpaceReflections"),
+}
+for name, (tag, setting) in reflection_controls.items():
+    node = en.find(f".//{tag}[@name='{name}']")
+    assert node.get("control_name") == setting
+    assert ru.find(f".//{tag}[@name='{name}']") is not None
+assert tuple(item.get("value") for item in en.find(".//combo_box[@name='ReflectionDetail']").findall("combo_box.item")) == ("0", "1", "2")
+combo = (ROOT / "indra/llui/llcombobox.cpp").read_text()
+assert "setControlValue(item->getValue());" in combo[combo.index("void LLComboBox::onCommit()"):]
+for file in ("featuretable.txt", "featuretable_mac.txt"):
+    lists = masks(NEWVIEW / file)
+    base = next(rows for rows in lists.values() if all(key in rows for key in
+                ("RenderReflectionsEnabled", "RenderReflectionProbeDetail")))
+    assert base["RenderReflectionsEnabled"] == base["RenderReflectionProbeDetail"] == 1
+    assert lists["GL3"]["RenderReflectionsEnabled"] == lists["GL3"]["RenderReflectionProbeDetail"] == 0
+    assert "RenderReflectionsEnabled" not in lists["safe"]
+    if file == "featuretable.txt":
+        assert lists["safe"]["RenderReflectionProbeDetail"] == 0
+    else:
+        assert "RenderReflectionProbeDetail" not in lists["safe"]
+
+reflection_start = pref.index("    enabled = false;", start)
+reflection_end = pref.index("    // now turn off any features that are unavailable", reflection_start)
+reflection = pref[reflection_start:reflection_end]
+assert "setValue(" not in reflection and "setControlValue(" not in reflection and "gSavedSettings.set" not in reflection
+reflection_source = r"""
+#include <cassert>
+#include <iostream>
+#include <string>
+struct Control {
+    bool enabled=true;
+    int selected=0;
+    void setEnabled(bool value) { enabled=value; }
+};
+Control detail,level,ssr;
+Control* getChildView(const char* name) {
+    std::string id(name);
+    if(id=="ReflectionDetail") return &detail;
+    if(id=="ReflectionLevel") return &level;
+    assert(id=="ScreenSpaceReflections"); return &ssr;
+}
+struct LLFeatureManager {
+    bool parent=true, ownDetail=true;
+    static LLFeatureManager& instance() {
+        static LLFeatureManager feature;
+        return feature;
+    }
+    bool isFeatureAvailable(const char* name) {
+        std::string id(name);
+        if(id=="RenderReflectionsEnabled") return parent;
+        assert(id=="RenderReflectionProbeDetail"); return ownDetail;
+    }
+};
+struct SavedSettings {
+    bool reflections=true;
+    bool getBOOL(const char* name) const {
+        assert(std::string(name)=="RenderReflectionsEnabled");
+        return reflections;
+    }
+} gSavedSettings;
+void refreshReflections() {
+    bool enabled;
+""" + reflection + r"""
+}
+int main() {
+    unsigned cases=0;
+    for(bool parent : {false,true})
+        for(bool saved : {false,true})
+            for(bool feature : {false,true})
+                for(bool prior : {false,true})
+                    for(int selected : {-1,0,1,2}) {
+                        LLFeatureManager::instance().parent=parent;
+                        LLFeatureManager::instance().ownDetail=feature;
+                        gSavedSettings.reflections=saved;
+                        detail=level=ssr={prior,selected};
+                        refreshReflections();
+                        assert(detail.enabled==(parent && saved && feature));
+                        assert(level.enabled==(parent && saved) && ssr.enabled==(parent && saved));
+                        assert(detail.selected==selected && level.selected==selected && ssr.selected==selected);
+                        assert(gSavedSettings.reflections==saved);
+                        ++cases;
+                    }
+    std::cout << "Reflection detail availability: " << cases << " native refresh block cases passed\n";
+}
+"""
+with tempfile.TemporaryDirectory() as temp:
+    file = Path(temp) / "reflection.cpp"
+    binary = Path(temp) / "reflection"
+    file.write_text(reflection_source)
+    subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
+                    str(file), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)
