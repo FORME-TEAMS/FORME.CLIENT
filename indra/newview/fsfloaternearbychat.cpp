@@ -330,7 +330,9 @@ void FSFloaterNearbyChat::addMessage(const LLChat& chat,bool archive,const LLSD 
         mChatHistory->appendMessage(chat, chat_args, input_append_params);
     }
 
-    if (mForMeChat && mForMeChatCollapsed && archive && !chat.mMuted && chat.mFromID != gAgentID)
+    // Restored history may be archived for redraw, but it is not new unread chat.
+    if (mForMeChat && mForMeChatCollapsed && archive && !chat.mMuted && chat.mFromID != gAgentID
+        && chat.mChatStyle != CHAT_STYLE_HISTORY && chat.mChatStyle != CHAT_STYLE_SERVER_HISTORY)
         mForMeChatUnread = llmin(mForMeChatUnread + 1, 9999);
 
     if (archive)
@@ -677,11 +679,14 @@ void FSFloaterNearbyChat::clearChatHistory()
 {
     mChatHistory->clear();
     mChatHistoryMuted->clear();
+    if (mForMeChat) mForMeChatUnread = 0;
 }
 
 void FSFloaterNearbyChat::updateChatHistoryStyle()
 {
-    clearChatHistory();
+    // Redraw existing history without acknowledging unread messages.
+    mChatHistory->clear();
+    mChatHistoryMuted->clear();
 
     LLSD do_not_log;
     do_not_log["do_not_log"] = true;
