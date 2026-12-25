@@ -7,6 +7,7 @@ lossy recompression or a one-byte modification is detected.
 from __future__ import annotations
 
 import hashlib
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +34,44 @@ def git_blob_sha1(data: bytes) -> str:
     return hashlib.sha1(header + data).hexdigest()
 
 
+
+def check_webp_attributes() -> None:
+    # A source archive has no Git index/config to inspect. Its raw artwork
+    # hashes are still checked exactly as before.
+    if not (ROOT / ".git").exists():
+        print("SKIP effective WebP Git attributes: source archive without .git metadata")
+        return
+
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+    webps = [path for path in tracked.split(b"\0") if path.lower().endswith(b".webp")]
+    if not webps:
+        raise SystemExit("No tracked WebP files in Git index")
+
+    attributes = {b"binary": b"set", b"text": b"unset",
+                  b"diff": b"unset", b"merge": b"unset"}
+    result = subprocess.check_output(
+        ["git", "check-attr", "-z", "--stdin", "binary", "text", "diff", "merge"],
+        input=b"\0".join(webps) + b"\0", cwd=ROOT,
+    ).split(b"\0")
+    if not result or result[-1] != b"" or (len(result) - 1) % 3:
+        raise SystemExit("Invalid NUL-delimited git check-attr response")
+    result = result[:-1]
+    actual = {(path, attr): value for path, attr, value
+              in zip(result[0::3], result[1::3], result[2::3])}
+    failures = []
+    for path in webps:
+        for attr, expected in attributes.items():
+            value = actual.get((path, attr))
+            if value != expected:
+                failures.append(
+                    f"{path.decode(errors='replace')}: Git {attr.decode()} "
+                    f"expected {expected.decode()}, got {value!r}"
+                )
+    if failures:
+        raise SystemExit("\n".join(failures))
+    print(f"PASS binary Git attributes: {len(webps)} tracked WebP files")
+
+
 def main() -> None:
     failures = []
     for name, expected in EXPECTED.items():
@@ -46,6 +85,7 @@ def main() -> None:
     if failures:
         raise SystemExit("\n".join(failures))
     print(f"PASS exact HTML reference artwork: {len(EXPECTED)} original WebP files")
+    check_webp_attributes()
 
 
 if __name__ == "__main__":
