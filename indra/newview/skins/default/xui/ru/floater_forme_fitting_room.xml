@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <floater name="forme_fitting_room" title="Примерочная ForMe" width="980" height="730" min_width="980" min_height="730" can_resize="true" can_minimize="true" can_close="true" single_instance="true" legacy_header_height="0" header_height="44" header_vpad="9" header_icon="Forme_UI_Inventory" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" bg_opaque_color="White" bg_alpha_color="White">
+  <floater.string name="lookbook_all_days">Все даты (UTC)</floater.string>
+  <floater.string name="lookbook_unknown_day">Без даты</floater.string>
+  <floater.string name="lookbook_no_selected_date">Дата снимка: —</floater.string>
   <text name="eyebrow" layout="topleft" left="22" top="18" width="650" height="18" font="SansSerifSmall" text_color="0.72 0.55 0.88 1">FORME WORLD / ЛИЧНЫЙ СТИЛЬ</text>
   <text name="title" layout="topleft" left="22" top="42" width="420" height="36" font="SansSerifLarge" font.style="BOLD">Примерочная</text>
   <button name="fitting_refresh" layout="topleft" left="908" top="42" width="42" height="32" label="↻" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
@@ -74,7 +77,8 @@
     <combo_box name="lookbook_filter_category" layout="topleft" left="8" top="34" width="126" height="22" allow_text_entry="false"/>
     <button name="lookbook_favorites_only" layout="topleft" left="140" top="34" width="126" height="22" label="☆ Все фото" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent"/>
     <button name="lookbook_sort_order" layout="topleft" left="274" top="34" width="126" height="22" label="Сначала старые" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent"/>
-    <text name="lookbook_history_date" layout="topleft" left="472" top="38" width="464" height="18" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Дата снимка: —</text>
+    <combo_box name="lookbook_filter_day" layout="topleft" left="472" top="34" width="148" height="22" allow_text_entry="false"/>
+    <text name="lookbook_history_date" layout="topleft" left="626" top="38" width="310" height="18" use_ellipses="true" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Дата снимка: —</text>
     <button name="lookbook_thumb_0" layout="topleft" left="8" top="60" width="64" height="40" label="" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
     <button name="lookbook_thumb_1" layout="topleft" left="76" top="60" width="64" height="40" label="" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
     <button name="lookbook_thumb_2" layout="topleft" left="144" top="60" width="64" height="40" label="" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>

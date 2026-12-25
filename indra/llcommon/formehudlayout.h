@@ -28,6 +28,9 @@
 #ifndef LL_FORMEHUDLAYOUT_H
 #define LL_FORMEHUDLAYOUT_H
 #include <algorithm>
+#include <string>
+#include <string_view>
+#include <vector>
 namespace ForMeHUD
 {
 struct WorldLayout
@@ -109,6 +112,72 @@ inline int lookbookThumbnailIndex(int count, int slots, int page, int slot,
     if (offset >= count) return -1;
     const int index = static_cast<int>(offset);
     return oldestFirst ? index : count - 1 - index;
+}
+
+// The existing LLDate::asString capture timestamp is UTC. Never guess a
+// timezone or drop an image whose legacy timestamp is missing or malformed.
+inline std::string lookbookUtcDay(std::string_view stamp)
+{
+    if (stamp.size() < 20 || stamp.size() > 30 || stamp[4] != '-' ||
+        stamp[7] != '-' || stamp[10] != 'T' || stamp[13] != ':' ||
+        stamp[16] != ':' || stamp.back() != 'Z')
+        return "unknown";
+    auto digits = [stamp](std::size_t offset, std::size_t length) {
+        int value = 0;
+        for (std::size_t i = offset; i < offset + length; ++i)
+        {
+            if (stamp[i] < '0' || stamp[i] > '9') return -1;
+            value = value * 10 + stamp[i] - '0';
+        }
+        return value;
+    };
+    if (stamp.size() != 20)
+    {
+        if (stamp.size() < 22 || stamp[19] != '.') return "unknown";
+        for (std::size_t i = 20; i + 1 < stamp.size(); ++i)
+            if (stamp[i] < '0' || stamp[i] > '9') return "unknown";
+    }
+    const int year = digits(0, 4), month = digits(5, 2), day = digits(8, 2);
+    const int hour = digits(11, 2), minute = digits(14, 2), second = digits(17, 2);
+    if (year < 1 || month < 1 || month > 12 || day < 1 ||
+        hour < 0 || hour > 23 || minute < 0 || minute > 59 ||
+        second < 0 || second > 59)
+        return "unknown";
+    constexpr int daysPerMonth[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    const bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    if (day > daysPerMonth[month - 1] + (month == 2 && leap ? 1 : 0))
+        return "unknown";
+    return std::string(stamp.substr(0, 10));
+}
+
+struct LookbookDaySelection
+{
+    std::vector<std::string> days;
+    std::string selected;
+    std::vector<std::size_t> indices;
+};
+inline LookbookDaySelection lookbookDaySelection(const std::vector<std::string>& timestamps,
+                                                 const std::string& requested, bool oldestFirst)
+{
+    LookbookDaySelection result;
+    std::vector<std::string> keys;
+    bool unknown = false;
+    for (const auto& timestamp : timestamps)
+    {
+        keys.push_back(lookbookUtcDay(timestamp));
+        if (keys.back() == "unknown") unknown = true;
+        else result.days.push_back(keys.back());
+    }
+    std::sort(result.days.begin(), result.days.end());
+    result.days.erase(std::unique(result.days.begin(), result.days.end()), result.days.end());
+    if (!oldestFirst) std::reverse(result.days.begin(), result.days.end());
+    if (unknown) result.days.push_back("unknown");
+    result.selected = std::find(result.days.begin(), result.days.end(), requested) != result.days.end()
+        ? requested : "all";
+    for (std::size_t i = 0; i < keys.size(); ++i)
+        if (result.selected == "all" || keys[i] == result.selected)
+            result.indices.push_back(i);
+    return result;
 }
 
 struct HeaderLayout

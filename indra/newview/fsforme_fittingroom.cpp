@@ -345,6 +345,12 @@ bool FSForMeFittingRoom::postBuild()
         mLookbookPage = 0;
         rebuildLookbook();
     });
+    getChild<LLComboBox>("lookbook_filter_day")->setCommitCallback([this](LLUICtrl*, const LLSD&) {
+        mLookbookFilterDay = getChild<LLComboBox>("lookbook_filter_day")->getValue().asString();
+        mLookbookPage = 0;
+        rebuildLookbook();
+
+    });
     getChild<LLButton>("lookbook_fullscreen")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
         setLookbookFullscreenMode(!mLookbookFullscreenMode);
     });
@@ -877,14 +883,31 @@ void FSForMeFittingRoom::drawLookbookComparison()
 void FSForMeFittingRoom::rebuildLookbook()
 {
     const LLSD entries = loadFormeLookbook();
-    mFilteredLookbookEntries = LLSD::emptyArray();
+    LLSD eligible = LLSD::emptyArray();
+    std::vector<std::string> timestamps;
     for (LLSD::array_const_iterator it = entries.beginArray(); it != entries.endArray(); ++it)
     {
         const std::string category = (*it)["category"].asString().empty() ? "Everyday" : (*it)["category"].asString();
         if (mLookbookFilterCategory != "all" && category != mLookbookFilterCategory) continue;
         if (mLookbookFavoritesOnly && !(*it)["favorite"].asBoolean()) continue;
-        mFilteredLookbookEntries.append(*it);
+        eligible.append(*it);
+        timestamps.push_back((*it)["captured_at"].asString());
     }
+    const bool day_filter_active = mLookbookFilterDay != "all";
+    const auto days = ForMeHUD::lookbookDaySelection(timestamps, mLookbookFilterDay, mLookbookOldestFirst);
+    if (days.selected != mLookbookFilterDay) mLookbookPage = 0;
+    mLookbookFilterDay = days.selected;
+    LLComboBox* day_filter = getChild<LLComboBox>("lookbook_filter_day");
+    day_filter->removeall();
+    day_filter->add(getString("lookbook_all_days"), LLSD("all"));
+    for (const auto& day : days.days)
+        day_filter->add(day == "unknown" ? getString("lookbook_unknown_day") : day + " UTC", LLSD(day));
+    day_filter->setValue(LLSD(mLookbookFilterDay));
+
+    mFilteredLookbookEntries = LLSD::emptyArray();
+    const LLSD& eligible_entries = eligible;
+    for (const auto index : days.indices)
+        mFilteredLookbookEntries.append(eligible_entries[index]);
     const S32 count = static_cast<S32>(mFilteredLookbookEntries.size());
     const S32 page_count = ForMeHUD::lookbookPageCount(count, LOOKBOOK_THUMBNAIL_SLOTS);
     mLookbookPage = llclamp(mLookbookPage, 0, page_count - 1);
@@ -915,6 +938,27 @@ void FSForMeFittingRoom::rebuildLookbook()
     getChild<LLButton>("lookbook_next")->setEnabled(mLookbookPage + 1 < page_count);
     getChild<LLTextBox>("lookbook_page_label")->setText(
         count == 0 ? "0 / 0" : std::to_string(mLookbookPage + 1) + " / " + std::to_string(page_count));
+    // An active date scope must not leave actions targeting a hidden photo,
+    // including after category/favorite changes or fallback to all days.
+    if (day_filter_active && !mSelectedLookbookId.empty())
+    {
+        const LLSD& visible_entries = mFilteredLookbookEntries;
+        bool selected_visible = false;
+        for (auto it = visible_entries.beginArray(); it != visible_entries.endArray(); ++it)
+            if ((*it)["id"].asString() == mSelectedLookbookId) { selected_visible = true; break; }
+        if (!selected_visible)
+        {
+            mSelectedLookbookId.clear();
+            mLookbookPreviewTexture = nullptr;
+            mLookbookPreviewMode = false;
+            setLookbookFullscreenMode(false);
+            getChild<LLTextBox>("lookbook_history_date")->setText(getString("lookbook_no_selected_date"));
+            for (const char* name : {"lookbook_delete", "lookbook_toggle_favorite", "lookbook_wear_outfit",
+                                     "lookbook_save_metadata", "lookbook_compare_a", "lookbook_compare_b",
+                                     "lookbook_fullscreen"})
+                getChild<LLButton>(name)->setEnabled(false);
+        }
+    }
     getChild<LLButton>("lookbook_delete")->setEnabled(!mSelectedLookbookId.empty());
     getChild<LLButton>("lookbook_toggle_favorite")->setEnabled(!mSelectedLookbookId.empty());
     getChild<LLButton>("lookbook_wear_outfit")->setEnabled(false);

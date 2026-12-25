@@ -62,6 +62,7 @@ private:
     std::vector<std::string> mLookbookIds;
     LLSD mFilteredLookbookEntries;
     std::string mLookbookFilterCategory = "all";
+    std::string mLookbookFilterDay = "all";
     bool mLookbookFavoritesOnly = false;
     bool mLookbookOldestFirst = false;
     bool mLookbookFullscreenMode = false;

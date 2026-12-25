@@ -138,6 +138,34 @@ int main()
                     }
         }
     std::cout << "Lookbook pagination: " << lookbookCases << " index cases passed\n";
+    for (const auto& stamp : {"", "2024-02-30T12:00:00Z", "1900-02-29T00:00:00Z",
+                              "2025-01-01T24:00:00Z", "2025-01-01T00:60:00Z",
+                              "2025-01-01T00:00:60Z", "2025-01-01T00:00:00+03:00",
+                              "2025-01-01T00:00:00.Z", "2025-01-01T00:00:00.xZ",
+                              "0000-01-01T00:00:00Z", "2025-00-01T00:00:00Z"})
+        assert(ForMeHUD::lookbookUtcDay(stamp) == "unknown");
+    assert(ForMeHUD::lookbookUtcDay("2000-02-29T23:59:59.00Z") == "2000-02-29");
+    assert(ForMeHUD::lookbookUtcDay("2024-02-29T00:00:00Z") == "2024-02-29");
+    assert(ForMeHUD::lookbookUtcDay("2025-01-01T00:00:00.123Z") == "2025-01-01");
+    const std::vector<std::string> captures = {"2025-12-31T23:59:59Z", "2026-01-01T00:00:00Z",
+        "", "2025-12-31T12:00:00Z", "2026-01-01T23:59:59.99Z"};
+    const auto allDays = ForMeHUD::lookbookDaySelection(captures, "all", false);
+    assert((allDays.days == std::vector<std::string>{"2026-01-01", "2025-12-31", "unknown"}));
+    assert((allDays.indices == std::vector<std::size_t>{0,1,2,3,4}));
+    const auto chosenDay = ForMeHUD::lookbookDaySelection(captures, "2025-12-31", true);
+    assert((chosenDay.days == std::vector<std::string>{"2025-12-31","2026-01-01","unknown"}));
+    assert((chosenDay.indices == std::vector<std::size_t>{0,3} && chosenDay.selected == "2025-12-31"));
+    // A selected image from January must not be in the December group;
+    // a same-day selection remains present in the filtered index set.
+    assert(std::find(chosenDay.indices.begin(), chosenDay.indices.end(), 1) == chosenDay.indices.end());
+    assert(std::find(chosenDay.indices.begin(), chosenDay.indices.end(), 3) != chosenDay.indices.end());
+    const auto unknownDay = ForMeHUD::lookbookDaySelection(captures, "unknown", false);
+    assert((unknownDay.indices == std::vector<std::size_t>{2} && unknownDay.selected == "unknown"));
+    const auto removedDay = ForMeHUD::lookbookDaySelection({captures[1], captures[4]}, "2025-12-31", false);
+    assert((removedDay.indices == std::vector<std::size_t>{0,1} && removedDay.selected == "all"));
+    const auto emptyDays = ForMeHUD::lookbookDaySelection({}, "unknown", false);
+    assert(emptyDays.days.empty() && emptyDays.indices.empty() && emptyDays.selected == "all");
+    std::cout << "Lookbook UTC calendar day grouping passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})
