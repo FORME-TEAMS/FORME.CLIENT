@@ -229,3 +229,16 @@ macOS run #80 для commit `7cc4b296504b3bf0be72e6d01d392e1a3fbb644c`, attempt 
 - `indra/newview/llreflectionmapmanager.cpp`
 - `indra/newview/featuretable_mac.txt`
 
+
+
+## 10. Уточнение по диагностике GPU
+
+При дополнительной проверке обнаружено, что отдельный новый сборщик базовых GL-сведений на первом проходе не нужен:
+
+- `indra/llrender/llgl.cpp` уже получает и журналирует `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION`.
+- Там же запрашивается `GL_MAX_TEXTURE_IMAGE_UNITS`; это значение используется как часть возможностей GL.
+- `indra/newview/llfeaturemanager.cpp` содержит проверку минимального целевого GL version.
+- `indra/newview/pipeline.cpp` уже содержит профилируемые блоки для geometry, terrain, trees, water, sky, avatars, deferred shading, post/deferred и pipeline.
+- `indra/newview/llreflectionmapmanager.cpp` содержит профилируемые зоны обновления reflection maps.
+
+Следовательно, GFX-01 следует начинать не с дублирования диагностики, а с извлечения этих существующих данных в единый воспроизводимый отчёт запуска и проверки, что они попадают в диагностический пакет macOS/Windows. Для полной capability matrix дополнительно нужно подтвердить GLSL version, extensions, render-target limits и реальные результаты shader compilation. Нельзя считать, что все эти значения уже сохраняются в одном доступном отчёте.
