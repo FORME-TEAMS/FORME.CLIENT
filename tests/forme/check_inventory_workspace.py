@@ -151,6 +151,35 @@ assert "lookbook_delete" in fit_cpp and "LLFile::remove" in fit_cpp
 assert "getFetchedTextureFromFile" in fit_cpp and "drawLookbookThumbnails" in fit_cpp
 assert "drawLookbookPhotoPreview" in fit_cpp
 assert "drawLookbookComparison" in fit_cpp and "saveSelectedLookbookMetadata" in fit_cpp
+assign_compare = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::assignLookbookCompareSlot("):
+                         fit_cpp.index("void FSForMeFittingRoom::drawLookbookComparison()")]
+compare_draw = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::drawLookbookComparison()"):
+                       fit_cpp.index("void FSForMeFittingRoom::rebuildLookbook()")]
+for slot in ("A", "B"):
+    assert f'mLookbookCompare{slot}Width = (*it)["width"].asInteger();' in assign_compare
+    assert f'mLookbookCompare{slot}Height = (*it)["height"].asInteger();' in assign_compare
+assert "rect.getWidth() < 4 || rect.getHeight() < 3" in compare_draw
+assert "ForMeHUD::lookbookAspectFit(halves[0].getWidth(), halves[0].getHeight()," in compare_draw
+assert "ForMeHUD::lookbookAspectFit(halves[1].getWidth(), halves[1].getHeight()," in compare_draw
+assert "mLookbookCompareAWidth, mLookbookCompareAHeight)" in compare_draw
+assert "mLookbookCompareBWidth, mLookbookCompareBHeight)" in compare_draw
+assert compare_draw.index("if (fits[0].width == 0 && fits[1].width == 0) return;") < compare_draw.index("LLGLSUIDefault ui_state;")
+assert compare_draw.index("if (fit.width == 0 || fit.height == 0) continue;") < compare_draw.index("gGL.getTexUnit(0)->bind(textures[i]);")
+assert "const S32 left = halves[i].mLeft + fit.x;" in compare_draw
+assert "const S32 bottom = halves[i].mBottom + fit.y;" in compare_draw
+assert "const LLRect fitted(left, bottom + fit.height, left + fit.width, bottom);" in compare_draw
+expected_vertices = (
+    "gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);",
+    "gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(fitted.mLeft, fitted.mBottom);",
+    "gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);",
+    "gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);",
+    "gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(fitted.mRight, fitted.mTop);",
+    "gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);",
+)
+actual_vertices = tuple(line.strip() for line in compare_draw.splitlines() if "gGL.vertex2i(" in line)
+assert actual_vertices == expected_vertices
+assert compare_draw.count("gGL.texCoord2f(") == 6
+assert "gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);" in compare_draw
 assert "lookbook_filter_category" in fit_cpp and "mLookbookFilterCategory" in fit_cpp
 assert "mFilteredLookbookEntries" in fit_cpp and "mLookbookFavoritesOnly" in fit_cpp
 assert 'entry["favorite"] = false' in fit_cpp and '["favorite"].asBoolean()' in fit_cpp

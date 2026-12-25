@@ -166,6 +166,53 @@ int main()
     const auto emptyDays = ForMeHUD::lookbookDaySelection({}, "unknown", false);
     assert(emptyDays.days.empty() && emptyDays.indices.empty() && emptyDays.selected == "all");
     std::cout << "Lookbook UTC calendar day grouping passed\n";
+    const auto landscapeCompare = ForMeHUD::lookbookAspectFit(174, 208, 512, 307);
+    assert(landscapeCompare.x == 0 && landscapeCompare.y == 52 &&
+           landscapeCompare.width == 174 && landscapeCompare.height == 104);
+    const auto portraitCompare = ForMeHUD::lookbookAspectFit(174, 208, 307, 512);
+    assert(portraitCompare.x == 25 && portraitCompare.y == 0 &&
+           portraitCompare.width == 124 && portraitCompare.height == 208);
+    const auto matchedCompare = ForMeHUD::lookbookAspectFit(100, 50, 2, 1);
+    assert(matchedCompare.x == 0 && matchedCompare.y == 0 && matchedCompare.width == 100 && matchedCompare.height == 50);
+    const auto fallbackCompare = ForMeHUD::lookbookAspectFit(174, 208, 0, 55);
+    assert(fallbackCompare.width == landscapeCompare.width && fallbackCompare.height == landscapeCompare.height);
+    assert(ForMeHUD::lookbookAspectFit(0, 208, 512, 307).width == 0);
+    assert(ForMeHUD::lookbookAspectFit(1, 1, 512, 307).width == 0);
+    assert(ForMeHUD::lookbookAspectFit(1, 1, maxInt, 1).width == 0);
+    const auto hugeCompare = ForMeHUD::lookbookAspectFit(maxInt, maxInt, maxInt, maxInt);
+    assert(hugeCompare.width == maxInt && hugeCompare.height == maxInt);
+    unsigned aspectCases = 0;
+    for (int canvasWidth = 4; canvasWidth <= 512; canvasWidth += 7)
+        for (int canvasHeight = 3; canvasHeight <= 512; canvasHeight += 11)
+            for (int sw : {1, 307, 512, 1024, maxInt})
+                for (int sh : {1, 307, 512, 1024, maxInt})
+                {
+                    const int middle = canvasWidth / 2;
+                    const int lefts[] = {1, middle};
+                    const int widths[] = {middle - 1, canvasWidth - 1 - middle};
+                    for (int i = 0; i < 2; ++i)
+                    {
+                        const int w = widths[i], h = canvasHeight - 2;
+                        const auto fit = ForMeHUD::lookbookAspectFit(w, h, sw, sh);
+                        ++aspectCases;
+                        if (!fit.width || !fit.height)
+                        {
+                            assert(static_cast<long long>(w) * sh < sw ||
+                                   static_cast<long long>(h) * sw < sh);
+                            continue;
+                        }
+                        assert(fit.x >= 0 && fit.y >= 0 && fit.width + fit.x <= w && fit.height + fit.y <= h);
+                        assert(w - 2 * fit.x - fit.width >= 0 && w - 2 * fit.x - fit.width <= 1);
+                        assert(h - 2 * fit.y - fit.height >= 0 && h - 2 * fit.y - fit.height <= 1);
+                        assert(fit.width == w || fit.height == h);
+                        const long long error = static_cast<long long>(fit.width) * sh -
+                                                static_cast<long long>(fit.height) * sw;
+                        assert(error < sw && error > -static_cast<long long>(sh));
+                        const int left = lefts[i] + fit.x, right = left + fit.width;
+                        assert((i == 0 && right <= middle) || (i == 1 && left >= middle));
+                    }
+                }
+    std::cout << "Lookbook comparison aspect fit: " << aspectCases << " rectangle cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

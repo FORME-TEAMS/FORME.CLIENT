@@ -839,11 +839,15 @@ void FSForMeFittingRoom::assignLookbookCompareSlot(bool first)
         {
             mLookbookCompareAId = mSelectedLookbookId;
             mLookbookCompareATexture = texture;
+            mLookbookCompareAWidth = (*it)["width"].asInteger();
+            mLookbookCompareAHeight = (*it)["height"].asInteger();
         }
         else
         {
             mLookbookCompareBId = mSelectedLookbookId;
             mLookbookCompareBTexture = texture;
+            mLookbookCompareBWidth = (*it)["width"].asInteger();
+            mLookbookCompareBHeight = (*it)["height"].asInteger();
         }
         getChild<LLTextBox>("fitting_status")->setText(std::string(first ? "Снимок назначен в слот A." : "Снимок назначен в слот B."));
         return;
@@ -857,24 +861,37 @@ void FSForMeFittingRoom::drawLookbookComparison()
     LLView* canvas = getChild<LLView>("avatar_preview_canvas");
     LLRect rect;
     if (!canvas || !canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this)) return;
-    LLGLSUIDefault ui_state;
+    if (rect.getWidth() < 4 || rect.getHeight() < 3) return;
     const S32 middle = rect.mLeft + rect.getWidth() / 2;
     const LLRect halves[] = {
         LLRect(rect.mLeft + 1, rect.mTop - 1, middle, rect.mBottom + 1),
         LLRect(middle, rect.mTop - 1, rect.mRight - 1, rect.mBottom + 1)
     };
     LLViewerFetchedTexture* textures[] = {mLookbookCompareATexture, mLookbookCompareBTexture};
+    const ForMeHUD::LookbookAspectFit fits[] = {
+        ForMeHUD::lookbookAspectFit(halves[0].getWidth(), halves[0].getHeight(),
+                                   mLookbookCompareAWidth, mLookbookCompareAHeight),
+        ForMeHUD::lookbookAspectFit(halves[1].getWidth(), halves[1].getHeight(),
+                                   mLookbookCompareBWidth, mLookbookCompareBHeight)
+    };
+    if (fits[0].width == 0 && fits[1].width == 0) return;
+    LLGLSUIDefault ui_state;
     for (S32 i = 0; i < 2; ++i)
     {
+        const auto& fit = fits[i];
+        if (fit.width == 0 || fit.height == 0) continue;
+        const S32 left = halves[i].mLeft + fit.x;
+        const S32 bottom = halves[i].mBottom + fit.y;
+        const LLRect fitted(left, bottom + fit.height, left + fit.width, bottom);
         gGL.getTexUnit(0)->bind(textures[i]);
         gGL.color4f(1.f, 1.f, 1.f, 1.f);
         gGL.begin(LLRender::TRIANGLES);
-        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(halves[i].mLeft, halves[i].mTop);
-        gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(halves[i].mLeft, halves[i].mBottom);
-        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(halves[i].mRight, halves[i].mBottom);
-        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(halves[i].mRight, halves[i].mBottom);
-        gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(halves[i].mRight, halves[i].mTop);
-        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(halves[i].mLeft, halves[i].mTop);
+        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
+        gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(fitted.mLeft, fitted.mBottom);
+        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+        gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(fitted.mRight, fitted.mTop);
+        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
         gGL.end();
     }
     gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);

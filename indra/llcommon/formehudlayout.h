@@ -180,6 +180,33 @@ inline LookbookDaySelection lookbookDaySelection(const std::vector<std::string>&
     return result;
 }
 
+// The comparison canvas is a pair of disjoint local rectangles. Fit the
+// complete source into each rectangle, preserving its aspect to integer pixels.
+struct LookbookAspectFit
+{
+    int x, y, width, height;
+};
+inline LookbookAspectFit lookbookAspectFit(int areaWidth, int areaHeight,
+                                           int sourceWidth, int sourceHeight)
+{
+    if (areaWidth <= 0 || areaHeight <= 0) return {0, 0, 0, 0};
+    // Legacy captures without usable dimensions use the native capture size.
+    if (sourceWidth <= 0 || sourceHeight <= 0)
+    {
+        sourceWidth = 512;
+        sourceHeight = 307;
+    }
+    int width = areaWidth, height = areaHeight;
+    if (static_cast<long long>(areaWidth) * sourceHeight <=
+        static_cast<long long>(areaHeight) * sourceWidth)
+        height = static_cast<int>(static_cast<long long>(areaWidth) * sourceHeight / sourceWidth);
+    else
+        width = static_cast<int>(static_cast<long long>(areaHeight) * sourceWidth / sourceHeight);
+    // Extremely narrow source/target combinations may have no whole-pixel fit.
+    if (width <= 0 || height <= 0) return {0, 0, 0, 0};
+    return {(areaWidth - width) / 2, (areaHeight - height) / 2, width, height};
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;

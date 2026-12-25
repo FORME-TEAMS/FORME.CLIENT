@@ -58,6 +58,10 @@ private:
     std::string mLookbookCompareBId;
     LLPointer<LLViewerFetchedTexture> mLookbookCompareATexture;
     LLPointer<LLViewerFetchedTexture> mLookbookCompareBTexture;
+    S32 mLookbookCompareAWidth = 512;
+    S32 mLookbookCompareAHeight = 307;
+    S32 mLookbookCompareBWidth = 512;
+    S32 mLookbookCompareBHeight = 307;
     std::string mSelectedLookbookId;
     std::vector<std::string> mLookbookIds;
     LLSD mFilteredLookbookEntries;
