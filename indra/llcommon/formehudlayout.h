@@ -257,6 +257,36 @@ inline LookbookAspectFit lookbookAspectFit(int areaWidth, int areaHeight,
     return {(areaWidth - width) / 2, (areaHeight - height) / 2, width, height};
 }
 
+// The preview and thumbnails reserve their original edge inset before fitting
+// the image. Offsets are relative to the original local rectangle.
+inline LookbookAspectFit lookbookInsetAspectFit(int areaWidth, int areaHeight, int inset,
+                                                int sourceWidth, int sourceHeight)
+{
+    if (inset < 0 || 2LL * inset >= areaWidth || 2LL * inset >= areaHeight)
+        return {0, 0, 0, 0};
+    auto fit = lookbookAspectFit(areaWidth - 2 * inset, areaHeight - 2 * inset,
+                                sourceWidth, sourceHeight);
+    if (fit.width > 0 && fit.height > 0)
+    {
+        fit.x += inset;
+        fit.y += inset;
+    }
+    return fit;
+}
+
+struct LookbookFullscreenArrows
+{
+    int leftX, rightX, centerY;
+    bool visible;
+};
+inline LookbookFullscreenArrows lookbookFullscreenArrows(int width, int height)
+{
+    // handleMouseDown uses strict outer fifths for the clickable zones. The
+    // existing triangles extend to x=50/w-50 and y=center±22.
+    if (width / 5 <= 50 || height < 44) return {0, 0, 0, false};
+    return {42, width - 42, height / 2, true};
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;

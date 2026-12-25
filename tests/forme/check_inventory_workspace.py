@@ -150,6 +150,34 @@ assert "outfit_id" in fit_cpp and "camera_yaw" in fit_cpp and "captured_at" in f
 assert "lookbook_delete" in fit_cpp and "LLFile::remove" in fit_cpp
 assert "getFetchedTextureFromFile" in fit_cpp and "drawLookbookThumbnails" in fit_cpp
 assert "drawLookbookPhotoPreview" in fit_cpp
+thumb_draw = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::drawLookbookThumbnails()"):
+                     fit_cpp.index("void FSForMeFittingRoom::drawLookbookPhotoPreview()")]
+photo_draw = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::drawLookbookPhotoPreview()"):
+                     fit_cpp.index("void FSForMeFittingRoom::rebuild()")]
+assert "lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 2," in thumb_draw
+assert "mLookbookThumbnailWidths[i], mLookbookThumbnailHeights[i]" in thumb_draw
+assert thumb_draw.index("!view->isInVisibleChain()") < thumb_draw.index("lookbookInsetAspectFit(")
+assert thumb_draw.index("if (!any_drawable) return;") < thumb_draw.index("LLGLSUIDefault ui_state;")
+assert thumb_draw.index("if (!drawable[i]) continue;") < thumb_draw.index("gGL.getTexUnit(0)->bind(")
+assert "lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 1," in photo_draw
+assert "mLookbookPreviewWidth, mLookbookPreviewHeight" in photo_draw
+assert photo_draw.index("if (fit.width == 0 || fit.height == 0) return;") < photo_draw.index("LLGLSUIDefault ui_state;")
+assert "lookbookFullscreenArrows(rect.getWidth(), rect.getHeight())" in photo_draw
+assert "if (!arrows.visible) return;" in photo_draw
+for draw, r in ((thumb_draw, "fitted[i]"), (photo_draw, "fitted")):
+    expected_uv_vertices = (
+        f"gGL.texCoord2f(0.f, 1.f); gGL.vertex2i({r}.mLeft, {r}.mTop);",
+        f"gGL.texCoord2f(0.f, 0.f); gGL.vertex2i({r}.mLeft, {r}.mBottom);",
+        f"gGL.texCoord2f(1.f, 0.f); gGL.vertex2i({r}.mRight, {r}.mBottom);",
+        f"gGL.texCoord2f(1.f, 0.f); gGL.vertex2i({r}.mRight, {r}.mBottom);",
+        f"gGL.texCoord2f(1.f, 1.f); gGL.vertex2i({r}.mRight, {r}.mTop);",
+        f"gGL.texCoord2f(0.f, 1.f); gGL.vertex2i({r}.mLeft, {r}.mTop);",
+    )
+    assert tuple(line.strip() for line in draw.splitlines() if "gGL.texCoord2f(" in line) == expected_uv_vertices
+assert 'mLookbookThumbnailWidths.assign(LOOKBOOK_THUMBNAIL_SLOTS, 512);' in fit_cpp
+assert 'mLookbookThumbnailHeights.assign(LOOKBOOK_THUMBNAIL_SLOTS, 307);' in fit_cpp
+assert 'mLookbookThumbnailWidths[slot] = entry["width"].asInteger();' in fit_cpp
+assert 'mLookbookThumbnailHeights[slot] = entry["height"].asInteger();' in fit_cpp
 assert "drawLookbookComparison" in fit_cpp and "saveSelectedLookbookMetadata" in fit_cpp
 assign_compare = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::assignLookbookCompareSlot("):
                          fit_cpp.index("void FSForMeFittingRoom::drawLookbookComparison()")]

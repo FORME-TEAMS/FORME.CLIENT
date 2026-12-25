@@ -284,6 +284,52 @@ int main()
                                                       recoveredHome.desiredLowerHeight, recoveredHome.featuresVisible);
     assert(recoveredLower.visible && recoveredLower.height == 376);
     std::cout << "Home bounded sections: " << sectionCases << " viewport cases passed\n";
+    const auto portraitThumb = ForMeHUD::lookbookInsetAspectFit(64, 40, 2, 307, 512);
+    assert(portraitThumb.x == 21 && portraitThumb.y == 2 && portraitThumb.width == 21 && portraitThumb.height == 36);
+    const auto portraitPreview = ForMeHUD::lookbookInsetAspectFit(350, 210, 1, 307, 512);
+    assert(portraitPreview.x == 113 && portraitPreview.y == 1 && portraitPreview.width == 124 && portraitPreview.height == 208);
+    const auto landscapePreview = ForMeHUD::lookbookInsetAspectFit(350, 210, 1, 512, 307);
+    assert(landscapePreview.x == 2 && landscapePreview.y == 1 && landscapePreview.width == 346 && landscapePreview.height == 208);
+    const auto fallbackPreview = ForMeHUD::lookbookInsetAspectFit(350, 210, 1, 0, 307);
+    assert(fallbackPreview.width == landscapePreview.width && fallbackPreview.height == landscapePreview.height);
+    assert(ForMeHUD::lookbookInsetAspectFit(4, 4, 2, 512, 307).width == 0);
+    assert(ForMeHUD::lookbookInsetAspectFit(-1, 2, 1, 512, 307).width == 0);
+    assert(ForMeHUD::lookbookInsetAspectFit(maxInt, maxInt, maxInt, 512, 307).width == 0);
+    assert(!ForMeHUD::lookbookFullscreenArrows(250, 44).visible);
+    assert(!ForMeHUD::lookbookFullscreenArrows(255, 43).visible);
+    assert(ForMeHUD::lookbookFullscreenArrows(255, 44).visible);
+    unsigned insetCases = 0;
+    for (int w = -2; w <= 640; w += 9)
+        for (int h = -2; h <= 480; h += 7)
+        {
+            for (int inset : {1, 2})
+                for (int sw : {1, 307, 512, maxInt})
+                    for (int sh : {1, 307, 512, maxInt})
+                    {
+                        const auto fit = ForMeHUD::lookbookInsetAspectFit(w, h, inset, sw, sh);
+                        ++insetCases;
+                        if (w <= 2 * inset || h <= 2 * inset) assert(fit.width == 0 && fit.height == 0);
+                        if (!fit.width || !fit.height) continue;
+                        const int iw = w - 2 * inset, ih = h - 2 * inset;
+                        assert(fit.x >= inset && fit.y >= inset && fit.x + fit.width <= w - inset && fit.y + fit.height <= h - inset);
+                        assert(fit.width == iw || fit.height == ih);
+                        assert(w - 2 * fit.x - fit.width >= 0 && w - 2 * fit.x - fit.width <= 1);
+                        assert(h - 2 * fit.y - fit.height >= 0 && h - 2 * fit.y - fit.height <= 1);
+                        const long long error = static_cast<long long>(fit.width) * sh -
+                                                static_cast<long long>(fit.height) * sw;
+                        assert(error < sw && error > -static_cast<long long>(sh));
+                    }
+            const auto arrows = ForMeHUD::lookbookFullscreenArrows(w, h);
+            assert(arrows.visible == (w / 5 > 50 && h >= 44));
+            if (arrows.visible)
+            {
+                assert(arrows.leftX - 12 >= 0 && arrows.leftX + 8 < w / 5);
+                assert(arrows.rightX + 12 <= w && arrows.rightX - 8 > w - w / 5);
+                assert(arrows.leftX + 8 < arrows.rightX - 8);
+                assert(arrows.centerY - 22 >= 0 && arrows.centerY + 22 <= h);
+            }
+        }
+    std::cout << "Lookbook inset preview/thumbnail: " << insetCases << " rectangle cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

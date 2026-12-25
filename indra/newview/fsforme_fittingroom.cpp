@@ -709,8 +709,8 @@ void FSForMeFittingRoom::selectLookbookPhoto(const std::string& id)
         if ((*it)["id"].asString() != id) continue;
         mSelectedLookbookId = id;
         mLookbookCompareMode = false;
-        mLookbookPreviewWidth = std::max(1, (*it)["width"].asInteger() > 0 ? (*it)["width"].asInteger() : 512);
-        mLookbookPreviewHeight = std::max(1, (*it)["height"].asInteger() > 0 ? (*it)["height"].asInteger() : 307);
+        mLookbookPreviewWidth = (*it)["width"].asInteger();
+        mLookbookPreviewHeight = (*it)["height"].asInteger();
         getChild<LLTextBox>("lookbook_history_date")->setText(std::string("Снимок: ") + (*it)["captured_at"].asString());
         getChild<LLLineEditor>("lookbook_title")->setText(
             (*it)["title"].asString().empty() ? (*it)["outfit_name"].asString() : (*it)["title"].asString());
@@ -931,6 +931,8 @@ void FSForMeFittingRoom::rebuildLookbook()
     mLookbookIds.assign(LOOKBOOK_THUMBNAIL_SLOTS, std::string());
     mLookbookTextures.clear();
     mLookbookTextures.resize(LOOKBOOK_THUMBNAIL_SLOTS);
+    mLookbookThumbnailWidths.assign(LOOKBOOK_THUMBNAIL_SLOTS, 512);
+    mLookbookThumbnailHeights.assign(LOOKBOOK_THUMBNAIL_SLOTS, 307);
     const LLSD& filtered = mFilteredLookbookEntries;
     for (S32 slot = 0; slot < LOOKBOOK_THUMBNAIL_SLOTS; ++slot)
     {
@@ -945,6 +947,8 @@ void FSForMeFittingRoom::rebuildLookbook()
         const LLSD& entry = filtered[index];
         const std::string id = entry["id"].asString();
         mLookbookIds[slot] = id;
+        mLookbookThumbnailWidths[slot] = entry["width"].asInteger();
+        mLookbookThumbnailHeights[slot] = entry["height"].asInteger();
         button->setEnabled(true);
         mLookbookTextures[slot] = LLViewerTextureManager::getFetchedTextureFromFile(
             entry["file"].asString(), FTT_LOCAL_FILE, true, LLGLTexture::BOOST_THUMBNAIL);
@@ -997,23 +1001,40 @@ void FSForMeFittingRoom::rebuildLookbook()
 
 void FSForMeFittingRoom::drawLookbookThumbnails()
 {
-    LLGLSUIDefault ui_state;
+    LLRect fitted[LOOKBOOK_THUMBNAIL_SLOTS];
+    bool drawable[LOOKBOOK_THUMBNAIL_SLOTS]{};
+    bool any_drawable = false;
     for (S32 i = 0; i < LOOKBOOK_THUMBNAIL_SLOTS; ++i)
     {
         if (i >= static_cast<S32>(mLookbookTextures.size()) || !mLookbookTextures[i]
-            || !mLookbookTextures[i]->hasGLTexture()) continue;
+            || !mLookbookTextures[i]->hasGLTexture() ||
+            i >= static_cast<S32>(mLookbookThumbnailWidths.size()) ||
+            i >= static_cast<S32>(mLookbookThumbnailHeights.size())) continue;
         LLView* view = getChild<LLView>("lookbook_thumb_" + std::to_string(i));
         LLRect rect;
-        if (!view || !view->localRectToOtherView(view->getLocalRect(), &rect, this)) continue;
+        if (!view || !view->isInVisibleChain() || !view->localRectToOtherView(view->getLocalRect(), &rect, this)) continue;
+        const auto fit = ForMeHUD::lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 2,
+            mLookbookThumbnailWidths[i], mLookbookThumbnailHeights[i]);
+        if (fit.width == 0 || fit.height == 0) continue;
+        const S32 left = rect.mLeft + fit.x, bottom = rect.mBottom + fit.y;
+        fitted[i] = LLRect(left, bottom + fit.height, left + fit.width, bottom);
+        drawable[i] = true;
+        any_drawable = true;
+    }
+    if (!any_drawable) return;
+    LLGLSUIDefault ui_state;
+    for (S32 i = 0; i < LOOKBOOK_THUMBNAIL_SLOTS; ++i)
+    {
+        if (!drawable[i]) continue;
         gGL.getTexUnit(0)->bind(mLookbookTextures[i]);
         gGL.color4f(1.f, 1.f, 1.f, 1.f);
         gGL.begin(LLRender::TRIANGLES);
-        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 2, rect.mTop - 2);
-        gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(rect.mLeft + 2, rect.mBottom + 2);
-        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 2, rect.mBottom + 2);
-        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 2, rect.mBottom + 2);
-        gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(rect.mRight - 2, rect.mTop - 2);
-        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 2, rect.mTop - 2);
+        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted[i].mLeft, fitted[i].mTop);
+        gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(fitted[i].mLeft, fitted[i].mBottom);
+        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted[i].mRight, fitted[i].mBottom);
+        gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted[i].mRight, fitted[i].mBottom);
+        gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(fitted[i].mRight, fitted[i].mTop);
+        gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted[i].mLeft, fitted[i].mTop);
         gGL.end();
     }
     gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);
@@ -1033,42 +1054,30 @@ void FSForMeFittingRoom::drawLookbookPhotoPreview()
         LLView* canvas = getChild<LLView>("avatar_preview_canvas");
         if (!canvas || !canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this)) return;
     }
-    if (mLookbookFullscreenMode)
-    {
-        const F32 source_aspect = static_cast<F32>(mLookbookPreviewWidth) / static_cast<F32>(mLookbookPreviewHeight);
-        const F32 target_aspect = static_cast<F32>(rect.getWidth()) / static_cast<F32>(std::max(1, rect.getHeight()));
-        if (source_aspect > target_aspect)
-        {
-            const S32 fitted_height = static_cast<S32>(rect.getWidth() / source_aspect);
-            const S32 offset = (rect.getHeight() - fitted_height) / 2;
-            rect.mBottom += offset;
-            rect.mTop = rect.mBottom + fitted_height;
-        }
-        else
-        {
-            const S32 fitted_width = static_cast<S32>(rect.getHeight() * source_aspect);
-            const S32 offset = (rect.getWidth() - fitted_width) / 2;
-            rect.mLeft += offset;
-            rect.mRight = rect.mLeft + fitted_width;
-        }
-    }
+    const auto fit = ForMeHUD::lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 1,
+        mLookbookPreviewWidth, mLookbookPreviewHeight);
+    if (fit.width == 0 || fit.height == 0) return;
+    const S32 left = rect.mLeft + fit.x, bottom = rect.mBottom + fit.y;
+    const LLRect fitted(left, bottom + fit.height, left + fit.width, bottom);
     LLGLSUIDefault ui_state;
     gGL.getTexUnit(0)->bind(mLookbookPreviewTexture);
     gGL.color4f(1.f, 1.f, 1.f, 1.f);
     gGL.begin(LLRender::TRIANGLES);
-    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 1, rect.mTop - 1);
-    gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(rect.mLeft + 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(rect.mRight - 1, rect.mTop - 1);
-    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 1, rect.mTop - 1);
+    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
+    gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(fitted.mLeft, fitted.mBottom);
+    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+    gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(fitted.mRight, fitted.mTop);
+    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
     gGL.end();
     gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);
     if (mLookbookFullscreenMode)
     {
-        const S32 center_y = rect.mBottom + rect.getHeight() / 2;
-        const S32 left_x = rect.mLeft + 42;
-        const S32 right_x = rect.mRight - 42;
+        const auto arrows = ForMeHUD::lookbookFullscreenArrows(rect.getWidth(), rect.getHeight());
+        if (!arrows.visible) return;
+        const S32 center_y = rect.mBottom + arrows.centerY;
+        const S32 left_x = rect.mLeft + arrows.leftX;
+        const S32 right_x = rect.mLeft + arrows.rightX;
         gGL.color4f(1.f, 1.f, 1.f, 0.78f);
         gGL.begin(LLRender::TRIANGLES);
         gGL.vertex2i(left_x - 12, center_y);

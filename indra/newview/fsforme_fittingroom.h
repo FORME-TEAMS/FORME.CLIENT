@@ -73,6 +73,8 @@ private:
     S32 mLookbookPreviewWidth = 512;
     S32 mLookbookPreviewHeight = 307;
     std::vector<LLPointer<LLViewerFetchedTexture>> mLookbookTextures;
+    std::vector<S32> mLookbookThumbnailWidths;
+    std::vector<S32> mLookbookThumbnailHeights;
     LLPointer<LLViewerFetchedTexture> mLookbookPreviewTexture;
     LLUUID mDetailsOutfit;
     S32 mWornPage = 0;
