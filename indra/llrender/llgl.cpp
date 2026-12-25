@@ -1317,6 +1317,7 @@ void LLGLManager::getGLInfo(LLSD& info)
         info["GLInfo"]["GLVendor"] = HEADLESS_VENDOR_STRING;
         info["GLInfo"]["GLRenderer"] = HEADLESS_RENDERER_STRING;
         info["GLInfo"]["GLVersion"] = HEADLESS_VERSION_STRING;
+        info["GLInfo"]["GLSLVersion"] = "unavailable (headless)";
         return;
     }
     else
@@ -1324,6 +1325,7 @@ void LLGLManager::getGLInfo(LLSD& info)
         info["GLInfo"]["GLVendor"] = ll_safe_string((const char *)glGetString(GL_VENDOR));
         info["GLInfo"]["GLRenderer"] = ll_safe_string((const char *)glGetString(GL_RENDERER));
         info["GLInfo"]["GLVersion"] = ll_safe_string((const char *)glGetString(GL_VERSION));
+        info["GLInfo"]["GLSLVersion"] = std::to_string(mGLSLVersionMajor) + "." + std::to_string(mGLSLVersionMinor);
     }
 
 #if !LL_MESA_HEADLESS
@@ -1346,12 +1348,15 @@ std::string LLGLManager::getGLInfoString()
         info_str += std::string("GL_VENDOR      ") + HEADLESS_VENDOR_STRING + std::string("\n");
         info_str += std::string("GL_RENDERER    ") + HEADLESS_RENDERER_STRING + std::string("\n");
         info_str += std::string("GL_VERSION     ") + HEADLESS_VERSION_STRING + std::string("\n");
+        info_str += std::string("GLSL_VERSION   unavailable (headless)\n");
     }
     else
     {
         info_str += std::string("GL_VENDOR      ") + ll_safe_string((const char *)glGetString(GL_VENDOR)) + std::string("\n");
         info_str += std::string("GL_RENDERER    ") + ll_safe_string((const char *)glGetString(GL_RENDERER)) + std::string("\n");
         info_str += std::string("GL_VERSION     ") + ll_safe_string((const char *)glGetString(GL_VERSION)) + std::string("\n");
+        info_str += std::string("GLSL_VERSION   ") + std::to_string(mGLSLVersionMajor) + "." +
+                    std::to_string(mGLSLVersionMinor) + std::string("\n");
     }
 
 #if !LL_MESA_HEADLESS
@@ -1405,6 +1410,7 @@ void LLGLManager::asLLSD(LLSD& info)
     info["gpu_vendor"] = mGLVendorShort;
     info["gpu_version"] = mDriverVersionVendorString;
     info["opengl_version"] = mGLVersionString;
+    info["glsl_version"] = std::to_string(mGLSLVersionMajor) + "." + std::to_string(mGLSLVersionMinor);
 
     info["vram"] = LLSD::Integer(mVRAM);
 
@@ -1418,6 +1424,8 @@ void LLGLManager::asLLSD(LLSD& info)
     info["max_vertex_range"] = mGLMaxVertexRange;
     info["max_index_range"] = mGLMaxIndexRange;
     info["max_texture_size"] = mGLMaxTextureSize;
+    info["max_varying_vectors"] = mMaxVaryingVectors;
+    info["max_uniform_block_size"] = mMaxUniformBlockSize;
 
     // Which vendor
     info["is_ati"] = mIsAMD;  // note, do not rename is_ati to is_amd without coordinating with DW
