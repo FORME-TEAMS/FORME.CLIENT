@@ -206,7 +206,7 @@
             <check_box label="Сортировка прикреплений в &quot;Прикрепить к&quot; меню по алфавиту (нужна перезагрузка)" tool_tip="Если этот параметр включен, список прикреплений в &quot;Прикрепить к&quot; меню будут отсортированы по алфавиту" name="FSSortAttachmentSpotsAlphabetically" />
             <check_box label="Новая панель текстур [APP_NAME] в Инструментах (нужна перезагрузка)" tool_tip="Если этот параметр включен, инструменты редактирования текстур будут использовать усовершенствованный рабочий процесс [APP_NAME] и позволят редактировать БлиннФонг и PBR-текстуры." name="FSUseNewTexturePanel" />
         </panel>
-        <panel label="Script Editor" name="BuildTabScriptEditor">
+        <panel label="Скрипты" name="BuildTabScriptEditor">
             <text name="text_box_scripting_font">
           Шрифт скриптов:
         </text>

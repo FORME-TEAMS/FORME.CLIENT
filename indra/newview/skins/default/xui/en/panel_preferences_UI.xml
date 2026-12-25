@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <panel border="true" follows="all" height="432" layout="topleft" left="1" top="1" width="620" label="UI-Pref" name="Display panel">
   <scroll_container name="compact_preferences_scroll" left="0" top="0" width="620" height="432" layout="topleft" follows="all" opaque="false" border_visible="false">
-    <panel name="compact_preferences_body" left="0" top="0" width="540" height="480" layout="topleft" follows="left|top" background_visible="false">
-      <tab_container label="ForMe.World Prefs" layout="topleft" follows="all" top="5" bottom="-1" left="1" right="-1" name="tabs" tab_min_width="50" tab_position="top">
+    <panel name="compact_preferences_body" left="0" top="0" width="540" height="487" layout="topleft" follows="left|top" background_visible="false">
+      <tab_container label="ForMe.World Prefs" layout="topleft" follows="all" top="5" bottom="-1" left="1" right="-1" name="tabs" tab_min_width="74" tab_max_width="74" tab_height="28" tab_position="top" use_ellipses="true" hide_scroll_arrows="false" halign="center" font="SansSerif" font.size="Small" label_pad_left="4" label_pad_bottom="1">
         <panel top_pad="5" bottom="-1" left="1" right="-1" follows="all" label="3D World" name="UI Prefs Panel">
           <text type="string" left="10" top_pad="8" length="1" follows="left|top" height="12" layout="topleft" name="HoverTipText" width="100">
             Hover Tips:

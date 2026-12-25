@@ -13,8 +13,8 @@
         Not logged in
     </string>
   <scroll_container name="compact_preferences_scroll" left="0" top="0" width="620" height="432" layout="topleft" follows="all" opaque="false" border_visible="false">
-    <panel name="compact_preferences_body" left="0" top="0" width="540" height="480" layout="topleft" follows="left|top" background_visible="false">
-      <tab_container label="ForMe.World Prefs" layout="topleft" follows="all" top="5" bottom="-1" left="1" right="-1" name="tabs" tab_min_width="50" tab_position="top">
+    <panel name="compact_preferences_body" left="0" top="0" width="540" height="487" layout="topleft" follows="left|top" background_visible="false">
+      <tab_container label="ForMe.World Prefs" layout="topleft" follows="all" top="5" bottom="-1" left="1" right="-1" name="tabs" tab_min_width="74" tab_max_width="74" tab_height="28" tab_position="top" use_ellipses="true" hide_scroll_arrows="false" halign="center" font="SansSerif" font.size="Small" label_pad_left="4" label_pad_bottom="1">
         <panel top_pad="5" bottom="-1" left="1" right="-1" follows="all" label="Extras" name="tab-extras">
           <check_box control_name="RestrainedLove" layout="topleft" follows="left|top" top_pad="6" left="10" width="290" height="20" name="checkMiscRLVa" label="Allow Remote Scripted Viewer Controls  (RLVa)" />
           <text layout="topleft" follows="left|top" left_pad="5" height="16" width="150" name="textMiscRLVaRestart" text_color="White_25">
