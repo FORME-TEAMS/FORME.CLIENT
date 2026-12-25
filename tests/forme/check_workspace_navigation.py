@@ -328,4 +328,9 @@ assert "const S32 content_left = width < 560 ? 88 : 100;" in viewer_cpp
 assert "const S32 art_height = art_width * 92 / 164;" in viewer_cpp
 assert "const S32 fitted_card_height = feature_available_height > 0 ? feature_available_height / rows : 0;" in viewer_cpp
 assert "const bool show_features = card_height >= 64;" in viewer_cpp
-assert "const bool show_lower = show_features && available_lower_height >= desired_lower_height;" in viewer_cpp
+assert "ForMeHUD::homeLowerRow(usable_width, available_lower_height," in viewer_cpp
+assert "const bool show_lower = lower.visible;" in viewer_cpp
+assert "const S32 lower_height = lower.height;" in viewer_cpp
+assert 'world_card->setVisible(show_lower)' in viewer_cpp
+assert 'shortcuts->setVisible(show_lower)' in viewer_cpp
+assert 'const S32 button_width = lower.shortcutWidth;' in viewer_cpp

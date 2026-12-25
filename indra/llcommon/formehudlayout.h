@@ -47,6 +47,30 @@ inline WorldLayout world(int width, int height, bool drawerOpen)
             std::clamp(width - 260, 0, 420), available >= 126};
 }
 
+// Home lower panels must keep two shortcut buttons within the right card.
+// The height is a minimum, not a cap: the row fills the remaining viewport.
+struct HomeLowerRow
+{
+    int leftWidth, rightWidth, height, shortcutWidth;
+    bool visible;
+};
+inline HomeLowerRow homeLowerRow(int usableWidth, int availableHeight,
+                                 int desiredHeight, bool featuresVisible)
+{
+    constexpr int gap = 12;
+    constexpr int minCardWidth = 2 * 80 + 36 + 8;
+    // The compact first action row ends at y=80; the second starts at h-38.
+    constexpr int minHeight = 124;
+    if (!featuresVisible || usableWidth < 2 * minCardWidth + gap ||
+        availableHeight < std::max(minHeight, desiredHeight))
+    {
+        return {0, 0, 0, 0, false};
+    }
+    const int left = (usableWidth - gap) / 2;
+    const int right = usableWidth - left - gap;
+    return {left, right, availableHeight, (right - 36 - 8) / 2, true};
+}
+
 struct HeaderLayout
 {
     int balanceLeft, balanceWidth, locationLeft, locationWidth, connectionLeft;

@@ -27,8 +27,49 @@
 
 #include "formehudlayout.h"
 #include <cassert>
+#include <iostream>
 int main()
 {
+    // The lower row fills the available home viewport when visible and never
+    // forces the shortcut buttons outside the right card.
+    const auto wideHome = ForMeHUD::homeLowerRow(1136, 376, 184, true);
+    assert(wideHome.visible && wideHome.height == 376);
+    const auto minimumHome = ForMeHUD::homeLowerRow(420, 124, 116, true);
+    assert(minimumHome.visible && minimumHome.leftWidth == 204 &&
+           minimumHome.rightWidth == 204 && minimumHome.shortcutWidth == 80);
+    assert(!ForMeHUD::homeLowerRow(419, 124, 116, true).visible);
+    assert(!ForMeHUD::homeLowerRow(420, 123, 116, true).visible);
+    assert(!ForMeHUD::homeLowerRow(920, 183, 184, true).visible);
+    assert(ForMeHUD::homeLowerRow(920, 184, 184, true).visible);
+    assert(!ForMeHUD::homeLowerRow(920, 184, 184, false).visible);
+    // Recompute after a constrained resize, without carrying hidden state.
+    assert(!ForMeHUD::homeLowerRow(300, 500, 116, true).visible);
+    assert(ForMeHUD::homeLowerRow(920, 500, 184, true).height == 500);
+    unsigned homeCases = 0;
+    for (int width = 120; width <= 3840; width += 17)
+        for (int available = -64; available <= 2160; available += 19)
+            for (int desired : {116, 148, 184})
+                for (bool features : {false, true})
+                {
+                    const auto row = ForMeHUD::homeLowerRow(width, available, desired, features);
+                    ++homeCases;
+                    assert(row.visible == (features && width >= 420 &&
+                                           available >= std::max(124, desired)));
+                    if (!row.visible)
+                    {
+                        assert(row.height == 0 && row.leftWidth == 0 && row.rightWidth == 0);
+                        continue;
+                    }
+                    assert(row.height == available);
+                    assert(row.leftWidth + 12 + row.rightWidth == width);
+                    assert(row.shortcutWidth >= 80);
+                    assert(18 + row.shortcutWidth + 8 + row.shortcutWidth <= row.rightWidth - 18);
+                    assert(48 + 32 + 6 <= row.height - 38);
+                    assert(row.height - 38 + 28 <= row.height - 10);
+                    // World copy ends at y=70 compact / 88 noncompact.
+                    assert((desired == 116 ? 70 : 88) <= row.height - 44);
+                }
+    std::cout << "Home lower row: " << homeCases << " geometry cases passed\n";
     for (int width = 320; width <= 3840; width += 8)
         for (int height = 360; height <= 2160; height += 24)
             for (bool open : {false, true})

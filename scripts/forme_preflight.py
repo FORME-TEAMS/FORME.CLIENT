@@ -204,6 +204,12 @@ def main():
                         '-I', str(ROOT / 'indra/llcommon'),
                         str(ROOT / 'tests/forme/stream_url_test.cpp'), '-o', str(binary)], check=True)
         subprocess.run([str(binary)], check=True)
+    with tempfile.TemporaryDirectory() as temp:
+        binary = pathlib.Path(temp) / 'hud_layout'
+        subprocess.run(['c++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
+                        '-I', str(ROOT / 'indra/llcommon'),
+                        str(ROOT / 'tests/forme/hud_layout_test.cpp'), '-o', str(binary)], check=True)
+        subprocess.run([str(binary)], check=True)
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_html_reference_assets.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_no_voice.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/test_mac_manifest.py')])

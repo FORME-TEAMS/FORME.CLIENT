@@ -2633,10 +2633,12 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
     const S32 lower_top = feature_top + rows * card_height + (rows - 1) * card_gap + gap;
     const S32 lower_gap = 12;
-    const S32 lower_width = (usable_width - lower_gap) / 2;
     const S32 available_lower_height = page_height - lower_top - margin;
-    const bool show_lower = show_features && available_lower_height >= desired_lower_height;
-    const S32 lower_height = std::min(desired_lower_height, std::max(0, available_lower_height));
+    const auto lower = ForMeHUD::homeLowerRow(usable_width, available_lower_height,
+                                            desired_lower_height, show_features);
+    const S32 lower_width = lower.leftWidth;
+    const bool show_lower = lower.visible;
+    const S32 lower_height = lower.height;
     LLPanel* world_card = home_page->getChild<LLPanel>("workspace_home_world_card", false);
     LLPanel* shortcuts = home_page->getChild<LLPanel>("workspace_home_shortcuts", false);
     if (world_card) world_card->setVisible(show_lower);
@@ -2645,7 +2647,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
     {
         place_home("workspace_home_world_card", margin, lower_top, lower_width, lower_height);
         place_home("workspace_home_shortcuts", margin + lower_width + lower_gap,
-                   lower_top, usable_width - lower_width - lower_gap, lower_height);
+                   lower_top, lower.rightWidth, lower_height);
 
         if (world_card)
         {
@@ -2659,9 +2661,9 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
         if (shortcuts)
         {
-            const S32 shortcuts_width = usable_width - lower_width - lower_gap;
+            const S32 shortcuts_width = lower.rightWidth;
             const S32 button_gap = 8;
-            const S32 button_width = std::max(80, (shortcuts_width - 36 - button_gap) / 2);
+            const S32 button_width = lower.shortcutWidth;
             place(shortcuts, "workspace_home_shortcuts_title", lower_height, 18, 12,
                   shortcuts_width - 36, 24);
             place(shortcuts, "workspace_home_shortcut_inventory", lower_height, 18, 48,
