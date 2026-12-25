@@ -330,6 +330,18 @@ int main()
             }
         }
     std::cout << "Lookbook inset preview/thumbnail: " << insetCases << " rectangle cases passed\n";
+    // Live preview uses its actual current texture dimensions, not the canvas aspect.
+    const auto narrowLive = ForMeHUD::lookbookInsetAspectFit(100, 300, 1, 512, 307);
+    assert(narrowLive.x == 1 && narrowLive.y == 121 && narrowLive.width == 98 && narrowLive.height == 58);
+    const auto wideLive = ForMeHUD::lookbookInsetAspectFit(600, 100, 1, 512, 307);
+    assert(wideLive.x == 218 && wideLive.y == 1 && wideLive.width == 163 && wideLive.height == 98);
+    const auto resizedTexture = ForMeHUD::lookbookInsetAspectFit(100, 300, 1, 256, 512);
+    assert(resizedTexture.width == 98 && resizedTexture.height == 196);
+    assert(ForMeHUD::lookbookInsetAspectFit(2, 300, 1, 512, 307).width == 0);
+    assert(ForMeHUD::lookbookInsetAspectFit(100, 2, 1, 512, 307).height == 0);
+    const auto recoveredLive = ForMeHUD::lookbookInsetAspectFit(350, 210, 1, 512, 307);
+    assert(recoveredLive.x == 2 && recoveredLive.y == 1 && recoveredLive.width == 346 && recoveredLive.height == 208);
+    std::cout << "Live avatar preview: 6 explicit geometry and recovery cases passed\n";
     unsigned admissionCases = 0;
     for (bool active : {false, true})
         for (bool shown : {false, true})

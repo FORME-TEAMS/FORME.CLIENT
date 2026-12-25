@@ -164,7 +164,16 @@ assert "mLookbookPreviewWidth, mLookbookPreviewHeight" in photo_draw
 assert photo_draw.index("if (fit.width == 0 || fit.height == 0) return;") < photo_draw.index("LLGLSUIDefault ui_state;")
 assert "lookbookFullscreenArrows(rect.getWidth(), rect.getHeight())" in photo_draw
 assert "if (!arrows.visible) return;" in photo_draw
-for draw, r in ((thumb_draw, "fitted[i]"), (photo_draw, "fitted")):
+live_draw = fit_cpp[fit_cpp.index("void FSForMeFittingRoom::drawAvatarPreview()"):
+                    fit_cpp.index("void FSForMeFittingRoom::changed(")]
+assert "mAvatarPreview->hasGLTexture()" in live_draw
+assert live_draw.index("!canvas->isInVisibleChain()") < live_draw.index("lookbookInsetAspectFit(")
+assert "lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 1," in live_draw
+assert "mAvatarPreview->getWidth(), mAvatarPreview->getHeight()" in live_draw
+assert live_draw.index("if (fit.width == 0 || fit.height == 0) return;") < live_draw.index("LLGLSUIDefault ui_state;")
+assert live_draw.index("LLGLSUIDefault ui_state;") < live_draw.index("gGL.getTexUnit(0)->bind(mAvatarPreview);")
+assert "const LLRect fitted(left, bottom + fit.height, left + fit.width, bottom);" in live_draw
+for draw, r in ((thumb_draw, "fitted[i]"), (photo_draw, "fitted"), (live_draw, "fitted")):
     expected_uv_vertices = (
         f"gGL.texCoord2f(0.f, 1.f); gGL.vertex2i({r}.mLeft, {r}.mTop);",
         f"gGL.texCoord2f(0.f, 0.f); gGL.vertex2i({r}.mLeft, {r}.mBottom);",

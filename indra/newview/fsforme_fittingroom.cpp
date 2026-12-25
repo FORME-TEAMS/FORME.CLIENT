@@ -607,18 +607,24 @@ void FSForMeFittingRoom::drawAvatarPreview()
         return;
     LLView* canvas = getChild<LLView>("avatar_preview_canvas");
     LLRect rect;
-    if (!canvas || !canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this))
+    if (!canvas || !canvas->isInVisibleChain()
+        || !canvas->localRectToOtherView(canvas->getLocalRect(), &rect, this))
         return;
+    const auto fit = ForMeHUD::lookbookInsetAspectFit(rect.getWidth(), rect.getHeight(), 1,
+        mAvatarPreview->getWidth(), mAvatarPreview->getHeight());
+    if (fit.width == 0 || fit.height == 0) return;
+    const S32 left = rect.mLeft + fit.x, bottom = rect.mBottom + fit.y;
+    const LLRect fitted(left, bottom + fit.height, left + fit.width, bottom);
     LLGLSUIDefault ui_state;
     gGL.getTexUnit(0)->bind(mAvatarPreview);
     gGL.color4f(1.f, 1.f, 1.f, 1.f);
     gGL.begin(LLRender::TRIANGLES);
-    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 1, rect.mTop - 1);
-    gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(rect.mLeft + 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(rect.mRight - 1, rect.mBottom + 1);
-    gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(rect.mRight - 1, rect.mTop - 1);
-    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(rect.mLeft + 1, rect.mTop - 1);
+    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
+    gGL.texCoord2f(0.f, 0.f); gGL.vertex2i(fitted.mLeft, fitted.mBottom);
+    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+    gGL.texCoord2f(1.f, 0.f); gGL.vertex2i(fitted.mRight, fitted.mBottom);
+    gGL.texCoord2f(1.f, 1.f); gGL.vertex2i(fitted.mRight, fitted.mTop);
+    gGL.texCoord2f(0.f, 1.f); gGL.vertex2i(fitted.mLeft, fitted.mTop);
     gGL.end();
     gGL.getTexUnit(0)->unbind(LLTexUnit::TT_TEXTURE);
 }
