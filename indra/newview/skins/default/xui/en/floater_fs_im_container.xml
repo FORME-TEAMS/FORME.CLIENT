@@ -7,6 +7,7 @@
     <last_tab tab_bottom_image_unselected="Toolbar_Right_IM_Unselected" />
   </tab_container>
   <button name="forme_nearby_chat" layout="topleft" left="232" top="10" width="160" height="30" label="Nearby chat" follows="left|top" image_overlay="Forme_UI_Chat" image_overlay_max_size="18" image_overlay_alignment="left" pad_left="8" />
+  <check_box name="forme_conversation_unread" layout="topleft" left="398" top="10" width="92" height="30" label="Unread" label_width="70" follows="left|top" tool_tip="Show unread conversations; keep active and utility tabs available" />
   <button name="forme_new_dialog" layout="topleft" left="578" top="10" width="166" height="30" label="New conversation" follows="right|top" />
   <text name="forme_conversation_empty" layout="topleft" left="256" top="120" width="464" height="80" word_wrap="true" follows="left|right|top" text_color="0.74 0.72 0.78 1">Your personal and group conversations will appear here. Select a friend to start a conversation.</text>
 </multi_floater>

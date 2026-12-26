@@ -32,6 +32,7 @@
 #include "fsfloaterimcontainer.h"
 #include "llavatariconctrl.h"
 #include "llsearcheditor.h"
+#include "llcheckboxctrl.h"
 #include "rlvactions.h"
 
 #include "fsfloatercontacts.h"
@@ -87,15 +88,25 @@ bool FSFloaterIMContainer::postBuild()
         LLSD key; key["people_panel_tab_name"] = "friends_panel";
         LLFloaterReg::showInstance("people", key);
     });
+    mForMeFilterAvailable = false;
     if (auto* search = findChild<LLSearchEditor>("forme_conversation_search"))
-        search->setCommitCallback([this](LLUICtrl* ctrl, const LLSD&) {
-            std::string query = utf8str_tolower(ctrl->getValue().asString());
-            for (S32 i = 0; i < mTabContainer->getTabCount(); ++i) {
-                auto* panel = mTabContainer->getPanelByIndex(i); auto* floater = dynamic_cast<LLFloater*>(panel);
-                const std::string title = utf8str_tolower(floater ? floater->getTitle() : panel->getLabel());
-                mTabContainer->setTabButtonVisible(panel, query.empty() || title.find(query) != std::string::npos);
-            }
+    {
+        mForMeFilterAvailable = true;
+        search->setCommitCallback([this, search](LLUICtrl* ctrl, const LLSD&) {
+            if (ctrl == search && search->isInVisibleChain() && search->isInEnabledChain())
+                mForMeConversationQuery = utf8str_tolower(ctrl->getValue().asString());
         });
+    }
+    else mForMeConversationQuery.clear();
+    if (auto* unread = findChild<LLCheckBoxCtrl>("forme_conversation_unread"))
+    {
+        mForMeFilterAvailable = true;
+        unread->setCommitCallback([this, unread](LLUICtrl* ctrl, const LLSD&) {
+            if (ctrl == unread && unread->isInVisibleChain() && unread->isInEnabledChain())
+                mForMeUnreadOnly = unread->get();
+        });
+    }
+    else mForMeUnreadOnly = false;
 
     mNewMessageConnection = LLIMModel::instance().mNewMsgSignal.connect(boost::bind(&FSFloaterIMContainer::onNewMessageReceived, this, _1));
     // Do not call base postBuild to not connect to mCloseSignal to not close all floaters via Close button
@@ -240,6 +251,8 @@ void FSFloaterIMContainer::addFloater(LLFloater* floaterp,
     }
 
 
+    // A re-hosted floater can have a newly created tab button.
+    mForMeTabVisibility.erase(floaterp->getHandle());
     if (floaterp->getName() == "imcontacts" || floaterp->getName() == "nearby_chat")
     {
         S32 num_locked_tabs = mTabContainer->getNumLockedTabs();
@@ -439,6 +452,7 @@ void FSFloaterIMContainer::removeFloater(LLFloater* floaterp)
     }
 
     mFlashingTabStates.erase(floaterp);
+    mForMeTabVisibility.erase(floaterp->getHandle());
 
     LLMultiFloater::removeFloater(floaterp);
 }
@@ -588,10 +602,45 @@ void FSFloaterIMContainer::reloadEmptyFloaters()
 }
 
 
+// Only tab buttons are filtered; active and utility tabs remain reachable.
+void FSFloaterIMContainer::refreshForMeConversationFilter(const ForMeAllowedSessions& allowed_sessions)
+{
+    if (!mTabContainer || (!mForMeFilterAvailable && mForMeTabVisibility.empty())) return;
+    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty());
+    std::map<LLHandle<LLView>, bool> current;
+    auto* active = mTabContainer->getCurrentPanel();
+    for (S32 i = 0; i < mTabContainer->getTabCount(); ++i)
+    {
+        auto* panel = mTabContainer->getPanelByIndex(i);
+        if (!panel) continue;
+        bool visible = true;
+        auto* conversation = dynamic_cast<FSFloaterIM*>(panel);
+        if (filtering && conversation && panel != active)
+        {
+            // Missing or identity-restricted sessions must not contribute
+            // unread state or a title to the filter.
+            const auto allowed = allowed_sessions.find(conversation->getKey().asUUID());
+            visible = allowed != allowed_sessions.end() && allowed->second.first == panel &&
+                (!mForMeUnreadOnly || allowed->second.second);
+            if (visible && !mForMeConversationQuery.empty())
+                visible = utf8str_tolower(conversation->getTitle()).find(mForMeConversationQuery) != std::string::npos;
+        }
+        const auto handle = panel->getHandle();
+        const auto previous = mForMeTabVisibility.find(handle);
+        if (previous == mForMeTabVisibility.end() || previous->second != visible)
+            mTabContainer->setTabButtonVisible(panel, visible);
+        current.emplace(handle, visible);
+    }
+    mForMeTabVisibility.swap(current);
+    if (!mForMeFilterAvailable) mForMeTabVisibility.clear();
+}
+
 // virtual
 void FSFloaterIMContainer::draw()
 {
     getChildView("forme_conversation_empty")->setVisible(mTabContainer->getTabCount() == 0);
+    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty());
+    ForMeAllowedSessions allowed_sessions;
 
     for (const auto& entry : mSessions)
     {
@@ -599,6 +648,8 @@ void FSFloaterIMContainer::draw()
         if (!session || !entry.second) continue;
         const bool show_identity = session->mType != IM_NOTHING_SPECIAL
             || RlvActions::canShowName(RlvActions::SNC_DEFAULT, session->mOtherParticipantID);
+        if (filtering && show_identity)
+            allowed_sessions.emplace(entry.first, std::make_pair(entry.second, mForMeUnreadOnly && session->mNumUnread > 0));
         if (auto* avatar = mTabContainer->findChild<LLAvatarIconCtrl>("forme_conversation_avatar_" + entry.first.asString()))
             avatar->setVisible(show_identity);
         std::string preview, stamp;
@@ -615,6 +666,7 @@ void FSFloaterIMContainer::draw()
         mTabContainer->setTabSecondaryText(entry.second, preview, stamp);
     }
 
+    refreshForMeConversationFilter(allowed_sessions);
     LLMultiFloater::draw();
 }
 

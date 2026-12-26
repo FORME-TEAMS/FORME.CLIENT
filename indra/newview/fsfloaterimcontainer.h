@@ -101,6 +101,14 @@ private:
     avatarID_panel_map_t mSessions;
     boost::signals2::connection mNewMessageConnection;
 
+    // In-memory ForMe tab filters: no session selection or read-state changes.
+    std::string mForMeConversationQuery;
+    bool mForMeUnreadOnly = false;
+    bool mForMeFilterAvailable = false;
+    std::map<LLHandle<LLView>, bool> mForMeTabVisibility;
+    using ForMeAllowedSessions = std::map<LLUUID, std::pair<const LLPanel*, bool>>;
+    void refreshForMeConversationFilter(const ForMeAllowedSessions& allowed_sessions);
+
     void checkFlashing();
     uuid_vec_t  mFlashingSessions;
 
