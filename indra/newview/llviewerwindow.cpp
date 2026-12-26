@@ -2250,6 +2250,12 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
                 place(page, "forme_region_find", pageWidth - 100, 100);
                 place(page, "forme_region_go", pageWidth - 100, 100);
             }
+            else if (page->getName() == "forme_hud_page_actions")
+            {
+                const S32 first = (pageWidth - 8) / 2;
+                place(page, "forme_hud_move_tool", 0, first);
+                place(page, "forme_hud_camera_tool", first + 8, pageWidth - first - 8);
+            }
             else if (page->getName() == "forme_hud_page_emotes")
             {
                 place(page, "forme_hud_gesture_list", 0, pageWidth - 112);
@@ -2408,6 +2414,27 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     {
         search = {};
     }
+}
+
+// Only open existing native controls from the visible World action page.
+// This route does not directly dispatch movement, animation or camera commands.
+// Native floater onOpen behavior, including camera mode/tool restoration, is retained.
+static void openForMeWorldTool(LLUICtrl* ctrl, const LLSD& param)
+{
+    if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+        gDisconnected || LLStartUp::getStartupState() != STATE_STARTED)
+        return;
+    auto* root = ctrl->getParentByType<MainPanel>();
+    auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+    auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer ? drawer->findChild<LLPanel>("forme_hud_page_actions", false) : nullptr;
+    if (!page || !page->isInVisibleChain()) return;
+
+    const std::string action = param.asString();
+    if (action == "movement" && page->findChildView("forme_hud_move_tool", false) == ctrl)
+        LLFloaterReg::showInstance("moveview");
+    else if (action == "camera" && page->findChildView("forme_hud_camera_tool", false) == ctrl)
+        LLFloaterReg::showInstance("camera");
 }
 
 static void updateForMeHomeStatus(MainPanel* root)
@@ -2952,6 +2979,9 @@ void LLViewerWindow::initBase()
                 }
             }
         });
+
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.WorldTool", openForMeWorldTool);
 
     // Native gesture controls inside the ForMe in-world HUD.
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(

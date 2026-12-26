@@ -48,7 +48,7 @@
            follows="all" mouse_opaque="true"/>
   </panel>
 
-  <!-- Integrated in-world action drawer: remains inside the client, never opens a legacy floater. -->
+  <!-- Integrated in-world action drawer; explicit tool shortcuts open native controls without leaving the world. -->
   <panel name="forme_hud_action_panel" layout="topleft" left="232" right="-232" bottom="100"
          width="560" height="154" follows="left|right|bottom" visible="false"
          background_visible="true" background_opaque="true" bg_opaque_image="Forme_Round_Window"
@@ -111,8 +111,16 @@
     <panel name="forme_hud_page_actions" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">ДЕЙСТВИЯ АВАТАРА</text>
-      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Панель действий будет работать прямо поверх мира. Система команд аватара ещё подключается.</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="32"
+            wrap="true" font="SansSerif" text_color="0.82 0.78 0.88 1">Откройте штатные инструменты управления персонажем и камерой.</text>
+      <button name="forme_hud_move_tool" layout="topleft" left="0" top="78" width="246" height="32"
+              label="Движение" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.WorldTool" parameter="movement" />
+      </button>
+      <button name="forme_hud_camera_tool" layout="topleft" left="254" top="78" width="246" height="32"
+              label="Камера" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.WorldTool" parameter="camera" />
+      </button>
     </panel>
     <panel name="forme_hud_page_poses" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
@@ -134,7 +142,7 @@
     </panel>
   </panel>
 
-  <!-- Bottom action dock. Buttons open the integrated ForMe HUD drawer, never legacy floaters. -->
+  <!-- Bottom action dock opens the integrated ForMe HUD drawer or the native photo tool. -->
   <panel name="forme_hud_action_dock" layout="topleft" left="232" right="-232" bottom="18"
          width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
