@@ -2410,8 +2410,41 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     }
 }
 
+static void updateForMeHomeStatus(MainPanel* root)
+{
+    auto* home = root->findChild<LLPanel>("workspace_home_page", true);
+    auto* strip = home ? home->findChild<LLPanel>("workspace_home_status_strip", false) : nullptr;
+    if (!strip) return;
+
+    const bool active = strip->isInVisibleChain() && !gDisconnected
+        && LLStartUp::getStartupState() == STATE_STARTED;
+    const bool travelling = active && gAgent.getTeleportState() != LLAgent::TELEPORT_NONE;
+    const auto* region = active && !travelling ? gAgent.getRegion() : nullptr;
+    const bool connected = region && region->isAlive();
+    const bool show_location = connected && RlvActions::canShowLocation();
+    std::string location = home->getString("home_region_unknown");
+    if (show_location && !region->getName().empty())
+    {
+        LLStringUtil::format_map_t values;
+        values["[REGION]"] = region->getName();
+        location = home->getString("home_region_named", values);
+    }
+    const std::string connection = home->getString(travelling ? "home_connection_transition" :
+        connected ? "home_connection_region_alive" : "home_connection_unknown");
+
+    if (auto* label = strip->findChild<LLTextBox>("workspace_home_regions", false))
+    {
+        if (label->getText() != location) label->setText(location);
+    }
+    if (auto* label = strip->findChild<LLTextBox>("workspace_home_account", false))
+    {
+        if (label->getText() != connection) label->setText(connection);
+    }
+}
+
 void MainPanel::draw()
 {
+    updateForMeHomeStatus(this);
     updateForMeMap(this, {});
     LLPanel::draw();
 }

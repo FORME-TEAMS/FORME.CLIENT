@@ -2,6 +2,11 @@
 <!-- Embedded ForMe Home: launcher-reference visual language, native routes, no demo metrics. -->
 <panel name="workspace_home_page" layout="topleft" left="0" top="0" width="912" height="656"
        follows="all" background_visible="false" mouse_opaque="false">
+  <panel.string name="home_region_unknown">Регион: —</panel.string>
+  <panel.string name="home_region_named">Регион: [REGION]</panel.string>
+  <panel.string name="home_connection_transition">Связь: переход</panel.string>
+  <panel.string name="home_connection_region_alive">Связь: регион доступен</panel.string>
+  <panel.string name="home_connection_unknown">Связь: —</panel.string>
   <!-- Hero banner -->
   <panel name="workspace_home_hero" layout="topleft" left="20" top="16" width="872" height="206"
          follows="left|top|right" background_visible="true" background_opaque="true"
@@ -28,7 +33,7 @@
     </button>
   </panel>
 
-  <!-- Live service strip: intentionally neutral until real data providers are connected. -->
+  <!-- Current region and connection use local viewer state; global online count remains unknown. -->
   <panel name="workspace_home_status_strip" layout="topleft" left="20" top="234" width="872" height="48"
          follows="left|top|right" background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Round_Window">
@@ -37,11 +42,11 @@
     <icon name="workspace_home_divider_one" layout="topleft" left="224" top="10" width="1" height="28"
           image_name="Forme_Round_Field" mouse_opaque="false"/>
     <text name="workspace_home_regions" layout="topleft" left="246" top="13" width="174" height="22"
-          font="SansSerifMedium" text_color="0.88 0.84 0.94 1">Регион: —</text>
+          font="SansSerifMedium" use_ellipses="true" text_color="0.88 0.84 0.94 1">Регион: —</text>
     <icon name="workspace_home_divider_two" layout="topleft" left="448" top="10" width="1" height="28"
           image_name="Forme_Round_Field" mouse_opaque="false"/>
     <text name="workspace_home_account" layout="topleft" left="470" top="13" width="360" height="22"
-          font="SansSerifMedium" text_color="0.88 0.84 0.94 1">Аккаунт готов к путешествию</text>
+          font="SansSerifMedium" use_ellipses="true" text_color="0.88 0.84 0.94 1">Связь: —</text>
   </panel>
 
   <!-- Five feature destinations -->
