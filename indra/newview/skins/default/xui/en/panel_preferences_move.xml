@@ -46,6 +46,10 @@
             <combo_box.item label="On" name="1" value="1" />
             <combo_box.item label="Off" name="2" value="2" />
         </combo_box>
+          <slider can_edit_text="true" control_name="ForMeGameLookSensitivity" decimal_digits="2" follows="left|top" height="20" increment="0.05" initial_value="1.0" layout="topleft" label="Q look sensitivity" label_width="210" left="20" top_pad="12" max_val="3" min_val="0.25" name="game_look_sensitivity" show_text="true" width="400" tool_tip="Only the Q third-person mouse look. 1.0 preserves the original orbit sensitivity." />
+          <button follows="left|top" name="Def_ForMeGameLookSensitivity" height="20" label="D" layout="topleft" left_pad="4" top_delta="0" width="20" tool_tip="Reset Q sensitivity to 1.0.">
+            <button.commit_callback function="ResetControl" parameter="ForMeGameLookSensitivity" />
+          </button>
     </panel>
         <panel top_pad="5" bottom="-1" left="1" right="-1" follows="all" label="Mouselook" name="tab-mouselook">
           <icon follows="left|top" height="18" image_name="Move_Walk_Off" layout="topleft" name="avatar_icon" mouse_opaque="false" visible="true" width="18" top="10" left="20" />

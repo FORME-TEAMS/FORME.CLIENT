@@ -28,6 +28,7 @@
 
 // File includes
 #include "lltoolfocus.h"
+#include <cmath>
 
 // Library includes
 #include "v3math.h"
@@ -150,11 +151,14 @@ bool LLToolGameLook::handleHover(S32, S32, MASK)
         return false;
     }
     const S32 dx = gViewerWindow->getCurrentMouseDX(), dy = gViewerWindow->getCurrentMouseDY();
-    const F32 radians_per_pixel = 360.f * DEG_TO_RAD / gViewerWindow->getWorldViewWidthScaled();
-    // Reuse the native orbit tool sensitivity and operations, including the
-    // engine's normal orientation behavior when focused on the avatar.
-    if (dx) gAgentCamera.cameraOrbitAround(-dx * radians_per_pixel);
-    if (dy) gAgentCamera.cameraOrbitOver(-dy * radians_per_pixel);
+    static LLCachedControl<F32> sensitivity_setting(gSavedSettings, "ForMeGameLookSensitivity");
+    const F32 raw_sensitivity = sensitivity_setting;
+    const F32 sensitivity = std::isfinite(raw_sensitivity) ? llclamp(raw_sensitivity, 0.25f, 3.f) : 1.f;
+    const F32 radians_per_pixel = (360.f * DEG_TO_RAD / gViewerWindow->getWorldViewWidthScaled()) * sensitivity;
+    // Reuse the native orbit factor at 1.0 and native orientation operations.
+    // A malformed saved value is bounded for this calculation, not rewritten.
+    if (dx) gAgentCamera.cameraOrbitAround(-static_cast<F32>(dx) * radians_per_pixel);
+    if (dy) gAgentCamera.cameraOrbitOver(-static_cast<F32>(dy) * radians_per_pixel);
     gViewerWindow->moveCursorToCenter();
     return true;
 }

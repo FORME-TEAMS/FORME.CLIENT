@@ -29,6 +29,51 @@ assert 'gFocusMgr.setMouseCapture( NULL );' in window[window.index('void LLViewe
 assert 'LLToolGameLook::cancel();' in (VIEW/'llviewermenu.cpp').read_text().split('void toggle_mouselook()')[1].split('class LLViewMouselook')[0]
 assert 'LLToolGameLook::clearPendingExitClicks();' in window[window.index('void LLViewerWindow::handleFocusLost('):window.index('bool LLViewerWindow::handleTranslatedKeyDown(')]
 assert 'LLToolGameLook::clearPendingExitClicks();' in window[window.index('void LLViewerWindow::shutdownViews()'):window.index('void LLViewerWindow::showCursor()')]
+# Native persisted control, exact View-tab binding, native reset and preference
+# save/cancel semantics. No real saved profile is read or written.
+settings=ET.parse(VIEW/'app_settings/settings.xml').getroot().find('map')
+settings_map={node.text:settings[i+1] for i,node in enumerate(settings) if node.tag=='key'}
+setting=settings_map['ForMeGameLookSensitivity']
+fields={node.text:setting[i+1].text for i,node in enumerate(setting) if node.tag=='key'}
+assert fields['Type']=='F32' and fields['Persist']=='1' and float(fields['Value'])==1.0
+pref_root=ET.parse(VIEW/'skins/default/xui/en/panel_preferences_move.xml').getroot()
+view_tab=pref_root.find(".//panel[@name='tab-view']")
+slider=view_tab.find("slider[@name='game_look_sensitivity']")
+reset=view_tab.find("button[@name='Def_ForMeGameLookSensitivity']")
+assert slider.get('control_name')=='ForMeGameLookSensitivity'
+assert tuple(float(slider.get(key)) for key in ('min_val','max_val','initial_value','increment'))==(0.25,3.,1.,0.05)
+assert reset.find("button.commit_callback[@function='ResetControl'][@parameter='ForMeGameLookSensitivity']") is not None
+assert pref_root.find(".//panel[@name='tab-mouselook']/slider[@control_name='MouseSensitivity']") is not None
+ru=ET.parse(VIEW/'skins/default/xui/ru/panel_preferences_move.xml').getroot().find(".//panel[@name='tab-view']")
+assert ru.find("slider[@name='game_look_sensitivity']").get('label')=='Чувствительность обзора Q'
+assert ru.find("button[@name='Def_ForMeGameLookSensitivity']").get('tool_tip')
+# Native LLView::createRect top-left placement rules (top_pad, top_delta,
+# same bottom for left_pad and VPAD=4 by default), on existing explicit sizes.
+layout_source=(ROOT/'indra/llui/llview.cpp').read_text()
+assert 'p.bottom_delta = -(p.rect.height + p.top_pad);' in layout_source
+assert 'const S32 VPAD = 4;' in layout_source
+x=y=w=h=0; rects={}
+for node in view_tab:
+    a=node.attrib; w2=int(a.get('width',w));h2=int(a.get('height',h))
+    if 'top' in a:y2=int(a['top'])
+    elif 'top_pad' in a:y2=y+h+int(a['top_pad'])
+    elif 'top_delta' in a:y2=y+int(a['top_delta'])
+    elif 'left_delta' in a or 'left_pad' in a:y2=y+h-h2
+    else:y2=y+h+4
+    if 'left_pad' in a:x2=x+w+int(a['left_pad'])
+    elif 'left_delta' in a:x2=x+int(a['left_delta'])
+    else:x2=int(a.get('left',x))
+    rects[node.get('name')]=(x2,y2,w2,h2);x,y,w,h=x2,y2,w2,h2
+assert rects['mouse_warp_combo']==(110,331,100,23)
+assert rects['game_look_sensitivity']==(20,366,400,20)
+assert rects['Def_ForMeGameLookSensitivity']==(424,366,20,20)
+body=pref_root.find(".//panel[@name='compact_preferences_body']")
+# Conservative: reserve top/bottom/panel boundaries plus tab header; existing
+# parent is scrollable, not clipped by the smaller viewport.
+assert 386 < int(body.get('height'))-21-20 and 444 < int(body.get('width'))-20
+reset_source=(VIEW/'llviewermenu.cpp').read_text();assert 'gSavedSettings.getControl(callback_data)->resetToDefault(true);' in reset_source
+prefs_source=(VIEW/'llfloaterpreference.cpp').read_text();assert 'mSavedValues[control] = control->getValue();' in prefs_source and 'control->set(ctrl_value);' in prefs_source
+
 # Compile the production dispatcher prefix through native captured-mouse/RMB
 # forwarding, plus its no-UI exit branch. Ordinary UI/world callbacks beyond
 # that boundary are recorded rather than executing the viewer.
@@ -60,6 +105,8 @@ transition=camera_source[transition_start:transition_end]+'    (void)animate;\n 
 fixture=r'''
 #include <cassert>
 #include <cmath>
+#include <limits>
+#include <type_traits>
 #include <algorithm>
 #include <functional>
 #include <iostream>
@@ -128,11 +175,11 @@ struct LLAgentCamera{bool initialized=true,third=true,focus=true,first=false,mCa
  void handleScrollWheel(S32);void cameraOrbitIn(F32);void changeCameraToMouselook(bool);
 }gAgentCamera;
 View morph,*gMorphView=&morph;
-struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true;int warp=1,writes=0;
+struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true;int warp=1,writes=0;float sensitivity=1.f;
  bool getBOOL(const char* key){std::string k(key);return k=="EnableMouselook"?enable_mouselook:k=="FSDisableMouseWheelCameraZoom"?disable_wheel:freeze;}
- int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
+ float getF32(const char* key){assert(std::string(key)=="ForMeGameLookSensitivity");return sensitivity;}int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
  void setVector3d(const char*,LLVector3d){++writes;}void setVector3(const char*,LLVector3){++writes;}}gSavedSettings;
-template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{return gSavedSettings.getBOOL(key);}};
+template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{if constexpr(std::is_same_v<T,F32>)return gSavedSettings.getF32(key);else return gSavedSettings.getBOOL(key);}};
 struct Keyboard{MASK mask=MASK_NONE;MASK currentMask(bool){return mask;}}keyboard,*gKeyboard=&keyboard;
 struct Selection{int count=0,type=0;int getObjectCount(){return count;}int getSelectType(){return type;}}selection;
 using LLObjectSelectionHandle=Selection*;
@@ -175,6 +222,24 @@ int main(){
  key(0,true,false,true,true);key(0,false,false,true,false);key(0,false,true,false,false);assert(look->hasMouseCapture());
  viewer.dx=16;viewer.dy=-8;assert(look->handleHover(0,0,0));assert(gAgentCamera.around==1&&gAgentCamera.over==1);
  assert(std::fabs(gAgentCamera.a+16*360.f*DEG_TO_RAD/640)<1e-5f&&std::fabs(gAgentCamera.b-8*360.f*DEG_TO_RAD/640)<1e-5f);
+ // Exact default parity and finite, bounded local-only setting reads across
+ // native viewport sizes. Nonfinite/saved out-of-range values are not rewritten.
+ struct Case {float raw,effective;};const float inf=std::numeric_limits<float>::infinity(),nan=std::numeric_limits<float>::quiet_NaN();
+ const std::vector<Case> sensitivities{{.25f,.25f},{.5f,.5f},{1.f,1.f},{1.55f,1.55f},{3.f,3.f},{0.f,.25f},{-8.f,.25f},{300.f,3.f},{inf,1.f},{-inf,1.f},{nan,1.f}};
+ int writes_before=gSavedSettings.writes;
+ for(int width:{320,640,1920}){viewer.width=width;
+    for(auto c:sensitivities){gSavedSettings.sensitivity=c.raw;viewer.dx=16;viewer.dy=-8;
+        assert(look->handleHover(0,0,0)&&look->hasMouseCapture());
+        const float native=360.f*DEG_TO_RAD/width;
+        assert(gAgentCamera.a==(-16.f*(native*c.effective))&&gAgentCamera.b==(8.f*(native*c.effective)));
+        assert(std::isfinite(gAgentCamera.a)&&std::isfinite(gAgentCamera.b)&&gSavedSettings.writes==writes_before);
+        assert(std::isnan(c.raw)?std::isnan(gSavedSettings.sensitivity):gSavedSettings.sensitivity==c.raw);
+    }
+ }
+ viewer.width=640;gSavedSettings.sensitivity=3.f;viewer.dx=std::numeric_limits<int>::min();viewer.dy=std::numeric_limits<int>::max();
+ assert(look->handleHover(0,0,0)&&std::isfinite(gAgentCamera.a)&&std::isfinite(gAgentCamera.b));
+ gSavedSettings.sensitivity=1.f;
+
  assert(viewer.dx==0&&viewer.dy==0&&viewer.window.hidden);
  assert(key(0,true,false,false,false));assert(!look->hasMouseCapture()&&!viewer.window.hidden);
  auto start=[&]{assert(LLToolGameLook::toggle()&&look->hasMouseCapture()&&viewer.window.hidden);};
