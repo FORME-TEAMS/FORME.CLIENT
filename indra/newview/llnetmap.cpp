@@ -325,7 +325,6 @@ void LLNetMap::draw()
         return;
     }
     LL_PROFILE_ZONE_SCOPED;
-    static LLFrameTimer map_timer;
 
     // <FS:Ansariel>: Synchronize netmap scale throughout instances
     if (!mIndependentScale && mScale != sScale)
@@ -546,7 +545,7 @@ void LLNetMap::draw()
         }
 
         // Redraw object layer periodically
-//      if (mUpdateNow || (map_timer.getElapsedTimeF32() > 0.5f))
+//      if (mUpdateNow || (mObjectMapTimer.getElapsedTimeF32() > 0.5f))
 //      {
 //          mUpdateNow = false;
 // [SL:KB] - Patch: World-MinimapOverlay | Checked: 2012-06-20 (Catznip-3.3)
@@ -558,7 +557,7 @@ void LLNetMap::draw()
         LLVector3d posCenterGlobal = viewPosToGlobal(llfloor(posCenter.mV[VX]), llfloor(posCenter.mV[VY]));
 
         static LLCachedControl<bool> s_fShowObjects(gSavedSettings, "MiniMapObjects") ;
-        if ( (s_fShowObjects) && ((mUpdateObjectImage) || (map_timer.getElapsedTimeF32() > 0.5f)) )
+        if ( (s_fShowObjects) && ((mUpdateObjectImage) || (mObjectMapTimer.getElapsedTimeF32() > 0.5f)) )
         {
             mUpdateObjectImage = false;
 // [/SL:KB]
@@ -583,7 +582,7 @@ void LLNetMap::draw()
 
             mObjectImagep->setSubImage(mObjectRawImagep, 0, 0, mObjectImagep->getWidth(), mObjectImagep->getHeight());
 
-            map_timer.reset();
+            mObjectMapTimer.reset();
         }
 
 // [SL:KB] - Patch: World-MinimapOverlay | Checked: 2012-06-20 (Catznip-3.3)

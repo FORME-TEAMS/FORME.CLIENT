@@ -28,6 +28,7 @@
 #define LL_LLNETMAP_H
 
 #include "llmath.h"
+#include "llframetimer.h"
 #include "lluictrl.h"
 #include "v3math.h"
 #include "v3dmath.h"
@@ -155,6 +156,7 @@ private:
 // [SL:KB] - Patch: World-MinimapOverlay | Checked: 2012-06-20 (Catznip-3.3)
     bool            mUpdateObjectImage;
     bool            mUpdateParcelImage;
+    LLFrameTimer    mObjectMapTimer; // Per-instance object layer refresh cadence.
 // [/SL:KB]
 
     LLUIColor       mBackgroundColor;

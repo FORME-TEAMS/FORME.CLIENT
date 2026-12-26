@@ -14,12 +14,24 @@ header=(VIEW/'llnetmap.h').read_text()
 window=(VIEW/'llviewerwindow.cpp').read_text()
 assert 'independent_scale("independent_scale", false)' in header
 assert 'mIndependentScale(p.independent_scale())' in net
-assert 'params.independent_scale = true;' in window and 'params.enabled = false;' in window
 assert '"ForMe.MapPreviewZoom", adjustForMeMapPreview);' in window
-assert window.count('params.independent_scale = true;') == 1
+preview=window.split('static void refreshForMeMapPreview(',1)[1].split('static void adjustForMeMapPreview(',1)[0]
 updater=window.split('static void updateForMeMap(',1)[1].split('static void openForMeAnimationInventory(',1)[0]
+mini=updater.split('if (auto* mini = hud ?',1)[1].split('auto& search = formeRegionSearch();',1)[0]
+for block,name in ((preview,'forme_local_map'),(mini,'forme_hud_minimap_live')):
+    for token in ('params.name = "'+name+'";', 'params.independent_scale = true;',
+                  'params.enabled = false;', 'params.tab_stop = false;',
+                  'LLUICtrlFactory::create<LLNetMap>(params, host);'):
+        assert block.count(token)==1
+assert window.count('params.independent_scale = true;') == 2
+assert updater.count('LLUICtrlFactory::create<LLNetMap>') == 1
 assert updater.index('refreshForMeMapPreview(page);') < updater.index('auto& search = formeRegionSearch();')
-assert 'LLUICtrlFactory::create<LLNetMap>' not in updater
+for token in ('hud->isInVisibleChain()', 'approved.wide', '!gDisconnected',
+              '(!drawer || !drawer->getVisible())', 'STATE_STARTED', 'TELEPORT_NONE',
+              'RlvActions::canShowLocation()', 'RLV_BHVR_SHOWMINIMAP', 'RLV_BHVR_SHOWWORLDMAP',
+              'getAllowMinimap()', 'LLViewerCamera::getInstance()', 'gMenuHolder'):
+    assert mini.index(token)<mini.index('const auto* current = allowed ? gAgent.getRegion() : nullptr;')
+assert 'const bool ready = current && current->isAlive() && !current->getName().empty();' in mini
 assert 'const bool ready = allowed && region && !region->getName().empty();' in updater
 
 xml=ET.parse(VIEW/'skins/default/xui/en/panel_forme_inworld_hud.xml').getroot()
@@ -188,5 +200,52 @@ fixture=fixture.replace('#include <string>','#include <string>\n#include <vector
 with tempfile.TemporaryDirectory() as d:
     cpp=Path(d)/'map.cpp';exe=Path(d)/'map'
     cpp.write_text(fixture+'\nvoid LLNetMap::initialize(){'+constructor+'}\nvoid LLNetMap::persist(){'+persist+'}\nvoid LLNetMap::syncDraw(){'+sync+'}\n'+scale+recreate+route+scenarios)
+    subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)
+    subprocess.run([str(exe)],check=True)
+
+# Actual native object-layer admission/reset with a fake frame clock and upload
+# counter. No GL, viewer, map content or user data is accessed.
+import re
+member=re.search(r'^    LLFrameTimer\s+mObjectMapTimer;[^\n]*$',header,re.M)
+assert member and '#include "llframetimer.h"' in header
+live=[line.strip() for line in net.splitlines() if not line.lstrip().startswith('//')]
+assert 'static LLFrameTimer map_timer;' not in live
+condition=next(line for line in live if 'if ( (s_fShowObjects) && ((mUpdateObjectImage)' in line)
+reset=next(line for line in live if 'mObjectMapTimer.reset();' in line)
+assert condition=='if ( (s_fShowObjects) && ((mUpdateObjectImage) || (mObjectMapTimer.getElapsedTimeF32() > 0.5f)) )'
+assert net.index(condition)<net.index('gObjectList.renderObjectsForMap(*this);')<net.index(reset)
+clock=r"""
+#include <cassert>
+#include <iostream>
+struct LLFrameTimer {
+ static inline float now=0;float start=now;
+ float getElapsedTimeF32() const{return now-start;}
+ void reset(){start=now;}
+};
+struct Map {
+ bool mUpdateObjectImage=true,s_fShowObjects=true;int uploads=0;
+"""+member.group(0)+r"""
+ void draw(){
+"""+condition+r""" {
+ mUpdateObjectImage=false;++uploads;
+"""+reset+r"""
+ }}
+};
+int main(){
+ Map a,b;a.draw();b.draw();assert(a.uploads==1&&b.uploads==1);
+ for(int i=1;i<=5;++i){LLFrameTimer::now=float(i);a.draw();b.draw();}
+ assert(a.uploads==6&&b.uploads==6);
+ LLFrameTimer::now=5.5f;a.draw();b.draw();assert(a.uploads==6&&b.uploads==6);
+ LLFrameTimer::now=5.75f;b.draw();a.draw();assert(a.uploads==7&&b.uploads==7);
+ a.mUpdateObjectImage=true;a.draw();b.draw();assert(a.uploads==8&&b.uploads==7);
+ b.s_fShowObjects=false;b.mUpdateObjectImage=true;LLFrameTimer::now=9;b.draw();
+ assert(b.uploads==7&&b.mUpdateObjectImage);b.s_fShowObjects=true;b.draw();
+ assert(b.uploads==8&&!b.mUpdateObjectImage);
+ Map c;c.draw();assert(c.uploads==1);a.draw();assert(a.uploads==9);
+ std::cout<<"World minimap object-layer per-instance clock: independent cadence, dirty, disabled and fresh map passed\n";
+}
+"""
+with tempfile.TemporaryDirectory() as d:
+    cpp=Path(d)/'clock.cpp';exe=Path(d)/'clock';cpp.write_text(clock)
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)
