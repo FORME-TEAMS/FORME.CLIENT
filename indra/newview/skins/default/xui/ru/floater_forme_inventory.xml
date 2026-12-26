@@ -75,7 +75,8 @@
   </combo_box>
 
   <button name="refresh" layout="topleft" left="474" top="42" width="34" height="32" label="↻" tool_tip="Обновить список" text_color="0.90 0.70 1 1" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
-    <text name="items_heading" layout="topleft" left="12" top="12" width="242" height="24" font="SansSerifBold" text_color="0.94 0.84 1 1">Инвентарь</text>
+    <text name="items_heading" layout="topleft" left="12" top="12" width="242" height="24" font="SansSerifBold" text_color="0.94 0.84 1 1" use_ellipses="true" parse_urls="false">Инвентарь</text>
+    <button name="folder_up" layout="topleft" left="256" top="10" width="28" height="28" label="↑" tool_tip="На уровень выше" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
     <text name="inventory_count" layout="topleft" left="288" top="13" width="220" height="22" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Загрузка…</text>
 
     <button name="all_items_tab" layout="topleft" left="12" top="82" width="146" height="32" label="● Все вещи" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent"/>

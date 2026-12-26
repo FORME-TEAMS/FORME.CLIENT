@@ -10,6 +10,7 @@
 #include "pipeline.h"
 #include "llfocusmgr.h"
 #include "fsformeinventory.h"
+#include "formeinventoryfolder.h"
 #include "llagent.h"
 #include "llappearancemgr.h"
 #include "llbutton.h"
@@ -95,6 +96,41 @@ std::string lowercaseInventoryText(const std::string& value)
         else if (character == upper_yo) character = U'ё';
     }
     return wstring_to_utf8str(text);
+}
+
+using InventoryFolderPath = ForMeInventoryFolder::Path<LLUUID>;
+
+std::optional<InventoryFolderPath> inventoryFolderPath(const LLUUID& root, const LLUUID& folder)
+{
+    return ForMeInventoryFolder::trace(root, folder,
+        root.notNull() && gInventory.getCategory(root) != nullptr,
+        [](const LLUUID& id) -> std::optional<ForMeInventoryFolder::Category<LLUUID>> {
+            const auto* category = gInventory.getCategory(id);
+            if (!category) return std::nullopt;
+            std::string name = utf8str_truncate(category->getName(), 64);
+            for (char& ch : name)
+                if (ch == '\r' || ch == '\n' || ch == '\t') ch = ' ';
+            if (name.empty()) name = "Папка";
+            return ForMeInventoryFolder::Category<LLUUID>{category->getParentUUID(), std::move(name)};
+        });
+}
+
+std::string inventoryFolderHeading(const std::optional<InventoryFolderPath>& path, bool recent)
+{
+    if (recent) return "Недавние · все папки";
+    if (!path) return "Инвентарь · папка недоступна";
+    std::string result = "Инвентарь";
+    const auto count = path->names.size();
+    if (count > 2) result += " / …";
+    for (size_t i = count > 2 ? count - 2 : 0; i < count; ++i)
+        result += " / " + path->names[i];
+    return result;
+}
+
+bool folderActionAllowed(LLUICtrl* control, LLButton* button, bool dirty, const std::string& category)
+{
+    return !dirty && category != "recent" && control == button &&
+           button->isInVisibleChain() && button->isInEnabledChain();
 }
 
 void collectItems(const LLUUID& folder, std::vector<LLUUID>& output, std::set<LLUUID>& visited)
@@ -208,11 +244,28 @@ bool FSForMeInventoryBrowser::postBuild()
         });
     getChild<LLButton>("detail_favorite")->setClickedCallback([this](LLUICtrl*, const LLSD&) { if (mSelectedItem.notNull()) toggle_favorite(mSelectedItem); });
     getChild<LLButton>("apply")->setClickedCallback([this](LLUICtrl*, const LLSD&) { applySelected(); });
-    getChild<LLButton>("open_folder")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        if (auto* item = gInventory.getItem(mSelectedItem)) { mFolder = item->getParentUUID(); mPage = 0; mDirty = true; }
+    getChild<LLButton>("open_folder")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        if (!folderActionAllowed(ctrl, getChild<LLButton>("open_folder"), mDirty, mCategory)) return;
+        if (const auto* item = gInventory.getItem(mSelectedItem))
+        {
+            const auto root = gInventory.getRootFolderID();
+            const auto folder = item->getParentUUID();
+            if (!inventoryFolderPath(root, folder)) { mDirty = true; return; }
+            mFolder = folder; mPage = 0; mDirty = true;
+        }
     });
-    getChild<LLButton>("folder_back")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        mFolder = gInventory.getRootFolderID(); mPage = 0; mDirty = true;
+    getChild<LLButton>("folder_back")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        if (!folderActionAllowed(ctrl, getChild<LLButton>("folder_back"), mDirty, mCategory)) return;
+        const auto root = gInventory.getRootFolderID();
+        if (!inventoryFolderPath(root, root)) { mDirty = true; return; }
+        mFolder = root; mPage = 0; mDirty = true;
+    });
+    getChild<LLButton>("folder_up")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        if (!folderActionAllowed(ctrl, getChild<LLButton>("folder_up"), mDirty, mCategory)) return;
+        const auto root = gInventory.getRootFolderID();
+        const auto path = inventoryFolderPath(root, mFolder);
+        if (!path || path->parent.isNull()) { mDirty = true; return; }
+        mFolder = path->parent; mPage = 0; mDirty = true;
     });
     return true;
 }
@@ -384,7 +437,17 @@ void FSForMeInventoryBrowser::rebuild()
     mDirty = false;
     std::vector<LLUUID> all;
     std::set<LLUUID> visited;
-    collectItems(mFolder.isNull() ? gInventory.getRootFolderID() : mFolder, all, visited);
+    const auto root = gInventory.getRootFolderID();
+    auto folder_path = inventoryFolderPath(root, mFolder);
+    if (!folder_path)
+    {
+        // Missing/moved/cyclic data never exposes an unverified folder path.
+        folder_path = inventoryFolderPath(root, root);
+        mFolder = folder_path ? root : LLUUID{};
+        mPage = 0;
+    }
+    if (folder_path) collectItems(mFolder, all, visited);
+    getChild<LLTextBox>("items_heading")->setText(inventoryFolderHeading(folder_path, mCategory == "recent"));
     mVisibleItems.clear();
     if (mCategory == "recent")
     {
@@ -468,7 +531,9 @@ void FSForMeInventoryBrowser::rebuild()
         category_button->setLabel(std::string(entry.second));
     }
     getChild<LLTextBox>("page")->setText(std::to_string(mPage + 1) + " / " + std::to_string(pages));
-    getChild<LLButton>("folder_back")->setEnabled(mFolder.notNull() && mFolder != gInventory.getRootFolderID());
+    const bool folder_navigation = mCategory != "recent" && folder_path && folder_path->parent.notNull();
+    getChild<LLButton>("folder_back")->setEnabled(folder_navigation);
+    getChild<LLButton>("folder_up")->setEnabled(folder_navigation);
     getChild<LLButton>("previous")->setEnabled(mPage > 0);
     getChild<LLButton>("next")->setEnabled(mPage + 1 < pages);
     if (mSelectedItem.notNull()) selectItem(mSelectedItem);
@@ -499,7 +564,8 @@ void FSForMeInventoryBrowser::selectItem(const LLUUID& id)
     const std::string description = item->getDescription();
     getChild<LLTextBox>("detail_description")->setText(description.empty() ? "Описание не указано." : description);
     getChild<LLButton>("apply")->setEnabled(item->getType() == LLAssetType::AT_CLOTHING || item->getType() == LLAssetType::AT_BODYPART || item->getType() == LLAssetType::AT_OBJECT);
-    getChild<LLButton>("open_folder")->setEnabled(folder != nullptr);
+    getChild<LLButton>("open_folder")->setEnabled(mCategory != "recent" && folder != nullptr &&
+        inventoryFolderPath(gInventory.getRootFolderID(), item->getParentUUID()).has_value());
     getChild<LLButton>("detail_favorite")->setEnabled(true);
     for (S32 i = 0; i < CARD_COUNT; ++i)
     {

@@ -40,9 +40,13 @@ invalidation = cpp[filter_start:filter_end]
 select_start = cpp.index("void FSForMeInventoryBrowser::selectItem(")
 select_end = cpp.index("void FSForMeInventoryBrowser::applySelected()", select_start)
 select = cpp[select_start:select_end]
+folder_start = cpp.index("using InventoryFolderPath =")
+folder_end = cpp.index("std::string inventoryFolderHeading", folder_start)
+folder_path = cpp[folder_start:folder_end]
 # Actual native methods operate on fake controls and item IDs only; no
 # inventory mutation, image fetch or real viewer execution occurs.
 source = r"""
+#include "formeinventoryfolder.h"
 #include <algorithm>
 #include <cassert>
 #include <iostream>
@@ -60,6 +64,7 @@ struct LLUUID {
     void setNull() { id=0; }
     std::string asString() const { return std::to_string(id); }
     bool operator==(const LLUUID&)const=default;
+    bool operator<(const LLUUID& b)const{return id<b.id;}
 };
 struct LLSD {
     std::string value;
@@ -93,13 +98,14 @@ struct Item {
     int getCreationDate() const { return 1; }
     std::string getDescription() const { return "description "+id.asString(); }
 };
-struct Category { std::string getName() const { return "folder"; } };
+struct Category { std::string getName() const { return "folder"; } LLUUID getParentUUID() const { return {}; } };
 struct Inventory {
     Item first{{1}},second{{2}};Category folder;
     Item* getItem(const LLUUID& id) { if(id.id==1)return &first;if(id.id==2)return &second;return nullptr; }
     Category* getCategory(const LLUUID& id) { return id.id==5?&folder:nullptr; }
     LLUUID getRootFolderID() const { return {5}; }
 } gInventory;
+std::string utf8str_truncate(const std::string& value, S32 limit) { return value.substr(0, static_cast<size_t>(limit)); }
 bool get_is_favorite(const LLUUID& id) { return id.id==1; }
 struct LLInventoryIcon { static std::string getIconName(int,int,int) { return "icon"; } };
 struct LLDate { explicit LLDate(F64){} std::string asString() const { return "date"; } };
@@ -109,6 +115,7 @@ struct FSForMeInventoryBrowser {
     template<class T> T* getChild(const std::string& key) { return &controls[key]; }
     LLUUID mSelectedItem,mFolder;
     bool mDirty=true;
+    std::string mCategory="all";
     int mPage=0;
     std::vector<LLUUID> mVisibleItems,mRecentItems;
     Preview* mAvatarPreview=nullptr;
@@ -128,7 +135,7 @@ struct FSForMeInventoryBrowser {
         assert(!controls.at("apply").enabled&&!controls.at("open_folder").enabled);
     }
 };
-""" + reopen + select + "void FSForMeInventoryBrowser::invalidateOutsideFilter(){\n" + invalidation + r"""
+""" + folder_path + reopen + select + "void FSForMeInventoryBrowser::invalidateOutsideFilter(){\n" + invalidation + r"""
 }
 int main() {
     FSForMeInventoryBrowser f;
@@ -137,6 +144,8 @@ int main() {
     assert(f.mSelectedItem.id==1&&f.controls.at("detail_thumbnail").thumbnail=="101");
     assert(f.controls.at("detail_favorite").toggle&&f.controls.at("detail_favorite").enabled);
     assert(f.controls.at("apply").enabled&&f.controls.at("open_folder").enabled);
+    f.mCategory="recent";f.selectItem({1});assert(!f.controls.at("open_folder").enabled);
+    f.mCategory="all";f.selectItem({1});assert(f.controls.at("open_folder").enabled);
     f.onOpen(LLSD{});f.assertCleared(); // same instance reopened
     f.selectItem({1});f.mVisibleItems={{1},{2}};f.invalidateOutsideFilter();
     assert(f.mSelectedItem.id==1&&f.controls.at("detail_thumbnail").thumbnail=="101");
@@ -160,5 +169,5 @@ with tempfile.TemporaryDirectory() as temp:
     binary = Path(temp) / "inventory_detail"
     file.write_text(source)
     subprocess.run(["c++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
-                    str(file), "-o", str(binary)], check=True)
+                    "-I", str(NEWVIEW), str(file), "-o", str(binary)], check=True)
     subprocess.run([str(binary)], check=True)

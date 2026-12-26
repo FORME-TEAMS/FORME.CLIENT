@@ -1225,6 +1225,7 @@ set(viewer_HEADER_FILES
     llfloaterloadprefpreset.h
     llfloatermap.h
     formegrouppaging.h
+    formeinventoryfolder.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
