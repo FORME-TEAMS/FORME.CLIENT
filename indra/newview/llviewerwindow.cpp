@@ -2260,8 +2260,8 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             place(page, "forme_hud_page_description", start, pageWidth - start);
             if (map)
             {
-                if (auto* cover = page->findChildView("forme_map_cover", false))
-                    cover->setVisible(start != 0);
+                if (auto* cover = page->findChildView("forme_map_cover", false); cover && start == 0)
+                    cover->setVisible(false);
                 const S32 fieldWidth = pageWidth - start - 110;
                 for (const char* field : {"forme_region_name", "forme_region_result", "forme_region_card"})
                     place(page, field, start, fieldWidth);
@@ -2328,6 +2328,69 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
     }
     if (auto* tools = hud->findChildView("forme_hud_tools", false))
         tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
+}
+
+static bool canShowForMeMapPreview(LLPanel* page)
+{
+    if (!page || !page->isInVisibleChain() || page->getRect().getWidth() < 460 ||
+        gDisconnected || LLStartUp::getStartupState() != STATE_STARTED ||
+        gAgent.getTeleportState() != LLAgent::TELEPORT_NONE ||
+        !RlvActions::canShowLocation() ||
+        gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP) ||
+        gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP) ||
+        !LLWorld::instanceExists() || !LLWorld::getInstance()->getAllowMinimap())
+        return false;
+    const auto* region = gAgent.getRegion();
+    return region && region->isAlive() && !region->getName().empty();
+}
+
+static void refreshForMeMapPreview(LLPanel* page)
+{
+    if (!page) return;
+    auto* host = page->findChild<LLPanel>("forme_local_map_host", false);
+    auto* cover = page->findChild<LLPanel>("forme_map_cover", false);
+    if (!host || !cover)
+    {
+        if (host) host->setVisible(false);
+        if (cover) cover->setVisible(false);
+        return;
+    }
+    // Preview admission is independent of the existing region label/query.
+    // Wait for the camera and menu holder before creating the native map.
+    const bool show = canShowForMeMapPreview(page)
+        && LLViewerCamera::getInstance() && gMenuHolder;
+    if (show && !host->findChildView("forme_local_map", false))
+    {
+        LLNetMap::Params params;
+        params.name = "forme_local_map";
+        params.rect = host->getLocalRect();
+        params.tab_stop = false;
+        params.enabled = false;
+        params.independent_scale = true;
+        LLUICtrlFactory::create<LLNetMap>(params, host);
+    }
+    const bool visible = show && host->findChild<LLNetMap>("forme_local_map", false);
+    host->setVisible(visible);
+    cover->setVisible(visible);
+}
+
+static void adjustForMeMapPreview(LLUICtrl* ctrl, const LLSD& param)
+{
+    if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() || gFocusMgr.focusLocked()) return;
+    auto* root = ctrl->getParentByType<MainPanel>();
+    auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+    auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    auto* cover = page ? page->findChild<LLPanel>("forme_map_cover", false) : nullptr;
+    auto* host = page ? page->findChild<LLPanel>("forme_local_map_host", false) : nullptr;
+    if (!cover || !host || !cover->isInVisibleChain() || !host->isInVisibleChain()) return;
+    const std::string action = param.asString();
+    const char* button = action == "out" ? "forme_map_zoom_out" :
+                         action == "reset" ? "forme_map_zoom_reset" :
+                         action == "in" ? "forme_map_zoom_in" : nullptr;
+    if (!button || cover->findChildView(button, false) != ctrl || !canShowForMeMapPreview(page)) return;
+    if (auto* map = host->findChild<LLNetMap>("forme_local_map", false); map && map->isInVisibleChain())
+        map->adjustPreviewScale(action == "out" ? -1 : action == "in" ? 1 : 0);
 }
 
 // Local renderer recordings only; no simulator FPS or online count.
@@ -2404,6 +2467,7 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
         ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
     auto* page = drawer && drawer->getVisible()
         ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
+    refreshForMeMapPreview(page);
     if (hud && hud->getVisible())
     {
         auto* strip = hud->findChild<LLPanel>("forme_hud_region_strip", false);
@@ -2419,27 +2483,11 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     auto& search = formeRegionSearch();
     if (page && page->getVisible())
     {
-        auto* region = gAgent.getRegion();
         const bool allowed = RlvActions::canShowLocation()
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
             && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
+        auto* region = allowed ? gAgent.getRegion() : nullptr;
         const bool ready = allowed && region && !region->getName().empty();
-        // main_view.xml loads before the camera and menu holder. LLNetMap
-        // reads the camera in its constructor, even for an invisible widget.
-        if (auto* host = page->findChild<LLPanel>("forme_local_map_host", false))
-        {
-            const bool show = ready && page->getRect().getWidth() >= 460
-                && LLViewerCamera::getInstance() && gMenuHolder;
-            if (show && !host->findChildView("forme_local_map", false))
-            {
-                LLNetMap::Params params;
-                params.name = "forme_local_map";
-                params.rect = host->getLocalRect();
-                params.tab_stop = false;
-                LLUICtrlFactory::create<LLNetMap>(params, host);
-            }
-            host->setVisible(show);
-        }
         std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
         if (ready)
         {
@@ -3114,6 +3162,8 @@ void LLViewerWindow::initBase()
         "ForMe.WorldTool", openForMeWorldTool);
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.AnimationInventory", openForMeAnimationInventory);
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.MapPreviewZoom", adjustForMeMapPreview);
 
     // Native gesture controls inside the ForMe in-world HUD.
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(

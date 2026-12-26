@@ -121,6 +121,7 @@ LLNetMap::LLNetMap (const Params & p)
 :   LLUICtrl (p),
     mBackgroundColor (p.bg_color()),
     mScale( MAP_SCALE_MEDIUM ),
+    mIndependentScale(p.independent_scale()),
     mPixelsPerMeter( MAP_SCALE_MEDIUM / REGION_WIDTH_METERS ),
     mObjectMapTPM(0.f),
     mObjectMapPixels(0.f),
@@ -150,7 +151,7 @@ LLNetMap::LLNetMap (const Params & p)
 {
     // <FS:Ansariel> Fixing borked minimap zoom level persistance
     //mScale = gSavedSettings.getF32("MiniMapScale");
-    if (gAgent.isFirstLogin())
+    if (!mIndependentScale && gAgent.isFirstLogin())
     {
         // *HACK: On first run, set this to false for new users, otherwise the
         // default is true to maintain consistent experience for existing
@@ -159,7 +160,7 @@ LLNetMap::LLNetMap (const Params & p)
     }
     //mPixelsPerMeter = mScale / REGION_WIDTH_METERS;
     //mDotRadius = llmax(DOT_SCALE * mPixelsPerMeter, MIN_DOT_RADIUS);
-    setScale(gSavedSettings.getF32("MiniMapScale"));
+    setScale(mIndependentScale ? MAP_SCALE_MEDIUM : gSavedSettings.getF32("MiniMapScale"));
     // </FS:Ansariel>
 }
 
@@ -184,7 +185,7 @@ LLNetMap::~LLNetMap()
     // </FS:Ansariel>
 
     // <FS:Ansariel> Fixing borked minimap zoom level persistance
-    gSavedSettings.setF32("MiniMapScale", sScale);
+    if (!mIndependentScale) gSavedSettings.setF32("MiniMapScale", sScale);
 
 // [SL:KB] - Patch: World-MinimapOverlay | Checked: 2012-06-20 (Catznip-3.3)
     if (mParcelMgrConn.connected())
@@ -276,7 +277,7 @@ void LLNetMap::setScale( F32 scale )
     mCurPan *= scale / mScale;
     mScale = scale;
     // <FS:Ansariel> Synchronize scale throughout instances
-    sScale = scale;
+    if (!mIndependentScale) sScale = scale;
 
     if (mObjectImagep.notNull())
     {
@@ -307,6 +308,14 @@ void LLNetMap::setScale( F32 scale )
 }
 
 
+void LLNetMap::adjustPreviewScale(S32 direction)
+{
+    if (!mIndependentScale || direction < -1 || direction > 1) return;
+    if (direction == 0) setScale(MAP_SCALE_MEDIUM);
+    else if (direction < 0) setScale(mScale > MAP_SCALE_MEDIUM ? MAP_SCALE_MEDIUM : MAP_SCALE_FAR);
+    else setScale(mScale < MAP_SCALE_MEDIUM ? MAP_SCALE_MEDIUM : MAP_SCALE_CLOSE);
+}
+
 ///////////////////////////////////////////////////////////////////////////////////
 
 void LLNetMap::draw()
@@ -319,7 +328,7 @@ void LLNetMap::draw()
     static LLFrameTimer map_timer;
 
     // <FS:Ansariel>: Synchronize netmap scale throughout instances
-    if (mScale != sScale)
+    if (!mIndependentScale && mScale != sScale)
     {
         setScale(sScale);
     }
@@ -1651,7 +1660,7 @@ void LLNetMap::createObjectImage()
         mObjectImagep = LLViewerTextureManager::getLocalTexture( mObjectRawImagep.get(), false);
     // <FS:Ansariel> Synchronize scale throughout instances
     //setScale(mScale);
-    setScale(sScale);
+    setScale(mIndependentScale ? mScale : sScale);
     // </FS:Ansariel> Synchronize scale throughout instances
     mUpdateObjectImage = true;
 }

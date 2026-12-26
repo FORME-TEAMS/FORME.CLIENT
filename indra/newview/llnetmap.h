@@ -52,9 +52,11 @@ public:
     :   public LLInitParam::Block<Params, LLUICtrl::Params>
     {
         Optional<LLUIColor> bg_color;
+        Optional<bool> independent_scale;
 
         Params()
-        :   bg_color("bg_color")
+        :   bg_color("bg_color"),
+            independent_scale("independent_scale", false)
         {}
     };
 
@@ -90,6 +92,8 @@ public:
     void            refreshParcelOverlay() { mUpdateParcelImage = true; }
 // [/SL:KB]
     void            setScale(F32 scale);
+    // Explicit, local-only zoom for the covered ForMe preview.
+    void            adjustPreviewScale(S32 direction);
 
     void            setToolTipMsg(const std::string& msg) { mToolTipMsg = msg; }
     void            setParcelNameMsg(const std::string& msg) { mParcelNameMsg = msg; }
@@ -156,6 +160,7 @@ private:
     LLUIColor       mBackgroundColor;
 
     F32             mScale;                 // Size of a region in pixels
+    const bool      mIndependentScale;
     static F32      sScale;                 // <FS:Ansariel> Used to synchronize netmaps throughout instances
 
     F32             mPixelsPerMeter;        // world meters to map pixels
