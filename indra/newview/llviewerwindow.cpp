@@ -2330,9 +2330,76 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
         tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
 }
 
+// Local renderer recordings only; no simulator FPS or online count.
+static F64 sampleForMeWorldFps(F64 interval)
+{
+    if (!std::isfinite(interval) || interval <= 0.) return 0.;
+    auto& recording = LLTrace::get_frame_recording();
+    const auto periods = std::min<size_t>(50, recording.getNumRecordedPeriods());
+    F64 frames = 0., seconds = 0.;
+    for (size_t i = 1; i <= periods; ++i)
+    {
+        auto& period = recording.getPrevRecording(i);
+        const F64 duration = period.getDuration().value();
+        // Bound the combined duration of recent completed periods. The trace
+        // does not expose their absolute start times; the boundary period may
+        // straddle the refresh, so this is a recent-rate estimate.
+        if (!std::isfinite(duration) || duration <= 0. || duration > interval - seconds) break;
+        const F64 count = period.getSum(LLStatViewer::FPS);
+        if (!std::isfinite(count) || count < 0.) break;
+        seconds += duration;
+        frames += count;
+    }
+    const F64 fps = seconds > 0. ? frames / seconds : 0.;
+    return std::isfinite(fps) && fps > 0. ? fps : 0.;
+}
+
+static void updateForMeWorldFps(LLPanel* hud)
+{
+    static LLFrameTimer refresh;
+    static LLHandle<LLView> active_hud;
+    static LLHandle<LLView> active_label;
+    auto* strip = hud ? hud->findChild<LLPanel>("forme_hud_region_strip", false) : nullptr;
+    auto* label = strip ? strip->findChild<LLTextBox>("forme_hud_local_fps", false) : nullptr;
+    const S32 width = strip ? strip->getRect().getWidth() : 0;
+    const bool active = label && strip->isInVisibleChain() && width >= 280 &&
+        gSavedSettings.getBOOL("FSStatusBarShowFPS") && !gDisconnected &&
+        LLStartUp::getStartupState() == STATE_STARTED &&
+        gAgent.getTeleportState() == LLAgent::TELEPORT_NONE;
+    if (strip && width >= 120)
+    {
+        if (auto* title = strip->findChildView("forme_hud_region_name", false))
+        {
+            const LLRect rect(14, 36, width - (active ? 122 : 14), 10);
+            if (title->getRect() != rect) title->setShape(rect);
+        }
+        if (active)
+        {
+            const LLRect rect(width - 110, 36, width - 14, 10);
+            if (label->getRect() != rect) label->setShape(rect);
+        }
+    }
+    if (label && label->getVisible() != active) label->setVisible(active);
+    if (!active || active_hud.get() != hud || active_label.get() != label)
+    {
+        active_hud = active ? hud->getHandle() : LLHandle<LLView>();
+        active_label = active ? label->getHandle() : LLHandle<LLView>();
+        refresh.reset();
+        if (label && label->getText() != "FPS: —") label->setText(std::string("FPS: —"));
+        return;
+    }
+    const F64 elapsed = refresh.getElapsedTimeF32();
+    if (std::isfinite(elapsed) && elapsed >= 0. && elapsed < 1.) return;
+    refresh.reset();
+    const F64 fps = sampleForMeWorldFps(elapsed);
+    const std::string text = fps <= 0. ? "FPS: —" : fps > 9999. ? "FPS: 9999+" : llformat("FPS: %.0f", fps);
+    if (label->getText() != text) label->setText(text);
+}
+
 static void updateForMeMap(MainPanel* root, const std::string& action)
 {
     auto* hud = root->findChild<LLPanel>("forme_inworld_hud", false);
+    updateForMeWorldFps(hud);
     auto* drawer = hud && hud->getVisible()
         ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
     auto* page = drawer && drawer->getVisible()
