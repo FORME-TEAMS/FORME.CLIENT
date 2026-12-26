@@ -24,7 +24,7 @@
     <button name="forme_hud_people" layout="topleft" left="56" top="0" width="48" height="46"
             label=" " image_overlay="ForMe_Icon_Users" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Люди">
-      <button.commit_callback function="ForMe.Navigate" parameter="people"/>
+      <button.commit_callback function="ForMe.Navigate" parameter="nearby_people"/>
     </button>
     <button name="forme_hud_view" layout="topleft" left="112" top="0" width="48" height="46"
             label=" " image_overlay="ForMe_Icon_Eye" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
@@ -204,7 +204,7 @@
     <button name="forme_hud_nav_people" layout="topleft" left="400" top="6" width="94" height="40"
             image_overlay="ForMe_Icon_Users" image_overlay_max_size="23" label="" tool_tip="Друзья"
             image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
-      <button.commit_callback function="ForMe.Navigate" parameter="people"/>
+      <button.commit_callback function="ForMe.Navigate" parameter="friends"/>
     </button>
     <text name="forme_hud_nav_people_label" layout="topleft" left="400" top="48" width="94" height="16"
           font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Друзья</text>

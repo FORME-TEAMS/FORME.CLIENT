@@ -44,6 +44,7 @@
 #include "llcommandhandler.h"
 #include "llcommunicationchannel.h"
 #include "llfloaterreg.h"
+#include "llfloatersidepanelcontainer.h"
 #include "fsformeinventory.h"
 #include "formehudlayout.h"
 #include "llhudicon.h"
@@ -3003,6 +3004,16 @@ void MainPanel::navigateTo(const std::string& route)
     if (route == "community") { LLFloaterReg::showInstance("forme_groups"); return; }
     if (route == "market") { LLFloaterReg::showInstance("market_catalog"); return; }
     if (route == "camera") { LLFloaterReg::showInstance("camera"); return; }
+    if (route == "friends" || route == "nearby_people")
+    {
+        if (LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected)
+        {
+            LLSD key;
+            key["people_panel_tab_name"] = route == "friends" ? "friends_panel" : "nearby_panel";
+            LLFloaterSidePanelContainer::showPanel("people", "panel_people", key);
+        }
+        return;
+    }
     if (route == "locations")
     {
         if (LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected &&

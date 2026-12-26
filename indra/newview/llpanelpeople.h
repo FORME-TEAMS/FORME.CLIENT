@@ -112,6 +112,8 @@ private:
 
     bool                    isItemsFreeOfFriends(const uuid_vec_t& uuids);
 
+    LLUUID                  formeFriendActionTarget() const;
+    void                    updateForMeFriendActions();
     void                    updateButtons();
     const std::string&      getActiveTabName() const;
     LLUUID                  getCurrentItemID() const;

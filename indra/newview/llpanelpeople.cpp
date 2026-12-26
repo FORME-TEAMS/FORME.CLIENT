@@ -50,6 +50,9 @@
 #include "llaccordionctrl.h"
 #include "llaccordionctrltab.h"
 #include "llagent.h"
+#include "llappviewer.h"
+#include "llstartup.h"
+#include <initializer_list>
 #include "llagentbenefits.h"
 #include "llavataractions.h"
 #include "llavatarlist.h"
@@ -793,6 +796,19 @@ bool LLPanelPeople::postBuild()
     mAllFriendList->setShowIcons("FriendsListShowIcons");
     mAllFriendList->showPermissions(gSavedSettings.getBOOL("FriendsListShowPermissions"));
     mAllFriendList->setShowCompleteName(!gSavedSettings.getBOOL("FriendsListHideUsernames"));
+
+    if (auto* button = findChild<LLButton>("forme_friend_profile"))
+        button->setClickedCallback([this, button](LLUICtrl* ctrl, const LLSD&) {
+            if (ctrl != button || !button->isInVisibleChain() || !button->isInEnabledChain()) return;
+            const LLUUID id = formeFriendActionTarget();
+            if (id.notNull()) LLAvatarActions::showProfile(id);
+        });
+    if (auto* button = findChild<LLButton>("forme_friend_message"))
+        button->setClickedCallback([this, button](LLUICtrl* ctrl, const LLSD&) {
+            if (ctrl != button || !button->isInVisibleChain() || !button->isInEnabledChain()) return;
+            const LLUUID id = formeFriendActionTarget();
+            if (id.notNull()) LLAvatarActions::startIM(id);
+        });
 
     LLPanel* nearby_tab = getChild<LLPanel>(NEARBY_TAB_NAME);
     // <FS:Ansariel> Firestorm radar
@@ -1768,9 +1784,64 @@ void LLPanelPeople::onMoreButtonClicked()
     // *TODO: not implemented yet
 }
 
+LLUUID LLPanelPeople::formeFriendActionTarget() const
+{
+    if (!isInVisibleChain() || LLStartUp::getStartupState() != STATE_STARTED || gDisconnected ||
+        !mTabContainer || !mTabContainer->getCurrentPanel() || getActiveTabName() != FRIENDS_TAB_NAME ||
+        !mFriendsTabContainer || !mFriendsTabContainer->getCurrentPanel())
+        return LLUUID::null;
+    const auto& tab = mFriendsTabContainer->getCurrentPanel()->getName();
+    LLAvatarList* list = tab == "tab_online" ? mOnlineFriendList : tab == "tab_all" ? mAllFriendList : nullptr;
+    if (!list || !list->isInVisibleChain()) return LLUUID::null;
+    uuid_vec_t ids;
+    list->getSelectedUUIDs(ids);
+    if (ids.size() != 1) return LLUUID::null;
+    const LLUUID id = ids.front();
+    if (id.isNull() || id == gAgent.getID() || !list->contains(id) ||
+        !LLAvatarTracker::instance().isBuddy(id) || !RlvActions::canShowName(RlvActions::SNC_DEFAULT, id))
+        return LLUUID::null;
+    auto* row = list->getItemByValue(LLSD(id));
+    return row && row->isInVisibleChain() ? id : LLUUID::null;
+}
+
+void LLPanelPeople::updateForMeFriendActions()
+{
+    auto* profile = findChild<LLButton>("forme_friend_profile");
+    auto* message = findChild<LLButton>("forme_friend_message");
+    if (!profile && !message) return;
+    const bool ready = formeFriendActionTarget().notNull();
+    if (profile) profile->setEnabled(ready);
+    if (message) message->setEnabled(ready);
+}
+
+static void layoutForMePeopleActions(LLView* parent, std::initializer_list<const char*> names)
+{
+    if (!parent || !names.size()) return;
+    const S32 count = static_cast<S32>(names.size());
+    constexpr S32 gap = 4;
+    const S32 span = parent->getRect().getWidth() - gap * (count - 1);
+    if (span < count) return;
+    S32 i = 0;
+    for (const char* name : names)
+    {
+        if (auto* button = parent->findChildView(name, false))
+        {
+            const S32 left = span * i / count + gap * i;
+            const S32 right = span * (i + 1) / count + gap * i;
+            const LLRect rect = button->getRect();
+            button->setShape(LLRect(left, rect.mTop, right, rect.mBottom));
+        }
+        ++i;
+    }
+}
+
 void LLPanelPeople::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
+    layoutForMePeopleActions(findChildView("nearby_panel"),
+        {"forme_nearby_profile", "forme_nearby_message", "forme_nearby_friend"});
+    layoutForMePeopleActions(findChildView("forme_friends_actions"),
+        {"forme_friend_profile", "forme_friend_message"});
     auto* navigation = findChildView("forme_people_navigation");
     if (!navigation)
         return;
@@ -2373,6 +2444,7 @@ bool LLPanelPeople::handleKeyHere(KEY key, MASK mask)
 
 void LLPanelPeople::draw()
 {
+    updateForMeFriendActions();
     if (auto* list = findChild<LLAvatarList>("forme_nearby_list"))
     {
         if (list->isInVisibleChain() && mForMeNearbyTimer.hasExpired())

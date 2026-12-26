@@ -300,7 +300,7 @@ assert nav.get("visible") == "false"
 for key, function, param in (
     ("world", "ForMe.Navigate", "locations"), ("inventory", "ForMe.Navigate", "inventory"),
     ("style", "ForMe.Navigate", "style"), ("messages", "ForMe.Navigate", "messages"),
-    ("people", "ForMe.Navigate", "people"), ("settings", "ForMe.Navigate", "settings"),
+    ("people", "ForMe.Navigate", "friends"), ("settings", "ForMe.Navigate", "settings"),
 ):
     callback = child(nav, "forme_hud_nav_" + key).find("button.commit_callback")
     assert callback.get("function") == function and callback.get("parameter") == param

@@ -136,7 +136,7 @@ assert map_action is not None and map_action.get("function") == "ForMe.HudAction
 assert hud_xml.find(".//*[@name='forme_hud_page_map']") is not None
 assert 'Floater.Toggle" parameter="worldmap' not in hud_text
 assert people_action is not None and people_action.get("function") == "ForMe.Navigate"
-assert people_action.get("parameter") == "people"
+assert people_action.get("parameter") == "nearby_people"
 assert 'parameter="floater_people"' not in hud_text
 action_dock = hud_xml.find(".//*[@name='forme_hud_action_dock']")
 assert action_dock is not None and action_dock.get("left") == "232"

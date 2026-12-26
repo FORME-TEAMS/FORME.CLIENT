@@ -6,6 +6,6 @@
       <panel name="panel_profile_picks" label="Места" />
     </tab_container>
     <button name="forme_profile_message" label="Написать" />
-    <button name="forme_profile_details" tool_tip="Подробный профиль и действия" />
+    <button name="forme_profile_details" tool_tip="Подробный профиль и действия"  label="Подробнее"/>
   </panel>
 </floater>

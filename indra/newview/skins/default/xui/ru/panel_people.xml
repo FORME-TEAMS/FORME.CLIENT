@@ -52,6 +52,10 @@
         <button name="GlobalOnlineStatusToggle" tool_tip="Переключатель глобальной видимости" />
         <dnd_button name="friends_del_btn" tool_tip="Удалить выбранного пользователя из друзей" />
       </panel>
+      <panel name="forme_friends_actions">
+        <button name="forme_friend_profile" label="Профиль" />
+        <button name="forme_friend_message" label="Написать" />
+      </panel>
       <tab_container name="friends_accordion">
         <panel name="tab_online" title="В сети" />
         <panel name="tab_all" title="Все" />

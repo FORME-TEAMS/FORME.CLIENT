@@ -90,8 +90,8 @@ for first in nav:
 
 # ForMe social and commerce windows keep their expanded, balanced geometry.
 people_floater = resource('floater_people.xml')
-assert int(people_floater.get('height')) == 440
-assert int(child(people_floater, 'main_panel').get('height')) == 420
+assert int(people_floater.get('height')) == 500
+assert int(child(people_floater, 'main_panel').get('height')) == 440
 assert int(people.get('height')) == 420
 market_listings = resource('floater_marketplace_listings.xml')
 assert int(market_listings.get('width')) == 440

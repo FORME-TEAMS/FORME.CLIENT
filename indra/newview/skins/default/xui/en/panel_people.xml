@@ -51,9 +51,9 @@ Learn about groups.
       <search_editor name="forme_nearby_search" layout="topleft" left="0" top="0" right="-90" height="32" follows="left|right|top" label="Поиск людей…" />
       <button name="forme_radar_toggle" layout="topleft" right="-1" top="0" width="84" height="32" follows="right|top" label="Подробнее" />
       <avatar_list name="forme_nearby_list" layout="topleft" left="0" top="42" right="-1" bottom="-44" follows="all" show_icons="true" allow_select="true" />
-      <button name="forme_nearby_profile" layout="topleft" label="Профиль" left="0" bottom="-4" height="32" width="132" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
-      <button name="forme_nearby_message" layout="topleft" label="Написать" left="140" bottom="-4" height="32" width="196" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
-      <button name="forme_nearby_friend" layout="topleft" label="+" left="344" bottom="-4" height="32" width="96" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
+      <button name="forme_nearby_profile" layout="topleft" label="Профиль" left="0" bottom="-4" height="32" width="128" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
+      <button name="forme_nearby_message" layout="topleft" label="Написать" left="130" bottom="-4" height="32" width="128" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
+      <button name="forme_nearby_friend" layout="topleft" label="+" left="260" bottom="-4" height="32" width="128" follows="left|bottom" image_selected="Forme_Round_Accent" image_unselected="Forme_Round_Field" />
     </panel>
     <panel background_opaque="false" background_visible="false" bottom="-1" follows="all" label="Друзья" layout="topleft" left="0" name="friends_panel" right="-1" top="0">
       <panel follows="left|top|right" height="27" label="bottom_panel" layout="topleft" left="0" name="friends_buttons_panel" right="-1" top="0">
@@ -68,7 +68,7 @@ Learn about groups.
           <commit_callback function="People.DelFriend" />
         </dnd_button>
       </panel>
-      <tab_container name="friends_accordion" follows="all" background_visible="false" bg_alpha_color="Transparent" bg_opaque_color="Transparent" layout="topleft" tab_group="1" tab_position="top" halign="center" right="-1" left="0" top="29" bottom="-1">
+      <tab_container name="friends_accordion" follows="all" background_visible="false" bg_alpha_color="Transparent" bg_opaque_color="Transparent" layout="topleft" tab_group="1" tab_position="top" halign="center" right="-1" left="0" top="29" bottom="-44">
         <panel layout="topleft" height="372" width="420" name="tab_online" follows="all" title="Online">
           <avatar_list allow_select="true" follows="all" layout="topleft" multi_select="true" name="avatars_online" keep_one_selected="false" show_permissions_granted="true" left="0" top="0" right="-1" bottom="-1" />
         </panel>
@@ -76,7 +76,14 @@ Learn about groups.
           <avatar_list allow_select="true" follows="all" layout="topleft" multi_select="true" name="avatars_all" keep_one_selected="false" show_permissions_granted="true" left="0" top="0" right="-1" bottom="-1" />
         </panel>
       </tab_container>
-      <text follows="all" left="13" name="no_friends_help_text" right="-13" top="37" wrap="true" bottom="-6" />
+      <text follows="all" left="13" name="no_friends_help_text" right="-13" top="37" wrap="true" bottom="-44" />
+      <panel name="forme_friends_actions" layout="topleft" left="0" right="-1" bottom="-4" height="32"
+             follows="left|right|bottom" background_visible="false">
+        <button name="forme_friend_profile" layout="topleft" left="0" top="0" width="190" height="32" label="Профиль"
+                follows="left|top" enabled="false" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+        <button name="forme_friend_message" layout="topleft" left="198" top="0" width="190" height="32" label="Написать"
+                follows="left|top" enabled="false" image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
+      </panel>
     </panel>
     <panel background_opaque="false" background_visible="false" bottom="-1" follows="all" label="Группы" layout="topleft" left="0" name="groups_panel" right="-1" top="0">
       <panel follows="left|top|right" height="27" label="bottom_panel" layout="topleft" left="0" name="groups_buttons_panel" right="-1" top="0">
