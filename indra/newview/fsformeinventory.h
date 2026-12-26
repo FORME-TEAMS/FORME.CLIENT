@@ -26,6 +26,7 @@ private:
     void selectItem(const LLUUID& id);
     void clearSelectionDetails();
     void applySelected();
+    void previewSelectedAnimation(LLUICtrl* control);
     void cancelPreviewDrag();
     void onClose(bool app_quitting) override;
     bool handleMouseDown(S32 x, S32 y, MASK mask) override;

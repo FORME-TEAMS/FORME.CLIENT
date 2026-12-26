@@ -21,6 +21,7 @@ for locale in ("en", "ru"):
     assert favorite.get("label") == "В избранное" and favorite.get("enabled") == "false"
     assert favorite.get("control_name") is None
     assert root.find(".//button[@name='apply']").get("enabled") == "false"
+    assert root.find(".//button[@name='preview_animation']").get("enabled") == "false"
     assert root.find(".//button[@name='open_folder']").get("enabled") == "false"
 native = (NEWVIEW / "llthumbnailctrl.cpp").read_text()
 assert "setValue(LLSD());" in native[native.index("void LLThumbnailCtrl::clearTexture()"):native.index("void LLThumbnailCtrl::setValue(")]
@@ -85,10 +86,12 @@ struct Control {
 using LLThumbnailCtrl=Control;
 using LLTextBox=Control;
 using LLButton=Control;
-struct LLAssetType { enum Type {AT_CLOTHING,AT_BODYPART,AT_OBJECT}; };
+struct LLAssetType { enum Type {AT_CLOTHING,AT_BODYPART,AT_OBJECT,AT_ANIMATION}; };
 struct Item {
     LLUUID id;
-    LLAssetType::Type getType() const { return LLAssetType::AT_OBJECT; }
+    LLAssetType::Type type=LLAssetType::AT_OBJECT;
+    LLAssetType::Type getType() const { return type; }
+    LLAssetType::Type getActualType() const { return type; }
     int getInventoryType() const { return 1; }
     int getFlags() const { return 0; }
     LLUUID getThumbnailUUID() const { return {id.id+100}; }
@@ -132,7 +135,7 @@ struct FSForMeInventoryBrowser {
         assert(controls.at("detail_description").text=="Информация о выбранном предмете появится здесь.");
         const auto& favorite=controls.at("detail_favorite");
         assert(favorite.label=="В избранное"&&!favorite.toggle&&!favorite.enabled);
-        assert(!controls.at("apply").enabled&&!controls.at("open_folder").enabled);
+        assert(!controls.at("apply").enabled&&!controls.at("open_folder").enabled&&!controls.at("preview_animation").enabled);
     }
 };
 """ + folder_path + reopen + select + "void FSForMeInventoryBrowser::invalidateOutsideFilter(){\n" + invalidation + r"""
@@ -158,6 +161,10 @@ int main() {
     assert(f.controls.at("apply").enabled&&f.controls.at("open_folder").enabled);
     f.mDirty=false;f.selectItem({99});assert(f.mDirty);f.assertCleared();
     f.invalidateOutsideFilter();f.assertCleared(); // subsequent rebuild does not restore stale details
+    gInventory.first.type=LLAssetType::AT_ANIMATION;
+    f.selectItem({1});assert(f.controls.at("preview_animation").enabled&&!f.controls.at("apply").enabled);
+    f.onOpen(LLSD{});f.assertCleared();
+    gInventory.first.type=LLAssetType::AT_OBJECT;
     f.selectItem({1});
     assert(f.mSelectedItem.id==1&&f.controls.at("detail_thumbnail").thumbnail=="101");
     assert(f.controls.at("detail_favorite").toggle&&f.controls.at("apply").enabled);

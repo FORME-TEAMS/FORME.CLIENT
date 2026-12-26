@@ -228,7 +228,8 @@
     <text name="detail_created" layout="topleft" left="12" top="320" width="214" height="20" text_color="0.76 0.73 0.80 1"/>
     <text name="detail_description" layout="topleft" left="12" top="344" width="214" height="48" wrap="true" text_color="0.76 0.73 0.80 1"/>
     <button name="detail_favorite" layout="topleft" left="12" top="474" width="214" height="30" label="В избранное" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
-    <button name="apply" layout="topleft" left="12" top="432" width="214" height="36" label="Применить" text_color="0.96 0.88 1 1" image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
+    <button name="apply" layout="topleft" left="12" top="432" width="104" height="36" label="Применить" text_color="0.96 0.88 1 1" image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
+    <button name="preview_animation" layout="topleft" left="122" top="432" width="104" height="36" label="Анимация" tool_tip="Открыть штатное окно анимации" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
     <button name="open_folder" layout="topleft" left="12" top="510" width="214" height="32" label="Открыть папку" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection" enabled="false"/>
     <text name="detail_hint" layout="topleft" left="12" top="396" width="214" height="32" wrap="true" text_color="0.65 0.61 0.70 1">Предметы загружаются напрямую из инвентаря аккаунта.</text>
   </panel>

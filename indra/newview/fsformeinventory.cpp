@@ -12,6 +12,9 @@
 #include "fsformeinventory.h"
 #include "formeinventoryfolder.h"
 #include "llagent.h"
+#include "llapp.h"
+#include "llstartup.h"
+#include "llinventorybridge.h"
 #include "llappearancemgr.h"
 #include "llbutton.h"
 #include "llcombobox.h"
@@ -244,6 +247,7 @@ bool FSForMeInventoryBrowser::postBuild()
         });
     getChild<LLButton>("detail_favorite")->setClickedCallback([this](LLUICtrl*, const LLSD&) { if (mSelectedItem.notNull()) toggle_favorite(mSelectedItem); });
     getChild<LLButton>("apply")->setClickedCallback([this](LLUICtrl*, const LLSD&) { applySelected(); });
+    getChild<LLButton>("preview_animation")->setClickedCallback([this](LLUICtrl* control, const LLSD&) { previewSelectedAnimation(control); });
     getChild<LLButton>("open_folder")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
         if (!folderActionAllowed(ctrl, getChild<LLButton>("open_folder"), mDirty, mCategory)) return;
         if (const auto* item = gInventory.getItem(mSelectedItem))
@@ -305,6 +309,7 @@ void FSForMeInventoryBrowser::clearSelectionDetails()
     getChild<LLTextBox>("detail_created")->setText(std::string(""));
     getChild<LLTextBox>("detail_description")->setText(std::string("Информация о выбранном предмете появится здесь."));
     getChild<LLButton>("apply")->setEnabled(false);
+    getChild<LLButton>("preview_animation")->setEnabled(false);
     getChild<LLButton>("open_folder")->setEnabled(false);
     LLButton* favorite = getChild<LLButton>("detail_favorite");
     favorite->setLabel("В избранное");
@@ -564,6 +569,9 @@ void FSForMeInventoryBrowser::selectItem(const LLUUID& id)
     const std::string description = item->getDescription();
     getChild<LLTextBox>("detail_description")->setText(description.empty() ? "Описание не указано." : description);
     getChild<LLButton>("apply")->setEnabled(item->getType() == LLAssetType::AT_CLOTHING || item->getType() == LLAssetType::AT_BODYPART || item->getType() == LLAssetType::AT_OBJECT);
+    getChild<LLButton>("preview_animation")->setEnabled(item->getActualType() == LLAssetType::AT_ANIMATION &&
+        item->getType() == LLAssetType::AT_ANIMATION &&
+        inventoryFolderPath(gInventory.getRootFolderID(), item->getParentUUID()).has_value());
     getChild<LLButton>("open_folder")->setEnabled(mCategory != "recent" && folder != nullptr &&
         inventoryFolderPath(gInventory.getRootFolderID(), item->getParentUUID()).has_value());
     getChild<LLButton>("detail_favorite")->setEnabled(true);
@@ -585,4 +593,25 @@ void FSForMeInventoryBrowser::applySelected()
     if (!item) return;
     if (item->getType() == LLAssetType::AT_CLOTHING || item->getType() == LLAssetType::AT_BODYPART || item->getType() == LLAssetType::AT_OBJECT)
         LLAppearanceMgr::instance().wearItemOnAvatar(item->getUUID(), true, true);
+}
+
+void FSForMeInventoryBrowser::previewSelectedAnimation(LLUICtrl* control)
+{
+    LLButton* button = getChild<LLButton>("preview_animation");
+    if (mDirty || isMinimized() || control != button || !button->isInVisibleChain() ||
+        !button->isInEnabledChain() || LLStartUp::getStartupState() != STATE_STARTED ||
+        gDisconnected || !isAgentAvatarValid() || mSelectedItem.isNull() ||
+        std::find(mVisibleItems.begin(), mVisibleItems.end(), mSelectedItem) == mVisibleItems.end())
+        return;
+
+    // Direct animation items only. Do not follow links or open gestures here.
+    auto* item = gInventory.getItem(mSelectedItem);
+    if (!item || item->getActualType() != LLAssetType::AT_ANIMATION ||
+        item->getType() != LLAssetType::AT_ANIMATION ||
+        !inventoryFolderPath(gInventory.getRootFolderID(), item->getParentUUID()))
+        return;
+
+    // The native animation inventory action opens preview_anim. Playback is a separate
+    // explicit action in that window; its normal asset/motion lifecycle is unchanged.
+    LLInvFVBridgeAction::doAction(item->getType(), item->getUUID(), &gInventory);
 }
