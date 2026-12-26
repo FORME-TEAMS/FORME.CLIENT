@@ -2233,7 +2233,17 @@ void LLViewerWindow::initGLDefaults()
 
 static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
 {
-    if (!hud || width < 320 || height < 300) return;
+    if (!hud) return;
+    if (width < 320 || height < 300)
+    {
+        // Hide the unsupported HUD rather than retaining stale geometry.
+        // Growing the window must not reopen an old action drawer.
+        for (const char* name : {"forme_hud_action_panel", "forme_hud_action_dock",
+                                 "forme_hud_navigation", "forme_hud_minimap_panel",
+                                 "forme_hud_chat", "forme_hud_region_strip", "forme_hud_tools"})
+            if (auto* view = hud->findChildView(name, false)) view->setVisible(false);
+        return;
+    }
     auto* drawer = hud->findChild<LLPanel>("forme_hud_action_panel", false);
     const auto layout = ForMeHUD::world(width, height, drawer && drawer->getVisible());
     const S32 left = layout.dockLeft;
@@ -2306,6 +2316,7 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
                                   approved.railLeft + approved.railWidth, approved.railTop - approved.railHeight));
         else
             dock->setShape(LLRect(left, 82, right, 12));
+        dock->setVisible(true);
         if (auto* title = dock->findChildView("forme_hud_rail_title", false))
         {
             title->setVisible(approved.wide);
@@ -2378,7 +2389,10 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             title->setShape(LLRect(14, 36, layout.stripWidth - 14, 10));
     }
     if (auto* tools = hud->findChildView("forme_hud_tools", false))
+    {
         tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
+        tools->setVisible(true);
+    }
 }
 
 static bool canShowForMeMapPreview(LLPanel* page)
