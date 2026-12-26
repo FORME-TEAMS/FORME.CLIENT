@@ -15,41 +15,21 @@ def child(root, name):
     assert node is not None, name
     return node
 
-hub = child(en, "forme_welcome_hub")
-assert hub.get("follows") == "right|top"
-width, height = int(hub.get("width")), int(hub.get("height"))
-cards = [child(hub, name) for name in (
-    "forme_hub_explore_card", "forme_hub_connect_card", "forme_hub_create_card")]
-rects = []
-for card in cards:
-    x, y = int(card.get("left")), int(card.get("top"))
-    w, h = int(card.get("width")), int(card.get("height"))
-    assert x >= 0 and y >= 0 and x + w <= width and y + h <= height
-    rects.append((x, y, x + w, y + h))
-for i, a in enumerate(rects):
-    for b in rects[i + 1:]:
-        assert a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1]
-
-for name in ("forme_hub_eyebrow", "forme_hub_title", "forme_hub_intro",
-             "forme_hub_explore_title", "forme_hub_explore_copy",
-             "forme_hub_connect_title", "forme_hub_connect_copy",
-             "forme_hub_create_title", "forme_hub_create_copy", "forme_hub_footer"):
-    child(hub, name)
-    child(ru, name)
-
-# The welcome area is informational; native credential and login controls remain intact.
-for name in ("forme_login_brand", "forme_login_title", "forme_login_lead",
-             "create_new_account_text", "forme_login_support"):
+# Direct authentication is the only pre-login surface, in both locales.
+for root in (en, ru):
+    for name in ("forme_launcher", "forme_login_back", "forme_welcome_hub"):
+        assert root.find(".//*[@name='%s']" % name) is None, name
+    for name in ("forme_login_brand", "forme_login_title", "forme_login_settings",
+                 "forme_login_forgot", "create_new_account_text", "forme_login_support"):
+        child(root, name)
+for name in ("username_combo", "password_edit", "start_location_combo",
+             "connect_btn", "remember_username_check", "remember_check",
+             "remove_user_btn", "password_show_btn", "password_hide_btn"):
     child(en, name)
-    child(ru, name)
-for name in ("username_combo", "password_edit", "start_location_combo", "connect_btn"):
-    child(en, name)
+assert child(en, "login_widgets").get("visible") == "true"
 assert child(en, "forme_login_lead").get("wrap") == "true"
 assert "Имя.Фамилия" in child(en, "forme_login_support").text
 assert "Имя.Фамилия" in child(ru, "forme_login_support").text
-assert int(child(en, "forme_login_lead").get("top")) < int(child(en, "username_text").get("top"))
-assert int(child(en, "password_edit").get("top")) > int(child(en, "password_text").get("top"))
-assert int(child(en, "forme_login_support").get("top")) > int(child(en, "create_new_account_text").get("top"))
 # The workspace rail is a new native XUI surface, not a recolored legacy toolbar.
 sidebar_en = ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot()
 sidebar_ru = ET.parse(XUI / "ru/panel_forme_sidebar.xml").getroot()
@@ -104,118 +84,35 @@ for name in ("forme_tools_map", "forme_tools_people", "forme_tools_inventory",
              "forme_tools_rotate", "forme_tools_settings"):
     child(toolbar_ru, name)
 
-# Startup is a two-stage flow: the world launcher first, native credentials after Play.
-login_en = ET.parse(XUI / "en/panel_forme_login.xml").getroot()
-login_ru = ET.parse(XUI / "ru/panel_forme_login.xml").getroot()
-launcher = child(login_en, "forme_launcher")
+# Only the fixed-grid authentication form and native settings are accessible.
+login_en, login_ru = en, ru
 login_card = child(login_en, "login_widgets")
-assert login_card.get("visible") == "false"
 assert login_card.get("follows") == "all"
-assert child(login_en, "forme_login_back").get("visible") == "false"
-assert child(launcher, "forme_launch_play") is not None
 assert child(login_en, "start_location_combo").find("./combo_box.item[@name='MyLastLocation']") is not None
-server_combo = child(login_en, "server_combo")
-assert server_combo.get("visible") == "true"
-assert server_combo is not None
-assert child(login_en, "forme_login_server_label").text == "Сервер"
-assert child(login_ru, "forme_login_server_label").text == "Сервер"
+assert child(login_en, "server_combo").get("visible") == "true"
+assert child(login_en, "server_combo").get("enabled") == "false"
 assert child(login_en, "forme_hidden_grid").get("visible") == "true"
-assert child(login_en, "connect_btn") is not None
-assert child(login_en, "create_new_account_text") is not None
-assert child(login_en, "forme_login_support") is not None
-assert child(login_en, "forme_login_back").get("follows") == "all"
-assert child(launcher, "forme_launch_server") is not None
-for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play", "forme_launch_server",
-             "forme_launcher_explore_title", "forme_launcher_connect_title",
-             "forme_launcher_create_title", "forme_launcher_progress_title",
-             "forme_launcher_earn_title", "forme_login_back"):
-    child(login_en, name)
-    child(login_ru, name)
-# The launcher is a native responsive panel. Its runtime geometry is computed
-# from the live viewport by FSPanelLogin::reshape, not a fixed design canvas.
-launcher = child(login_en, "forme_launcher")
-assert launcher.get("follows") == "all"
-city = child(launcher, "forme_launcher_city")
-portrait = child(launcher, "forme_launcher_portrait")
-assert city.get("image_name") == "ForMe_Reference_City"
-assert child(launcher, "forme_launcher_brand") is not None
-assert child(launcher, "forme_launcher_copy") is not None
-assert child(launcher, "forme_launch_play") is not None
-assert child(launcher, "forme_launch_server") is not None
-assert portrait.get("image_name") == "ForMe_Reference_Portrait"
-launcher_features = child(launcher, "forme_launcher_features")
-assert launcher_features is not None
-feature_specs = {
-    "explore": (143, 242, "ForMe_Reference_Explore"),
-    "connect": (400, 239, "ForMe_Reference_Social"),
-    "create": (655, 242, "ForMe_Reference_Create"),
-    "progress": (911, 243, "ForMe_Reference_Progress"),
-    "earn": (1170, 252, "ForMe_Reference_Earn"),
-}
-for feature, (x, width, texture) in feature_specs.items():
-    card = child(launcher_features, "forme_launcher_" + feature)
-    assert card is not None
-    art = child(card, "forme_launcher_" + feature + "_art")
-    assert art.get("image_name") == texture
-for name in ("forme_launcher_event", "forme_launcher_news", "forme_launcher_quick"):
-    assert child(launcher, name) is not None
-event_art = child(launcher, "forme_launcher_event_art")
-assert event_art.get("image_name") == "ForMe_Reference_Event"
-assert event_art.get("image_name") == "ForMe_Reference_Event"
-for name, texture in (("forme_launcher_news_art_riverside", "ForMe_Reference_News_City"),
-                      ("forme_launcher_news_art_housing", "ForMe_Reference_News_Home")):
-    art = child(launcher, name)
-    assert art.get("image_name") == texture
-    assert (art.get("width"), art.get("height")) == ("117", "87")
-    expected_top = "49" if name.endswith("riverside") else "155"
-    assert art.get("top") == expected_top
-assert child(launcher, "forme_launcher_event_tag").text == "СОБЫТИЕ"
-assert child(launcher, "forme_launcher_event_heading").text == "Актуальное событие"
-assert child(launcher, "forme_launcher_news_tag").text == "Новости мира"
-assert child(launcher, "forme_launcher_quick_tag").text == "Быстрый доступ"
-for name, x, y, icon_name in (
-    ("forme_launcher_quick_play", 15, 48, "ForMe_Icon_Home"),
-    ("forme_launcher_quick_friends", 108, 48, "ForMe_Icon_Users"),
-    ("forme_launcher_quick_chat", 201, 48, "ForMe_Icon_MessageCircle"),
-    ("forme_launcher_quick_tasks", 293, 48, "ForMe_Icon_Backpack"),
-    ("forme_launcher_quick_style", 15, 145, "ForMe_Icon_Shirt"),
-    ("forme_launcher_quick_collection", 108, 145, "ForMe_Icon_Store"),
-    ("forme_launcher_quick_achievements", 201, 145, "Forme_UI_Star"),
-    ("forme_launcher_quick_clans", 293, 145, "ForMe_Icon_UsersRound"),
-):
-    tile = child(launcher, name)
-    assert (tile.get("left"), tile.get("top"), tile.get("width"), tile.get("height")) == (str(x), str(y), "80", "85")
-    assert child(tile, name + "_icon").get("image_name") == icon_name
-    child(tile, name + "_label")
-# Locale overlay preserves the public launcher text and native login actions.
-for name in ("forme_launcher_title", "forme_launcher_copy", "forme_launch_play",
-             "forme_launcher_explore_title", "forme_launcher_connect_title",
-             "forme_launcher_create_title", "forme_launcher_progress_title",
-             "forme_launcher_earn_title", "forme_launcher_event_tag",
-             "forme_launcher_news_tag", "forme_launcher_quick_tag", "forme_launcher_update_status", "forme_login_back"):
-    child(login_en, name)
-    child(login_ru, name)
-assert "ДЕМО" not in child(login_ru, "forme_launcher_event_tag").text
-assert "ДЕМО" not in child(login_ru, "forme_launcher_news_tag").text
-
 login_source = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
-assert 'getChildView("login_widgets")->setVisible(false)' in login_source
-assert 'getChildView("forme_launcher")->setVisible(true)' in login_source
-assert 'setClickedCallback(onClickLaunch, this)' in login_source
-assert 'getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickCheckUpdates, this);' in login_source
-assert 'void FSPanelLogin::onClickCheckUpdates(void*)' in login_source
-assert 'void FSPanelLogin::refreshLauncherContent()' in login_source
-assert '/api/web/launcher/content' in login_source
+assert 'getChildView("login_widgets")->setVisible(true)' in login_source
+assert 'getChild<LLButton>("forme_login_settings")->setClickedCallback' in login_source
+assert 'LLFloaterReg::showInstance("preferences");' in login_source
+assert 'getChild<LLTextBox>("forme_login_forgot")->setClickedCallback(onClickForgotPassword' in login_source
+assert 'ForMeGrid::allowedServiceURI(grid_info[GRID_FORGOT_PASSWORD].asString())' in login_source
+assert '/api/web/launcher/content' not in login_source
+assert 'forme_launcher' not in login_source and 'forme_login_back' not in login_source
+assert 'void FSPanelLogin::showLauncher() { showLoginWidgets(); }' in login_source
 assert 'initVVMUpdateCheck();' in login_source
 assert 'velopack_set_progress_callback' in login_source
-assert 'Загрузка обновления: ' in login_source
 assert 'choice->add(ForMeGrid::Label, LLSD(ForMeGrid::GridID), ADD_TOP);' in login_source
 assert 'choice->setEnabled(false);' in login_source
 assert 'sPendingNewGridURI' not in login_source and 'onClickGridBuilder' not in login_source
-assert 'setClickedCallback(onClickLoginBack, this)' in login_source
-assert 'void FSPanelLogin::showLauncher()' in login_source
-assert 'void FSPanelLogin::onClickLaunch(void*)' in login_source
-
+startup = (ROOT / "indra/newview/llstartup.cpp").read_text()
+assert not re.search(r'gLoginMenuBarView->set(?:Visible|Enabled)\(\s*true\s*\)', startup)
+window_source = (ROOT / "indra/newview/llviewerwindow.cpp").read_text()
+assert 'if (LLStartUp::getStartupState() < STATE_WORLD_INIT) return;' in window_source
+assert 'mMainView->navigateTo("world");' in window_source
+for name in ("forme_workspace_topbar", "forme_workspace_sidebar", "forme_inworld_hud", "workspace_content_host"):
+    assert child(main_view, name).get("visible") == "false"
 # Full ForMe home dashboard mirrors the supplied 1192x650 desktop composition.
 home_dashboard_en = ET.parse(XUI / "en/floater_forme_home.xml").getroot()
 home_dashboard_ru = ET.parse(XUI / "ru/floater_forme_home.xml").getroot()
@@ -365,58 +262,35 @@ for name in ("home_news_riverside_title", "home_news_riverside_copy",
     child(home_dashboard_ru, name)
 
 
-# The separate login reference uses its own panoramic backdrop, shown only while
-# native login widgets are active; returning to the launcher hides that layer.
-login_backdrop = child(login_en, "forme_coast_background")
-assert login_backdrop.get("image_name") == "ForMe_Reference_Login_Backdrop"
-assert login_backdrop.get("visible") == "false"
-login_portrait = child(login_en, "forme_login_portrait")
-assert login_portrait.get("image_name") == "ForMe_Reference_Login_Portrait"
-assert login_portrait.get("visible") == "false"
-assert login_portrait.get("follows") == "left|top|bottom"
-login_widgets = child(login_en, "login_widgets")
-assert login_widgets.get("follows") == "all"
-login_panel = child(login_widgets, "login")
-assert login_panel is not None
-login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
-assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
-assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
-assert "const S32 card_width = std::min<S32>(444" in login_cpp
-assert 'login_widgets->setShape(LLRect(card_left' in login_cpp
-assert "portrait_height * 310 / 808" in login_cpp
-assert "const bool show_features = feature_height >= (compact ? 56 : 80);" in login_cpp
-
-# Authorization artwork is derived from the current stage and viewport in
-# reshape; its numerical geometry is exercised by hud_layout_test.cpp.
-reshape = login_cpp[login_cpp.index("void FSPanelLogin::reshape("):
-                    login_cpp.index("void FSPanelLogin::reshapePanel()")]
+# New clean artwork is used by actual native controls; the six concepts are not HUD textures.
+import struct
+for name, alias, filename, dimensions in (
+    ("forme_coast_background", "Forme_Approved_Login_Backdrop", "approved_login_backdrop.jpg", None),
+    ("forme_login_portrait", "Forme_Approved_Login_Portrait", "approved_login_portrait.png", (900, 941)),
+    ("forme_login_logo", "Forme_Approved_Logo", "approved_logo.png", (780, 520)),
+):
+    node = child(login_en, name)
+    assert node.get("image_name") == alias
+    assert node.get("mouse_opaque") == "false"
+    assert node.get("visible") == "false"
+    path = texture_root / "forme_home" / filename
+    assert texture_names[alias].get("file_name") == "forme_home/" + filename
+    data = path.read_bytes()
+    if dimensions:
+        assert data[:8] == b"\x89PNG\r\n\x1a\n"
+        assert struct.unpack(">II", data[16:24]) == dimensions
+        assert data[25] == 6, "transparent RGBA artwork expected"
+    else:
+        assert data[:2] == b"\xff\xd8"
+    assert path.stat().st_size > 2000
+reshape = login_source[login_source.index("void FSPanelLogin::reshape("):
+                       login_source.index("void FSPanelLogin::reshapePanel()")]
 assert "ForMeHUD::loginArtwork(width, height, card_left," in reshape
-assert "login_widgets && login_widgets->getVisible()," in reshape
-assert "launcher && !launcher->getVisible()" in reshape
+assert "login_widgets && login_widgets->getVisible(), true);" in reshape
 assert "backdrop->setVisible(artwork.backdropVisible);" in reshape
 assert 'place(this, "forme_coast_background", height, 0, 0, width, height);' in reshape
-assert "const bool show_portrait = artwork.portraitWidth > 0 && artwork.portraitHeight > 0;" in reshape
 assert "portrait->setVisible(show_portrait);" in reshape
-assert "height - artwork.portraitHeight," in reshape
-assert "artwork.portraitWidth, artwork.portraitHeight);" in reshape
-
-show_login = login_cpp[login_cpp.index("void FSPanelLogin::showLoginWidgets()"):
-                       login_cpp.index("void FSPanelLogin::showLauncher()")]
-show_launcher = login_cpp[login_cpp.index("void FSPanelLogin::showLauncher()"):
-                          login_cpp.index("void FSPanelLogin::onClickLaunch(")]
-resize_call = 'sInstance->reshape(rect.getWidth(), rect.getHeight());'
-for section, stage_changes in (
-    (show_login, ('getChildView("forme_launcher")->setVisible(false);',
-                  'getChildView("login_widgets")->setVisible(true);')),
-    (show_launcher, ('getChildView("login_widgets")->setVisible(false);',
-                     'getChildView("forme_launcher")->setVisible(true);',
-                     'getChildView("forme_coast_background")->setVisible(false);',
-                     'getChildView("forme_login_portrait")->setVisible(false);')),
-):
-    for change in stage_changes:
-        assert section.index(change) < section.index(resize_call)
-for layer in ("forme_coast_background", "forme_login_portrait"):
-    assert f'getChildView("{layer}")->setVisible(true);' not in show_login
-    assert f'getChildView("{layer}")->setVisible(false);' in login_cpp
-
-print("PASS ForMe ForMe login hub and in-world navigation: layout, locale, theme surfaces and native controls")
+assert 'place(this, "forme_login_logo"' in reshape
+assert 'place(login, "forme_login_settings"' in reshape
+assert 'place(login_widgets, "forme_login_forgot"' in reshape
+print("PASS FORME direct login, native settings, artwork, in-world navigation and native controls")

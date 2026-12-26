@@ -1367,8 +1367,9 @@ bool idle_startup()
         }
 
         gViewerWindow->setNormalControlsVisible( false );
-        gLoginMenuBarView->setVisible( true );
-        gLoginMenuBarView->setEnabled( true );
+        // Native sign-in includes Settings; no legacy application menu before authentication.
+        gLoginMenuBarView->setVisible( false );
+        gLoginMenuBarView->setEnabled( false );
 
         // <FS> Fixing chat toasts to not show on the login page when login progress screens are disabled.
         LLNotificationsUI::LLScreenChannelBase* chat_channel = LLNotificationsUI::LLChannelManager::getInstance()->findChannelByID(LLNotificationsUI::NEARBY_CHAT_CHANNEL_UUID);
@@ -4199,8 +4200,8 @@ void reset_login()
 
         if (gLoginMenuBarView)
         {
-            gLoginMenuBarView->setVisible(true);
-            gLoginMenuBarView->setEnabled(true);
+            gLoginMenuBarView->setVisible(false);
+            gLoginMenuBarView->setEnabled(false);
         }
         else
         {

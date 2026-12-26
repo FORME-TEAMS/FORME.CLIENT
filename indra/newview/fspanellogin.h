@@ -96,7 +96,6 @@ private:
     void onLocationSLURL();
     void onUsernameTextChanged();
     void syncShowHidePasswordButton();          // Update which button is shown based on mShowPassword
-    static void refreshLauncherContent();
 
     static void onClickConnect(void*);
     static void onClickNewAccount(void*);

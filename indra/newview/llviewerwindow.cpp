@@ -2471,6 +2471,15 @@ static void updateForMeHomeStatus(MainPanel* root)
 
 void MainPanel::draw()
 {
+    if (LLStartUp::getStartupState() < STATE_WORLD_INIT)
+    {
+        for (const char* name : {"forme_workspace_topbar", "forme_workspace_sidebar",
+                                 "forme_inworld_hud", "workspace_content_host"})
+        {
+            if (LLView* view = findChildView(name, false); view && view->getVisible())
+                view->setVisible(false);
+        }
+    }
     updateForMeHomeStatus(this);
     updateForMeMap(this, {});
     LLPanel::draw();
@@ -2741,11 +2750,14 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
 void MainPanel::navigateTo(const std::string& route)
 {
+    // Only settings may open before the server has accepted the login.
+    if (route == "settings") { LLFloaterReg::showInstance("preferences"); return; }
+    if (LLStartUp::getStartupState() < STATE_WORLD_INIT) return;
+
     // Keep the current workspace visible behind independent tools.
     if (route == "style") { LLFloaterReg::showInstance("forme_fitting_room"); return; }
     if (route == "community") { LLFloaterReg::showInstance("forme_groups"); return; }
     if (route == "market") { LLFloaterReg::showInstance("market_catalog"); return; }
-    if (route == "settings") { LLFloaterReg::showInstance("preferences"); return; }
     if (route == "camera") { LLFloaterReg::showInstance("camera"); return; }
 
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
@@ -3194,7 +3206,7 @@ void LLViewerWindow::initWorldUI()
     // Reveal the native ForMe workspace only after the authenticated world UI is initialized.
     if (mMainView)
     {
-        mMainView->navigateTo("home");
+        mMainView->navigateTo("world");
     }
 
     S32 height = mRootView->getRect().getHeight();
@@ -3625,6 +3637,17 @@ void LLViewerWindow::reshape(S32 width, S32 height)
 // Hide normal UI when a logon fails
 void LLViewerWindow::setNormalControlsVisible( bool visible )
 {
+    // On startup/reset, stale authenticated workspace panels cannot remain above sign-in.
+    if (!visible && mMainView && LLStartUp::getStartupState() < STATE_WORLD_INIT)
+    {
+        for (const char* name : {"forme_workspace_topbar", "forme_workspace_sidebar",
+                                 "forme_inworld_hud", "workspace_content_host"})
+        {
+            if (LLView* view = mMainView->findChildView(name, false))
+                view->setVisible(false);
+        }
+    }
+
     if(LLChicletBar::instanceExists())
     {
         LLChicletBar::getInstance()->setVisible(visible);

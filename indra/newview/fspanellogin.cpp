@@ -42,8 +42,6 @@
 #include "v4color.h"
 
 #include "llappviewer.h"
-#include "llcorehttputil.h"
-#include "llcoros.h"
 #include "llvvmquery.h"
 #include "llbutton.h"
 #if LL_VELOPACK
@@ -210,16 +208,11 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 
     buildFromFile("panel_forme_login.xml");
 
-    // Present the immersive ForMe launcher first; keep native login controls
-    // and saved credentials loaded, but reveal them only after the Play action.
-    getChildView("login_widgets")->setVisible(false);
-    getChildView("forme_launcher")->setVisible(true);
-    getChildView("forme_coast_background")->setVisible(false);
-    getChildView("forme_login_portrait")->setVisible(false);
-    getChildView("forme_login_back")->setVisible(false);
-    getChild<LLButton>("forme_launch_play")->setClickedCallback(onClickLaunch, this);
-    getChild<LLButton>("forme_launch_server")->setClickedCallback(onClickCheckUpdates, this);
-    getChild<LLButton>("forme_login_back")->setClickedCallback(onClickLoginBack, this);
+    // The sole unauthenticated screen is the native sign-in form.
+    getChildView("login_widgets")->setVisible(true);
+    getChild<LLButton>("forme_login_settings")->setClickedCallback(
+        [](void*) { LLFloaterReg::showInstance("preferences"); }, this);
+    getChild<LLTextBox>("forme_login_forgot")->setClickedCallback(onClickForgotPassword, nullptr);
 
 #if LL_VELOPACK
     velopack_set_progress_callback([](int progress)
@@ -230,7 +223,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
             {
                 if (!FSPanelLogin::sInstance)
                     return;
-                if (LLTextBox* status = FSPanelLogin::sInstance->getChild<LLTextBox>("forme_launcher_update_status"))
+                if (LLTextBox* status = FSPanelLogin::sInstance->getChild<LLTextBox>("forme_login_update_status"))
                     status->setText(std::string("Загрузка обновления: ") + std::to_string(progress) + "%");
             });
         }
@@ -260,8 +253,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 
     std::string current_grid = LLGridManager::getInstance()->getGrid();
     updateServer();
-    refreshLauncherContent();
-    if (LLTextBox* update_status = getChild<LLTextBox>("forme_launcher_update_status"))
+    if (LLTextBox* update_status = getChild<LLTextBox>("forme_login_update_status"))
     {
         if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
         {
@@ -275,7 +267,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 #else
         else
         {
-            update_status->setText(std::string("Сервер обновлений подключён. Нажмите «Проверить обновления» для теста."));
+            update_status->setText(std::string("Сервер обновлений подключён."));
         }
 #endif
     }
@@ -495,47 +487,24 @@ void FSPanelLogin::showLoginWidgets()
 {
     if (sInstance)
     {
-        sInstance->getChildView("forme_launcher")->setVisible(false);
         sInstance->getChildView("login_widgets")->setVisible(true);
-        sInstance->getChildView("forme_login_back")->setVisible(true);
-        LLRect rect = sInstance->getLocalRect();
+        const LLRect rect = sInstance->getLocalRect();
         sInstance->reshape(rect.getWidth(), rect.getHeight());
-        LLUICtrl* username_combo = sInstance->getChild<LLUICtrl>("username_combo");
-        username_combo->setFocus(true);
+        giveFocus();
     }
 }
 
-void FSPanelLogin::showLauncher()
-{
-    if (sInstance)
-    {
-        sInstance->getChildView("login_widgets")->setVisible(false);
-        sInstance->getChildView("forme_coast_background")->setVisible(false);
-        sInstance->getChildView("forme_login_portrait")->setVisible(false);
-        sInstance->getChildView("forme_login_back")->setVisible(false);
-        sInstance->getChildView("forme_launcher")->setVisible(true);
-        LLRect rect = sInstance->getLocalRect();
-        sInstance->reshape(rect.getWidth(), rect.getHeight());
-        sInstance->getChildView("forme_launch_play")->setFocus(true);
-    }
-}
-
-void FSPanelLogin::onClickLaunch(void*)
-{
-    showLoginWidgets();
-}
-
-void FSPanelLogin::onClickLoginBack(void*)
-{
-    showLauncher();
-}
+// Compatibility entry points cannot expose the retired pre-login launcher.
+void FSPanelLogin::showLauncher() { showLoginWidgets(); }
+void FSPanelLogin::onClickLaunch(void*) { showLoginWidgets(); }
+void FSPanelLogin::onClickLoginBack(void*) { showLoginWidgets(); }
 
 void FSPanelLogin::onClickCheckUpdates(void*)
 {
     if (!sInstance)
         return;
 
-    LLTextBox* status = sInstance->getChild<LLTextBox>("forme_launcher_update_status");
+    LLTextBox* status = sInstance->getChild<LLTextBox>("forme_login_update_status");
     if (LLGridManager::getInstance()->getUpdateServiceURL().empty())
     {
         if (status)
@@ -546,98 +515,6 @@ void FSPanelLogin::onClickCheckUpdates(void*)
     if (status)
         status->setText(std::string("Проверка запущена. Если доступно обновление, появится окно установки."));
     initVVMUpdateCheck();
-}
-
-void FSPanelLogin::refreshLauncherContent()
-{
-    std::string login_page = LLGridManager::getInstance()->getLoginPage();
-    const size_t scheme_end = login_page.find("://");
-    if (scheme_end == std::string::npos)
-        return;
-
-    const size_t path_start = login_page.find('/', scheme_end + 3);
-    if (path_start != std::string::npos)
-        login_page.erase(path_start);
-
-    const std::string url = login_page + "/api/web/launcher/content";
-    LLCoros::instance().launch("ForMeLauncherContent", [url]()
-    {
-        LLCore::HttpRequest::policy_t http_policy(LLCore::HttpRequest::DEFAULT_POLICY_ID);
-        auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>("ForMeLauncherContent", http_policy);
-        auto request = std::make_shared<LLCore::HttpRequest>();
-        LLSD response = adapter->getAndSuspend(request, url);
-        LLSD http_results = response[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS];
-        LLCore::HttpStatus status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(http_results);
-
-        if (!status || !response["ok"].asBoolean())
-        {
-            if (sInstance)
-            {
-                sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("События ForMe.World"));
-                sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(std::string("Актуальные события появятся здесь после публикации."));
-                sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
-                sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe.World."));
-                sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(std::string("Новости сообщества"));
-                sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(std::string("Новые объявления появятся здесь."));
-            }
-            return;
-        }
-
-        LLSD events = response["events"];
-        LLSD news = response["news"];
-        if (!sInstance)
-            return;
-
-        if (events.isArray() && events.size() > 0)
-        {
-            const LLSD& event = events[0];
-            std::string title = event["title"].asString();
-            std::string summary = event["summary"].asString();
-            std::string region = event["region_name"].asString();
-            if (!region.empty())
-                summary += " · " + region;
-            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(
-                title.empty() ? "События ForMe.World" : title);
-            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(
-                summary.empty() ? "Открывай новые активности и встречи." : summary);
-        }
-        else
-        {
-            sInstance->getChild<LLTextBox>("forme_launcher_event_title")->setText(std::string("Актуальных событий пока нет"));
-            sInstance->getChild<LLTextBox>("forme_launcher_event_copy")->setText(std::string("Новые события появятся здесь после публикации."));
-        }
-
-        if (news.isArray() && news.size() > 0)
-        {
-            const LLSD& item = news[0];
-            std::string category = item["category"].asString();
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText(
-                category.empty() ? "Новости мира" : category);
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(item["title"].asString());
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(item["summary"].asString());
-        }
-        else
-        {
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta")->setText(std::string("Новости мира"));
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title")->setText(std::string("Новости скоро появятся"));
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy")->setText(std::string("Следи за новостями и обновлениями ForMe.World."));
-        }
-
-        if (news.isArray() && news.size() > 1)
-        {
-            const LLSD& item = news[1];
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText(
-                item["category"].asString().empty() ? "Сообщество" : item["category"].asString());
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(item["title"].asString());
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(item["summary"].asString());
-        }
-        else
-        {
-            sInstance->getChild<LLTextBox>("forme_launcher_news_meta_housing")->setText(std::string("Сообщество"));
-            sInstance->getChild<LLTextBox>("forme_launcher_news_title_housing")->setText(std::string("Новости сообщества"));
-            sInstance->getChild<LLTextBox>("forme_launcher_news_copy_housing")->setText(std::string("Новые объявления появятся здесь."));
-        }
-    });
 }
 
 // static
@@ -677,188 +554,19 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         LLView* view = parent ? parent->getChildView(name, false) : nullptr;
         if (view)
         {
-            view->setShape(LLRect(x, parent_height - top, x + w, parent_height - top - h));
+            view->setShape(LLRect(x, parent_height - top, x + std::max<S32>(0, w), parent_height - top - std::max<S32>(0, h)));
         }
     };
 
     // The root always follows the real login viewport. Artwork is fitted by
     // its own aspect ratio; UI controls are reflowed rather than scaled.
-    LLPanel* launcher = getChild<LLPanel>("forme_launcher", false);
     LLPanel* login_widgets = getChild<LLPanel>("login_widgets", false);
-    if (launcher)
-    {
-        launcher->setShape(LLRect(0, height, width, 0));
-        const bool wide = width >= 1120;
-        const bool compact = width < 720;
-        const S32 margin = compact ? 16 : 28;
-        const S32 hero_left = wide ? std::min<S32>(310, width / 3) : margin;
-        const S32 hero_width = std::max<S32>(220, width - hero_left - margin);
-        const S32 hero_top = std::max<S32>(24, height / 24);
-
-        LLView* portrait = launcher->findChildView("forme_launcher_portrait", false);
-        if (portrait)
-        {
-            const bool show_portrait = wide;
-            portrait->setVisible(show_portrait);
-            if (show_portrait)
-            {
-                const S32 portrait_height = std::min<S32>(height, 808);
-                const S32 portrait_width = std::min<S32>(width / 3, portrait_height * 310 / 808);
-                place(launcher, "forme_launcher_portrait", height, 0,
-                      height - portrait_height, portrait_width, portrait_height);
-            }
-        }
-
-        S32 city_width = std::min<S32>(width - margin * 2, std::max<S32>(280, width * 48 / 100));
-        S32 city_height = city_width * 278 / 696;
-        if (city_height > height / 2)
-        {
-            city_height = height / 2;
-            city_width = city_height * 696 / 278;
-        }
-        place(launcher, "forme_launcher_city", height, width - city_width, 0,
-              city_width, city_height);
-
-        place(launcher, "forme_launcher_brand", height, hero_left, hero_top,
-              hero_width, 24);
-        place(launcher, "forme_launcher_title", height, hero_left, hero_top + 30,
-              hero_width, compact ? 38 : 52);
-        place(launcher, "forme_launcher_copy", height, hero_left, hero_top + (compact ? 72 : 88),
-              hero_width, compact ? 42 : 48);
-        const S32 action_top = hero_top + (compact ? 126 : 148);
-        const S32 action_height = compact ? 40 : 48;
-        const S32 action_width = std::min<S32>(202, (hero_width - 12) / 2);
-        place(launcher, "forme_launch_play", height, hero_left, action_top,
-              action_width, action_height);
-        place(launcher, "forme_launch_server", height, hero_left + action_width + 12,
-              action_top, std::min<S32>(226, hero_width - action_width - 12), action_height);
-        place(launcher, "forme_launcher_update_status", height, hero_left,
-              action_top + action_height + 2, hero_width, 18);
-
-        const S32 feature_top = action_top + action_height + (compact ? 26 : 36);
-        LLPanel* features = launcher->getChild<LLPanel>("forme_launcher_features", false);
-        if (features)
-        {
-            const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);
-            const S32 feature_gap = 12;
-            const S32 feature_width = (width - margin * 2 - feature_gap * (feature_columns - 1)) / feature_columns;
-            const S32 feature_rows = (5 + feature_columns - 1) / feature_columns;
-            const S32 feature_gaps_height = (feature_rows - 1) * feature_gap;
-            const S32 feature_available_height = height - feature_top - margin - feature_gaps_height;
-            const S32 fitted_feature_height = feature_available_height > 0
-                ? feature_available_height / feature_rows : 0;
-            const S32 feature_height = std::min<S32>(compact ? 84 : 142, fitted_feature_height);
-            const bool show_features = feature_height >= (compact ? 56 : 80);
-            const S32 features_height = feature_rows * feature_height + feature_gaps_height;
-            features->setVisible(show_features);
-            place(launcher, "forme_launcher_features", height, margin, feature_top,
-                  width - margin * 2, features_height);
-
-            const char* feature_names[] = {"explore", "connect", "create", "progress", "earn"};
-            for (S32 i = 0; i < 5; ++i)
-            {
-                const S32 row = i / feature_columns;
-                const S32 column = i % feature_columns;
-                const S32 x = column * (feature_width + feature_gap);
-                const S32 top = row * (feature_height + feature_gap);
-                const std::string base = std::string("forme_launcher_") + feature_names[i];
-                LLPanel* card = features->getChild<LLPanel>(base, false);
-                if (card)
-                {
-                    card->setVisible(show_features);
-                    if (!show_features) continue;
-                    card->setShape(LLRect(x, features_height - top,
-                                          x + feature_width, features_height - top - feature_height));
-                    const bool dense_card = feature_height < 128;
-                    const S32 art_height = feature_height;
-                    const S32 art_width = std::min<S32>(feature_width, art_height * 242 / 156);
-                    const S32 fitted_art_height = art_width * 156 / 242;
-                    const S32 art_left = (feature_width - art_width) / 2;
-                    const S32 art_top = (feature_height - fitted_art_height) / 2;
-                    place(card, (base + "_art").c_str(), feature_height, art_left, art_top,
-                          art_width, fitted_art_height);
-                    place(card, (base + "_icon_bg").c_str(), feature_height,
-                          16, 20, 36, 36);
-                    place(card, (base + "_icon").c_str(), feature_height,
-                          24, 28, 20, 20);
-                    place(card, (base + "_title").c_str(), feature_height,
-                          16, dense_card ? 12 : 64,
-                          feature_width - 28, 24);
-                    if (LLView* copy = card->getChildView((base + "_copy").c_str(), false))
-                    {
-                        copy->setVisible(!dense_card);
-                        if (!dense_card)
-                            place(card, (base + "_copy").c_str(), feature_height, 16, 90,
-                                  feature_width - 28, 34);
-                    }
-                    if (LLView* icon_bg = card->getChildView((base + "_icon_bg").c_str(), false)) icon_bg->setVisible(!dense_card);
-                    if (LLView* icon = card->getChildView((base + "_icon").c_str(), false)) icon->setVisible(!dense_card);
-                }
-            }
-
-            // The three editorial panels need a minimum readable width. On
-            // smaller windows they are intentionally withheld instead of
-            // being clipped; a scrollable launcher surface is a separate task.
-            const S32 lower_top = feature_top + features_height + 16;
-            const bool show_lower = show_features && width >= 1280 && height >= lower_top + margin + 252;
-            const S32 lower_height = std::min<S32>(280, height - lower_top - margin);
-            const S32 lower_gap = 12;
-            const S32 lower_width = (width - margin * 2 - lower_gap * 2) / 3;
-            const char* lower_names[] = {"forme_launcher_event", "forme_launcher_news", "forme_launcher_quick"};
-            for (S32 i = 0; i < 3; ++i)
-            {
-                LLPanel* panel = launcher->getChild<LLPanel>(lower_names[i], false);
-                if (panel)
-                {
-                    panel->setVisible(show_lower);
-                    if (show_lower)
-                    {
-                        const S32 x = margin + i * (lower_width + lower_gap);
-                        panel->setShape(LLRect(x, height - lower_top,
-                                               x + lower_width, height - lower_top - lower_height));
-                        if (i == 0)
-                        {
-                            const S32 art_width = std::min<S32>(lower_width - 30, (lower_height - 54) * 488 / 186);
-                            const S32 art_height = art_width * 186 / 488;
-                            place(panel, "forme_launcher_event_heading", lower_height, 16, 10,
-                                  lower_width - 32, 26);
-                            place(panel, "forme_launcher_event_art", lower_height, (lower_width - art_width) / 2, 42,
-                                  art_width, art_height);
-                            place(panel, "forme_launcher_event_tag", lower_height, 36,
-                                  std::max<S32>(48, art_height / 2), lower_width - 72, 18);
-                            place(panel, "forme_launcher_event_title", lower_height, 36,
-                                  std::max<S32>(72, art_height / 2 + 24), lower_width - 72, 24);
-                            place(panel, "forme_launcher_event_copy", lower_height, 36,
-                                  std::max<S32>(100, art_height / 2 + 52), lower_width - 72, 30);
-                        }
-                        else if (i == 1)
-                        {
-                            const S32 text_width = lower_width - 164;
-                            place(panel, "forme_launcher_news_tag", lower_height, 16, 10,
-                                  lower_width - 32, 26);
-                            place(panel, "forme_launcher_news_all", lower_height,
-                                  lower_width - 82, 14, 66, 18);
-                            place(panel, "forme_launcher_news_art_riverside", lower_height, 15, 48, 117, 87);
-                            place(panel, "forme_launcher_news_meta", lower_height, 140, 50, text_width, 16);
-                            place(panel, "forme_launcher_news_title", lower_height, 140, 72, text_width, 22);
-                            place(panel, "forme_launcher_news_copy", lower_height, 140, 96, text_width, 34);
-                            place(panel, "forme_launcher_news_art_housing", lower_height, 15, 154, 117, 87);
-                            place(panel, "forme_launcher_news_meta_housing", lower_height, 140, 156, text_width, 16);
-                            place(panel, "forme_launcher_news_title_housing", lower_height, 140, 178, text_width, 22);
-                            place(panel, "forme_launcher_news_copy_housing", lower_height, 140, 202, text_width, 34);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     S32 card_left = 0;
     if (login_widgets)
     {
-        const S32 outer_margin = 16;
-        const S32 card_width = std::min<S32>(444, std::max<S32>(300, width - outer_margin * 2));
-        const S32 card_height = std::min<S32>(584, std::max<S32>(420, height - 32));
+        const S32 outer_margin = std::min<S32>(16, std::max<S32>(0, (std::min(width, height) - 1) / 2));
+        const S32 card_width = std::min<S32>(520, std::max<S32>(1, width - outer_margin * 2));
+        const S32 card_height = std::min<S32>(608, std::max<S32>(1, height - outer_margin * 2));
         card_left = width >= 900
             ? std::max<S32>(outer_margin, width - card_width - outer_margin)
             : std::max<S32>(outer_margin, (width - card_width) / 2);
@@ -866,7 +574,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         login_widgets->setShape(LLRect(card_left, height - card_top,
                                        card_left + card_width, height - card_top - card_height));
 
-        const S32 pad = card_width < 390 ? 16 : 26;
+        const S32 pad = std::min<S32>(card_width / 4, card_width < 390 ? 16 : 26);
         const S32 inner_width = card_width - pad * 2;
         const bool short_card = card_height < 560;
         const S32 field_height = short_card ? 32 : 36;
@@ -878,7 +586,9 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         LLPanel* login = login_widgets->getChild<LLPanel>("login", false);
         if (login)
         {
-            place(login, "forme_login_brand", login_height, 0, 0, inner_width, 20);
+            const S32 settings_width = std::min<S32>(116, inner_width / 2);
+            place(login, "forme_login_brand", login_height, 0, 0, inner_width - settings_width - 8, 24);
+            place(login, "forme_login_settings", login_height, inner_width - settings_width, 0, settings_width, 24);
             place(login, "forme_login_title", login_height, 0, short_card ? 20 : 24, inner_width, 32);
             if (LLView* lead = login->findChildView("forme_login_lead", false))
                 lead->setVisible(!short_card);
@@ -935,8 +645,18 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
         const S32 connect_top = server_top + server_height + (short_card ? 6 : 8);
         place(login_widgets, "connect_btn", card_height, pad, connect_top,
               inner_width, short_card ? 34 : 40);
-        place(login_widgets, "create_new_account_text", card_height, pad,
-              connect_top + (short_card ? 38 : 46), inner_width, 22);
+        const S32 links_top = connect_top + (short_card ? 38 : 46);
+        const bool recovery_available = login_widgets->getChildView("forme_login_forgot")->getVisible();
+        const S32 link_width = recovery_available ? (inner_width - 8) / 2 : inner_width;
+        place(login_widgets, "create_new_account_text", card_height, pad, links_top, link_width, 22);
+        if (recovery_available)
+            place(login_widgets, "forme_login_forgot", card_height, pad + link_width + 8, links_top,
+                  inner_width - link_width - 8, 22);
+        if (LLView* status = login_widgets->getChildView("forme_login_update_status", false))
+        {
+            status->setVisible(!short_card && links_top + 62 < card_height - 34);
+            place(login_widgets, "forme_login_update_status", card_height, pad, links_top + 26, inner_width, 36);
+        }
         if (LLView* support = login_widgets->getChildView("forme_login_support", false))
         {
             support->setVisible(!short_card);
@@ -950,8 +670,7 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
     // Derive decorative visibility from the actual stage, not stale artwork
     // state, and reserve a gap before the native login card.
     const auto artwork = ForMeHUD::loginArtwork(width, height, card_left,
-        login_widgets && login_widgets->getVisible(),
-        launcher && !launcher->getVisible());
+        login_widgets && login_widgets->getVisible(), true);
     if (LLView* backdrop = getChildView("forme_coast_background", false))
     {
         backdrop->setVisible(artwork.backdropVisible);
@@ -967,12 +686,14 @@ void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
                   artwork.portraitWidth, artwork.portraitHeight);
     }
 
-    LLView* login_back = getChildView("forme_login_back", false);
-    if (login_back)
+    if (LLView* logo = getChildView("forme_login_logo", false))
     {
-        const S32 back_width = std::min<S32>(494, width - 32);
-        const S32 back_left = std::max<S32>(16, (width - back_width) / 2);
-        place(this, "forme_login_back", height, back_left, height - 54, back_width, 42);
+        const S32 logo_width = std::min<S32>(260, std::max<S32>(0, card_left - 48));
+        const S32 logo_height = logo_width * 2 / 3;
+        const bool show_logo = artwork.backdropVisible && width >= 900 && logo_width >= 110;
+        logo->setVisible(show_logo);
+        if (show_logo)
+            place(this, "forme_login_logo", height, 24, 16, logo_width, logo_height);
     }
 }
 
@@ -1510,6 +1231,12 @@ void FSPanelLogin::updateServer()
             }
 
             updateServerCombo();
+            LLSD grid_info;
+            LLGridManager::getInstance()->getGridData(grid_info);
+            sInstance->getChildView("forme_login_forgot")->setVisible(
+                ForMeGrid::allowedServiceURI(grid_info[GRID_FORGOT_PASSWORD].asString()));
+            const LLRect rect = sInstance->getLocalRect();
+            sInstance->reshape(rect.getWidth(), rect.getHeight());
 
 #ifdef OPENSIM
             sInstance->getChild<LLLineEditor>("password_edit")->setMaxTextChars(LLGridManager::getInstance()->isInSecondLife() ? MAX_PASSWORD_SL : MAX_PASSWORD_OPENSIM);
