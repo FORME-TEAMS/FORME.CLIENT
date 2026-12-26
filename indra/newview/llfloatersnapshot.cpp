@@ -636,6 +636,17 @@ void LLFloaterSnapshotBase::ImplBase::onClickCurrencyCheck(LLUICtrl *ctrl, void*
 }
 // </FS:Ansariel>
 
+// Local photo presets are appended after the existing Custom choice to
+// preserve LastSnapshotToDiskResolution's persisted indexes. Other snapshot
+// destinations retain their native last-item convention.
+static void selectSnapshotCustomResolution(LLComboBox* combo)
+{
+    if (combo->getName() == "local_size_combo")
+        combo->setValue(LLSD("[i-1,i-1]"));
+    else
+        combo->setCurrentByIndex(combo->getItemCount() - 1);
+}
+
 void LLFloaterSnapshot::Impl::applyKeepAspectCheck(LLFloaterSnapshotBase* view, bool checked)
 {
     gSavedSettings.setBOOL("KeepAspectForSnapshot", checked);
@@ -646,7 +657,7 @@ void LLFloaterSnapshot::Impl::applyKeepAspectCheck(LLFloaterSnapshotBase* view, 
         if (checked && active_panel)
         {
             LLComboBox* combo = view->getChild<LLComboBox>(active_panel->getImageSizeComboName());
-            combo->setCurrentByIndex(combo->getItemCount() - 1); // "custom" is always the last index
+            selectSnapshotCustomResolution(combo);
         }
 
         LLSnapshotLivePreview* previewp = getPreviewView() ;
@@ -952,7 +963,7 @@ void LLFloaterSnapshot::Impl::onImageFormatChange(LLFloaterSnapshotBase* view)
 void LLFloaterSnapshot::Impl::comboSetCustom(LLFloaterSnapshotBase* floater, const std::string& comboname)
 {
     LLComboBox* combo = floater->getChild<LLComboBox>(comboname);
-    combo->setCurrentByIndex(combo->getItemCount() - 1); // "custom" is always the last index
+    selectSnapshotCustomResolution(combo);
     checkAspectRatio(floater, -1); // -1 means custom
 }
 

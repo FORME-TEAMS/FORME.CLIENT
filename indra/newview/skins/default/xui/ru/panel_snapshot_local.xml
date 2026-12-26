@@ -12,6 +12,9 @@
 		<combo_box.item label="1280x1024" name="1280x1024"/>
 		<combo_box.item label="1600x1200" name="1600x1200"/>
 		<combo_box.item label="Другое" name="Custom"/>
+		<combo_box.item label="16:9 · 1280x720" name="ForMeLandscapePreset"/>
+		<combo_box.item label="1:1 · 768x768" name="ForMeSquarePreset"/>
+		<combo_box.item label="9:16 · 720x1280" name="ForMePortraitPreset"/>
 	</combo_box>
 	<spinner label="Ширина Высота" name="local_snapshot_width"/>
 	<check_box label="Сохранять пропорции" name="local_keep_aspect_check"/>

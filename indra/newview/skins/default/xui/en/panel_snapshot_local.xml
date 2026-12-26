@@ -78,6 +78,18 @@
          label="Custom"
          name="Custom"
          value="[i-1,i-1]" />
+        <combo_box.item
+         label="16:9 · 1280x720"
+         name="ForMeLandscapePreset"
+         value="[i1280,i720]" />
+        <combo_box.item
+         label="1:1 · 768x768"
+         name="ForMeSquarePreset"
+         value="[i768,i768]" />
+        <combo_box.item
+         label="9:16 · 720x1280"
+         name="ForMePortraitPreset"
+         value="[i720,i1280]" />
     </combo_box>
     <spinner
      allow_text_entry="false"
