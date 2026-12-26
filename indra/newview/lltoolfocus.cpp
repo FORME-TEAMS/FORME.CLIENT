@@ -216,10 +216,31 @@ bool LLToolGameLook::handleAnyMouseClick(S32, S32, MASK, EMouseClickType clickty
 
 bool LLToolGameLook::handleScrollWheel(S32, S32, S32 clicks)
 {
-    const bool allowed = hasMouseCapture() && permitted();
-    cancel();
-    // Re-enter the standard UI/world wheel dispatch only after releasing capture.
-    if (allowed && !gFocusMgr.getMouseCapture()) gViewerWindow->handleScrollWheel(clicks);
+    if (!mOwnCursor || !hasMouseCapture() || !permitted() || !gKeyboard ||
+        !gViewerWindow->getCursorHidden() || !gViewerWindow->getWindow()->isCursorHidden())
+    {
+        cancel();
+        return true;
+    }
+    if (!clicks) return true;
+
+    const LLObjectSelectionHandle selection = LLSelectMgr::getInstance()->getSelection();
+    if (gKeyboard->currentMask(true) != MASK_NONE ||
+        (selection->getObjectCount() && selection->getSelectType() == SELECT_TYPE_HUD))
+    {
+        // Modified wheel and HUD selections retain the prior visible-cursor
+        // routing. They are not hidden world-camera zooms.
+        cancel();
+        if (!gFocusMgr.getMouseCapture()) gViewerWindow->handleScrollWheel(clicks);
+        return true;
+    }
+
+    // The existing camera wheel implementation owns zoom limits/preferences.
+    // Its accepted mouselook transition releases our cursor before changing mode.
+    // No UI redispatch: the hidden cursor must not scroll an underlying panel.
+    gAgentCamera.handleScrollWheel(clicks);
+    if (hasMouseCapture() && (!mOwnCursor || !permitted() ||
+        !gViewerWindow->getCursorHidden() || !gViewerWindow->getWindow()->isCursorHidden())) cancel();
     return true;
 }
 

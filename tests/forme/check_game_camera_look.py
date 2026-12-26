@@ -43,9 +43,24 @@ assert 'pickAsync' not in actual and 'agent_push_forward' not in actual and 'LLT
 class_decl=header[header.index('class LLToolGameLook :'):header.index('extern bool gCameraBtnOrbit;')]
 action=inp[inp.index('static bool toggle_game_look('):inp.index('// In-world keybindings, like walking or camera')]
 scan=inp[inp.index('bool LLViewerInput::scanKey(const std::vector<LLKeyboardBinding>'):inp.index('// Called from scanKeyboard.')]
+# Execute the actual native wheel handler and avatar-focused orbit-in branch.
+# The first-person transition prefix (including native refusal and release) is
+# exact; its later tool/UI/animation operations are a synthetic acquisition.
+camera_source=(VIEW/'llagentcamera.cpp').read_text()
+wheel_start=camera_source.index('void LLAgentCamera::handleScrollWheel(')
+wheel_end=camera_source.index('// getCameraMinOffGround()',wheel_start)
+native_wheel=camera_source[wheel_start:camera_source.rindex('}',wheel_start,wheel_end)+1]
+orbit_start=camera_source.index('void LLAgentCamera::cameraOrbitIn(')
+orbit_end=camera_source.index('    else\n    {',orbit_start)
+native_orbit=camera_source[orbit_start:orbit_end].replace('\n{','\n{\n    ++wheelOrbitCalls;',1)+'else { assert(false); }\n}\n'
+transition_start=camera_source.index('void LLAgentCamera::changeCameraToMouselook(')
+transition_end=camera_source.index('    // visibility changes at end of animation',transition_start)
+transition=camera_source[transition_start:transition_end]+'    (void)animate;\n    assert(!LLToolGameLook::getInstance()->hasMouseCapture());\n    ++acceptedTransitions;\n    first=true; third=false; mCameraMode=CAMERA_MODE_MOUSELOOK;\n    gViewerWindow->hideCursor();\n}\n'
+
 fixture=r'''
 #include <cassert>
 #include <cmath>
+#include <algorithm>
 #include <functional>
 #include <iostream>
 #include <string>
@@ -53,7 +68,9 @@ fixture=r'''
 using S32=int; using F32=float; using KEY=int;using MASK=int;
 constexpr F32 DEG_TO_RAD=0.017453292519943295f;
 enum EMouseClickType{CLICK_LEFT,CLICK_RIGHT,CLICK_MIDDLE,CLICK_DOUBLELEFT,CLICK_BUTTON4,CLICK_BUTTON5};enum EKeystate{KEYSTATE_DOWN,KEYSTATE_UP,KEYSTATE_LEVEL};
-enum{STATE_STARTED=2,RLV_BHVR_SETCAM_UNLOCK=1,VX=0,VY=1};
+enum{STATE_STARTED=2,RLV_BHVR_SETCAM_UNLOCK=1,VX=0,VY=1,VZ=2,MASK_NONE=0,MASK_SHIFT=1,MASK_CONTROL=2,SELECT_TYPE_HUD=3,CAMERA_MODE_THIRD_PERSON=4,CAMERA_MODE_FOLLOW=5,CAMERA_MODE_MOUSELOOK=6};
+constexpr float F_SQRT2=1.4142135623730950488016887242097f,MIN_ZOOM_FRACTION=0.25f,MAX_ZOOM_FRACTION=8.f;
+float llmax(float a,float b){return std::max(a,b);} float llclamp(float v,float a,float b){return std::clamp(v,a,b);}
 struct LLCoordGL{int mX=0,mY=0;}; int ll_round(float x){return static_cast<int>(x);}
 #define LL_INFOS() std::cerr
 #define LL_DEBUGS(x) std::cerr
@@ -98,14 +115,33 @@ struct LLViewerWindow {Main main;Window window;Window* mWindow=&window;struct {f
 struct LLStartUp {static inline int state=STATE_STARTED;static int getStartupState(){return state;}};
 bool gDisconnected=false;struct LLAgent{enum{TELEPORT_NONE=0};bool init=true;int teleport=0;bool isInitialized(){return init;}int getTeleportState(){return teleport;}}gAgent;
 struct Avatar{bool sitting=false;bool isSitting(){return sitting;}}avatar,*gAgentAvatarp=&avatar;bool isAgentAvatarValid(){return gAgentAvatarp!=nullptr;}
-struct Camera{bool initialized=true,third=true,focus=true,first=false;int around=0,over=0;float a=0,b=0;bool isInitialized(){return initialized;}bool cameraThirdPerson(){return third;}bool getFocusOnAvatar(){return focus;}bool cameraMouselook(){return first;}void cameraOrbitAround(float v){++around;a=v;}void cameraOrbitOver(float v){++over;b=v;}}gAgentCamera;
+struct LLVector3{float mV[3]={10.f,0.f,0.f};float magVec()const{return mV[0];}};
+struct LLVector3d{double mdV[3]={10.,0.,0.};double magVec()const{return mdV[0];}};
+struct LLAgentCamera{bool initialized=true,third=true,focus=true,first=false,mCameraAnimating=false;
+ bool &mFocusOnAvatar=focus;int mCameraMode=CAMERA_MODE_THIRD_PERSON,around=0,over=0,wheelOrbitCalls=0,acceptedTransitions=0,hudZoom=0;
+ float a=0,b=0,mCameraZoomFraction=1.f,mTargetCameraDistance=10.f; LLVector3d mCameraFocusOffsetTarget;
+ struct {bool getPositionLocked(){return false;}void zoom(int){}bool isZoomedToMinimumDistance(){return false;}}mFollowCam;
+ bool isInitialized(){return initialized;}bool cameraThirdPerson(){return third;}bool getFocusOnAvatar(){return focus;}bool cameraMouselook(){return first;}
+ void cameraOrbitAround(float v){++around;a=v;}void cameraOrbitOver(float v){++over;b=v;}
+ void cameraZoomIn(float){++hudZoom;} LLVector3 getCameraOffsetInitial(){return {};}
+ float getCameraOffsetScale(){return 1.f;}bool isDisableCameraConstraints(){return false;}
+ void handleScrollWheel(S32);void cameraOrbitIn(F32);void changeCameraToMouselook(bool);
+}gAgentCamera;
 View morph,*gMorphView=&morph;
-struct Saved{bool freeze=false;int warp=1;bool getBOOL(const char*){return freeze;}int getS32(const char*){return warp;}}gSavedSettings;
+struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true;int warp=1,writes=0;
+ bool getBOOL(const char* key){std::string k(key);return k=="EnableMouselook"?enable_mouselook:k=="FSDisableMouseWheelCameraZoom"?disable_wheel:freeze;}
+ int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
+ void setVector3d(const char*,LLVector3d){++writes;}void setVector3(const char*,LLVector3){++writes;}}gSavedSettings;
+template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{return gSavedSettings.getBOOL(key);}};
+struct Keyboard{MASK mask=MASK_NONE;MASK currentMask(bool){return mask;}}keyboard,*gKeyboard=&keyboard;
+struct Selection{int count=0,type=0;int getObjectCount(){return count;}int getSelectType(){return type;}}selection;
+using LLObjectSelectionHandle=Selection*;
+struct LLSelectMgr{static LLSelectMgr* getInstance(){static LLSelectMgr t;return &t;}Selection* getSelection(){return &selection;}};
 struct LLPipeline{enum{RENDER_DEBUG_FEATURE_UI=1};bool ui=true;bool hasRenderDebugFeatureMask(int){return ui;}}gPipeline;
 struct LLModalDialog{static inline int count=0;static int activeCount(){return count;}};
 struct LLViewerJoystick{bool override_camera=false;static LLViewerJoystick* getInstance(){static LLViewerJoystick t;return &t;}bool getOverrideCamera(){return override_camera;}};
 struct LLFloaterCamera{static inline bool free=false;static bool inFreeCameraMode(){return free;}};
-struct RlvActions{static inline bool preset=false,distance=false,fov=false;static bool isCameraPresetLocked(){return preset;}static bool isCameraDistanceClamped(){return distance;}static bool isCameraFOVClamped(){return fov;}};
+struct RlvActions{static inline bool preset=false,distance=false,fov=false,enabled=false,allow_mouselook=true;static bool isRlvEnabled(){return enabled;}static bool canChangeToMouselook(){return allow_mouselook;}static bool isCameraPresetLocked(){return preset;}static bool isCameraDistanceClamped(){return distance;}static bool isCameraFOVClamped(){return fov;}};
 struct {bool locked=false;bool hasBehaviour(int){return locked;}}gRlvHandler;
 struct LLKeyboardBinding{KEY mKey;MASK mMask;std::function<bool(EKeystate)> mFunction;std::string mFunctionName;};
 struct LLViewerInput{int globals=0;std::function<void()> global_hook;void handleGlobalBindsMouse(EMouseClickType,MASK,bool){++globals;if(global_hook)global_hook();}bool scanKey(const std::vector<LLKeyboardBinding>&,S32,KEY,MASK,bool,bool,bool,bool)const;}input;LLViewerInput& gViewerInput=input;
@@ -154,7 +190,33 @@ int main(){
  start();gAgentCamera.first=true;gFocusMgr.setMouseCapture(nullptr);assert(!look->hasMouseCapture()&&viewer.window.hidden);gAgentCamera.first=false;viewer.showCursor();
  start();assert(!look->handleAnyMouseClick(0,0,0,CLICK_RIGHT,true));released();
  start();assert(look->handleAnyMouseClick(0,0,0,CLICK_LEFT,true));released();assert(LLToolGameLook::consumeExitClick(CLICK_LEFT,false));
- start();assert(look->handleScrollWheel(0,0,2));released();assert(viewer.wheel==2);
+ // Native wheel continues Q; no hidden UI re-dispatch. Zero/disabled/animation
+ // preserve capture and do not call the orbit-in branch.
+ start();int native=gAgentCamera.wheelOrbitCalls, visible=viewer.wheel;
+ assert(look->handleScrollWheel(0,0,0));assert(look->hasMouseCapture()&&gAgentCamera.wheelOrbitCalls==native);
+ assert(look->handleScrollWheel(0,0,2));assert(look->hasMouseCapture()&&gAgentCamera.wheelOrbitCalls==native+1&&viewer.wheel==visible);
+ assert(look->handleScrollWheel(0,0,-1));assert(look->hasMouseCapture()&&gAgentCamera.wheelOrbitCalls==native+2&&viewer.wheel==visible);
+ gSavedSettings.disable_wheel=true;assert(look->handleScrollWheel(0,0,-1));assert(look->hasMouseCapture()&&gAgentCamera.wheelOrbitCalls==native+2);gSavedSettings.disable_wheel=false;
+ gAgentCamera.mCameraAnimating=true;assert(look->handleScrollWheel(0,0,-1));assert(look->hasMouseCapture()&&gAgentCamera.wheelOrbitCalls==native+2);gAgentCamera.mCameraAnimating=false;
+ // A real threshold crossing is attempted by exact native wheel/orbit code.
+ gAgentCamera.mTargetCameraDistance=2.f;gSavedSettings.enable_mouselook=false;int transitions=gAgentCamera.acceptedTransitions;
+ assert(look->handleScrollWheel(0,0,-1));assert(look->hasMouseCapture()&&gAgentCamera.acceptedTransitions==transitions);
+ gSavedSettings.enable_mouselook=true;RlvActions::enabled=true;RlvActions::allow_mouselook=false;
+ assert(look->handleScrollWheel(0,0,-1));assert(look->hasMouseCapture()&&gAgentCamera.acceptedTransitions==transitions);
+ RlvActions::enabled=false;RlvActions::allow_mouselook=true;int shows=viewer.shows;
+ assert(look->handleScrollWheel(0,0,-1));assert(!look->hasMouseCapture()&&gAgentCamera.first&&viewer.window.hidden&&viewer.shows==shows+1&&gAgentCamera.acceptedTransitions==transitions+1&&viewer.wheel==visible);
+ gAgentCamera.first=false;gAgentCamera.third=true;gAgentCamera.mCameraMode=CAMERA_MODE_THIRD_PERSON;gAgentCamera.mTargetCameraDistance=10.f;viewer.showCursor();
+ // Modifier/HUD selection use only the ordinary visible dispatch; no native
+ // camera offset writes or HUD zoom are made as hidden world operations.
+ for(MASK modifier:{MASK_SHIFT,MASK_CONTROL}){start();keyboard.mask=modifier;native=gAgentCamera.wheelOrbitCalls;visible=viewer.wheel;
+    assert(look->handleScrollWheel(0,0,2));released();assert(viewer.wheel==visible+2&&gAgentCamera.wheelOrbitCalls==native&&gSavedSettings.writes==0);keyboard.mask=MASK_NONE;}
+ start();selection.count=1;selection.type=SELECT_TYPE_HUD;visible=viewer.wheel;
+ assert(look->handleScrollWheel(0,0,-1));released();assert(viewer.wheel==visible-1&&gAgentCamera.hudZoom==0);selection.count=0;selection.type=0;
+ start();gFocusMgr.setMouseCapture(&other);native=gAgentCamera.wheelOrbitCalls;visible=viewer.wheel;
+ assert(look->handleScrollWheel(0,0,1));assert(gFocusMgr.capture==&other&&gAgentCamera.wheelOrbitCalls==native&&viewer.wheel==visible);gFocusMgr.setMouseCapture(nullptr);
+ start();gDisconnected=true;assert(look->handleScrollWheel(0,0,1));released();assert(gAgentCamera.wheelOrbitCalls==native&&viewer.wheel==visible);gDisconnected=false;
+ start();gKeyboard=nullptr;assert(look->handleScrollWheel(0,0,1));released();assert(gAgentCamera.wheelOrbitCalls==native&&viewer.wheel==visible);gKeyboard=&keyboard;
+ start();viewer.showCursor();assert(look->handleScrollWheel(0,0,1));released();assert(gAgentCamera.wheelOrbitCalls==native&&viewer.wheel==visible);
  start();assert(LLToolGameLook::cancel());released();assert(!LLToolGameLook::cancel());
  // Dispatcher prefix is verbatim production; only ordinary downstream
  // UI/world action calls are counted. The captured branch is not simulated.
@@ -199,6 +261,6 @@ int main(){
 }
 '''
 with tempfile.TemporaryDirectory() as d:
-    cpp=Path(d)/'look.cpp';exe=Path(d)/'look';cpp.write_text(fixture+class_decl+actual+action+scan+dispatch+scenarios)
+    cpp=Path(d)/'look.cpp';exe=Path(d)/'look';cpp.write_text(fixture+class_decl+actual+native_wheel+native_orbit+transition+action+scan+dispatch+scenarios)
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)

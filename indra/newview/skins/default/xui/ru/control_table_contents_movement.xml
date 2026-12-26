@@ -7,7 +7,7 @@
                 <columns name="lst_action" tool_tip="Первое лицо / обычный вид. Вращение камеры: Alt + ЛКМ; масштаб: колесо мыши." value="Переключить вид камеры"/>
         </rows>
     <rows name="toggle_game_look">
-        <columns name="lst_action" tool_tip="Q или Esc — выйти из обзора; щелчок и колесо освобождают курсор." value="Свободный обзор от третьего лица"/>
+        <columns name="lst_action" tool_tip="Q или Esc — выйти; колесо масштабирует без выхода; щелчок или колесо с модификатором освобождают курсор." value="Свободный обзор от третьего лица"/>
     </rows>
 	<rows name="walk_to">
 		<columns name="lst_action" tool_tip="Идти в точку указанную мышкой" value="Идти к"/>

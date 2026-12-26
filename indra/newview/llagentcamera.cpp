@@ -41,6 +41,7 @@
 #include "llselectmgr.h"
 #include "llsmoothstep.h"
 #include "lltoolmgr.h"
+#include "lltoolfocus.h"
 #include "llviewercamera.h"
 #include "llviewercontrol.h"
 #include "llviewerjoystick.h"
@@ -2494,6 +2495,10 @@ void LLAgentCamera::changeCameraToMouselook(bool animate)
     {
         return;
     }
+
+    // Release only an owned third-person Q look before the native transition
+    // changes tools or cursor state. Refused transitions above retain Q look.
+    LLToolGameLook::cancel();
 
     // visibility changes at end of animation
     gViewerWindow->getWindow()->resetBusyCount();

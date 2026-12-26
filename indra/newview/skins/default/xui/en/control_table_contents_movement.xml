@@ -19,7 +19,7 @@
          value="Switch camera view" />
     </rows>
     <rows name="toggle_game_look" value="toggle_game_look">
-        <columns name="lst_action" tool_tip="Q or Escape exits mouse look; clicks and wheel release capture." value="Toggle third-person mouse look"/>
+        <columns name="lst_action" tool_tip="Q or Escape exits mouse look; wheel zooms without leaving; modified wheel or clicks release capture." value="Toggle third-person mouse look"/>
     </rows>
     <rows
      name="walk_to"
