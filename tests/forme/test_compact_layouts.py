@@ -70,7 +70,8 @@ class CompactLayouts(unittest.TestCase):
 
     def test_new_sizes_ignore_previous_oversized_saved_rectangles(self):
         for name in ('floater_people.xml', 'floater_preferences.xml', 'floater_tools.xml', 'floater_profile.xml', 'floater_camera.xml'):
-            self.assertTrue(resource(name).get('rect_control_suffix', '').endswith('v4'), name)
+            version = 'v5' if name == 'floater_preferences.xml' else 'v4'
+            self.assertTrue(resource(name).get('rect_control_suffix', '').endswith(version), name)
         minimap = resource('floater_map.xml')
         self.assertIsNone(minimap.get('bg_alpha_image_overlay'))
         self.assertEqual(1, float(child(minimap, 'Net Map').get('bg_color').split()[-1]))

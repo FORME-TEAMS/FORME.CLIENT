@@ -468,10 +468,10 @@ LLFloaterPreference::LLFloaterPreference(const LLSD& key)
     }
 
     mCommitCallbackRegistrar.add("ForMe.PreferencesPanel", [this](LLUICtrl*, const LLSD& name) {
-        getChild<LLTabContainer>("pref core")->selectTabByName(name.asString());
+        selectForMePreferencesCategory(name.asString());
     });
     mCommitCallbackRegistrar.add("ForMe.PreferencesOther", [this](LLUICtrl* ctrl, const LLSD&) {
-        getChild<LLTabContainer>("pref core")->selectTabByName(ctrl->getValue().asString());
+        selectForMePreferencesCategory(ctrl->getValue().asString());
     });
     mCommitCallbackRegistrar.add("Pref.Cancel",             boost::bind(&LLFloaterPreference::onBtnCancel, this, _2));
     mCommitCallbackRegistrar.add("Pref.Apply", [this](LLUICtrl*, const LLSD&) {
@@ -656,9 +656,7 @@ bool LLFloaterPreference::postBuild()
     }
 
     getChild<LLTabContainer>("pref core")->setCommitCallback([this](LLUICtrl*, const LLSD&) {
-        auto* current = getChild<LLTabContainer>("pref core")->getCurrentPanel();
-        for (const auto& name : {"general", "display", "audio", "controls", "forme_interface", "im"})
-            getChild<LLButton>(std::string("forme_preferences_") + name)->setToggleState(current && current->getName() == name);
+        syncForMePreferencesNavigation();
     });
 
     if (auto* compact = findChild<LLCheckBoxCtrl>("forme_compact_header"))
@@ -890,6 +888,7 @@ bool LLFloaterPreference::postBuild()
 #endif
     // </FS:Zi>
 
+    syncForMePreferencesNavigation();
     return true;
 }
 
@@ -1363,6 +1362,7 @@ void LLFloaterPreference::onOpen(const LLSD& key)
         onUpdateFilterTerm(true);
     }
     // </FS:Zi>
+    syncForMePreferencesNavigation();
 }
 
 void LLFloaterPreference::onRenderOptionEnable()
@@ -3218,6 +3218,52 @@ void LLFloaterPreference::setSoundCacheLocation(const LLStringExplicit& location
 }
 // </FS:Ansariel>
 
+void LLFloaterPreference::syncForMePreferencesNavigation()
+{
+    auto* tabs = getChild<LLTabContainer>("pref core");
+    auto* current = tabs->getCurrentPanel();
+    const std::string active = current && tabs->getTabVisibility(current)
+        ? current->getName() : std::string();
+    bool primary = false;
+    for (const auto& name : {"general", "display", "audio", "controls",
+                             "forme_interface", "chat", "msgs", "im"})
+    {
+        if (auto* button = findChild<LLButton>(std::string("forme_preferences_") + name))
+        {
+            const bool selected = active == name;
+            button->setToggleState(selected);
+            primary = primary || selected;
+        }
+    }
+    if (auto* more = findChild<LLComboBox>("forme_preferences_more"))
+    {
+        // A build may omit an optional native panel (for example crash reports).
+        for (const auto& name : {"input", "move", "advanced1", "ui", "skins",
+                                 "crashreports", "firestorm", "backup"})
+            more->setEnabledByValue(LLSD(name), tabs->getPanelByName(name) != nullptr);
+        const bool extra = !primary && !active.empty() && more->getItemByValue(LLSD(active));
+        more->setValue(LLSD(extra ? active : "__more"));
+    }
+}
+
+void LLFloaterPreference::selectForMePreferencesCategory(const std::string& name)
+{
+    auto* tabs = getChild<LLTabContainer>("pref core");
+    // Selecting a category explicitly leaves search mode. Ignore the dropdown
+    // placeholder and unknown routes without modifying the search.
+    if (name != "__more" && tabs->getPanelByName(name))
+    {
+        if (mFilterEdit && !mFilterEdit->getText().empty())
+        {
+            mFilterEdit->setText(LLStringExplicit(""));
+            onUpdateFilterTerm(true);
+        }
+        tabs->selectTabByName(name);
+    }
+    // Even when a tab rejects selection, reflect the actual native panel.
+    syncForMePreferencesNavigation();
+}
+
 void LLFloaterPreference::selectPanel(const LLSD& name)
 {
     LLTabContainer * tab_containerp = getChild<LLTabContainer>("pref core");
@@ -4942,7 +4988,17 @@ void LLFloaterPreference::onUpdateFilterTerm(bool force)
     mSearchData->mRootTab->hightlightAndHide( seachValue );
     //filterIgnorableNotifications(); // <FS:Ansariel> Using different solution
     if (LLTabContainer* pRoot = getChild<LLTabContainer>("pref core"))
-        pRoot->selectFirstTab();
+    {
+        // The first native tab may have been hidden by the search.
+        // Select the first visible match rather than index zero.
+        for (S32 i = 0; i < pRoot->getTabCount(); ++i)
+        {
+            LLPanel* panel = pRoot->getPanelByIndex(i);
+            if (panel && pRoot->getTabVisibility(panel) && pRoot->selectTab(i))
+                break;
+        }
+    }
+    syncForMePreferencesNavigation();
 }
 
 // <FS:Ansariel> Using different solution

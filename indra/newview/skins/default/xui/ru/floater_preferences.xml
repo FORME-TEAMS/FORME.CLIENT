@@ -16,7 +16,7 @@
     <panel label="Управление" name="controls" />
     <panel label="Уведомления" name="msgs" />
     <panel label="Приватность" name="im" />
-    <panel label="Расширеное" name="advanced1" />
+    <panel label="Расширенные" name="advanced1" />
     <panel label="Интерфейс" name="ui" />
     <panel label="Темы" name="skins" />
     <panel label="Ошибки" name="crashreports" />
@@ -42,16 +42,19 @@
     <button name="forme_preferences_controls" label="Управление" />
     <button name="forme_preferences_forme_interface" label="Интерфейс" />
     <button name="forme_preferences_im" label="Приватность" />
+    <button name="forme_preferences_chat" label="Чат" />
+    <button name="forme_preferences_msgs" label="Уведомления" />
     <combo_box name="forme_preferences_more" label="Другие настройки…">
-      <combo_box.item label="Чат" value="chat" />
+      <combo_box.item label="Другие настройки…" value="__more" />
       <combo_box.item label="Сеть и файлы" value="input" />
       <combo_box.item label="Движение и вид" value="move" />
-      <combo_box.item label="Уведомления" value="msgs" />
       <combo_box.item label="Расширенные" value="advanced1" />
-      <combo_box.item label="Дополнительный интерфейс" value="ui" />
+      <combo_box.item label="Доп. интерфейс" value="ui" />
       <combo_box.item label="Темы" value="skins" />
+      <combo_box.item label="Отчёты об ошибках" value="crashreports" />
       <combo_box.item label="ForMe.World" value="firestorm" />
       <combo_box.item label="Резервная копия" value="backup" />
     </combo_box>
   </panel>
+  <button name="OK" label="ОК" label_selected="ОК" />
 </floater>
