@@ -92,6 +92,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if python scripts/forme_client.py configure 2>&1 | tee forme-macos-logs/configure.log; then
+            exit 0
+          else
+            configure_status=$?
+          fi
+          # A transient/incomplete prebuilt extraction can return success to
+          # Autobuild but leave CMake without the required NDOF library.
+          # Retry only that dependency failure, not source/preflight errors.
+          if ! grep -Fq 'Could not find NDOF_LIBRARY' forme-macos-logs/configure.log; then
+            exit "$configure_status"
+          fi
+          echo "::warning::NDOF library missing after installation; retrying with a clean build directory and isolated download cache"
+          mv forme-macos-logs/configure.log forme-macos-logs/configure-first-attempt.log
+          if [[ -f build-darwin-universal/CMakeFiles/CMakeConfigureLog.yaml ]]; then
+            cp build-darwin-universal/CMakeFiles/CMakeConfigureLog.yaml forme-macos-logs/CMakeConfigureLog-first-attempt.yaml
+          fi
+          # Only the disposable macOS runner's generated build tree is removed.
+          rm -rf -- build-darwin-universal
+          export AUTOBUILD_INSTALLABLE_CACHE="$(mktemp -d "$RUNNER_TEMP/forme-autobuild-retry.XXXXXX")"
+          echo "AUTOBUILD_INSTALLABLE_CACHE=$AUTOBUILD_INSTALLABLE_CACHE" >> "$GITHUB_ENV"
           python scripts/forme_client.py configure 2>&1 | tee forme-macos-logs/configure.log
       - name: Verify configured macOS optional dependencies
         shell: bash
@@ -99,6 +119,10 @@ jobs:
           set -euo pipefail
           grep -qx 'USE_BUGSPLAT:BOOL=OFF' build-darwin-universal/CMakeCache.txt
           grep -qx 'USE_OPENAL:BOOL=ON' build-darwin-universal/CMakeCache.txt
+          grep -qx 'NDOF:BOOL=ON' build-darwin-universal/CMakeCache.txt
+          ndof_library="$(sed -n 's/^NDOF_LIBRARY:FILEPATH=//p' build-darwin-universal/CMakeCache.txt)"
+          test -n "$ndof_library" && test -f "$ndof_library"
+          lipo -verify_arch arm64 x86_64 "$ndof_library"
       - name: Compile universal application
         shell: bash
         run: |
