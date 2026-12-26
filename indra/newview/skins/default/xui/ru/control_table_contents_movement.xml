@@ -3,6 +3,9 @@
 	<rows name="move_actions">
 		<columns label="Действия Движения" name="lst_action"/>
 	</rows>
+        <rows name="toggle_camera_view">
+                <columns name="lst_action" tool_tip="Первое лицо / обычный вид. Вращение камеры: Alt + ЛКМ; масштаб: колесо мыши." value="Переключить вид камеры"/>
+        </rows>
 	<rows name="walk_to">
 		<columns name="lst_action" tool_tip="Идти в точку указанную мышкой" value="Идти к"/>
 	</rows>

@@ -32,9 +32,16 @@ using std::string;
 struct LLStringUtil { using format_map_t = std::map<string,string>; };
 struct LLTextBox { string text; int writes=0; const string& getText() const { return text; }
     void setText(const string& value) {text=value; ++writes;} };
-struct LLPanel {
-    LLPanel* child=nullptr; bool visible=true; LLTextBox *region=nullptr,*connection=nullptr;
-    bool isInVisibleChain() const {return visible;}
+struct LLView {
+    LLView* parent=nullptr; bool visible=true;
+    bool isInVisibleChain() const {return visible && (!parent || parent->isInVisibleChain());}
+    bool getVisible() const {return visible;}
+    void setVisible(bool value){visible=value;}
+};
+struct LLPanel : LLView {
+    LLPanel* child=nullptr; LLTextBox *region=nullptr,*connection=nullptr;
+    std::map<string,LLView*> views;
+    LLView* findChildView(const char* name,bool){auto i=views.find(name);return i==views.end()?nullptr:i->second;}
     template<class T> T* findChild(const char* name, bool) {
         if constexpr(std::is_same_v<T,LLPanel>) return child;
         else return string(name)=="workspace_home_regions" ? region : connection;
@@ -44,7 +51,7 @@ struct LLPanel {
     void draw() {++draws;} int draws=0;
 };
 struct MainPanel : LLPanel {void draw();};
-enum {STATE_STARTED=1};
+enum {STATE_WORLD_INIT=1,STATE_STARTED=2};
 bool gDisconnected=false;
 struct LLStartUp {static inline int state=0; static int getStartupState(){return state;}};
 struct FakeRegion {bool alive=true; string name="Synthetic A"; mutable int nameReads=0;
@@ -57,12 +64,18 @@ static void updateForMeMap(MainPanel*,const string&) {}
 scenarios = r'''
 int main(){
  MainPanel root; LLPanel home,strip; LLTextBox name,status;
+ LLView host,topbar,sidebar,hud; home.parent=&host; strip.parent=&home;
+ root.views={{"workspace_content_host",&host},{"forme_workspace_topbar",&topbar},{"forme_workspace_sidebar",&sidebar},{"forme_inworld_hud",&hud}};
  FakeRegion first,second{true,"Synthetic B"};
- root.draw(); assert(root.draws==1); root.child=&home; root.draw();
+ root.draw(); assert(root.draws==1);
+ assert(!host.visible&&!topbar.visible&&!sidebar.visible&&!hud.visible);
+ root.child=&home; root.draw();
  home.child=&strip; strip.region=&name; strip.connection=&status;
  auto expect=[&](const string& a,const string& b){root.draw();assert(name.text==a&&status.text==b);};
  gAgent.region=&first;
  expect("home_region_unknown","home_connection_unknown"); assert(gAgent.reads==0);
+ LLStartUp::state=STATE_WORLD_INIT; host.setVisible(true);
+ expect("home_region_unknown","home_connection_unknown"); assert(host.visible&&gAgent.reads==0);
  LLStartUp::state=STATE_STARTED;
  expect("home_region_named:Synthetic A","home_connection_region_alive");
  const int writes=name.writes; root.draw(); assert(name.writes==writes);
@@ -83,7 +96,7 @@ int main(){
  second.name.clear(); expect("home_region_unknown","home_connection_region_alive");
  gAgent.region=nullptr; expect("home_region_unknown","home_connection_unknown");
  LLStartUp::state=0; gAgent.region=&first;
- expect("home_region_unknown","home_connection_unknown");
+ expect("home_region_unknown","home_connection_unknown"); assert(!host.visible);
  strip.region=nullptr; strip.connection=nullptr; root.draw();
  std::cout<<"Home local status: startup, live, privacy, dead region, crossing, hidden/reopen and logout passed\n";
 }

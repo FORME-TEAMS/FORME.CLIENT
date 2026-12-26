@@ -831,6 +831,9 @@ void LLKeyConflictHandler::generatePlaceholders(ESourceMode load_mode)
         registerTemporaryControl("teleport_to");
     }
 
+    if (load_mode == MODE_EDIT_AVATAR || load_mode == MODE_SITTING)
+        registerTemporaryControl("toggle_camera_view");
+
     if (load_mode == MODE_EDIT_AVATAR)
     {
         // no autopilot or teleport

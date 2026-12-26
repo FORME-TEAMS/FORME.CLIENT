@@ -5952,29 +5952,39 @@ class LLViewLookAtLastChatter : public view_listener_t
     }
 };
 
+bool can_toggle_mouselook()
+{
+    return CAMERA_MODE_CUSTOMIZE_AVATAR != gAgentCamera.getCameraMode() && !gSavedSettings.getBOOL("FreezeTime");
+}
+
+void toggle_mouselook()
+{
+    if (!gAgentCamera.cameraMouselook())
+    {
+        gAgentCamera.changeCameraToMouselook();
+    }
+    else
+    {
+        // NaCl - Rightclick-mousewheel zoom
+        LLVector3 _NACL_MLFovValues = gSavedSettings.getVector3("_NACL_MLFovValues");
+        F32 CameraAngle = gSavedSettings.getF32("CameraAngle");
+        if (_NACL_MLFovValues.mV[VZ] > 0.0f)
+        {
+            _NACL_MLFovValues.mV[VY] = CameraAngle;
+            _NACL_MLFovValues.mV[VZ] = 0.0f;
+            gSavedSettings.setVector3("_NACL_MLFovValues", _NACL_MLFovValues);
+            gSavedSettings.setF32("CameraAngle", _NACL_MLFovValues.mV[VX]);
+        }
+        // NaCl End
+        gAgentCamera.changeCameraToDefault();
+    }
+}
+
 class LLViewMouselook : public view_listener_t
 {
     bool handleEvent(const LLSD& userdata)
     {
-        if (!gAgentCamera.cameraMouselook())
-        {
-            gAgentCamera.changeCameraToMouselook();
-        }
-        else
-        {
-            // NaCl - Rightclick-mousewheel zoom
-            LLVector3 _NACL_MLFovValues = gSavedSettings.getVector3("_NACL_MLFovValues");
-            F32 CameraAngle = gSavedSettings.getF32("CameraAngle");
-            if (_NACL_MLFovValues.mV[VZ] > 0.0f)
-            {
-                _NACL_MLFovValues.mV[VY] = CameraAngle;
-                _NACL_MLFovValues.mV[VZ] = 0.0f;
-                gSavedSettings.setVector3("_NACL_MLFovValues", _NACL_MLFovValues);
-                gSavedSettings.setF32("CameraAngle", _NACL_MLFovValues.mV[VX]);
-            }
-            // NaCl End
-            gAgentCamera.changeCameraToDefault();
-        }
+        toggle_mouselook();
         return true;
     }
 };
@@ -10647,8 +10657,7 @@ class LLViewEnableMouselook : public view_listener_t
     {
         // You can't go directly from customize avatar to mouselook.
         // TODO: write code with appropriate dialogs to handle this transition.
-        bool new_value = (CAMERA_MODE_CUSTOMIZE_AVATAR != gAgentCamera.getCameraMode() && !gSavedSettings.getBOOL("FreezeTime"));
-        return new_value;
+        return can_toggle_mouselook();
     }
 };
 

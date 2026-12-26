@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <keys xml_version="1">
   <first_person>
+    <binding key="V" mask="NONE" command="toggle_camera_view"/>
     <binding key="A" mask="NONE" command="slide_left"/>
     <binding key="D" mask="NONE" command="slide_right"/>
     <binding key="W" mask="NONE" command="push_forward"/>
@@ -26,6 +27,7 @@
     <binding key="" mask="NONE" mouse="LMB" command="script_trigger_lbutton"/>
   </first_person>
   <third_person>
+    <binding key="V" mask="NONE" command="toggle_camera_view"/>
     <binding key="A" mask="NONE" command="turn_left"/>
     <binding key="D" mask="NONE" command="turn_right"/>
     <binding key="A" mask="SHIFT" command="slide_left"/>

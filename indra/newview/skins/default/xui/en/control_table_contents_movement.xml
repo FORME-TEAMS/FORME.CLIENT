@@ -13,6 +13,11 @@
          name="lst_action"
          value="Move_Walk_Off" />
     </rows>
+    <rows name="toggle_camera_view" value="toggle_camera_view">
+        <columns column="lst_action" font="SansSerif" halign="left" name="lst_action"
+         tool_tip="Switch first/default view. Third-person orbit: Alt + left mouse drag; zoom: mouse wheel."
+         value="Switch camera view" />
+    </rows>
     <rows
      name="walk_to"
      value="walk_to">

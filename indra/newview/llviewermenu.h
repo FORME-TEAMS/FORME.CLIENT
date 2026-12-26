@@ -173,6 +173,10 @@ protected:
 extern LLMenuBarGL*     gMenuBarView;
 //extern LLView*            gMenuBarHolder;
 extern LLMenuGL*        gEditMenu;
+// Shared native perspective toggle used by the menu and configurable controls.
+bool can_toggle_mouselook();
+void toggle_mouselook();
+
 extern LLMenuGL*        gPopupMenuView;
 extern LLViewerMenuHolderGL*    gMenuHolder;
 extern LLMenuBarGL*     gLoginMenuBarView;

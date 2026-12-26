@@ -60,6 +60,9 @@ textures = ET.parse(TEXTURES / "textures.xml").getroot()
 artwork = {
     "ForMe_Azure_Coast": "forme_azure_coast.jpg",
     "ForMe_Home_Hero": "forme_home/home_hero.jpg",
+    "Forme_Approved_Login_Backdrop": "forme_home/approved_login_backdrop.jpg",
+    "Forme_Approved_Login_Portrait": "forme_home/approved_login_portrait.png",
+    "Forme_Approved_Logo": "forme_home/approved_logo.png",
     "ForMe_Home_Explore": "forme_home/cards_atlas.jpg",
     "ForMe_Home_Connect": "forme_home/cards_atlas.jpg",
     "ForMe_Home_Create": "forme_home/cards_atlas.jpg",
@@ -86,25 +89,22 @@ for panel_name, texture_name in {
     assert art is not None
     assert art.get("width") == "164" and art.get("height") == "92", f"{panel_name}: artwork must preserve atlas aspect ratio"
 login_art = ET.parse(XUI / "panel_forme_login.xml").getroot()
-assert login_art.find(".//icon[@name='forme_coast_background'][@image_name='ForMe_Reference_Login_Backdrop']") is not None
-assert login_art.find(".//icon[@name='forme_login_portrait'][@image_name='ForMe_Reference_Login_Portrait']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_city'][@image_name='ForMe_Reference_City']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_portrait'][@image_name='ForMe_Reference_Portrait']") is not None
-assert login_art.find(".//panel[@name='forme_launcher'][@follows='all']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_event_art'][@image_name='ForMe_Reference_Event'][@width='488'][@height='186']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_riverside'][@image_name='ForMe_Reference_News_City'][@width='117'][@height='87']") is not None
-assert login_art.find(".//icon[@name='forme_launcher_news_art_housing'][@image_name='ForMe_Reference_News_Home'][@width='117'][@height='87']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_features']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_event']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_news']") is not None
-assert login_art.find(".//panel[@name='forme_launcher_quick']") is not None
+# Direct authentication superseded the old pre-login launcher. Keep the
+# same packaged asset/lifecycle checks for the three approved login layers.
+for name, image in (("forme_coast_background", "Forme_Approved_Login_Backdrop"),
+                    ("forme_login_portrait", "Forme_Approved_Login_Portrait"),
+                    ("forme_login_logo", "Forme_Approved_Logo")):
+    assert login_art.find(f"./icon[@name='{name}'][@image_name='{image}'][@visible='false'][@mouse_opaque='false']") is not None
+for name in ("forme_launcher", "forme_login_back", "forme_welcome_hub"):
+    assert login_art.find(f".//*[@name='{name}']") is None
+assert login_art.find("./panel[@name='login_widgets'][@visible='true']") is not None
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
-assert "const S32 feature_columns = width >= 1280 ? 5 : (width >= 440 ? 2 : 1);" in login_cpp
-assert "const S32 card_height = std::min<S32>(584" in login_cpp
+assert "const S32 card_height = std::min<S32>(608, std::max<S32>(1, height - outer_margin * 2));" in login_cpp
 assert "ForMeHUD::loginArtwork(width, height, card_left," in login_cpp
 assert "login_widgets && login_widgets->getVisible()" in login_cpp
-assert "launcher && !launcher->getVisible()" in login_cpp
+assert "login_widgets && login_widgets->getVisible(), true);" in login_cpp
+assert "forme_launcher" not in login_cpp and "forme_login_back" not in login_cpp
 assert 'place(this, "forme_coast_background", height, 0, 0, width, height);' in login_cpp
 assert 'portrait->setVisible(show_portrait);' in login_cpp
 assert "height - artwork.portraitHeight" in login_cpp
@@ -112,9 +112,8 @@ for name in ("forme_coast_background", "forme_login_portrait"):
     assert login_art.find(f"./icon[@name='{name}'][@visible='false'][@mouse_opaque='false']") is not None
 assert "removeChild( FSPanelLogin::sInstance )" in login_cpp
 assert "delete sInstance;" in login_cpp
-assert "fitted_art_height = art_width * 156 / 242" in login_cpp
-assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_event_tag']").text
-assert "ДЕМО" not in login_art.find(".//*[@name='forme_launcher_news_tag']").text
+assert 'getChild<LLButton>("forme_login_settings")->setClickedCallback(' in login_cpp
+assert 'LLFloaterReg::showInstance("preferences");' in login_cpp
 
 icon_names = [
     "Home", "Globe", "Users", "Backpack", "Shirt", "UsersRound", "Store", "Settings",
@@ -195,7 +194,7 @@ assert world_map_xml.find(".//*[@name='Clear']/button.commit_callback").get("fun
 
 login_xml = ET.parse(XUI / "panel_forme_login.xml").getroot()
 assert login_xml.find(".//*[@name='forme_login_title']") is not None
-assert login_xml.find(".//*[@name='forme_login_title']").text == "Авторизация"
+assert login_xml.find(".//*[@name='forme_login_title']").text == "Вход в FORME.3D"
 assert login_xml.find(".//*[@name='username_text']").text == "Имя и фамилия аватара"
 assert login_xml.find(".//*[@name='password_text']").text == "Пароль"
 assert login_xml.find(".//*[@name='start_location_combo']/combo_box.item[@value='last']") is not None
@@ -265,7 +264,8 @@ assert '"ForMe.Navigate"' in viewer
 assert "ctrl->getParentByType<MainPanel>()" in viewer
 assert viewer.index('"ForMe.Navigate"') < viewer.index('buildFromFile("main_view.xml")'), \
     "route callback must be registered before XUI callback resolution"
-assert 'mMainView->navigateTo("home");' in viewer
+assert 'mMainView->navigateTo("world");' in viewer
+assert 'if (LLStartUp::getStartupState() < STATE_WORLD_INIT) return;' in viewer
 assert 'mWorldViewPlaceholder = main_view->getChildView("world_view_rect")->getHandle();' in viewer
 assert 'new_world_rect = mWorldViewPlaceholder.get()->calcScreenRect();' in viewer
 assert 'const bool show_world = route == "world";' in viewer

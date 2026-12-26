@@ -47,6 +47,8 @@
 #include "lltoolpie.h"
 #include "llviewercontrol.h"
 #include "llviewerwindow.h"
+#include "llviewermenu.h"
+#include "llstartup.h"
 #include "llvoavatarself.h"
 #include "llfloatercamera.h"
 #include "llinitparam.h"
@@ -1011,6 +1013,23 @@ bool agent_control_lbutton_handle(EKeystate s)
     return true;
 }
 
+// Default V is a normal configurable world binding, not a menu accelerator.
+static bool toggle_camera_view(EKeystate state)
+{
+    if (state != KEYSTATE_DOWN || gDisconnected ||
+        LLStartUp::getStartupState() != STATE_STARTED || !gAgent.isInitialized() ||
+        gFocusMgr.getKeyboardFocus() || !can_toggle_mouselook())
+        return false;
+    const auto mode = gViewerInput.getMode();
+    if (mode != MODE_FIRST_PERSON && mode != MODE_THIRD_PERSON)
+        return false;
+    const auto teleport = gAgent.getTeleportState();
+    if (teleport != LLAgent::TELEPORT_NONE && teleport != LLAgent::TELEPORT_LOCAL)
+        return false;
+    toggle_mouselook();
+    return true;
+}
+
 // In-world keybindings, like walking or camera
 #define REGISTER_KEYBOARD_ACTION(KEY, ACTION) LLREGISTER_STATIC(LLKeyboardActionRegistry, KEY, LLKeybindFunctionData(ACTION, false));
 
@@ -1020,6 +1039,7 @@ REGISTER_KEYBOARD_ACTION("push_down", agent_push_down);
 REGISTER_KEYBOARD_ACTION("push_forward", agent_push_forward);
 REGISTER_KEYBOARD_ACTION("push_backward", agent_push_backward);
 REGISTER_KEYBOARD_ACTION("look_up", agent_look_up);
+REGISTER_KEYBOARD_ACTION("toggle_camera_view", toggle_camera_view);
 REGISTER_KEYBOARD_ACTION("look_down", agent_look_down);
 REGISTER_KEYBOARD_ACTION("toggle_fly", agent_toggle_fly);
 REGISTER_KEYBOARD_ACTION("turn_left", agent_turn_left);
@@ -1332,6 +1352,7 @@ bool LLViewerInput::bindKey(const S32 mode, const KEY key, const MASK mask, cons
             if (key == mKeyBindings[mode][index].mKey && mask == mKeyBindings[mode][index].mMask)
             {
                 mKeyBindings[mode][index].mFunction = function;
+                mKeyBindings[mode][index].mFunctionName = function_name;
                 return true;
             }
         }
@@ -1663,7 +1684,10 @@ bool LLViewerInput::scanKey(const std::vector<LLKeyboardBinding> &binding,
     {
         if (binding[i].mKey == key)
         {
-            if ((binding[i].mMask & mask) == binding[i].mMask)
+            // The discrete perspective switch must not fire as a fallback for
+            // modified versions of its configured binding (e.g. Ctrl+V).
+            const bool exact = binding[i].mFunctionName == "toggle_camera_view";
+            if (exact ? binding[i].mMask == mask : (binding[i].mMask & mask) == binding[i].mMask)
             {
                 bool res = false;
                 if (key_down && !repeat)
