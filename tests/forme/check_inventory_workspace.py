@@ -15,7 +15,30 @@ def child(root, name):
     assert node is not None, name
     return node
 
-# Guard the approved inventory-only layout port from forme-ui-redesign-v2.
+def rect(node):
+    x, y, w, h = (int(node.get(key)) for key in ("left", "top", "width", "height"))
+    assert w > 0 and h > 0, node.get("name")
+    return x, y, x + w, y + h
+
+
+def check_rects(parent, nodes, allowed_overlap=()):
+    width, height = int(parent.get("width")), int(parent.get("height"))
+    boxes = []
+    for node in nodes:
+        if node.get("visible") == "false":
+            continue
+        name = node.get("name")
+        x1, y1, x2, y2 = rect(node)
+        assert 0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height, (parent.get("name"), name)
+        for other, a1, b1, a2, b2 in boxes:
+            if frozenset((name, other)) in allowed_overlap:
+                continue
+            assert x2 <= a1 or a2 <= x1 or y2 <= b1 or b2 <= y1, (parent.get("name"), name, other)
+        boxes.append((name, x1, y1, x2, y2))
+    return len(boxes)
+
+
+# Inventory keeps the native scrolling surface; the live avatar is on the right.
 for root in (en, ru):
     assert root.get("width") == "1220" and root.get("height") == "720"
     assert root.get("min_width") == "580" and root.get("min_height") == "420"
@@ -34,13 +57,35 @@ for root in (en, ru):
     assert child(root, "top_nav_3").tag == "button"
     assert child(root, "top_nav_active_glow").get("top") == "49"
 
-    assert child(root, "items_surface").get("left") == "418"
+    assert child(root, "items_surface").get("left") == "124"
     assert child(root, "all_items_tab").get("top") == "82"
     assert child(root, "items_scroll").get("top") == "122"
     assert child(root, "items_scroll").get("height") == "384"
-    assert child(root, "details_surface").get("left") == "946"
+    assert child(root, "details_surface").get("left") == "652"
     assert child(root, "details_surface").get("width") == "238"
     assert child(root, "detail_thumbnail").get("width") == "214"
+    assert child(root, "category_rail").get("left") == "8"
+    assert child(root, "avatar_stage").get("left") == "898"
+    assert child(root, "avatar_preview_canvas").get("height") == "380"
+    shortcut = child(root, "open_fitting_room").find("button.commit_callback")
+    assert shortcut.get("function") == "Floater.Toggle"
+    assert shortcut.get("parameter") == "forme_fitting_room"
+    check_rects(desktop, list(desktop))
+    for panel in ("category_rail", "items_surface", "details_surface"):
+        surface = child(root, panel)
+        check_rects(surface, list(surface))
+    stage = child(root, "avatar_stage")
+    controls = child(stage, "avatar_camera_controls")
+    check_rects(controls, list(controls))
+    # Loading text intentionally overlays preview; accent strips are non-controls.
+    check_rects(stage, [node for node in stage if not node.get("name", "").startswith("avatar_scene_accent_")],
+                (frozenset(("avatar_preview_canvas", "avatar_preview_loading")),))
+    grid = child(root, "items_grid")
+    check_rects(grid, list(grid))
+    for card in grid:
+        index = card.get("name").rsplit("_", 1)[-1]
+        check_rects(card, list(card),
+                    (frozenset(("item_thumbnail_" + index, "item_favorite_" + index)),))
 
 for name in ("query", "category_all", "category_clothing", "category_accessories",
              "category_objects", "category_animations", "category_favorites", "category_recent", "items_grid", "items_scroll",
@@ -372,8 +417,16 @@ for locale in ("en", "ru"):
     assert child(fit_ui, "lookbook_filter_category").get("top") == "34"
     assert child(fit_ui, "lookbook_favorites_only").get("top") == "34"
     assert child(fit_ui, "lookbook_toggle_favorite").get("width") == "72"
-    assert child(fit_ui, "fitting_capture_preview").get("top") == "466"
-    assert child(fit_ui, "avatar_stage").get("height") == "630"
+    assert child(fit_ui, "fitting_capture_preview").get("top") == "350"
+    assert child(fit_ui, "avatar_stage").get("height") == "536"
+    # Root panels must not occlude one another at the minimum client size.
+    # The loading hint intentionally overlays the 3D canvas, never a button.
+    check_rects(fit_ui, [node for node in fit_ui if node.tag != "floater.string"])
+    for panel in ("avatar_stage", "wardrobe_surface"):
+        surface = child(fit_ui, panel)
+        check_rects(surface, list(surface), (frozenset(("avatar_preview_canvas", "avatar_preview_loading")),))
+    assert child(fit_ui, "wardrobe_surface").get("left") == "18"
+    assert child(fit_ui, "avatar_stage").get("left") == "562"
     child(fit_ui, "fitting_capture_preview")
     child(fit_ui, "compare_summary")
     child(fit_ui, "compare_only_a")
