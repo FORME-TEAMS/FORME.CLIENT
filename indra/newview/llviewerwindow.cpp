@@ -2295,18 +2295,66 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             }
         }
     }
+    const auto approved = ForMeHUD::approvedWorldDock(width, height);
     if (auto* dock = hud->findChild<LLPanel>("forme_hud_action_dock", false))
     {
-        dock->setShape(LLRect(left, 82, right, 12));
+        if (approved.wide)
+            dock->setShape(LLRect(approved.railLeft, approved.railTop,
+                                  approved.railLeft + approved.railWidth, approved.railTop - approved.railHeight));
+        else
+            dock->setShape(LLRect(left, 82, right, 12));
+        if (auto* title = dock->findChildView("forme_hud_rail_title", false))
+        {
+            title->setVisible(approved.wide);
+            if (approved.wide)
+                title->setShape(LLRect(12, approved.railHeight - 6, 172, approved.railHeight - 28));
+        }
         const char* names[] = {"emotes", "actions", "poses", "dances", "photo"};
         for (S32 i = 0; i < 5; ++i)
         {
+            const S32 top = approved.railHeight - 34 - i * 42;
             if (auto* button = dock->findChildView(std::string("forme_hud_") + names[i], false))
             {
-                const S32 span = layout.dockWidth - 12;
-                button->setShape(LLRect(8 + span * i / 5, 62, 4 + span * (i + 1) / 5, 8));
+                if (approved.wide)
+                    button->setShape(LLRect(10, top, 174, top - 36));
+                else
+                {
+                    const S32 span = layout.dockWidth - 12;
+                    button->setShape(LLRect(8 + span * i / 5, 62, 4 + span * (i + 1) / 5, 8));
+                }
+            }
+            if (auto* label = dock->findChildView(std::string("forme_hud_rail_") + names[i], false))
+            {
+                label->setVisible(approved.wide);
+                if (approved.wide) label->setShape(LLRect(54, top, 174, top - 36));
             }
         }
+    }
+    if (auto* nav = hud->findChild<LLPanel>("forme_hud_navigation", false))
+    {
+        nav->setVisible(approved.wide);
+        if (approved.wide)
+        {
+            nav->setShape(LLRect(approved.navLeft, 82, approved.navLeft + approved.navWidth, 12));
+            const char* names[] = {"world", "inventory", "style", "messages", "people", "settings"};
+            const S32 span = approved.navWidth - 12;
+            for (S32 i = 0; i < 6; ++i)
+            {
+                const std::string name = std::string("forme_hud_nav_") + names[i];
+                const S32 x = 6 + span * i / 6, end = 2 + span * (i + 1) / 6;
+                if (auto* button = nav->findChildView(name, false))
+                    button->setShape(LLRect(x, 64, end, 24));
+                if (auto* label = nav->findChildView(name + "_label", false))
+                    label->setShape(LLRect(x, 22, end, 6));
+            }
+        }
+    }
+    if (auto* map = hud->findChildView("forme_hud_minimap_panel", false))
+    {
+        if (approved.wide)
+            map->setShape(LLRect(approved.mapLeft, 196, approved.mapLeft + approved.mapWidth, 12));
+        else
+            map->setVisible(false);
     }
     if (auto* chat = hud->findChild<LLPanel>("forme_hud_chat", false))
     {
@@ -2479,6 +2527,34 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
                 ? current->getName() : "ForMe.World";
             if (title->getText() != name) title->setText(name);
         }
+    }
+    if (auto* mini = hud ? hud->findChild<LLPanel>("forme_hud_minimap_panel", false) : nullptr)
+    {
+        const auto bounds = hud->getRect();
+        const auto approved = ForMeHUD::approvedWorldDock(bounds.getWidth(), bounds.getHeight());
+        const bool allowed = hud->isInVisibleChain() && approved.wide && !gDisconnected
+            && (!drawer || !drawer->getVisible())
+            && LLStartUp::getStartupState() == STATE_STARTED
+            && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE
+            && RlvActions::canShowLocation()
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
+            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP)
+            && LLWorld::instanceExists() && LLWorld::getInstance()->getAllowMinimap()
+            && LLViewerCamera::getInstance() && gMenuHolder;
+        const auto* current = allowed ? gAgent.getRegion() : nullptr;
+        const bool ready = current && current->isAlive() && !current->getName().empty();
+        auto* host = mini->findChild<LLPanel>("forme_hud_minimap_host", false);
+        if (ready && host && !host->findChildView("forme_hud_minimap_live", false))
+        {
+            LLNetMap::Params params;
+            params.name = "forme_hud_minimap_live";
+            params.rect = host->getLocalRect();
+            params.tab_stop = false;
+            params.enabled = false;
+            params.independent_scale = true;
+            LLUICtrlFactory::create<LLNetMap>(params, host);
+        }
+        mini->setVisible(ready && host && host->findChildView("forme_hud_minimap_live", false));
     }
     auto& search = formeRegionSearch();
     if (page && page->getVisible())
@@ -2925,6 +3001,12 @@ void MainPanel::navigateTo(const std::string& route)
     if (route == "community") { LLFloaterReg::showInstance("forme_groups"); return; }
     if (route == "market") { LLFloaterReg::showInstance("market_catalog"); return; }
     if (route == "camera") { LLFloaterReg::showInstance("camera"); return; }
+    if (route == "messages")
+    {
+        if (LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected)
+            LLFloaterReg::showInstance("fs_im_container");
+        return;
+    }
 
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
     LLPanel* home_page = content_host ? content_host->getChild<LLPanel>("workspace_home_page", false) : nullptr;

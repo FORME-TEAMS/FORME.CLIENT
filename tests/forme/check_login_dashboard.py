@@ -293,4 +293,21 @@ assert "portrait->setVisible(show_portrait);" in reshape
 assert 'place(this, "forme_login_logo"' in reshape
 assert 'place(login, "forme_login_settings"' in reshape
 assert 'place(login_widgets, "forme_login_forgot"' in reshape
+# Desktop HUD navigation is data-backed and remains hidden before world entry.
+hud = ET.parse(XUI / "en/panel_forme_inworld_hud.xml").getroot()
+nav = child(hud, "forme_hud_navigation")
+assert nav.get("visible") == "false"
+for key, function, param in (
+    ("world", "ForMe.HudAction", "map"), ("inventory", "ForMe.Navigate", "inventory"),
+    ("style", "ForMe.Navigate", "style"), ("messages", "ForMe.Navigate", "messages"),
+    ("people", "ForMe.Navigate", "people"), ("settings", "ForMe.Navigate", "settings"),
+):
+    callback = child(nav, "forme_hud_nav_" + key).find("button.commit_callback")
+    assert callback.get("function") == function and callback.get("parameter") == param
+    child(nav, "forme_hud_nav_" + key + "_label")
+assert child(hud, "forme_hud_minimap_panel").get("visible") == "false"
+assert 'LLFloaterReg::showInstance("fs_im_container")' in window_source
+assert 'forme_hud_minimap_live' in window_source
+assert '(!drawer || !drawer->getVisible())' in window_source
+assert 'RlvActions::canShowLocation()' in window_source
 print("PASS FORME direct login, native settings, artwork, in-world navigation and native controls")

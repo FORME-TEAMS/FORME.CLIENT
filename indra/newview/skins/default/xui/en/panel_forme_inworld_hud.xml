@@ -164,34 +164,105 @@
     </panel>
   </panel>
 
-  <!-- Bottom action dock opens the integrated ForMe HUD drawer or the native photo tool. -->
+  <!-- Desktop navigation opens existing data-backed native routes; no fake account data. -->
+  <panel name="forme_hud_navigation" layout="topleft" left="404" bottom="12" width="600" height="70"
+         visible="false" background_visible="true" background_opaque="true"
+         bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
+    <button name="forme_hud_nav_world" layout="topleft" left="8" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_Globe" image_overlay_max_size="23" label="" tool_tip="Мир"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.HudAction" parameter="map"/>
+    </button>
+    <text name="forme_hud_nav_world_label" layout="topleft" left="8" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Мир</text>
+    <button name="forme_hud_nav_inventory" layout="topleft" left="106" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_Backpack" image_overlay_max_size="23" label="" tool_tip="Инвентарь"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="inventory"/>
+    </button>
+    <text name="forme_hud_nav_inventory_label" layout="topleft" left="106" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Инвентарь</text>
+    <button name="forme_hud_nav_style" layout="topleft" left="204" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_Shirt" image_overlay_max_size="23" label="" tool_tip="Гардероб"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="style"/>
+    </button>
+    <text name="forme_hud_nav_style_label" layout="topleft" left="204" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Гардероб</text>
+    <button name="forme_hud_nav_messages" layout="topleft" left="302" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_MessageCircle" image_overlay_max_size="23" label="" tool_tip="Сообщения"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="messages"/>
+    </button>
+    <text name="forme_hud_nav_messages_label" layout="topleft" left="302" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Сообщения</text>
+    <button name="forme_hud_nav_people" layout="topleft" left="400" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_Users" image_overlay_max_size="23" label="" tool_tip="Друзья"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="people"/>
+    </button>
+    <text name="forme_hud_nav_people_label" layout="topleft" left="400" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Друзья</text>
+    <button name="forme_hud_nav_settings" layout="topleft" left="498" top="6" width="94" height="40"
+            image_overlay="ForMe_Icon_Settings" image_overlay_max_size="23" label="" tool_tip="Настройки"
+            image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.Navigate" parameter="settings"/>
+    </button>
+    <text name="forme_hud_nav_settings_label" layout="topleft" left="498" top="48" width="94" height="16"
+          font="SansSerifSmall" text_color="White" halign="center" mouse_opaque="false">Настройки</text>
+  </panel>
+  <!-- Read-only native local-map preview, constructed lazily once the authenticated world is ready. -->
+  <panel name="forme_hud_minimap_panel" layout="topleft" right="-12" bottom="12" width="184" height="184"
+         visible="false" background_visible="true" background_opaque="true"
+         bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
+    <text name="forme_hud_minimap_title" layout="topleft" left="10" top="5" width="164" height="18"
+          font="SansSerifSmall" text_color="White" mouse_opaque="false">Карта</text>
+    <panel name="forme_hud_minimap_host" layout="topleft" left="7" top="26" width="170" height="150"
+           background_visible="false" mouse_opaque="false"/>
+    <panel name="forme_hud_minimap_cover" layout="topleft" left="7" top="26" width="170" height="150"
+           mouse_opaque="true" background_visible="false"/>
+  </panel>
+
+  <!-- Adaptive action dock: right rail on wide windows, bottom dock on compact windows. -->
   <panel name="forme_hud_action_dock" layout="topleft" left="232" right="-232" bottom="18"
          width="560" height="70" follows="left|right|bottom" background_visible="true"
          background_opaque="true" bg_opaque_image="Forme_Round_Window" mouse_opaque="true">
     <button name="forme_hud_emotes" layout="topleft" left="10" top="8" width="104" height="54"
-            tool_tip="Эмоции" label="" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            tool_tip="Эмоции" label="" image_overlay="ForMe_Icon_Smile" image_overlay_max_size="24" image_overlay_alignment="left" pad_left="12" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="emotes" />
     </button>
     <button name="forme_hud_actions" layout="topleft" left="120" top="8" width="104" height="54"
-            tool_tip="Действия" label="" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            tool_tip="Действия" label="" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_overlay_alignment="left" pad_left="12" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="actions" />
     </button>
     <button name="forme_hud_poses" layout="topleft" left="230" top="8" width="104" height="54"
-            tool_tip="Позы" label="" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            tool_tip="Позы" label="" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="24" image_overlay_alignment="left" pad_left="12" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="poses" />
     </button>
     <button name="forme_hud_dances" layout="topleft" left="340" top="8" width="104" height="54"
-            tool_tip="Танцы" label="" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            tool_tip="Танцы" label="" image_overlay="ForMe_Icon_Music" image_overlay_max_size="24" image_overlay_alignment="left" pad_left="12" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="dances" />
     </button>
     <button name="forme_hud_photo" layout="topleft" left="450" top="8" width="100" height="54"
-            tool_tip="Фото" label="" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" image_unselected="Forme_Round_Field"
+            tool_tip="Фото" label="" image_overlay="ForMe_Icon_Camera" image_overlay_max_size="24" image_overlay_alignment="left" pad_left="12" image_unselected="Forme_Round_Field"
             image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.HudAction" parameter="photo" />
     </button>
+    <text name="forme_hud_rail_title" layout="topleft" left="12" top="6" width="160" height="22"
+          visible="false" font="SansSerifLarge" font.style="BOLD" text_color="White" mouse_opaque="false">Действия</text>
+    <text name="forme_hud_rail_emotes" layout="topleft" left="54" top="34" width="118" height="32"
+          visible="false" font="SansSerifMedium" text_color="White" mouse_opaque="false">Эмоции</text>
+    <text name="forme_hud_rail_actions" layout="topleft" left="54" top="76" width="118" height="32"
+          visible="false" font="SansSerifMedium" text_color="White" mouse_opaque="false">Действия</text>
+    <text name="forme_hud_rail_poses" layout="topleft" left="54" top="118" width="118" height="32"
+          visible="false" font="SansSerifMedium" text_color="White" mouse_opaque="false">Позы</text>
+    <text name="forme_hud_rail_dances" layout="topleft" left="54" top="160" width="118" height="32"
+          visible="false" font="SansSerifMedium" text_color="White" mouse_opaque="false">Танцы</text>
+    <text name="forme_hud_rail_photo" layout="topleft" left="54" top="202" width="118" height="32"
+          visible="false" font="SansSerifMedium" text_color="White" mouse_opaque="false">Фото</text>
   </panel>
 </panel>

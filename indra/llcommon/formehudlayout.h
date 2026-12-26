@@ -50,6 +50,26 @@ inline WorldLayout world(int width, int height, bool drawerOpen)
             std::clamp(width - 260, 0, 420), available >= 126};
 }
 
+// Wider desktop windows use the approved bottom navigation and right action rail.
+struct ApprovedWorldDock
+{
+    bool wide;
+    int navLeft, navWidth, railLeft, railWidth, railTop, railHeight, mapLeft, mapWidth;
+};
+inline ApprovedWorldDock approvedWorldDock(int width, int height)
+{
+    if (width < 1100 || height < 610)
+        return {false, 0, 0, 0, 0, 0, 0, 0, 0};
+    const int railWidth = 184, railLeft = width - railWidth - 12;
+    const int mapWidth = 184;
+    const int navLeft = std::max(404, (width - 600) / 2);
+    const int navWidth = std::min(600, railLeft - navLeft - 12);
+    if (navWidth < 480)
+        return {false, 0, 0, 0, 0, 0, 0, 0, 0};
+    return {true, navLeft, navWidth, railLeft, railWidth, height - 70, 252,
+            width - mapWidth - 12, mapWidth};
+}
+
 // The embedded page host may become empty during a window resize. Keep its
 // local rectangle inside the window without changing the normal anchors.
 struct HomeViewport

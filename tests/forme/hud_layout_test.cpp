@@ -103,6 +103,34 @@ int main()
                     }
                 }
     std::cout << "Login artwork: " << loginCases << " geometry/stage cases passed\n";
+    unsigned approvedDockCases = 0;
+    for (int w = 320; w <= 3840; w += 13)
+        for (int h = 300; h <= 2160; h += 17)
+        {
+            const auto dock = ForMeHUD::approvedWorldDock(w, h);
+            ++approvedDockCases;
+            assert(dock.wide == (w >= 1100 && h >= 610));
+            if (!dock.wide)
+                continue;
+            const auto legacy = ForMeHUD::world(w, h, false);
+            assert(legacy.chatWidth + 24 <= dock.navLeft);
+            assert(dock.navWidth >= 480 && dock.navWidth <= 600);
+            assert(dock.navLeft + dock.navWidth + 12 <= dock.mapLeft);
+            assert(dock.railLeft == dock.mapLeft);
+            assert(dock.railLeft + dock.railWidth == w - 12);
+            assert(dock.railTop <= h - 58 && dock.railTop - dock.railHeight >= 208);
+            assert(dock.mapLeft + dock.mapWidth == w - 12);
+            for (int i = 0; i < 6; ++i)
+            {
+                const int span = dock.navWidth - 12;
+                const int x = 6 + span * i / 6, end = 2 + span * (i + 1) / 6;
+                assert(end - x >= 74 && end <= dock.navWidth - 6);
+            }
+        }
+    assert(!ForMeHUD::approvedWorldDock(1099, 610).wide);
+    assert(!ForMeHUD::approvedWorldDock(1100, 609).wide);
+    assert(ForMeHUD::approvedWorldDock(1100, 610).wide);
+    std::cout << "Approved World navigation: " << approvedDockCases << " adaptive layout cases passed\n";
     // Lookbook pagination must never index an unoccupied thumbnail slot,
     // particularly the oldest-first short page that used to grow the LLSD.
     assert(ForMeHUD::lookbookThumbnailIndex(1, 4, 0, 0, true) == 0);
