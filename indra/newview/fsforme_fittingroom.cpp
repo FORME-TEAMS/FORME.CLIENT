@@ -407,17 +407,23 @@ bool FSForMeFittingRoom::postBuild()
     getChild<LLButton>("lookbook_save_metadata")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
         saveSelectedLookbookMetadata();
     });
-    getChild<LLButton>("lookbook_compare_a")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        assignLookbookCompareSlot(true);
+    getChild<LLButton>("lookbook_compare_a")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        LLButton* button = getChild<LLButton>("lookbook_compare_a");
+        if (ctrl == button && button->isInVisibleChain() && button->isInEnabledChain() && !mLookbookFullscreenMode)
+            assignLookbookCompareSlot(true);
     });
-    getChild<LLButton>("lookbook_compare_b")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        assignLookbookCompareSlot(false);
+    getChild<LLButton>("lookbook_compare_b")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        LLButton* button = getChild<LLButton>("lookbook_compare_b");
+        if (ctrl == button && button->isInVisibleChain() && button->isInEnabledChain() && !mLookbookFullscreenMode)
+            assignLookbookCompareSlot(false);
     });
-    getChild<LLButton>("lookbook_compare")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
-        if (mLookbookCompareAId.empty() || mLookbookCompareBId.empty()
-            || mLookbookCompareAId == mLookbookCompareBId)
+    getChild<LLButton>("lookbook_compare")->setClickedCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        LLButton* button = getChild<LLButton>("lookbook_compare");
+        if (ctrl != button || !button->isInVisibleChain() || !button->isInEnabledChain() || mLookbookFullscreenMode) return;
+        if (!lookbookCompareReady())
         {
-            getChild<LLTextBox>("fitting_status")->setText(std::string("Выберите два разных снимка: назначьте A и B."));
+            syncLookbookCompareControls();
+            getChild<LLTextBox>("fitting_status")->setText(std::string("Выберите два доступных разных снимка: назначьте A и B."));
             return;
         }
         mLookbookPreviewMode = false;
@@ -854,6 +860,62 @@ void FSForMeFittingRoom::saveSelectedLookbookMetadata()
     else getChild<LLTextBox>("fitting_status")->setText(std::string("Не удалось сохранить сведения о фотографии."));
 }
 
+bool FSForMeFittingRoom::lookbookCompareSlotReady(bool first) const
+{
+    return first ? !mLookbookCompareAId.empty() && mLookbookCompareATexture.notNull()
+                 : !mLookbookCompareBId.empty() && mLookbookCompareBTexture.notNull();
+}
+
+bool FSForMeFittingRoom::lookbookCompareReady() const
+{
+    return lookbookCompareSlotReady(true) && lookbookCompareSlotReady(false)
+        && mLookbookCompareAId != mLookbookCompareBId;
+}
+
+void FSForMeFittingRoom::clearLookbookCompareSlot(bool first)
+{
+    if (first)
+    {
+        mLookbookCompareAId.clear();
+        mLookbookCompareATexture = nullptr;
+        mLookbookCompareAWidth = 512;
+        mLookbookCompareAHeight = 307;
+    }
+    else
+    {
+        mLookbookCompareBId.clear();
+        mLookbookCompareBTexture = nullptr;
+        mLookbookCompareBWidth = 512;
+        mLookbookCompareBHeight = 307;
+    }
+}
+
+void FSForMeFittingRoom::syncLookbookCompareControls()
+{
+    getChild<LLButton>("lookbook_compare_a")->setLabel(lookbookCompareSlotReady(true) ? "A ✓" : "A");
+    getChild<LLButton>("lookbook_compare_b")->setLabel(lookbookCompareSlotReady(false) ? "B ✓" : "B");
+    const bool ready = lookbookCompareReady();
+    getChild<LLButton>("lookbook_compare")->setEnabled(ready);
+    if (!ready) mLookbookCompareMode = false;
+}
+
+void FSForMeFittingRoom::reconcileLookbookCompareSlots(const LLSD& entries)
+{
+    // Use all already loaded entries, not the current category/date/favorite page.
+    bool found_a = false, found_b = false;
+    for (LLSD::array_const_iterator it = entries.beginArray(); it != entries.endArray(); ++it)
+    {
+        const std::string id = (*it)["id"].asString();
+        if (id.empty()) continue;
+        if (id == mLookbookCompareAId) found_a = true;
+        if (id == mLookbookCompareBId) found_b = true;
+        if (found_a && found_b) break;
+    }
+    if (!found_a || !lookbookCompareSlotReady(true)) clearLookbookCompareSlot(true);
+    if (!found_b || !lookbookCompareSlotReady(false)) clearLookbookCompareSlot(false);
+    syncLookbookCompareControls();
+}
+
 void FSForMeFittingRoom::assignLookbookCompareSlot(bool first)
 {
     if (mSelectedLookbookId.empty()) return;
@@ -863,6 +925,13 @@ void FSForMeFittingRoom::assignLookbookCompareSlot(bool first)
         if ((*it)["id"].asString() != mSelectedLookbookId) continue;
         LLPointer<LLViewerFetchedTexture> texture = LLViewerTextureManager::getFetchedTextureFromFile(
             (*it)["file"].asString(), FTT_LOCAL_FILE, true, LLGLTexture::BOOST_THUMBNAIL);
+        if (texture.isNull())
+        {
+            clearLookbookCompareSlot(first);
+            reconcileLookbookCompareSlots(entries);
+            getChild<LLTextBox>("fitting_status")->setText(std::string("Не удалось назначить снимок в слот сравнения."));
+            return;
+        }
         if (first)
         {
             mLookbookCompareAId = mSelectedLookbookId;
@@ -877,9 +946,11 @@ void FSForMeFittingRoom::assignLookbookCompareSlot(bool first)
             mLookbookCompareBWidth = (*it)["width"].asInteger();
             mLookbookCompareBHeight = (*it)["height"].asInteger();
         }
+        reconcileLookbookCompareSlots(entries);
         getChild<LLTextBox>("fitting_status")->setText(std::string(first ? "Снимок назначен в слот A." : "Снимок назначен в слот B."));
         return;
     }
+    reconcileLookbookCompareSlots(entries);
 }
 
 void FSForMeFittingRoom::drawLookbookComparison()
@@ -1023,6 +1094,7 @@ void FSForMeFittingRoom::rebuildLookbook()
             mLookbookPreviewMode = false;
         }
     }
+    reconcileLookbookCompareSlots(entries);
     if (count == 0)
         getChild<LLTextBox>("fitting_status")->setText(std::string("ForMe Lookbook пока пуст. Сделайте снимок 3D-примерочной."));
 }

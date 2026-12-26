@@ -39,6 +39,11 @@ private:
     void drawLookbookComparison();
     void saveSelectedLookbookMetadata();
     void assignLookbookCompareSlot(bool first);
+    bool lookbookCompareSlotReady(bool first) const;
+    bool lookbookCompareReady() const;
+    void clearLookbookCompareSlot(bool first);
+    void syncLookbookCompareControls();
+    void reconcileLookbookCompareSlots(const LLSD& entries);
     void setCategory(const std::string& category);
     bool matchesCategory(const LLViewerInventoryItem* item) const;
     void removeWornItem(S32 index);
