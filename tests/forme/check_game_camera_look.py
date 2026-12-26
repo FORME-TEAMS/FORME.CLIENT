@@ -83,6 +83,16 @@ no_ui_start=window.index('    if (game_look_exit_click)\n    {',end)
 no_ui_end=window.index('    // Do not allow tool manager',no_ui_start)
 dispatch=window[start:end]+'(void)window; (void)is_toolmgr_action; ++ordinary; return true;\n    }\n'+window[no_ui_start:no_ui_end]+'++ordinary; return true;\n}\n'
 
+# Keep the fixture's selection-handle cv semantics aligned with the real
+# API: a const handle returns a const object, and the count cleans dead nodes.
+safe_handle=(ROOT/'indra/llcommon/llsafehandle.h').read_text()
+select_header=(VIEW/'llselectmgr.h').read_text()
+assert 'const Type* operator->() const' in safe_handle
+assert 'Type*   operator->()' in safe_handle
+assert 'typedef LLSafeHandle<LLObjectSelection> LLObjectSelectionHandle;' in select_header
+assert 'S32 getObjectCount();' in select_header
+assert 'ESelectType getSelectType() const' in select_header
+
 actual=source[source.index('LLToolGameLook::LLToolGameLook()'):source.index('// Globals')]
 assert 'pickAsync' not in actual and 'agent_push_forward' not in actual and 'LLTool::handleMouse' not in actual
 class_decl=header[header.index('class LLToolGameLook :'):header.index('extern bool gCameraBtnOrbit;')]
@@ -181,9 +191,13 @@ struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true;int war
  void setVector3d(const char*,LLVector3d){++writes;}void setVector3(const char*,LLVector3){++writes;}}gSavedSettings;
 template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{if constexpr(std::is_same_v<T,F32>)return gSavedSettings.getF32(key);else return gSavedSettings.getBOOL(key);}};
 struct Keyboard{MASK mask=MASK_NONE;MASK currentMask(bool){return mask;}}keyboard,*gKeyboard=&keyboard;
-struct Selection{int count=0,type=0;int getObjectCount(){return count;}int getSelectType(){return type;}}selection;
-using LLObjectSelectionHandle=Selection*;
-struct LLSelectMgr{static LLSelectMgr* getInstance(){static LLSelectMgr t;return &t;}Selection* getSelection(){return &selection;}};
+struct Selection{int count=0,type=0;int getObjectCount(){return count;}int getSelectType()const{return type;}}selection;
+struct LLObjectSelectionHandle{
+ Selection* ptr;
+ const Selection* operator->()const{return ptr;}
+ Selection* operator->(){return ptr;}
+};
+struct LLSelectMgr{static LLSelectMgr* getInstance(){static LLSelectMgr t;return &t;}LLObjectSelectionHandle getSelection(){return {&selection};}};
 struct LLPipeline{enum{RENDER_DEBUG_FEATURE_UI=1};bool ui=true;bool hasRenderDebugFeatureMask(int){return ui;}}gPipeline;
 struct LLModalDialog{static inline int count=0;static int activeCount(){return count;}};
 struct LLViewerJoystick{bool override_camera=false;static LLViewerJoystick* getInstance(){static LLViewerJoystick t;return &t;}bool getOverrideCamera(){return override_camera;}};

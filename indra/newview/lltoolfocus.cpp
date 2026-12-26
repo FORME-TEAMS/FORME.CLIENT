@@ -228,7 +228,8 @@ bool LLToolGameLook::handleScrollWheel(S32, S32, S32 clicks)
     }
     if (!clicks) return true;
 
-    const LLObjectSelectionHandle selection = LLSelectMgr::getInstance()->getSelection();
+    // Counting selected objects also removes stale nodes.
+    LLObjectSelectionHandle selection = LLSelectMgr::getInstance()->getSelection();
     if (gKeyboard->currentMask(true) != MASK_NONE ||
         (selection->getObjectCount() && selection->getSelectType() == SELECT_TYPE_HUD))
     {
