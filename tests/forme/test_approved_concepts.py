@@ -24,7 +24,19 @@ def child(root, name):
 class ApprovedConcepts(unittest.TestCase):
     def test_profile_keeps_native_editor_separate(self):
         compact = resource('floater_profile.xml')
-        self.assertEqual(360, int(compact.get('width')))
+        # The approved social refresh widened the compact card while retaining
+        # the distinct full editor. Guard the current layout, including its
+        # minimum size and header/content separation.
+        self.assertEqual((420, 500), (int(compact.get('width')), int(compact.get('height'))))
+        self.assertEqual((420, 500), (int(compact.get('min_width')), int(compact.get('min_height'))))
+        view = child(compact, 'panel_profile_view')
+        self.assertGreaterEqual(int(view.get('top')), int(compact.get('header_height')))
+        self.assertLessEqual(int(view.get('left')) + int(view.get('width')), int(compact.get('width')))
+        self.assertLessEqual(int(view.get('top')) + int(view.get('height')), int(compact.get('height')))
+        message = child(view, 'forme_profile_message')
+        details = child(view, 'forme_profile_details')
+        self.assertLessEqual(int(message.get('left')) + int(message.get('width')), int(details.get('left')))
+        self.assertLessEqual(int(details.get('left')) + int(details.get('width')), int(view.get('width')))
         for name in ('forme_profile_avatar', 'forme_profile_name', 'forme_profile_badge', 'forme_profile_message', 'forme_profile_details'):
             child(compact, name)
         main = resource('panel_profile_secondlife.xml')
@@ -54,7 +66,23 @@ class ApprovedConcepts(unittest.TestCase):
             self.assertEqual(setting, child(interface, name).get('control_name'))
         panels = {p.get('name') for p in child(root, 'pref core').findall('panel')}
         more = child(root, 'forme_preferences_more')
-        self.assertTrue({item.get('value') for item in more.findall('combo_box.item')}.issubset(panels))
+        # The dropdown has one inert placeholder. Every actual category must
+        # map to a distinct existing native panel, with no gaps or duplicate
+        # routes between the directly visible buttons and the dropdown.
+        values = [item.get('value') for item in more.findall('combo_box.item')]
+        self.assertEqual('__more', values[0])
+        self.assertEqual(len(values), len(set(values)))
+        self.assertNotIn('__more', panels)
+        routes = [button.find('button.commit_callback').get('parameter')
+                  for button in child(root, 'forme_preferences_nav').findall('button')]
+        self.assertEqual(len(routes), len(set(routes)))
+        self.assertFalse(set(routes) & set(values[1:]))
+        self.assertEqual(panels, set(routes) | set(values[1:]))
+        for button in child(root, 'forme_preferences_nav').findall('button'):
+            self.assertEqual('ForMe.PreferencesPanel',
+                             button.find('button.commit_callback').get('function'))
+        self.assertEqual('ForMe.PreferencesOther', more.find('combo_box.commit_callback').get('function'))
+        self.assertEqual('Pref.Cancel', child(root, 'Cancel').find('button.commit_callback').get('function'))
         self.assertEqual('Pref.Apply', child(root, 'forme_apply').find('button.commit_callback').get('function'))
 
     def test_camera_preserves_native_joysticks_and_has_three_real_modes(self):
