@@ -9,7 +9,7 @@
                    follows="all" opaque="false" reserve_scroll_corner="true">
  <panel name="workspace_desktop" layout="topleft" left="0" top="0" width="1192" height="650"
         follows="left|top" background_visible="false">
-  <text name="eyebrow" layout="topleft" left="16" top="16" width="150" height="22" font="SansSerifLarge" font.style="BOLD" text_color="0.88 0.62 1 1">FORME.3D</text>
+  <text name="eyebrow" layout="topleft" left="16" top="16" width="150" height="22" font="SansSerifLarge" font.style="BOLD" text_color="0.88 0.62 1 1">ForMe</text>
   <button name="top_nav_0" layout="topleft" left="180" top="7" width="112" height="38" label="Главная" font="SansSerif" text_color="0.80 0.74 0.86 1" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"><button.commit_callback function="Floater.Toggle" parameter="forme_home"/></button>
   <button name="top_nav_1" layout="topleft" left="292" top="7" width="112" height="38" label="Мир" font="SansSerif" text_color="0.80 0.74 0.86 1" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"><button.commit_callback function="Floater.Toggle" parameter="world_map"/></button>
   <button name="top_nav_2" layout="topleft" left="404" top="7" width="112" height="38" label="Магазин" font="SansSerif" text_color="0.80 0.74 0.86 1" image_unselected="Forme_WMap_Clear" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"><button.commit_callback function="Avatar.OpenMarketplace" parameter=""/></button>

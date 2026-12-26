@@ -298,7 +298,7 @@ hud = ET.parse(XUI / "en/panel_forme_inworld_hud.xml").getroot()
 nav = child(hud, "forme_hud_navigation")
 assert nav.get("visible") == "false"
 for key, function, param in (
-    ("world", "ForMe.HudAction", "map"), ("inventory", "ForMe.Navigate", "inventory"),
+    ("world", "ForMe.Navigate", "locations"), ("inventory", "ForMe.Navigate", "inventory"),
     ("style", "ForMe.Navigate", "style"), ("messages", "ForMe.Navigate", "messages"),
     ("people", "ForMe.Navigate", "people"), ("settings", "ForMe.Navigate", "settings"),
 ):

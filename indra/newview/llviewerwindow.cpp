@@ -2260,6 +2260,8 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             place(page, "forme_hud_page_description", start, pageWidth - start);
             if (map)
             {
+                place(page, "forme_hud_page_title", start, pageWidth - start - 110);
+                place(page, "forme_hud_catalog", pageWidth - 100, 100);
                 if (auto* cover = page->findChildView("forme_map_cover", false); cover && start == 0)
                     cover->setVisible(false);
                 const S32 fieldWidth = pageWidth - start - 110;
@@ -3001,6 +3003,13 @@ void MainPanel::navigateTo(const std::string& route)
     if (route == "community") { LLFloaterReg::showInstance("forme_groups"); return; }
     if (route == "market") { LLFloaterReg::showInstance("market_catalog"); return; }
     if (route == "camera") { LLFloaterReg::showInstance("camera"); return; }
+    if (route == "locations")
+    {
+        if (LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected &&
+            RlvActions::canShowLocation() && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP))
+            LLFloaterReg::showInstance("world_map");
+        return;
+    }
     if (route == "messages")
     {
         if (LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected)

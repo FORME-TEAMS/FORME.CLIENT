@@ -270,6 +270,8 @@ private:
 
     void setRegionCardsMode(bool cards);
     void loadRegionCards(S32 offset, bool refresh = false);
+    void changeRegionCardsPage(S32 direction);
+    void updateRegionCardPaging();
     void showRegionCards(const LLSD& data, U64 request_id);
     void selectRegionCard(S32 index);
     void actOnRegionCard(S32 action);
@@ -294,6 +296,7 @@ private:
     U64 mRegionCardRequest = 0;
     bool mRegionCardsMode = true;
     bool mRegionCardsHaveMore = false;
+    bool mRegionCardsPagePending = false;
     LLFrameTimer mRegionCardRefresh;
     LLSD mMapRegion;
     std::string mMapRegionName;

@@ -94,9 +94,11 @@
 #include "message.h"
 #include "llwindow.h"           // copyTextToClipboard()
 #include <algorithm>
+#include <limits>
 
 // [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a)
 #include "rlvhandler.h"
+#include "rlvactions.h"
 // [/RLVa:KB]
 #include "llsdutil.h"
 #include "llsdutil_math.h"
@@ -457,6 +459,8 @@ bool LLFloaterWorldMap::postBuild()
         else
             setRegionCardsMode(true);
     });
+    bind("forme_region_previous", [this] { changeRegionCardsPage(-1); });
+    bind("forme_region_next", [this] { changeRegionCardsPage(1); });
     bind("forme_region_zoom_in", [this]
     {
         mZoomSlider->setValue(mZoomSlider->getValue().asReal() + 0.5);
@@ -678,8 +682,8 @@ bool LLFloaterWorldMap::handleScrollWheel(S32 x, S32 y, S32 clicks)
 {
     if (mRegionCardsMode)
     {
-        if (clicks > 0 && mRegionCardsHaveMore) loadRegionCards(mRegionCardOffset + 3);
-        else if (clicks < 0 && mRegionCardOffset > 0) loadRegionCards(llmax(0, mRegionCardOffset - 3));
+        if (clicks > 0) changeRegionCardsPage(1);
+        else if (clicks < 0) changeRegionCardsPage(-1);
         return true;
     }
 
@@ -711,7 +715,7 @@ void LLFloaterWorldMap::reshape( S32 width, S32 height, bool called_from_parent 
 // virtual
 void LLFloaterWorldMap::draw()
 {
-    if (mRegionCardsMode && mRegionCardRequest != 0 && mRegionCardRefresh.getElapsedTimeF32() >= 15.f)
+    if (mRegionCardsMode && !mRegionCardsPagePending && mRegionCardRequest != 0 && mRegionCardRefresh.getElapsedTimeF32() >= 15.f)
         loadRegionCards(mRegionCardOffset, true);
     if (!mRegionCardsMode && !mMapRegionName.empty() && mMapRegionRefresh.getElapsedTimeF32() >= 15.f)
         requestMapRegion(mMapRegionName);
@@ -2329,6 +2333,33 @@ void LLFloaterWorldMap::setRegionCardsMode(bool cards)
     getChildView("forme_region_detail_panel")->setVisible(!cards && mSelectedRegionCard >= 0);
     getChild<LLButton>("forme_region_map")->setToggleState(!cards);
     getChild<LLButton>("forme_region_cards")->setToggleState(cards);
+    updateRegionCardPaging();
+}
+
+void LLFloaterWorldMap::updateRegionCardPaging()
+{
+    auto* paging = findChild<LLPanel>("forme_region_paging");
+    if (!paging) return;
+    paging->setVisible(mRegionCardsMode);
+    const bool ready = mRegionCardsMode && !mRegionCardsPagePending;
+    getChild<LLButton>("forme_region_previous")->setEnabled(ready && mRegionCardOffset > 0);
+    getChild<LLButton>("forme_region_next")->setEnabled(ready && mRegionCardsHaveMore &&
+        mRegionCardOffset <= std::numeric_limits<S32>::max() - 3);
+    LLStringUtil::format_map_t args;
+    args["[PAGE]"] = std::to_string(mRegionCardOffset / 3 + 1);
+    getChild<LLTextBox>("forme_region_page_label")->setText(getString("forme_region_page", args));
+}
+
+void LLFloaterWorldMap::changeRegionCardsPage(S32 direction)
+{
+    if (!mRegionCardsMode || mRegionCardsPagePending || !isInVisibleChain() ||
+        isMinimized() || LLStartUp::getStartupState() != STATE_STARTED || gDisconnected ||
+        !RlvActions::canShowLocation() || gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP))
+        return;
+    if (direction == 1 && mRegionCardsHaveMore && mRegionCardOffset <= std::numeric_limits<S32>::max() - 3)
+        loadRegionCards(mRegionCardOffset + 3);
+    else if (direction == -1 && mRegionCardOffset > 0)
+        loadRegionCards(llmax(0, mRegionCardOffset - 3));
 }
 
 void LLFloaterWorldMap::loadRegionCards(S32 offset, bool refresh)
@@ -2336,9 +2367,10 @@ void LLFloaterWorldMap::loadRegionCards(S32 offset, bool refresh)
     mRegionCardRefresh.reset();
     if (!refresh)
     {
-        setRegionCardsMode(true);
+        mRegionCardsPagePending = true;
         mRegionCardOffset = offset;
         mRegionCardsHaveMore = false;
+        setRegionCardsMode(true);
         mRegionCards = LLSD::emptyArray();
         selectRegionCard(-1);
         for (S32 i = 0; i < 3; ++i)
@@ -2371,6 +2403,7 @@ void LLFloaterWorldMap::showRegionCards(const LLSD& data, U64 request_id)
 {
     if (request_id != mRegionCardRequest)
         return;
+    mRegionCardsPagePending = false;
     auto* status = getChild<LLTextBox>("forme_region_status");
     if (!data["ok"].asBoolean() || !data["regions"].isArray() || data["regions"].size() > 3)
     {
@@ -2384,6 +2417,7 @@ void LLFloaterWorldMap::showRegionCards(const LLSD& data, U64 request_id)
             }
             updateRegionDetails();
         }
+        updateRegionCardPaging();
         return;
     }
 
@@ -2393,6 +2427,7 @@ void LLFloaterWorldMap::showRegionCards(const LLSD& data, U64 request_id)
     for (S32 i = mRegionCards.size(); i < 3; ++i)
         loadRegionPhoto(i, LLSD());
     mRegionCardsHaveMore = data["has_more"].asBoolean();
+    updateRegionCardPaging();
     for (S32 i = 0; i < 3; ++i)
         getChildView("forme_region_card_" + std::to_string(i))->setVisible(i < mRegionCards.size());
     for (S32 i = 0; i < mRegionCards.size(); ++i)

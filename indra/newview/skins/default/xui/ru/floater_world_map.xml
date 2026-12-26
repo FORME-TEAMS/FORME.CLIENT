@@ -11,6 +11,11 @@
   <string name="forme_weather_rain">Дождь</string>
   <string name="forme_weather_storm">Шторм</string>
   <string name="forme_weather_snow">Снег</string>
+  <string name="forme_region_page">Страница [PAGE]</string>
+  <panel name="forme_region_paging">
+    <button name="forme_region_previous" label="Назад" />
+    <button name="forme_region_next" label="Далее" />
+  </panel>
   <line_editor name="forme_region_query" label="Найти регион" />
   <button name="forme_region_map" label="Карта" />
   <button name="forme_region_cards" label="Карточки" />
