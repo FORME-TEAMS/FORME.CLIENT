@@ -205,6 +205,13 @@
     </panel>
       </panel>
     </scroll_container>
+    <combo_box name="sort_order" layout="topleft" left="12" top="516" width="238" height="28"
+               allow_text_entry="false" tool_tip="Сортировка списка; недавние сохраняют порядок выбора">
+      <combo_item name="sort_name_asc" label="Имя: А → Я" value="name_asc"/>
+      <combo_item name="sort_name_desc" label="Имя: Я → А" value="name_desc"/>
+      <combo_item name="sort_newest" label="Дата создания: новые" value="newest"/>
+      <combo_item name="sort_oldest" label="Дата создания: старые" value="oldest"/>
+    </combo_box>
     <button name="previous" layout="topleft" left="334" top="516" width="36" height="28" label="‹" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>
     <text name="page" layout="topleft" left="378" top="516" width="80" height="28" halign="center">1 / 1</text>
     <button name="next" layout="topleft" left="466" top="516" width="36" height="28" label="›" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection"/>

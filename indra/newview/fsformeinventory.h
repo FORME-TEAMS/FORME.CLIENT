@@ -5,6 +5,7 @@
 #include "llfloater.h"
 #include "llinventoryobserver.h"
 #include "lluuid.h"
+#include "formeinventorysort.h"
 #include <string>
 class FSForMeInventoryAvatarPreview;
 #include <vector>
@@ -39,6 +40,7 @@ private:
     LLUUID mFolder;
     std::string mCategory = "all";
     std::string mQuery;
+    ForMeInventorySort::Order mSort = ForMeInventorySort::Order::NameAscending;
     S32 mPage = 0;
     bool mDirty = true;
     FSForMeInventoryAvatarPreview* mAvatarPreview = nullptr;

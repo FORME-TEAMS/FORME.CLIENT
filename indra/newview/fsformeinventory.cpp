@@ -150,6 +150,20 @@ bool FSForMeInventoryBrowser::postBuild()
     getChild<LLButton>("camera_zoom_out")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
         if (mAvatarPreview) mAvatarPreview->zoom(0.25f);
     });
+    getChild<LLComboBox>("sort_order")->setCommitCallback([this](LLUICtrl* ctrl, const LLSD&) {
+        auto* sort = getChild<LLComboBox>("sort_order");
+        if (ctrl != sort || !sort->isInVisibleChain() || !sort->isInEnabledChain() || mCategory == "recent") return;
+        const auto order = ForMeInventorySort::parse(sort->getValue().asString());
+        if (!order)
+        {
+            sort->setValue(LLSD(ForMeInventorySort::value(mSort)));
+            return;
+        }
+        if (*order == mSort) return;
+        mSort = *order;
+        mPage = 0;
+        mDirty = true;
+    });
     getChild<LLButton>("all_items_tab")->setClickedCallback([this](LLUICtrl*, const LLSD&) {
         mCategory = "all"; mPage = 0; mDirty = true;
     });
@@ -378,11 +392,20 @@ void FSForMeInventoryBrowser::rebuild()
     }
     else
     {
-        std::sort(all.begin(), all.end(), [](const LLUUID& a, const LLUUID& b) {
-            const auto* left = gInventory.getItem(a); const auto* right = gInventory.getItem(b);
-            return left && right ? lowercaseInventoryText(left->getName()) < lowercaseInventoryText(right->getName()) : a < b;
+        // Filter using the existing local model, then capture immutable sort keys.
+        // Missing items never enter the sorted rows or act as comparator fallbacks.
+        std::vector<ForMeInventorySort::Key<LLUUID>> rows;
+        rows.reserve(all.size());
+        for (const auto& id : all)
+        {
+            const auto* item = gInventory.getItem(id);
+            if (matches(item))
+                rows.push_back({id, lowercaseInventoryText(item->getName()), item->getCreationDate()});
+        }
+        std::sort(rows.begin(), rows.end(), [this](const auto& a, const auto& b) {
+            return ForMeInventorySort::before(a, b, mSort);
         });
-        for (const auto& id : all) if (matches(gInventory.getItem(id))) mVisibleItems.push_back(id);
+        for (const auto& row : rows) mVisibleItems.push_back(row.id);
     }
     if (mSelectedItem.notNull() && std::find(mVisibleItems.begin(), mVisibleItems.end(), mSelectedItem) == mVisibleItems.end())
     {
@@ -419,6 +442,9 @@ void FSForMeInventoryBrowser::rebuild()
     getChild<LLButton>("all_items_tab")->setLabel((mCategory == "all" ? "● " : "") +
         std::string("Все вещи · ") + std::to_string(all_count));
     getChild<LLComboBox>("category_filter")->setValue(mCategory);
+    auto* sort = getChild<LLComboBox>("sort_order");
+    sort->setValue(LLSD(ForMeInventorySort::value(mSort)));
+    sort->setEnabled(mCategory != "recent");
     getChild<LLButton>("favorites_tab")->setLabel((mCategory == "favorites" ? "★ " : "☆ ") +
         std::string("Избранное · ") + std::to_string(favorite_count));
     getChild<LLButton>("purchased_tab")->setLabel((mCategory == "recent" ? "◷ " : "") +
