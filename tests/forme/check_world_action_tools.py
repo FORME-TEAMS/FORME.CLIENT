@@ -23,7 +23,7 @@ registration = (VIEW / 'llviewerfloaterreg.cpp').read_text()
 assert 'LLFloaterReg::add("moveview", "floater_moveview.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterMove>);' in registration
 assert 'LLFloaterReg::add("camera", "floater_camera.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterCamera>);' in registration
 start = source.index('static void openForMeWorldTool(')
-end = source.index('static void updateForMeHomeStatus(', start)
+end = source.index('// Explicit native tools:', start)
 actual = source[start:end]
 layout_start = source.index('else if (page->getName() == "forme_hud_page_actions")')
 layout_end = source.index('else if (page->getName() == "forme_hud_page_emotes")', layout_start)

@@ -164,8 +164,14 @@
     <panel name="forme_hud_page_photo" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">ФОТОСТУДИЯ</text>
-      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="60"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Съёмка останется частью игрового интерфейса. Встроенный режим камеры и кадрирования ещё предстоит перенести.</text>
+      <text name="forme_hud_page_description" layout="topleft" left="0" top="38" width="470" height="32" wrap="true"
+            font="SansSerif" text_color="0.82 0.78 0.88 1">Откройте штатную камеру снимков или личное освещение.</text>
+      <button name="forme_hud_photo_snapshot" layout="topleft" left="0" top="78" width="246" height="32" label="Снимок" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.PhotoTool" parameter="snapshot" />
+      </button>
+      <button name="forme_hud_photo_lighting" layout="topleft" left="254" top="78" width="246" height="32" label="Освещение" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.PhotoTool" parameter="lighting" />
+      </button>
     </panel>
   </panel>
 

@@ -2306,6 +2306,12 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
                 place(page, "forme_hud_gesture_play", pageWidth - 104, 104);
                 place(page, "forme_hud_gesture_refresh", pageWidth - 104, 104);
             }
+            else if (page->getName() == "forme_hud_page_photo")
+            {
+                const S32 first = (pageWidth - 8) / 2;
+                place(page, "forme_hud_photo_snapshot", 0, first);
+                place(page, "forme_hud_photo_lighting", first + 8, pageWidth - first - 8);
+            }
         }
     }
     const auto approved = ForMeHUD::approvedWorldDock(width, height);
@@ -2694,6 +2700,29 @@ static void openForMeWorldTool(LLUICtrl* ctrl, const LLSD& param)
         LLFloaterReg::showInstance("moveview");
     else if (action == "camera" && page->findChildView("forme_hud_camera_tool", false) == ctrl)
         LLFloaterReg::showInstance("camera");
+}
+
+// Explicit native tools: opening the drawer itself does not capture or edit lighting.
+static void openForMePhotoTool(LLUICtrl* ctrl, const LLSD& param)
+{
+    if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+        gDisconnected || LLStartUp::getStartupState() != STATE_STARTED || !isAgentAvatarValid())
+        return;
+    auto* root = ctrl->getParentByType<MainPanel>();
+    auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+    auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer ? drawer->findChild<LLPanel>("forme_hud_page_photo", false) : nullptr;
+    if (!page || !page->isInVisibleChain()) return;
+    const std::string action = param.asString();
+    if (action == "snapshot" && page->findChildView("forme_hud_photo_snapshot", false) == ctrl)
+    {
+        drawer->setVisible(false);
+        layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
+        LLFloaterReg::showInstance("snapshot");
+    }
+    else if (action == "lighting" && page->findChildView("forme_hud_photo_lighting", false) == ctrl &&
+             RlvActions::canChangeEnvironment())
+        LLFloaterReg::showInstance("env_adjust_snapshot");
 }
 
 static void updateForMeHomeStatus(MainPanel* root)
@@ -3222,12 +3251,18 @@ void LLViewerWindow::initBase()
                 updateForMeMap(main_view, action);
                 return;
             }
+            if (action == "photo")
+            {
+                auto* dock = hud ? hud->findChild<LLPanel>("forme_hud_action_dock", false) : nullptr;
+                if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+                    gDisconnected || LLStartUp::getStartupState() != STATE_STARTED || !isAgentAvatarValid() ||
+                    !dock || dock->findChildView("forme_hud_photo", false) != ctrl) return;
+            }
             formeRegionSearch() = {};
-            if (action == "close" || action == "photo")
+            if (action == "close")
             {
                 drawer->setVisible(false);
                 layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
-                if (action == "photo") LLFloaterReg::showInstance("snapshot");
                 return;
             }
 
@@ -3276,6 +3311,8 @@ void LLViewerWindow::initBase()
 
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.WorldTool", openForMeWorldTool);
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.PhotoTool", openForMePhotoTool);
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.AnimationInventory", openForMeAnimationInventory);
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
