@@ -60,7 +60,7 @@ textures = ET.parse(TEXTURES / "textures.xml").getroot()
 artwork = {
     "ForMe_Azure_Coast": "forme_azure_coast.jpg",
     "ForMe_Home_Hero": "forme_home/home_hero.jpg",
-    "Forme_Approved_Login_Backdrop": "forme_home/approved_login_backdrop.jpg",
+    "Forme_Approved_Login_Backdrop": "forme_home/approved_login_backdrop.png",
     "Forme_Approved_Login_Portrait": "forme_home/approved_login_portrait.png",
     "Forme_Approved_Logo": "forme_home/approved_logo.png",
     "ForMe_Home_Explore": "forme_home/cards_atlas.jpg",
