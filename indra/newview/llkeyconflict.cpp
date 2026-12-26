@@ -833,6 +833,8 @@ void LLKeyConflictHandler::generatePlaceholders(ESourceMode load_mode)
 
     if (load_mode == MODE_EDIT_AVATAR || load_mode == MODE_SITTING)
         registerTemporaryControl("toggle_camera_view");
+    if (load_mode != MODE_THIRD_PERSON)
+        registerTemporaryControl("toggle_game_look");
 
     if (load_mode == MODE_EDIT_AVATAR)
     {

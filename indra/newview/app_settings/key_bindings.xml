@@ -27,6 +27,7 @@
     <binding key="" mask="NONE" mouse="LMB" command="script_trigger_lbutton"/>
   </first_person>
   <third_person>
+    <binding key="Q" mask="NONE" command="toggle_game_look"/>
     <binding key="V" mask="NONE" command="toggle_camera_view"/>
     <binding key="A" mask="NONE" command="turn_left"/>
     <binding key="D" mask="NONE" command="turn_right"/>

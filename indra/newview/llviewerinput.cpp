@@ -1030,6 +1030,11 @@ static bool toggle_camera_view(EKeystate state)
     return true;
 }
 
+static bool toggle_game_look(EKeystate state)
+{
+    return state == KEYSTATE_DOWN && LLToolGameLook::toggle();
+}
+
 // In-world keybindings, like walking or camera
 #define REGISTER_KEYBOARD_ACTION(KEY, ACTION) LLREGISTER_STATIC(LLKeyboardActionRegistry, KEY, LLKeybindFunctionData(ACTION, false));
 
@@ -1040,6 +1045,7 @@ REGISTER_KEYBOARD_ACTION("push_forward", agent_push_forward);
 REGISTER_KEYBOARD_ACTION("push_backward", agent_push_backward);
 REGISTER_KEYBOARD_ACTION("look_up", agent_look_up);
 REGISTER_KEYBOARD_ACTION("toggle_camera_view", toggle_camera_view);
+REGISTER_KEYBOARD_ACTION("toggle_game_look", toggle_game_look);
 REGISTER_KEYBOARD_ACTION("look_down", agent_look_down);
 REGISTER_KEYBOARD_ACTION("toggle_fly", agent_toggle_fly);
 REGISTER_KEYBOARD_ACTION("turn_left", agent_turn_left);
@@ -1196,6 +1202,12 @@ bool LLViewerInput::mouseFromString(const std::string& string, EMouseClickType *
 
 bool LLViewerInput::handleKey(KEY translated_key, MASK translated_mask, bool repeated)
 {
+    if (translated_key == KEY_ESCAPE && translated_mask == MASK_NONE && LLToolGameLook::cancel())
+    {
+        mKeyHandledByUI[translated_key] = true;
+        return true;
+    }
+
     // check for re-map
     EKeyboardMode mode = gViewerInput.getMode();
     U32 keyidx = (translated_mask<<16) | translated_key;
@@ -1686,7 +1698,8 @@ bool LLViewerInput::scanKey(const std::vector<LLKeyboardBinding> &binding,
         {
             // The discrete perspective switch must not fire as a fallback for
             // modified versions of its configured binding (e.g. Ctrl+V).
-            const bool exact = binding[i].mFunctionName == "toggle_camera_view";
+            const bool exact = binding[i].mFunctionName == "toggle_camera_view" ||
+                binding[i].mFunctionName == "toggle_game_look";
             if (exact ? binding[i].mMask == mask : (binding[i].mMask & mask) == binding[i].mMask)
             {
                 bool res = false;

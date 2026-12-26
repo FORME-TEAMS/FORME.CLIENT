@@ -120,6 +120,7 @@
 #include "lltoolbarview.h"
 #include "lltoolcomp.h"
 #include "lltoolmgr.h"
+#include "lltoolfocus.h"
 #include "lltoolpie.h"
 #include "lltoolselectland.h"
 #include "lltrans.h"
@@ -5959,6 +5960,7 @@ bool can_toggle_mouselook()
 
 void toggle_mouselook()
 {
+    LLToolGameLook::cancel();
     if (!gAgentCamera.cameraMouselook())
     {
         gAgentCamera.changeCameraToMouselook();

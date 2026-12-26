@@ -31,7 +31,7 @@ assert menu_xml.find(".//*[@name='Mouselook']").get('shortcut')=='M'
 conflicts=(VIEW/'llkeyconflict.cpp').read_text()
 assert 'if (load_mode == MODE_EDIT_AVATAR || load_mode == MODE_SITTING)\n        registerTemporaryControl("toggle_camera_view");' in conflicts
 assert 'LL_PATH_USER_SETTINGS, filename_default' in conflicts and 'LL_PATH_APP_SETTINGS, filename_default' in conflicts
-actual=source[source.index('static bool toggle_camera_view('):source.index('// In-world keybindings, like walking or camera')]
+actual=source[source.index('static bool toggle_camera_view('):source.index('static bool toggle_game_look(')]
 native=menu[menu.index('bool can_toggle_mouselook()'):menu.index('class LLViewMouselook')]
 scan=source[source.index('bool LLViewerInput::scanKey(const std::vector<LLKeyboardBinding>'):source.index('// Called from scanKeyboard.')]
 fixture=r'''
@@ -55,6 +55,7 @@ bool gDisconnected=false;
 struct LLStartUp{static inline int state=STATE_STARTED;static int getStartupState(){return state;}};
 struct LLAgent{enum{TELEPORT_NONE=0,TELEPORT_LOCAL=1};int teleport=0;bool init=true;bool isInitialized(){return init;}int getTeleportState(){return teleport;}}gAgent;
 struct {bool focused=false;void* getKeyboardFocus(){return focused?this:nullptr;}}gFocusMgr;
+struct LLToolGameLook {static bool cancel(){return false;} static bool toggle(){return false;}};
 struct LLKeyboardBinding{KEY mKey; MASK mMask; std::function<bool(EKeystate)> mFunction;std::string mFunctionName;};
 struct LLViewerInput{int mode=MODE_THIRD_PERSON;int getMode(){return mode;}bool scanKey(const std::vector<LLKeyboardBinding>&,S32,KEY,MASK,bool,bool,bool,bool)const;}gViewerInput;
 '''

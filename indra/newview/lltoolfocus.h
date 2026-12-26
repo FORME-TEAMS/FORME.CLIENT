@@ -77,6 +77,31 @@ protected:
 };
 
 
+// Opt-in local third-person look. Owns only the viewer's mouse capture;
+// it never selects a tool, synthesizes a click, or sends a pick request.
+class LLToolGameLook : public LLTool, public LLSingleton<LLToolGameLook>
+{
+    LLSINGLETON(LLToolGameLook);
+public:
+    static bool toggle();
+    static bool cancel();
+    static void validateActive(bool ui_enabled);
+    static bool consumeExitClick(EMouseClickType clicktype, bool down);
+    static void clearPendingExitClicks();
+    bool handleHover(S32 x, S32 y, MASK mask) override;
+    bool handleAnyMouseClick(S32 x, S32 y, MASK mask, EMouseClickType clicktype, bool down) override;
+    bool handleScrollWheel(S32 x, S32 y, S32 clicks) override;
+    void onMouseCaptureLost() override;
+private:
+    bool permitted() const;
+    bool start();
+    bool mOwnCursor = false;
+    bool mPendingLeft = false;
+    bool mPendingMiddle = false;
+    bool mPendingRight = false;
+    bool mSuppressNextDoubleLeft = false;
+};
+
 extern bool gCameraBtnOrbit;
 extern bool gCameraBtnPan;
 extern bool gCameraBtnZoom;

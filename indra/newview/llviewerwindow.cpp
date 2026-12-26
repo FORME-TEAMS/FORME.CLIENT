@@ -1130,7 +1130,9 @@ bool LLViewerWindow::handleAnyMouseClick(LLWindow *window, LLCoordGL pos, MASK m
     y = ll_round((F32)y / mDisplayScale.mV[VY]);
 
 
-    gViewerInput.handleGlobalBindsMouse(clicktype, mask, down);
+    const bool game_look_exit_click = LLToolGameLook::consumeExitClick(clicktype, down);
+    if (!game_look_exit_click)
+        gViewerInput.handleGlobalBindsMouse(clicktype, mask, down);
 
     // only send mouse clicks to UI if UI is visible
     if(gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI))
@@ -1201,6 +1203,10 @@ bool LLViewerWindow::handleAnyMouseClick(LLWindow *window, LLCoordGL pos, MASK m
             mWindow->setMouseClipping(down);
         }
 
+        // Preserve the native button/OS capture and clipping bookkeeping,
+        // but do not deliver either half of an exit click to UI or world.
+        if (game_look_exit_click) return true;
+
         LLMouseHandler* mouse_captor = gFocusMgr.getMouseCapture();
         if( mouse_captor )
         {
@@ -1263,6 +1269,21 @@ bool LLViewerWindow::handleAnyMouseClick(LLWindow *window, LLCoordGL pos, MASK m
             {
                 LL_INFOS() << buttonname << " Mouse " << buttonstatestr << " not handled by view" << LL_ENDL;
             }
+    }
+
+    if (game_look_exit_click)
+    {
+        // Debug UI may have been hidden between the consumed down and up.
+        // The normal UI branch could not release its OS capture in that case.
+        if (!down)
+        {
+            if (clicktype == CLICK_LEFT || clicktype == CLICK_DOUBLELEFT) mLeftMouseDown = false;
+            else if (clicktype == CLICK_MIDDLE) mMiddleMouseDown = false;
+            else if (clicktype == CLICK_RIGHT) mRightMouseDown = false;
+            mWindow->releaseMouse();
+            mWindow->setMouseClipping(false);
+        }
+        return true;
     }
 
     // Do not allow tool manager to handle mouseclicks if we have disconnected
@@ -1666,6 +1687,7 @@ void LLViewerWindow::handleFocus(LLWindow *window)
 void LLViewerWindow::handleFocusLost(LLWindow *window)
 {
     gFocusMgr.setAppHasFocus(false);
+    LLToolGameLook::clearPendingExitClicks();
     //LLModalDialog::onAppFocusLost();
     LLToolMgr::getInstance()->onAppFocusLost();
     gFocusMgr.setMouseCapture( NULL );
@@ -3376,6 +3398,7 @@ void LLViewerWindow::shutdownViews()
     LL_INFOS() << "Warning logger is cleaned." << LL_ENDL ;
 
     gFocusMgr.unlockFocus();
+    LLToolGameLook::clearPendingExitClicks();
     gFocusMgr.setMouseCapture(NULL);
     gFocusMgr.setKeyboardFocus(NULL);
     gFocusMgr.setTopCtrl(NULL);
@@ -4789,6 +4812,7 @@ void LLViewerWindow::updateUI()
 
     updateMouseDelta();
     updateKeyboardFocus();
+    LLToolGameLook::validateActive(gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI));
 
     bool handled = false;
 

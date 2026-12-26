@@ -55,6 +55,173 @@
 #include "llfloaterreg.h"
 #include "llfloatercamera.h"
 #include "llmenugl.h"
+#include "llapp.h"
+#include "llfocusmgr.h"
+#include "llmodaldialog.h"
+#include "llstartup.h"
+#include "lltoolpie.h"
+#include "llviewerjoystick.h"
+#include "llwindow.h"
+#include "pipeline.h"
+#include "rlvactions.h"
+#include "rlvhandler.h"
+
+LLToolGameLook::LLToolGameLook() : LLTool("ForMeGameLook") {}
+
+bool LLToolGameLook::permitted() const
+{
+    if (!gViewerWindow || !gViewerWindow->getWindow() || gDisconnected ||
+        LLStartUp::getStartupState() != STATE_STARTED || !gAgent.isInitialized() ||
+        gAgent.getTeleportState() != LLAgent::TELEPORT_NONE ||
+        !isAgentAvatarValid() || gAgentAvatarp->isSitting() ||
+        !gAgentCamera.isInitialized() || !gAgentCamera.cameraThirdPerson() || !gAgentCamera.getFocusOnAvatar() ||
+        !gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI) ||
+        (gMorphView && gMorphView->getVisible()) || gSavedSettings.getBOOL("FreezeTime") ||
+        !gFocusMgr.getAppHasFocus() || gFocusMgr.getKeyboardFocus() || gFocusMgr.getTopCtrl() ||
+        gFocusMgr.focusLocked() || LLModalDialog::activeCount() ||
+        LLViewerJoystick::getInstance()->getOverrideCamera() || LLFloaterCamera::inFreeCameraMode() ||
+        RlvActions::isCameraPresetLocked() || RlvActions::isCameraDistanceClamped() ||
+        RlvActions::isCameraFOVClamped() || gRlvHandler.hasBehaviour(RLV_BHVR_SETCAM_UNLOCK))
+        return false;
+    const auto* hud = gViewerWindow->getMainView() ?
+        gViewerWindow->getMainView()->findChildView("forme_inworld_hud", false) : nullptr;
+    auto* window = gViewerWindow->getWindow();
+    const S32 warp = gSavedSettings.getS32("MouseWarpMode");
+    return hud && hud->isInVisibleChain() && window->getVisible() && !window->getMinimized() &&
+        (warp == 1 || (warp == 0 && window->isWrapMouse())) &&
+        gViewerWindow->getWorldViewWidthScaled() > 0 && gViewerWindow->getWorldViewHeightScaled() > 0 &&
+        LLToolMgr::getInstance()->getBaseTool() == LLToolPie::getInstance() &&
+        LLToolMgr::getInstance()->getCurrentTool() == LLToolPie::getInstance();
+}
+
+bool LLToolGameLook::start()
+{
+    if (!permitted() || gFocusMgr.getMouseCapture() || gViewerWindow->getCursorHidden() ||
+        gViewerWindow->getWindow()->isCursorHidden() || gViewerWindow->getLeftMouseDown() ||
+        gViewerWindow->getMiddleMouseDown() || gViewerWindow->getRightMouseDown())
+        return false;
+    setMouseCapture(true);
+    if (!hasMouseCapture()) return false;
+    mOwnCursor = true;
+    gViewerWindow->hideCursor();
+    gViewerWindow->moveCursorToCenter();
+    return true;
+}
+
+bool LLToolGameLook::toggle()
+{
+    if (cancel()) return true;
+    return getInstance()->start();
+}
+
+bool LLToolGameLook::cancel()
+{
+    if (!instanceExists() || !getInstance()->hasMouseCapture()) return false;
+    // Native capture loss calls onMouseCaptureLost; never clear another owner.
+    getInstance()->setMouseCapture(false);
+    return true;
+}
+
+void LLToolGameLook::validateActive(bool ui_enabled)
+{
+    // A swallowed down still owns its matching up after a disconnect or
+    // teleport. Only a new physical down, focus loss or teardown retires it.
+    if (instanceExists() && getInstance()->hasMouseCapture() &&
+        (!ui_enabled || !getInstance()->permitted()))
+        cancel();
+}
+
+void LLToolGameLook::onMouseCaptureLost()
+{
+    if (!mOwnCursor) return;
+    mOwnCursor = false;
+    // Mouselook and the native camera tool have their own cursor lifecycle.
+    // Do not show their cursor if either has taken over the input.
+    if (gViewerWindow && !gAgentCamera.cameraMouselook() &&
+        (!LLToolCamera::instanceExists() || gFocusMgr.getMouseCapture() != LLToolCamera::getInstance()))
+        gViewerWindow->showCursor();
+}
+
+bool LLToolGameLook::handleHover(S32, S32, MASK)
+{
+    if (!hasMouseCapture() || !permitted())
+    {
+        cancel();
+        return false;
+    }
+    const S32 dx = gViewerWindow->getCurrentMouseDX(), dy = gViewerWindow->getCurrentMouseDY();
+    const F32 radians_per_pixel = 360.f * DEG_TO_RAD / gViewerWindow->getWorldViewWidthScaled();
+    // Reuse the native orbit tool sensitivity and operations, including the
+    // engine's normal orientation behavior when focused on the avatar.
+    if (dx) gAgentCamera.cameraOrbitAround(-dx * radians_per_pixel);
+    if (dy) gAgentCamera.cameraOrbitOver(-dy * radians_per_pixel);
+    gViewerWindow->moveCursorToCenter();
+    return true;
+}
+
+void LLToolGameLook::clearPendingExitClicks()
+{
+    if (!instanceExists()) return;
+    getInstance()->mPendingLeft = false;
+    getInstance()->mPendingMiddle = false;
+    getInstance()->mPendingRight = false;
+    getInstance()->mSuppressNextDoubleLeft = false;
+}
+
+bool LLToolGameLook::consumeExitClick(EMouseClickType clicktype, bool down)
+{
+    if (!instanceExists()) return false;
+    auto* look = getInstance();
+    // Native double-click events are followed by a normal left-button release.
+    bool* pending = (clicktype == CLICK_LEFT || clicktype == CLICK_DOUBLELEFT) ?
+        &look->mPendingLeft : clicktype == CLICK_MIDDLE ? &look->mPendingMiddle :
+        clicktype == CLICK_RIGHT ? &look->mPendingRight : nullptr;
+    if (!pending) return false;
+    if (down)
+    {
+        // A new physical down retires an unmatched previous sequence.
+        // An eligible RMB down follows the native pie-menu path. If state
+        // becomes invalid before the captor is dispatched, the captor rechecks.
+        const bool suppressed_double = clicktype == CLICK_DOUBLELEFT && look->mSuppressNextDoubleLeft;
+        *pending = suppressed_double || (look->hasMouseCapture() &&
+            (clicktype != CLICK_RIGHT || !look->permitted()));
+        // A platform double-click may follow a swallowed left down/up even
+        // after capture has ended. Retire that click sequence once; a real
+        // new left down starts a fresh sequence and removes this suppression.
+        if (clicktype == CLICK_LEFT) look->mSuppressNextDoubleLeft = *pending;
+        else if (clicktype == CLICK_DOUBLELEFT) look->mSuppressNextDoubleLeft = false;
+        if (*pending) cancel();
+        return *pending;
+    }
+    const bool consume = *pending;
+    *pending = false;
+    return consume;
+}
+
+bool LLToolGameLook::handleAnyMouseClick(S32, S32, MASK, EMouseClickType clicktype, bool down)
+{
+    // ViewerWindow normally consumes the matching exit-click pair before
+    // dispatch. Recheck RMB eligibility in case state changed since that gate.
+    if (consumeExitClick(clicktype, down)) return true;
+    const bool allowed = hasMouseCapture() && permitted();
+    cancel();
+    if (down && clicktype == CLICK_RIGHT)
+    {
+        if (allowed && !gFocusMgr.getMouseCapture()) return false;
+        mPendingRight = true;
+        return true;
+    }
+    return !down;
+}
+
+bool LLToolGameLook::handleScrollWheel(S32, S32, S32 clicks)
+{
+    const bool allowed = hasMouseCapture() && permitted();
+    cancel();
+    // Re-enter the standard UI/world wheel dispatch only after releasing capture.
+    if (allowed && !gFocusMgr.getMouseCapture()) gViewerWindow->handleScrollWheel(clicks);
+    return true;
+}
 
 // Globals
 bool gCameraBtnZoom = true;
