@@ -710,6 +710,19 @@ void LLPanelPeople::removePicker()
     }
 }
 
+// Only the currently visible compact list can supply a target for its actions.
+static LLUUID formeNearbyActionTarget(const LLAvatarList* list)
+{
+    return list && list->isInVisibleChain() ? list->getSelectedUUID() : LLUUID::null;
+}
+
+static void updateForMeNearbyActions(LLPanel& panel, const LLAvatarList* list)
+{
+    const bool selected = formeNearbyActionTarget(list).notNull();
+    for (const auto& action : {"forme_nearby_profile", "forme_nearby_message", "forme_nearby_friend"})
+        panel.getChild<LLButton>(action)->setEnabled(selected);
+}
+
 bool LLPanelPeople::postBuild()
 {
     if (auto* list = findChild<LLAvatarList>("forme_nearby_list"))
@@ -717,14 +730,25 @@ bool LLPanelPeople::postBuild()
         list->setRlvCheckShowNames(true);
         list->setShowIcons("NearbyListShowIcons");
         getChild<LLSearchEditor>("forme_nearby_search")->setCommitCallback([list](LLUICtrl* ctrl, const LLSD&) { list->setNameFilter(ctrl->getValue().asString()); });
-        getChild<LLButton>("forme_nearby_profile")->setClickedCallback([list](LLUICtrl*, const LLSD&) { if (list->getSelectedUUID().notNull()) LLAvatarActions::showProfile(list->getSelectedUUID()); });
-        getChild<LLButton>("forme_nearby_message")->setClickedCallback([list](LLUICtrl*, const LLSD&) { if (list->getSelectedUUID().notNull()) LLAvatarActions::startIM(list->getSelectedUUID()); });
-        getChild<LLButton>("forme_nearby_friend")->setClickedCallback([list](LLUICtrl*, const LLSD&) { if (list->getSelectedUUID().notNull()) LLAvatarActions::requestFriendshipDialog(list->getSelectedUUID()); });
+        getChild<LLButton>("forme_nearby_profile")->setClickedCallback([list](LLUICtrl*, const LLSD&) {
+            const LLUUID id = formeNearbyActionTarget(list);
+            if (id.notNull()) LLAvatarActions::showProfile(id);
+        });
+        getChild<LLButton>("forme_nearby_message")->setClickedCallback([list](LLUICtrl*, const LLSD&) {
+            const LLUUID id = formeNearbyActionTarget(list);
+            if (id.notNull()) LLAvatarActions::startIM(id);
+        });
+        getChild<LLButton>("forme_nearby_friend")->setClickedCallback([list](LLUICtrl*, const LLSD&) {
+            const LLUUID id = formeNearbyActionTarget(list);
+            if (id.notNull()) LLAvatarActions::requestFriendshipDialog(id);
+        });
         getChild<LLButton>("forme_radar_toggle")->setClickedCallback([this, list](LLUICtrl*, const LLSD&) {
             auto* radar = getChild<LLPanel>("panel_radar");
             const bool detailed = !radar->getVisible(); radar->setVisible(detailed); list->setVisible(!detailed);
             radar->setShape(list->getRect());
+            updateForMeNearbyActions(*this, list);
         });
+        updateForMeNearbyActions(*this, list);
         getChild<LLButton>("forme_people_find")->setClickedCallback([](LLUICtrl*, const LLSD&) { LLFloaterAvatarPicker::show([](const uuid_vec_t& ids, const std::vector<LLAvatarName>&) { if (!ids.empty()) LLAvatarActions::showProfile(ids.front()); }, false, true); });
         getChild<LLButton>("forme_people_groups_window")->setClickedCallback([this](LLUICtrl*, const LLSD&) { LLSD key; key["people_panel_tab_name"] = "groups_panel"; onOpen(key); });
     }
@@ -2366,8 +2390,7 @@ void LLPanelPeople::draw()
                     }
 
         }
-        const bool selected = list->getVisible() && list->getSelectedUUID().notNull();
-        for (const auto& action : {"forme_nearby_profile", "forme_nearby_message", "forme_nearby_friend"}) getChild<LLButton>(action)->setEnabled(selected);
+        updateForMeNearbyActions(*this, list);
     }
     LLPanel::draw();
 }
