@@ -265,7 +265,7 @@ for name in ("home_news_riverside_title", "home_news_riverside_copy",
 # New clean artwork is used by actual native controls; the six concepts are not HUD textures.
 import struct
 for name, alias, filename, dimensions in (
-    ("forme_coast_background", "Forme_Approved_Login_Backdrop", "approved_login_backdrop.jpg", None),
+    ("forme_coast_background", "Forme_Approved_Login_Backdrop", "approved_login_backdrop.png", (1672, 941)),
     ("forme_login_portrait", "Forme_Approved_Login_Portrait", "approved_login_portrait.png", (900, 941)),
     ("forme_login_logo", "Forme_Approved_Logo", "approved_logo.png", (780, 520)),
 ):
@@ -279,7 +279,7 @@ for name, alias, filename, dimensions in (
     if dimensions:
         assert data[:8] == b"\x89PNG\r\n\x1a\n"
         assert struct.unpack(">II", data[16:24]) == dimensions
-        assert data[25] == 6, "transparent RGBA artwork expected"
+        assert data[25] == (2 if name == "forme_coast_background" else 6), "lossless RGB backdrop or RGBA foreground expected"
     else:
         assert data[:2] == b"\xff\xd8"
     assert path.stat().st_size > 2000
@@ -287,8 +287,24 @@ reshape = login_source[login_source.index("void FSPanelLogin::reshape("):
                        login_source.index("void FSPanelLogin::reshapePanel()")]
 assert "ForMeHUD::loginArtwork(width, height, card_left," in reshape
 assert "login_widgets && login_widgets->getVisible(), true);" in reshape
+assert 'server_stack->setVisible(false);' in reshape
+assert login_card.get("bg_opaque_image") == "Forme_Polish_Surface"
+assert child(login_en, "connect_btn").get("image_unselected") == "Forme_Polish_Primary"
+assert child(login_en, "connect_btn").get("image_disabled") == "Forme_Polish_Disabled"
+settings = ET.parse(ROOT / "indra/newview/app_settings/settings.xml").getroot().find("map")
+setting_map = {key.text: settings[i+1] for i,key in enumerate(settings) if key.tag == "key"}
+retina = setting_map["RenderHiDPI"]
+assert retina[list(retina).index(next(k for k in retina if k.text == "Value"))+1].text == "1"
+app = (ROOT / "indra/newview/llappviewer.cpp").read_text()
+assert 'if (!gSavedSettings.getBOOL("ForMeRetinaDefaultApplied"))' in app
+assert 'gSavedSettings.setBOOL("RenderHiDPI", true);' in app
+assert 'gSavedSettings.setBOOL("ForMeRetinaDefaultApplied", true);' in app
+
 assert "backdrop->setVisible(artwork.backdropVisible);" in reshape
-assert 'place(this, "forme_coast_background", height, 0, 0, width, height);' in reshape
+assert 'place(this, "forme_coast_background", height, (width - art_width) / 2,' in reshape
+assert '(height - art_height) / 2, art_width, art_height);' in reshape
+assert 'const bool show_location = start_panel && start_panel->getVisible();' in reshape
+assert 'location_top + (show_location ? location_height : 0)' in reshape
 assert "portrait->setVisible(show_portrait);" in reshape
 assert 'place(this, "forme_login_logo"' in reshape
 assert 'place(login, "forme_login_settings"' in reshape

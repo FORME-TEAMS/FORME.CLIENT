@@ -1252,7 +1252,7 @@ with the same filename but different name
   <texture name="ForMe_Reference_Earn" file_name="forme_home/generated/reference_earn.png" preload="true"/>
   <texture name="ForMe_Reference_News_City" file_name="forme_home/generated/reference_news_city.png" preload="true"/>
   <texture name="ForMe_Reference_News_Home" file_name="forme_home/generated/reference_news_home.png" preload="true"/>
-  <texture name="Forme_Approved_Login_Backdrop" file_name="forme_home/approved_login_backdrop.jpg" preload="true"/>
+  <texture name="Forme_Approved_Login_Backdrop" file_name="forme_home/approved_login_backdrop.png" preload="true"/>
   <texture name="Forme_Approved_Login_Portrait" file_name="forme_home/approved_login_portrait.png" preload="true"/>
   <texture name="Forme_Approved_Logo" file_name="forme_home/approved_logo.png" preload="true"/>
   <texture name="ForMe_Reference_Login_Backdrop" file_name="forme_home/generated/reference_login_backdrop.png" preload="true"/>
@@ -1408,4 +1408,16 @@ with the same filename but different name
   <texture name="Forme_UI_EyeOff" file_name="forme_ui/Icons.png" preload="true" clip.left="644" clip.right="666" clip.top="828" clip.bottom="806" />
   <texture name="Forme_UI_MapOff" file_name="forme_ui/Icons.png" preload="true" clip.left="516" clip.right="538" clip.top="700" clip.bottom="678" />
   <texture name="Forme_UI_CubeOff" file_name="forme_ui/Icons.png" preload="true" clip.left="772" clip.right="794" clip.top="892" clip.bottom="870" />
+  <texture name="Forme_Polish_Surface" file_name="forme_polish/Surface.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_Field" file_name="forme_polish/Field.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_FieldFocus" file_name="forme_polish/FieldFocus.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_Selected" file_name="forme_polish/Selected.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_Primary" file_name="forme_polish/Primary.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_Disabled" file_name="forme_polish/Disabled.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
+  <texture name="Forme_Polish_Track" file_name="forme_polish/Track.png" scale.left="4" scale.top="4" scale.right="100" scale.bottom="2" />
+  <texture name="Forme_Polish_TrackActive" file_name="forme_polish/TrackActive.png" scale.left="4" scale.top="4" scale.right="100" scale.bottom="2" />
+  <texture name="Forme_Polish_TrackVertical" file_name="forme_polish/TrackVertical.png" scale.left="2" scale.top="100" scale.right="4" scale.bottom="4" />
+  <texture name="Forme_Polish_Thumb" file_name="forme_polish/Thumb.png" />
+  <texture name="Forme_Polish_ThumbPressed" file_name="forme_polish/ThumbPressed.png" />
+  <texture name="Forme_Polish_ThumbDisabled" file_name="forme_polish/ThumbDisabled.png" />
 </textures>

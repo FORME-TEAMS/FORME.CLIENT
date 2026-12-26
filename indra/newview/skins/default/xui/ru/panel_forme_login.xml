@@ -4,8 +4,8 @@
     <panel name="login">
       <text name="forme_login_brand">FORME.3D</text>
       <button name="forme_login_settings" label="Настройки" tool_tip="Настройки"/>
-      <text name="forme_login_title">Вход в FORME.3D</text>
-      <text name="forme_login_lead">Укажите имя аватара и пароль.</text>
+      <text name="forme_login_title">Добро пожаловать</text>
+      <text name="forme_login_lead">Войдите в свой аккаунт</text>
       <text name="username_text">Имя и фамилия аватара</text>
       <text name="password_text">Пароль</text>
       <button name="remove_user_btn" tool_tip="Удалить сохранённое имя"/>

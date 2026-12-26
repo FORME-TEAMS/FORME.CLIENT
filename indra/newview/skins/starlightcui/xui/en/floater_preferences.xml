@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<floater legacy_header_height="0" positioning="centered" default_tab_group="2" height="582" layout="topleft" name="Preferences" save_rect="true" single_instance="true" title="Preferences" width="840" header_height="36" header_vpad="7" header_icon="Forme_UI_Settings" bg_opaque_image="Forme_Round_Window" bg_alpha_image="Forme_Round_WindowInactive" bg_opaque_color="White" bg_alpha_color="White" header_font="SansSerif" header_font.size="Medium" header_font.style="BOLD" min_width="840" min_height="582" rect_control_suffix="_forme_preferences_v5" can_resize="false">
-  <button follows="right|bottom" label="OK" label_selected="OK" layout="topleft" name="OK" width="112" height="32" left="448" top="534" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_AccentPressed">
+<floater legacy_header_height="0" positioning="centered" default_tab_group="2" height="582" layout="topleft" name="Preferences" save_rect="true" single_instance="true" title="Preferences" width="840" header_height="36" header_vpad="7" header_icon="Forme_UI_Settings" bg_opaque_image="Forme_Polish_Surface" bg_alpha_image="Forme_Polish_Surface" bg_opaque_color="White" bg_alpha_color="White" header_font="SansSerif" header_font.size="Medium" header_font.style="BOLD" min_width="840" min_height="582" rect_control_suffix="_forme_preferences_v5" can_resize="false">
+  <button follows="right|bottom" label="OK" label_selected="OK" layout="topleft" name="OK" width="112" height="32" left="448" top="534" image_unselected="Forme_Polish_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Polish_FieldFocus">
     <button.commit_callback function="Pref.OK" />
   </button>
-  <button follows="right|bottom" label="Cancel" label_selected="Cancel" layout="topleft" name="Cancel" width="120" height="32" left="568" top="534" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_AccentPressed">
+  <button follows="right|bottom" label="Cancel" label_selected="Cancel" layout="topleft" name="Cancel" width="120" height="32" left="568" top="534" image_unselected="Forme_Polish_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Polish_FieldFocus">
     <button.commit_callback function="Pref.Cancel" />
   </button>
   <panel name="search_panel" layout="topleft" follows="left|right|top" tab_group="2" height="32" left="16" top="44" width="808">
@@ -18,17 +18,18 @@
   </panel>
   <tab_container follows="all" halign="left" layout="topleft" name="pref core" tab_group="1" tab_position="left" tab_width="184" tab_padding_right="14" width="620" height="432" tab_height="34" label_pad_left="10" use_ellipses="true" hide_tabs="true" left="204" top="88">
     <panel name="forme_interface" layout="topleft" label="Interface" class="panel_preference" width="620" height="432" follows="all">
-      <text name="forme_interface_title" layout="topleft" width="580" height="28" value="Interface" font="SansSerifLarge" left="16" top="12" follows="left|top" />
-      <text name="forme_scale_label" layout="topleft" width="146" height="24" value="Scale" left="16" top="60" follows="left|top" />
-      <text name="forme_font_label" layout="topleft" width="146" height="24" value="Text size" left="16" top="102" follows="left|top" />
-      <slider name="forme_scale" layout="topleft" width="400" height="28" control_name="UIScaleFactor" min_val="0.75" max_val="2" increment="0.05" show_text="true" decimal_digits="2" left="172" top="56" follows="left|top" />
-      <combo_box name="forme_font" layout="topleft" width="240" height="28" control_name="FSFontSizeAdjustment" left="172" top="98" follows="left|top">
+      <text name="forme_interface_title" layout="topleft" width="580" height="28" value="Interface" font="SansSerifHuge" text_color="0.95 0.92 0.99 1" left="16" top="12" follows="left|top" />
+      <text name="forme_scale_label" layout="topleft" width="146" height="24" value="Scale" left="16" top="66" follows="left|top" />
+      <text name="forme_font_label" layout="topleft" width="146" height="24" value="Text size" left="16" top="116" follows="left|top" />
+      <slider name="forme_scale" layout="topleft" width="400" height="28" control_name="UIScaleFactor" min_val="0.75" max_val="2" increment="0.05" show_text="true" decimal_digits="2" left="172" top="62" follows="left|top" />
+      <combo_box name="forme_font" layout="topleft" width="240" height="34" control_name="FSFontSizeAdjustment" left="172" top="110" follows="left|top">
         <combo_box.item label="Small" value="-1" />
         <combo_box.item label="Medium" value="0" />
         <combo_box.item label="Large" value="2" />
       </combo_box>
-      <check_box name="forme_tooltips" layout="topleft" width="560" height="24" label="Show tooltips" control_name="ShowHoverTips" left="16" top="148" follows="left|top" />
-      <check_box name="forme_compact_header" layout="topleft" width="560" height="24" label="Compact top bar" left="16" top="184" follows="left|top" />
+      <check_box name="forme_retina" layout="topleft" width="560" height="24" label="Retina / HiDPI (restart required)" control_name="RenderHiDPI" left="16" top="166" follows="left|top" />
+      <check_box name="forme_tooltips" layout="topleft" width="560" height="24" label="Show tooltips" control_name="ShowHoverTips" left="16" top="220" follows="left|top" />
+      <check_box name="forme_compact_header" layout="topleft" width="560" height="24" label="Compact top bar" left="16" top="264" follows="left|top" />
       <check_box name="forme_full_menu_binding" layout="topleft" control_name="ForMeShowFullMenu" visible="false" left="0" top="0" width="1" height="1" label="" />
     </panel>
     <panel class="panel_preference" filename="panel_preferences_general.xml" label="General" layout="topleft" name="general" />
@@ -47,32 +48,32 @@
     <panel class="panel_preference_firestorm" filename="panel_preferences_firestorm.xml" label="ForMe.World" layout="topleft" name="firestorm" />
     <panel class="panel_preference_backup" filename="panel_preferences_backup.xml" label="Backup &amp; Restore" layout="topleft" name="backup" />
   </tab_container>
-  <button name="forme_apply" layout="topleft" width="128" height="32" follows="right|bottom" label="Apply" left="696" top="534" image_unselected="Forme_Round_Accent" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_AccentPressed">
+  <button name="forme_apply" layout="topleft" width="128" height="32" follows="right|bottom" label="Apply" left="696" top="534" image_unselected="Forme_Polish_Primary" image_selected="Forme_Polish_Primary" image_hover_unselected="Forme_Polish_Selected" image_pressed="Forme_Polish_FieldFocus">
     <button.commit_callback function="Pref.Apply" />
   </button>
-  <panel name="forme_preferences_nav" layout="topleft" width="172" height="432" follows="left|top|bottom" left="16" top="88">
-    <button name="forme_preferences_general" layout="topleft" width="172" height="32" label="General" image_overlay="ForMe_Icon_Settings" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="0" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+  <panel name="forme_preferences_nav" layout="topleft" background_visible="false" width="172" height="432" follows="left|top|bottom" left="16" top="88">
+    <button name="forme_preferences_general" layout="topleft" width="172" height="32" label="General" image_overlay="ForMe_Icon_Settings" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="0" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="general" />
     </button>
-    <button name="forme_preferences_display" layout="topleft" width="172" height="32" label="Graphics" image_overlay="ForMe_Icon_Eye" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="36" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_display" layout="topleft" width="172" height="32" label="Graphics" image_overlay="ForMe_Icon_Eye" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="36" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="display" />
     </button>
-    <button name="forme_preferences_audio" layout="topleft" width="172" height="32" label="Sound" image_overlay="ForMe_Icon_Music" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="72" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_audio" layout="topleft" width="172" height="32" label="Sound" image_overlay="ForMe_Icon_Music" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="72" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="audio" />
     </button>
-    <button name="forme_preferences_controls" layout="topleft" width="172" height="32" label="Controls" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="108" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_controls" layout="topleft" width="172" height="32" label="Controls" image_overlay="ForMe_Icon_PersonStanding" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="108" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="controls" />
     </button>
-    <button name="forme_preferences_forme_interface" layout="topleft" width="172" height="32" label="Interface" image_overlay="ForMe_Icon_Maximize" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="144" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_forme_interface" layout="topleft" width="172" height="32" label="Interface" image_overlay="ForMe_Icon_Maximize" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="144" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="forme_interface" />
     </button>
-    <button name="forme_preferences_chat" layout="topleft" width="172" height="32" label="Chat" image_overlay="ForMe_Icon_MessageCircle" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="180" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_chat" layout="topleft" width="172" height="32" label="Chat" image_overlay="ForMe_Icon_MessageCircle" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="180" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="chat" />
     </button>
-    <button name="forme_preferences_msgs" layout="topleft" width="172" height="32" label="Notifications" image_overlay="Forme_UI_Bell" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="216" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_msgs" layout="topleft" width="172" height="32" label="Notifications" image_overlay="Forme_UI_Bell" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="216" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="msgs" />
     </button>
-    <button name="forme_preferences_im" layout="topleft" width="172" height="32" label="Privacy" image_overlay="Forme_UI_Shield" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" left="0" top="252" follows="left|top" image_pressed="Forme_Round_AccentPressed">
+    <button name="forme_preferences_im" layout="topleft" width="172" height="32" label="Privacy" image_overlay="Forme_UI_Shield" image_overlay_max_size="20" image_overlay_alignment="left" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" pad_left="10" halign="left" is_toggle="true" image_unselected="Forme_Polish_Field" image_selected="Forme_Polish_Selected" left="0" top="252" follows="left|top" image_pressed="Forme_Polish_FieldFocus">
       <button.commit_callback function="ForMe.PreferencesPanel" parameter="im" />
     </button>
     <combo_box name="forme_preferences_more" layout="topleft" width="172" height="30" label="More settings…" left="0" top="302" follows="left|top">

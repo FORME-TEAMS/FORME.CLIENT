@@ -26,6 +26,7 @@
       <text name="forme_interface_title" value="Интерфейс" />
       <text name="forme_scale_label" value="Масштаб" />
       <text name="forme_font_label" value="Размер текста" />
+      <check_box name="forme_retina" label="Retina / HiDPI (после перезапуска)" />
       <check_box name="forme_tooltips" label="Показывать подсказки" />
       <check_box name="forme_compact_header" label="Компактная верхняя панель" />
       <combo_box name="forme_font">

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<!--All horizontal sliders are configured to have no highlighted track. See EXT-5939. -->
+<!-- Native violet slider with a visible filled range. -->
 <slider_bar follows="left|top"
             thumb_outline_color="SliderThumbOutlineColor"
             thumb_center_color="SliderThumbCenterColor"
-            thumb_image="SliderThumb_Off"
-            thumb_image_pressed="SliderThumb_Press"
-            thumb_image_disabled="SliderThumb_Disabled"
-            track_image_horizontal="SliderTrack_Horiz"
-            track_image_vertical="SliderTrack_Vert"
-            track_highlight_horizontal_image="transparent.j2c"
-            track_highlight_vertical_image="SliderTrack_Vert"
+            thumb_image="Forme_Polish_Thumb"
+            thumb_image_pressed="Forme_Polish_ThumbPressed"
+            thumb_image_disabled="Forme_Polish_ThumbDisabled"
+            track_image_horizontal="Forme_Polish_Track"
+            track_image_vertical="Forme_Polish_TrackVertical"
+            track_highlight_horizontal_image="Forme_Polish_TrackActive"
+            track_highlight_vertical_image="Forme_Polish_TrackVertical"
          font="SansSerif"  />

@@ -50,12 +50,16 @@ for skin in ('default', 'vintage', 'starlightcui'):
     assert tuple(p.get('name') for p in tabs.findall('panel')) == native_order
     assert all(p.get('filename') and p.get('class') for p in tabs.findall('panel') if p.get('name') != 'forme_interface')
     panel = child(tabs, 'forme_interface')
+    assert x.get('bg_opaque_image') == x.get('bg_alpha_image') == 'Forme_Polish_Surface'
+    assert child(panel, 'forme_retina').get('control_name') == 'RenderHiDPI'
+    assert child(child(child(ru, 'pref core'), 'forme_interface'), 'forme_retina').get('label')
+    check_geometry(panel, [c for c in panel if c.get('visible') != 'false'])
     for name,binding in [('forme_scale','UIScaleFactor'),('forme_font','FSFontSizeAdjustment'),
                          ('forme_tooltips','ShowHoverTips'),('forme_full_menu_binding','ForMeShowFullMenu')]:
         assert child(panel, name).get('control_name') == binding
     for button, name in zip(buttons, ('Pref.OK','Pref.Cancel','Pref.Apply')):
         assert button.find('button.commit_callback').get('function') == name
-    assert buttons[-1].get('image_unselected') == 'Forme_Round_Accent'
+    assert buttons[-1].get('image_unselected') == 'Forme_Polish_Primary'
     for b, route in zip(nav.findall('button'), primary):
         assert b.get('name') == 'forme_preferences_' + route
         assert b.find('button.commit_callback').attrib == {'function':'ForMe.PreferencesPanel','parameter':route}

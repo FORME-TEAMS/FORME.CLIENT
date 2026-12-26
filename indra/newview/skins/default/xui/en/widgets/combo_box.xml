@@ -8,9 +8,9 @@
                           hover_glow_amount="0.06"
                           font="SansSerifSmall"
                           scale_image="true"
-                          image_unselected="ComboButton_Off"
-                          image_selected="ComboButton_Selected"
-                          image_disabled="ComboButton_Disabled" image_overlay="Forme_HUD_Collapse" />
+                          image_unselected="Forme_Polish_Field"
+                          image_selected="Forme_Polish_Selected"
+                          image_disabled="Forme_Polish_Disabled" image_overlay="Forme_HUD_Collapse" />
   <combo_box.drop_down_button name="Drop Down Button"
                               hover_glow_amount="0.06"
                               font="SansSerifSmall"
@@ -19,12 +19,17 @@
                               halign="left"
                               tab_stop="true"
                               follows="all"
-                              image_unselected="DropDown_Off"
-                              image_selected="DropDown_On"
-                              image_pressed="DropDown_Press" 
-                              image_pressed_selected="DropDown_Press"
-                              image_disabled="DropDown_Disabled" image_overlay="Forme_HUD_Collapse" image_overlay_alignment="right" />
-  <combo_box.combo_list bg_writeable_color="ComboListBgColor"
+                              image_unselected="Forme_Polish_Field"
+                              image_selected="Forme_Polish_Selected"
+                              image_pressed="Forme_Polish_FieldFocus" 
+                              image_pressed_selected="Forme_Polish_FieldFocus"
+                              image_disabled="Forme_Polish_Disabled" image_overlay="Forme_HUD_Collapse" image_overlay_alignment="right" />
+  <combo_box.combo_list bg_writeable_color="0.11 0.075 0.16 1"
+                        bg_readonly_color="0.11 0.075 0.16 1"
+                        bg_selected_color="0.36 0.21 0.55 1"
+                        hovered_color="0.27 0.17 0.40 1"
+                        fg_unselected_color="0.94 0.91 0.98 1"
+                        fg_selected_color="White"
                         background_visible="true"
                          />
   <!-- Text is "tentative" if you have typed in a string that does not match

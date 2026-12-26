@@ -10,46 +10,46 @@
         left="24" top="16" width="260" height="173" follows="left|top" visible="false" mouse_opaque="false"/>
   <panel name="login_widgets" layout="topleft" left="16" top="16" width="570" height="742"
          follows="all" visible="true" background_visible="true" background_opaque="true"
-         bg_opaque_image="Forme_Login_Card" bg_opaque_image_overlay="White">
+         bg_opaque_image="Forme_Polish_Surface" bg_opaque_image_overlay="White">
     <panel name="login" layout="topleft" left="38" top="34" width="494" height="348" background_visible="false">
       <text name="forme_login_brand" layout="topleft" left="0" top="0" width="494" height="22"
             font="SansSerifSmall" font.style="BOLD" text_color="0.88 0.75 1 1">FORME.3D</text>
       <button name="forme_login_settings" layout="topleft" left="368" top="0" width="126" height="24"
-              label="Настройки" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent"
+              label="Настройки" image_unselected="Forme_Polish_Field" image_hover_unselected="Forme_Polish_Selected"
               image_pressed="Forme_Round_Selection" tool_tip="Настройки"/>
       <text name="forme_login_title" layout="topleft" left="0" top="28" width="494" height="44"
-            font="SansSerifLarge" font.style="BOLD" text_color="White">Вход в FORME.3D</text>
+            font="SansSerifHuge" font.style="BOLD" text_color="White">Добро пожаловать</text>
       <text name="forme_login_lead" layout="topleft" left="0" top="78" width="494" height="40"
-            wrap="true" font="SansSerif" text_color="0.90 0.86 0.95 1">Укажите имя аватара и пароль.</text>
-      <text name="username_text" layout="topleft" left="0" top="130" width="470" height="22" text_color="White">Имя и фамилия аватара</text>
+            wrap="true" font="SansSerif" text_color="0.90 0.86 0.95 1">Войдите в свой аккаунт</text>
+      <text name="username_text" layout="topleft" left="0" top="130" width="470" height="22" text_color="0.89 0.85 0.95 1">Имя и фамилия аватара</text>
       <combo_box name="username_combo" layout="topleft" left="0" top="156" width="450" height="52"
                  allow_text_entry="true" max_chars="128" force_disable_fulltext_search="true"
                  combo_editor.commit_on_focus_lost="false" combo_editor.prevalidator="ascii"
-                   combo_editor.background_image="Forme_Login_Field"
-                   combo_editor.background_image_focused="Forme_Login_Field_Focus"
-                   combo_editor.background_image_disabled="Forme_Login_Field"
+                   combo_editor.background_image="Forme_Polish_Field"
+                   combo_editor.background_image_focused="Forme_Polish_FieldFocus"
+                   combo_editor.background_image_disabled="Forme_Polish_Field"
                    combo_editor.text_color="White"
                    combo_editor.text_readonly_color="White"
                    combo_editor.text_tentative_color="White"
                    combo_editor.highlight_color="FormeLoginAccent"
                    combo_editor.highlight_text_color="White"
-                   combo_editor.text_pad_left="10"
-                   combo_button.image_color="FormeLoginControl"/>
+                   combo_editor.text_pad_left="12" combo_editor.font="SansSerif"
+                   combo_button.image_color="White"/>
       <button name="remove_user_btn" layout="topleft" left="458" top="102" width="24" height="24"
               image_unselected="TrashItem_Off" image_selected="TrashItem_Press"
               tool_tip="Удалить сохранённый логин"/>
-      <text name="password_text" layout="topleft" left="0" top="216" width="470" height="22" text_color="White">Пароль</text>
+      <text name="password_text" layout="topleft" left="0" top="216" width="470" height="22" text_color="0.89 0.85 0.95 1">Пароль</text>
       <line_editor name="password_edit" layout="topleft" left="0" top="242" width="450" height="52"
                    max_length_chars="16" is_password="true"
-                   background_image="Forme_Login_Field"
-                   background_image_focused="Forme_Login_Field_Focus"
-                   background_image_disabled="Forme_Login_Field"
+                   background_image="Forme_Polish_Field"
+                   background_image_focused="Forme_Polish_FieldFocus"
+                   background_image_disabled="Forme_Polish_Field"
                    text_color="White"
                    text_readonly_color="White"
                    text_tentative_color="White"
                    highlight_color="FormeLoginAccent"
                    highlight_text_color="White"
-                   text_pad_left="10"
+                   text_pad_left="12" font="SansSerif"
                    select_on_focus="true" commit_on_focus_lost="false"/>
       <button name="password_show_btn" layout="topleft" left="458" top="256" width="24" height="24"
               image_unselected="Profile_Group_Visibility_Off" image_pressed="Profile_Group_Visibility_Off_Pressed"
@@ -69,16 +69,16 @@
               text_color="White">Место входа</text>
         <combo_box name="start_location_combo" control_name="NextLoginLocation" layout="topleft" left="0" top="28"
                    width="494" height="46" allow_text_entry="true" max_chars="128"
-                   combo_editor.background_image="Forme_Login_Field"
-                   combo_editor.background_image_focused="Forme_Login_Field_Focus"
-                   combo_editor.background_image_disabled="Forme_Login_Field"
+                   combo_editor.background_image="Forme_Polish_Field"
+                   combo_editor.background_image_focused="Forme_Polish_FieldFocus"
+                   combo_editor.background_image_disabled="Forme_Polish_Field"
                    combo_editor.text_color="White"
                    combo_editor.text_readonly_color="White"
                    combo_editor.text_tentative_color="White"
                    combo_editor.highlight_color="FormeLoginAccent"
                    combo_editor.highlight_text_color="White"
-                   combo_editor.text_pad_left="10"
-                   combo_button.image_color="FormeLoginControl">
+                   combo_editor.text_pad_left="12" combo_editor.font="SansSerif"
+                   combo_button.image_color="White">
           <combo_box.item name="MyLastLocation" label="Последнее место" value="last"/>
           <combo_box.item name="MyHome" label="Домой" value="home"/>
           <combo_box.item name="Typeregionname" label="Указать регион" value=""/>
@@ -87,8 +87,8 @@
     </layout_stack>
     <button name="connect_btn" layout="topleft" left="38" top="580" width="494" height="58"
             label="Войти" font="SansSerifLarge" font.style="BOLD"
-            image_unselected="Forme_Round_Accent" image_hover_unselected="Forme_Round_Selection" image_pressed="Forme_Round_Selection" image_disabled="Forme_Round_Field"
-            image_color="White" image_color_disabled="FormeLoginDisabled"
+            image_unselected="Forme_Polish_Primary" image_hover_unselected="Forme_Round_Accent" image_pressed="Forme_Polish_Selected" image_disabled="Forme_Polish_Disabled"
+            image_color="White" image_color_disabled="White" label_color_disabled="0.74 0.68 0.82 1"
             label_color="White" enabled="false"/>
     <text name="create_new_account_text" layout="topleft" left="38" top="646" width="494" height="28"
           text_color="FormeLoginLink" halign="center">Создать аккаунт</text>
@@ -105,16 +105,16 @@
               text_color="White">Сервер</text>
         <combo_box name="server_combo" enabled="false" layout="topleft" left="0" top="24" width="494" height="42"
                    allow_text_entry="false" visible="true"
-                   combo_editor.background_image="Forme_Login_Field"
-                   combo_editor.background_image_focused="Forme_Login_Field_Focus"
-                   combo_editor.background_image_disabled="Forme_Login_Field"
+                   combo_editor.background_image="Forme_Polish_Field"
+                   combo_editor.background_image_focused="Forme_Polish_FieldFocus"
+                   combo_editor.background_image_disabled="Forme_Polish_Field"
                    combo_editor.text_color="White"
                    combo_editor.text_readonly_color="White"
                    combo_editor.text_tentative_color="White"
                    combo_editor.highlight_color="FormeLoginAccent"
                    combo_editor.highlight_text_color="White"
-                   combo_editor.text_pad_left="10"
-                   combo_button.image_color="FormeLoginControl"/>
+                   combo_editor.text_pad_left="12" combo_editor.font="SansSerif"
+                   combo_button.image_color="White"/>
         <text name="grid_builder_text" layout="topleft" left="0" top="70" width="494" height="20"
               visible="false" text_color="FormeLoginLink">ForMe.World</text>
       </layout_panel>

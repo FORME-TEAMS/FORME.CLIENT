@@ -645,6 +645,11 @@ static void settings_to_globals()
 
 #if LL_DARWIN
     LLWindowMacOSX::sUseMultGL = gSavedSettings.getBOOL("RenderAppleUseMultGL");
+    if (!gSavedSettings.getBOOL("ForMeRetinaDefaultApplied"))
+    {
+        gSavedSettings.setBOOL("RenderHiDPI", true);
+        gSavedSettings.setBOOL("ForMeRetinaDefaultApplied", true);
+    }
     gHiDPISupport = gSavedSettings.getBOOL("RenderHiDPI");
 #endif
 }

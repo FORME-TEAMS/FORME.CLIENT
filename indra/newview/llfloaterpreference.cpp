@@ -649,6 +649,11 @@ void LLFloaterPreference::saveAvatarPropertiesCoro(const std::string cap_url, bo
 
 bool LLFloaterPreference::postBuild()
 {
+    // Settings must remain readable regardless of the scene or login artwork.
+    setTransparencyOverrideCallback([](ETypeTransparency, F32) { return 1.f; });
+#if !LL_DARWIN
+    childSetVisible("forme_retina", false);
+#endif
     if (LLUICtrl* text_policy = findChild<LLUICtrl>("im_friends_only_check"))
     {
         text_policy->setControlVariable(gSavedPerAccountSettings.getControl("IMFriendsOnly"));
