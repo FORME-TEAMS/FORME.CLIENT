@@ -202,6 +202,17 @@ bool FSForMeInventoryBrowser::postBuild()
     });
     return true;
 }
+// Called after the existing single-window open lifecycle has reset folder/selection.
+void FSForMeInventoryBrowser::showAnimationCategory()
+{
+    mCategory = "animations";
+    mQuery.clear();
+    mPage = 0;
+    mDirty = true;
+    getChild<LLSearchEditor>("query")->setValue(LLSD(std::string()));
+    getChild<LLComboBox>("category_filter")->setValue(mCategory);
+    clearSelectionDetails();
+}
 void FSForMeInventoryBrowser::onOpen(const LLSD&)
 {
     if (mAvatarPreview)

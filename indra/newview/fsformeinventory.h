@@ -15,6 +15,7 @@ class FSForMeInventoryBrowser final : public LLFloater, public LLInventoryObserv
 public:
     bool postBuild() override;
     void onOpen(const LLSD& key) override;
+    void showAnimationCategory();
     void draw() override;
     void changed(U32 mask) override;
 private:

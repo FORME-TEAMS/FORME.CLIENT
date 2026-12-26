@@ -44,6 +44,7 @@
 #include "llcommandhandler.h"
 #include "llcommunicationchannel.h"
 #include "llfloaterreg.h"
+#include "fsformeinventory.h"
 #include "formehudlayout.h"
 #include "llhudicon.h"
 #include "llmeshrepository.h"
@@ -2278,6 +2279,14 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
                 place(page, "forme_hud_move_tool", 0, first);
                 place(page, "forme_hud_camera_tool", first + 8, pageWidth - first - 8);
             }
+            else if (page->getName() == "forme_hud_page_poses")
+            {
+                place(page, "forme_hud_pose_inventory", 0, pageWidth);
+            }
+            else if (page->getName() == "forme_hud_page_dances")
+            {
+                place(page, "forme_hud_dance_inventory", 0, pageWidth);
+            }
             else if (page->getName() == "forme_hud_page_emotes")
             {
                 place(page, "forme_hud_gesture_list", 0, pageWidth - 112);
@@ -2436,6 +2445,26 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     {
         search = {};
     }
+}
+
+// A personal animation/gesture inventory shortcut, not an animation command.
+static void openForMeAnimationInventory(LLUICtrl* ctrl, const LLSD& param)
+{
+    if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+        gDisconnected || LLStartUp::getStartupState() != STATE_STARTED)
+        return;
+    auto* root = ctrl->getParentByType<MainPanel>();
+    auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+    auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    const std::string action = param.asString();
+    const char* page_name = action == "poses" ? "forme_hud_page_poses" :
+                            action == "dances" ? "forme_hud_page_dances" : nullptr;
+    if (!drawer || !page_name) return;
+    auto* page = drawer->findChild<LLPanel>(page_name, false);
+    const char* button = action == "poses" ? "forme_hud_pose_inventory" : "forme_hud_dance_inventory";
+    if (!page || !page->isInVisibleChain() || page->findChildView(button, false) != ctrl) return;
+    if (auto* inventory = LLFloaterReg::showTypedInstance<FSForMeInventoryBrowser>("forme_inventory"))
+        inventory->showAnimationCategory();
 }
 
 // Only open existing native controls from the visible World action page.
@@ -3016,6 +3045,8 @@ void LLViewerWindow::initBase()
 
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.WorldTool", openForMeWorldTool);
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.AnimationInventory", openForMeAnimationInventory);
 
     // Native gesture controls inside the ForMe in-world HUD.
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
