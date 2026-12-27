@@ -103,7 +103,6 @@
 #include "llfloateravatarpicker.h"
 #include "llcallbacklist.h"
 #include "llcallingcard.h"
-#include "llclassifiedinfo.h"
 #include "llconsole.h"
 #include "llcontainerview.h"
 #include "llconversationlog.h"
@@ -135,7 +134,6 @@
 #include "llmutelist.h"
 #include "llnavigationbar.h" // <FS:PP> Show home location in the "teleport home" navbar button tooltip
 #include "llavatarpropertiesprocessor.h"
-#include "llpaneldirbrowser.h"
 #include "llpanelgrouplandmoney.h"
 #include "llpanelgroupnotices.h"
 #include "llparcel.h"
@@ -2759,11 +2757,6 @@ bool idle_startup()
         }
         do_startup_frame();
 
-        LLSD classified_categories = response["classified_categories"];
-        if(classified_categories.isDefined())
-        {
-            LLClassifiedInfo::loadCategories(classified_categories);
-        }
         do_startup_frame();
 
         // This method MUST be called before gInventory.findCategoryUUIDForType because of
@@ -3854,8 +3847,6 @@ void register_viewer_callbacks(LLMessageSystem* msg)
                         &LLAvatarPropertiesProcessor::processAvatarNotesReply);
     msg->setHandlerFunc("AvatarPicksReply",
                         &LLAvatarPropertiesProcessor::processAvatarPicksReply);
-    msg->setHandlerFunc("AvatarClassifiedReply",
-                        &LLAvatarPropertiesProcessor::processAvatarClassifiedsReply);
 
     msg->setHandlerFuncFast(_PREHASH_CreateGroupReply,
                         LLGroupMgr::processCreateGroupReply);
@@ -3915,19 +3906,12 @@ void register_viewer_callbacks(LLMessageSystem* msg)
 
     msg->setHandlerFunc("AvatarPickerReply", LLFloaterAvatarPicker::processAvatarPickerReply);
 
-    msg->setHandlerFunc("DirPlacesReply", LLPanelDirBrowser::processDirPlacesReply);
-    msg->setHandlerFunc("DirPeopleReply", LLPanelDirBrowser::processDirPeopleReply);
-    msg->setHandlerFunc("DirEventsReply", LLPanelDirBrowser::processDirEventsReply);
-    msg->setHandlerFunc("DirGroupsReply", LLPanelDirBrowser::processDirGroupsReply);
-    msg->setHandlerFunc("DirClassifiedReply", LLPanelDirBrowser::processDirClassifiedReply);
-    msg->setHandlerFunc("DirLandReply", LLPanelDirBrowser::processDirLandReply);
 
     msg->setHandlerFunc("MapBlockReply", LLWorldMapMessage::processMapBlockReply);
     msg->setHandlerFunc("MapItemReply", LLWorldMapMessage::processMapItemReply);
     msg->setHandlerFunc("EventInfoReply", LLEventNotifier::processEventInfoReply);
 
     msg->setHandlerFunc("PickInfoReply", &LLAvatarPropertiesProcessor::processPickInfoReply);
-    msg->setHandlerFunc("ClassifiedInfoReply", LLAvatarPropertiesProcessor::processClassifiedInfoReply);
     msg->setHandlerFunc("ParcelInfoReply", LLRemoteParcelInfoProcessor::processParcelInfoReply);
     msg->setHandlerFunc("ScriptDialog", process_script_dialog);
     msg->setHandlerFunc("LoadURL", process_load_url);
@@ -5047,26 +5031,6 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
         // We got an answer from the grid -> use that for map for the current session
         LLGridManager::instance().setWebProfileUrl(web_profile_url);
         LL_INFOS("LLStartup") << "web-profile-url : we got an answer from the grid : " << web_profile_url << LL_ENDL;
-    }
-// <FS:CR> FIRE-10567 - Set classified fee, if it's available.
-    if (response.has("classified_fee"))
-    {
-        S32 classified_fee = response["classified_fee"];
-        LLGridManager::getInstance()->setClassifiedFee(classified_fee);
-    }
-    else
-    {
-        LLGridManager::getInstance()->setClassifiedFee(0);  // Free is a sensible default
-    }
-// <FS:CR> Set a parcel listing fee, if it's available
-    if (response.has("directory_fee"))
-    {
-        S32 directory_fee = response["directory_fee"];
-        LLGridManager::getInstance()->setDirectoryFee(directory_fee);
-    }
-    else
-    {
-        LLGridManager::getInstance()->setDirectoryFee(0);
     }
 #endif // OPENSIM
 // </FS:CR>
