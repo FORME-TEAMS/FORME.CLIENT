@@ -395,7 +395,6 @@ set(viewer_SOURCE_FILES
     llfloaterscriptedprefs.cpp
     llfloaterscriptlimits.cpp
     llfloaterscriptrecover.cpp
-    llfloatersearch.cpp
     llfloatersearchreplace.cpp
     llfloatersettingscolor.cpp
     llfloatersettingsdebug.cpp
@@ -1222,7 +1221,6 @@ set(viewer_HEADER_FILES
     llfloaterscriptedprefs.h
     llfloaterscriptlimits.h
     llfloaterscriptrecover.h
-    llfloatersearch.h
     llfloatersearchreplace.h
     llfloatersettingscolor.h
     llfloatersettingsdebug.h
