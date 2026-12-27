@@ -495,7 +495,6 @@ void LLViewerFloaterReg::registerFloaters()
 
     LLFloaterReg::add("media_settings", "floater_media_settings.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterMediaSettings>);
     LLFloaterReg::add("forme_inventory", "floater_forme_inventory.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSForMeInventoryBrowser>);
-    LLFloaterReg::add("forme_home", "floater_forme_home.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloater>);
     LLFloaterReg::add("forme_fitting_room", "floater_forme_fitting_room.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSForMeFittingRoom>);
     LLFloaterReg::add("market_catalog", "floater_market_catalog.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSMarketBrowser>);
     LLFloaterReg::add("market_product", "floater_market_product.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSMarketBrowser>);
