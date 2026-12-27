@@ -135,16 +135,8 @@
 			</text>
 			<button label="Skriptinfo" name="Scripts..."/>
 			<button label="Pass kaufen" label_selected="Pass kaufen..." name="Buy Pass..." tool_tip="Ein Pass gibt Ihnen zeitbegrenzten Zugang zu diesem Land."/>
-			<button label="Land aufgeben" label_selected="Land aufgeben..." name="Abandon Land..."/>
-			<button label="Land in Besitz nehmen" label_selected="Land in Besitz nehmen..." name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="Vertrag" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				Land in dieser Region kann wiederverkauft werden.
-			</panel.string>
-			<panel.string name="can_not_resell">
-				Land in dieser Region kann nicht wiederverkauft werden.
-			</panel.string>
 			<panel.string name="can_change">
 				Land in dieser Region kann zusammengelegt und geteilt werden.
 			</panel.string>
@@ -186,12 +178,6 @@
 			</text>
 			<text name="region_maturity_text">
 				Adult
-			</text>
-			<text name="resellable_lbl">
-				Wiederverkauf:
-			</text>
-			<text name="resellable_clause">
-				Land in dieser Region kann nicht wiederverkauft werden.
 			</text>
 			<text name="changeable_lbl">
 				Unterteilen:

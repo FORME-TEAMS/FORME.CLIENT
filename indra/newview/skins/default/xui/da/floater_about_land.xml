@@ -117,16 +117,8 @@ Gå til &apos;Verden&apos; &gt; &apos;Om land&apos; eller vælg en anden parcel 
 			</text>
 			<button label="Script Info" name="Scripts..."/>
 			<button label="Køb adgang" name="Buy Pass..." tool_tip="Giver adgang til midlertidig adgang til dette område."/>
-			<button label="Efterlad land" name="Abandon Land..."/>
-			<button label="Kræv tilbage" name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="REGLER" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				Købt land i denne region må sælges videre
-			</panel.string>
-			<panel.string name="can_not_resell">
-				Købt land i denne region må ikke sælges videre
-			</panel.string>
 			<panel.string name="can_change">
 				Købt jord i denne region må gerne samles eller opdeles.
 			</panel.string>
@@ -168,12 +160,6 @@ Gå til &apos;Verden&apos; &gt; &apos;Om land&apos; eller vælg en anden parcel 
 			</text>
 			<text name="region_maturity_text">
 				Adult
-			</text>
-			<text name="resellable_lbl">
-				Videresalg:
-			</text>
-			<text name="resellable_clause">
-				Land i denne region må ikke sælges videre.
 			</text>
 			<text name="changeable_lbl">
 				Opdel:

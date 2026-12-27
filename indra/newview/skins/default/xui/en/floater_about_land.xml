@@ -140,16 +140,8 @@ Loading...
             </text>
       <button enabled="true" follows="left|top" height="23" label="Script Info" layout="topleft" left="10" name="Scripts..." top_pad="1" width="150" />
       <button enabled="false" follows="left|top" height="23" label="Buy Pass" layout="topleft" left_delta="-135" name="Buy Pass..." tool_tip="A pass gives you temporary access to this land." top_delta="0" width="130" />
-      <button follows="left|top" height="23" label="Abandon Land" layout="topleft" right="-10" name="Abandon Land..." top_pad="-47" width="180" />
-      <button follows="left|top" height="23" label="Reclaim Land" layout="topleft" left_delta="0" name="Reclaim Land..." top_delta="-25" width="180" />
-    </panel>
+      </panel>
     <panel border="true" follows="all" label="Covenant" layout="topleft" left="0" top="0" name="land_covenant_panel">
-      <panel.string name="can_resell" word_wrap="true">
-                Purchased land in this region may be resold.
-            </panel.string>
-      <panel.string name="can_not_resell" word_wrap="true">
-                Purchased land in this region may not be resold.
-            </panel.string>
       <panel.string name="can_change" word_wrap="true">
                 Purchased land in this region may be joined or subdivided.
             </panel.string>
@@ -191,12 +183,6 @@ Loading...
             </text>
       <text type="string" length="1" follows="left|top" height="16" layout="topleft" left_pad="10" top_delta="-1" mouse_opaque="false" name="region_maturity_text" valign="center" width="300">
                 Adult
-            </text>
-      <text type="string" length="1" follows="left|top" height="16" layout="topleft" left="10" mouse_opaque="false" name="resellable_lbl" top_pad="9" width="100">
-                Resale:
-            </text>
-      <text type="string" length="1" follows="left|top" height="16" layout="topleft" left_pad="10" mouse_opaque="false" name="resellable_clause" word_wrap="true" width="360">
-                Land in this region may not be resold.
             </text>
       <text type="string" length="1" follows="left|top" height="30" layout="topleft" left="10" mouse_opaque="false" name="changeable_lbl" width="100">
                 Subdivide:

@@ -117,16 +117,8 @@
 			</text>
 			<button label="Info script" name="Scripts..."/>
 			<button label="Comprare pass..." name="Buy Pass..." tool_tip="Un pass ti da un accesso temporaneo in questo territorio."/>
-			<button label="Abbandonare la terra" name="Abandon Land..."/>
-			<button label="Reclamare la terra" name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="Regolamento" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				La terra acquistata in questa regione può essere rivenduta.
-			</panel.string>
-			<panel.string name="can_not_resell">
-				La terra acquistata in questa regione non può essere rivenduta.
-			</panel.string>
 			<panel.string name="can_change">
 				La terra acquistata in questa regione può essere unita
 o suddivisa.
@@ -170,12 +162,6 @@ o suddivisa.
 			</text>
 			<text name="region_maturity_text">
 				Adulti
-			</text>
-			<text name="resellable_lbl">
-				Rivendita:
-			</text>
-			<text name="resellable_clause">
-				La terra in questa regione non può essere rivenduta.
 			</text>
 			<text name="changeable_lbl">
 				Suddividi:

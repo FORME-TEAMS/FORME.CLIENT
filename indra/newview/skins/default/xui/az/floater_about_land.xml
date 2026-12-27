@@ -114,16 +114,8 @@
             </text>
             <button label="Skriptlər haqqında məlumat" name="Scripts..."/>
             <button label="İcazənamə alın" name="Buy Pass..." tool_tip="İcazənamə sizə bu əraziyə müvəqqəti giriş imkanı verir." />
-            <button label="Torpaqdan imtina edin" name="Abandon Land..." />
-            <button label="Torpağı geri alın" name="Reclaim Land..."/>
-        </panel>
+            </panel>
         <panel label="Müqavilə" name="land_covenant_panel">
-            <panel.string name="can_resell">
-				Bu regionda alınan torpaq yenidən satıla bilər.
-            </panel.string>
-            <panel.string name="can_not_resell">
-				Bu regionda alınan torpaq yenidən satıla bilməz.
-            </panel.string>
             <panel.string name="can_change">
 				Alınan torpaq birləşə və ya bölünə bilər.
             </panel.string>
@@ -162,12 +154,6 @@
             </text>
             <text name="region_maturity_text">
                 Yetkin
-            </text>
-            <text name="resellable_lbl">
-				Yenidən satış:
-            </text>
-            <text name="resellable_clause">
-				Bu regiondakı torpaqlar yenidən satıla bilməz.
             </text>
             <text name="changeable_lbl">
 				Ayırma:
