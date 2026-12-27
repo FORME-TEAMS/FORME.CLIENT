@@ -522,35 +522,13 @@ L$が不足しているので、このグループに参加することができ
 	<notification name="InvalidLocationSLURL">
 		ログイン位置で有効なグリッドが指定されませんでした。
 	</notification>
-	<notification name="DeleteClassified">
-		クラシファイド広告「[NAME]」を削除してもよろしいですか？
-支払い済みの料金は返金されません。
-		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
-	</notification>
 	<notification name="DeleteMedia">
 		この顔に紐づけられたメディアの削除を選択しました。
 続行してもよろしいですか？
 		<usetemplate ignoretext="オブジェクトからメディアを削除する前の確認" name="okcancelignore" notext="いいえ" yestext="はい"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		クラシファイド広告「[NAME]」への変更を保存しますか？
-		<usetemplate canceltext="キャンセル" name="yesnocancelbuttons" notext="保存しない" yestext="保存"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		クラシファイド広告を出すには、資金が足りません。
-		<usetemplate name="okbutton" yestext="ＯＫ"/>
-	</notification>
-	<notification name="ProfileDeleteClassified">
-		クラシファイド広告「&lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;」を削除してもよろしいですか？
-		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
-	</notification>
 	<notification name="ProfileDeletePick">
 		ピック「&lt;nolink&gt;[PICK]&lt;/nolink&gt;」を削除してもよろしいですか？
-		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
-	</notification>
-	<notification name="ProfileUnpublishedClassified">
-		未公開のクラシファイド広告があります。
-ウィンドウを閉じると変更が失われます。
 		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="ProfileUnsavedChanges">
@@ -1442,14 +1420,6 @@ ForMe.World
 操作を続行しますか？
 		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		クラシファイド広告の名前を指定してください。
-	</notification>
-	<notification name="MinClassifiedPrice">
-		クラシファイド広告掲載料は最低L$ [MIN_PRICE]必要です。
-
-金額を増やしてください。
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		選択したアイテムのうち少なくとも１つには、そのアイテムへのリンクアイテムが含まれています。このアイテムを削除すると、そのリンクは永久に機能しなくなります。まずリンクを削除することを強くお勧めします。
 
@@ -1787,9 +1757,6 @@ ForMe.World
 		保存されていない変更があります。
 		<usetemplate ignoretext="保存されていない着用物の変更を破棄する前の確認" name="okcancelignore" notext="編集を保持" yestext="破棄"/>
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		クラシファイド広告の名前は、英数字から始めてください。句読点から始めることはできません。
-	</notification>
 	<notification name="CantSetBuyObject">
 		オブジェクトが販売対象ではないため、オブジェクトの購入ができません。
 販売対象のオブジェクトを指定してもう一度試してください。
@@ -2088,10 +2055,6 @@ ForMe.World を参照してください。
 		[PICK]にテレポートしますか？
 		<usetemplate ignoretext="ピックに指定されてる場所にテレポートする前の確認" name="okcancelignore" notext="キャンセル" yestext="テレポート"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		[CLASSIFIED]にテレポートしますか？
-		<usetemplate ignoretext="クラシファイド広告で指定されている場所へテレポートする前の確認" name="okcancelignore" notext="キャンセル" yestext="テレポート"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		[HISTORY_ENTRY]にテレポートしますか？
 		<usetemplate ignoretext="履歴の場所にテレポートする前の確認" name="okcancelignore" notext="キャンセル" yestext="テレポート"/>
@@ -2351,14 +2314,6 @@ ForMe.World を参照してください。
 	<notification name="MissingNotecardAssetID">
 		ノートカード用のアセットＩＤがデータベースに登録されていません。
 		<usetemplate name="okbutton" yestext="ＯＫ"/>
-	</notification>
-	<notification name="PublishClassified">
-		注意：クラシファイド広告の掲載料金の払い戻しはできません。このクラシファイド広告をL$ [AMOUNT]で、今すぐ公開しますか？
-		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		この広告に「Moderate」コンテンツは含まれていますか？
-		<usetemplate canceltext="キャンセル" name="yesnocancelbuttons" notext="いいえ" yestext="はい"/>
 	</notification>
 	<notification name="SetGroupMature">
 		このグループに「Moderate」コンテンツが含まれていますか？
@@ -3940,10 +3895,6 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 モードを変更して終了しますか?
 		<usetemplate name="okcancelbuttons" yestext="ＯＫ" notext="キャンセル"/>
 	</notification>
-	<notification name="NoClassifieds">
-		クラシファイド広告の作成と編集は、高度な操作モードでのみ利用できます。終了してモードを変更しますか？モードはログイン画面で選択できます。
-		<usetemplate name="okcancelbuttons" notext="終了しない" yestext="終了"/>
-	</notification>
 	<notification name="NoGroupInfo">
 		グループの作成と編集は高度な操作モードでのみ利用できます。終了してモードを変更しますか？モードはログイン画面で選択できます。
 		<usetemplate name="okcancelbuttons" notext="終了しない" yestext="終了"/>
@@ -4933,9 +4884,6 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 	</notification>
 	<notification name="PassPurchased">
 		入場許可を購入しました。
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		このリージョンでは、クラシファイド広告の掲載が許可されていません。
 	</notification>
 	<notification name="LandPassExpireSoon">
 		この土地への入場許可は、まもなく期限が切れます。
