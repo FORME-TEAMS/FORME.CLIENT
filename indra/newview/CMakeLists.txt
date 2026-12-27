@@ -498,6 +498,7 @@ set(viewer_SOURCE_FILES
     formeworldpackagedirectory.cpp
     formeworldterrainnative.cpp
     formeworldroadnative.cpp
+    formeworldcitynative.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1196,6 +1197,8 @@ set(viewer_HEADER_FILES
     formeworldcityprojection.h
     formeworldcitydetails.h
     formeworldcitymaterials.h
+    formeworldcitymesh.h
+    formeworldcitynative.h
     formeworldroadjson.h
     formeworldroadpaint.h
     formeworldterrainattributes.h
@@ -2984,6 +2987,11 @@ if (LL_TESTS)
   LL_ADD_INTEGRATION_TEST(formeworldroadnative
     formeworldroadnative.cpp
     "llimage;llmath;llcommon"
+    )
+
+  LL_ADD_INTEGRATION_TEST(formeworldcitynative
+    formeworldcitynative.cpp
+    "llmath;llcommon"
     )
 
   LL_ADD_INTEGRATION_TEST(formeworldroadjson

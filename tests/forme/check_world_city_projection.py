@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -21,7 +21,7 @@ if args.materials and (not args.city or not args.details): parser.error('--mater
 if args.details and not args.city: parser.error('--details requires --city')
 
 fixture = r'''
-#include "formeworldcitymaterials.h"
+#include "formeworldcitymesh.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -272,7 +272,61 @@ void checkSyntheticMaterials(const City& input,const Snapshot& frame)
     assert(Materials::Detail::palette(palette));auto copy=palette;copy[1].id=copy[0].id;assert(!Materials::Detail::palette(copy));
     copy=palette;copy[0].roughness=.59;assert(!Materials::Detail::palette(copy));
     copy=palette;copy[0].base_color_linear_rgb[1]=std::numeric_limits<double>::quiet_NaN();assert(!Materials::Detail::palette(copy));
+    Materials::Packet forBatch{};forBatch.geometry.mass=std::move(*mass);
+    forBatch.geometry.groups.push_back({std::string(b.instance_id),{}, {}});
+    forBatch.geometry.mass.buildings.resize(1);forBatch.solids.push_back(*p);
+    auto mesh=ForMeWorldCityMesh::Detail::batch(std::move(forBatch));
+    assert(mesh && mesh->groups.size()==1 && mesh->groups[0].batches.size()==3);
+    std::size_t nfaces=0,nverts=0;for (const auto& bin:mesh->groups[0].batches) {nfaces+=bin.faces.size();nverts+=bin.positions.size();}
+    assert(nfaces==6 && nverts==24 && ForMeWorldCityMesh::matchesFrame(*mesh,frame));
     std::cout << "PASS synthetic six face UV orientations, canonical corners/indices, matte palette and rejection\n";
+}
+namespace CityMesh=ForMeWorldCityMesh;
+void checkCityMesh(const City& input,const Details::Source& details,const Materials::Source& source,
+    std::string_view massPin,std::string_view detailsPin,const Snapshot& frame,const Materials::Packet& reference)
+{
+    auto packet=CityMesh::build(input,details,source,massPin,detailsPin,frame);
+    assert(packet && CityMesh::matchesFrame(*packet,frame) && !packet->runtimeReady() && packet->binding.buildings.empty());
+    assert(packet->groups.size()==input.buildings.size());
+    std::size_t cursor=0,faces=0,verts=0,indices=0;
+    for (std::size_t g=0;g<packet->groups.size();++g)
+    {
+        const auto& group=packet->groups[g];assert(group.parent_instance_id==input.buildings[g].instance_id);
+        assert(group.solids.size()==details.buildings[g].components.size()+1);
+        std::vector<std::array<bool,6>> seen(group.solids.size());
+        RenderPosition low=reference.solids[cursor].faces[0].positions[0],high=low;
+        int last=-1;
+        for (const auto& bin:group.batches)
+        {
+            assert(bin.material_index>last && !bin.faces.empty());last=bin.material_index;
+            assert(bin.positions.size()==4*bin.faces.size() && bin.indices.size()==6*bin.faces.size());
+            assert(bin.normals.size()==bin.positions.size() && bin.tangents.size()==bin.positions.size() && bin.uv_m.size()==bin.positions.size());
+            for (std::size_t i=0;i<bin.faces.size();++i)
+            {
+                const auto& r=bin.faces[i];assert(r.solid_index<seen.size() && r.face_index<6 && !seen[r.solid_index][r.face_index]);
+                seen[r.solid_index][r.face_index]=true;
+                assert(r.first_vertex==4*i && r.first_index==6*i);
+                const auto& solid=reference.solids[cursor+r.solid_index];const auto& f=solid.faces[r.face_index];
+                const auto& identity=group.solids[r.solid_index];
+                assert(identity.source_solid_id==solid.source_solid_id && identity.parent_instance_id==solid.parent_instance_id && identity.kind==solid.kind);
+                assert(bin.material_index==f.material_index);
+                for (std::size_t v=0;v<4;++v)
+                {
+                    const auto k=r.first_vertex+v;
+                    assert(bin.positions[k]==f.positions[v] && bin.normals[k]==f.normal && bin.tangents[k]==f.tangent && bin.uv_m[k]==f.uv_m[v]);
+                    for (std::size_t axis=0;axis<3;++axis) {low[axis]=std::min(low[axis],bin.positions[k][axis]);high[axis]=std::max(high[axis],bin.positions[k][axis]);}
+                }
+                for (std::size_t k=0;k<6;++k) assert(bin.indices[r.first_index+k]==r.first_vertex+f.indices[k]);
+            }
+            faces+=bin.faces.size();verts+=bin.positions.size();indices+=bin.indices.size();
+        }
+        for (const auto& bits:seen) for (bool bit:bits) assert(bit);
+        assert(group.minimum==low && group.maximum==high);
+        cursor+=group.solids.size();
+    }
+    assert(cursor==1174 && faces==7044 && verts==28176 && indices==42264);
+    auto stale=frame;stale.origin.frame_sequence++;assert(!CityMesh::matchesFrame(*packet,stale));
+    std::cout << "PASS exact OAR grouped material batches: 9 groups / 1174 solids / 7044 faces / 28176 corners / 42264 U16 indices\n";
 }
 void checkActualMaterials(const City& input,const Details::Source& details,const Materials::Source& source,
     std::string_view massPin,std::string_view detailsPin,const Snapshot& frame)
@@ -301,6 +355,7 @@ void checkActualMaterials(const City& input,const Details::Source& details,const
     wrong=source;wrong.solids=tampered;tampered.back().faces[5].uv_m[0][0]+=1;
     assert(!Materials::project(input,details,wrong,massPin,detailsPin,frame));
     auto other=frame;other.origin.frame_sequence++;assert(!Materials::matchesFrame(*packet,other));
+    checkCityMesh(input,details,source,massPin,detailsPin,frame,*packet);
     std::cout << "PASS pinned OAR 13 matte materials, 1174 solids, 7044 faces, 28176 face corners / 14088 triangles\n";
 }
 struct MaterialFixture
