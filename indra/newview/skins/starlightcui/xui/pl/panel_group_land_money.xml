@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Brak pozycji
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Nie masz dostępu do finansów grupy.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Ładowanie...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Nie można ustalić Twoich kontrybucji.
 	</panel.string>
@@ -43,22 +37,5 @@
 		<text name="group_over_limit_text">
 			Należy zwiększyć kredyt na używanie działek.
 		</text>
-		<text name="group_money_heading">
-			L$ grupy
-		</text>
+		</panel>
 	</panel>
-	<tab_container name="group_money_tab_container">
-		<panel label="PLANOWANIE" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Ładowanie...
-			</text_editor>
-		</panel>
-		<panel label="SZCZEGÓŁY" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Ładowanie...
-			</text_editor>
-			<button name="earlier_details_button" tool_tip="Wcześniej"/>
-			<button name="later_details_button" tool_tip="Później"/>
-		</panel>
-		</tab_container>
-</panel>
