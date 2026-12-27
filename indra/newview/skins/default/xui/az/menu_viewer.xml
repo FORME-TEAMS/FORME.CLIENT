@@ -147,20 +147,7 @@
 		<menu_item_check label="Qrafik sürətini artırmaq ..." name="Performance"/>
 		<menu_item_call label="Evə teleportasiya olunmaq" name="Teleport Home"/>
 
-		<menu label="Ətraf mühit" name="Environment">
-			<menu_item_check label="Gün doğması" name="Sunrise"/>
-			<menu_item_check label="Gün ortası" name="Noon"/>
-			<menu_item_check label="Gün batması" name="Sunset"/>
-			<menu_item_check label="Geceyarısı" name="Midnight"/>
-			<menu_item_check label="Birləşmiş Ətraf mühitindən istifadə edin" name="Use Shared Environment"/>
-			<menu_item_call label="Mühitim..." name="my_environs"/>
-			<menu_item_call label="İşıqlandırmam..." name="adjustment_tool"/>
-			<menu_item_check label="Buludları dayandır" name="pause_clouds"/>
-			<menu label="Toplu idxal" name="WL Bulk Import">
-				<menu_item_call label="Günlər..." name="WL Bulk Import Days"/>
-				<menu_item_call label="Səmalar..." name="WL Bulk Import Skies"/>
-				<menu_item_call label="Su..." name="WL Bulk Import Water"/>
-			</menu>
+
 		</menu>
 
 		<menu name="photo_and_video" label="Şəkil və video">
