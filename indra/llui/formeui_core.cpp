@@ -134,6 +134,43 @@ bool Element::eraseForward()
     return true;
 }
 
+bool Element::eraseWordBackward()
+{
+    if (eraseSelection())
+        return true;
+    const std::size_t start = Text::previousWordBoundary(mValue, mCaret);
+    if (start == mCaret)
+        return false;
+    mValue.erase(start, mCaret - start);
+    mCaret = start;
+    mSelectionAnchor = start;
+    auto callback = mOnTextChanged;
+    if (callback)
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
+    return true;
+}
+
+bool Element::eraseWordForward()
+{
+    if (eraseSelection())
+        return true;
+    const std::size_t end = Text::nextWordBoundary(mValue, mCaret);
+    if (end == mCaret)
+        return false;
+    mValue.erase(mCaret, end - mCaret);
+    mSelectionAnchor = mCaret;
+    auto callback = mOnTextChanged;
+    if (callback)
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
+    return true;
+}
+
 bool Element::moveCaret(int direction, bool extendSelection)
 {
     if (!extendSelection && hasSelection())
@@ -889,6 +926,17 @@ bool Manager::deleteForward()
         !mFocused->enabled() || !mFocused->visible())
         return false;
     return mFocused->eraseForward();
+}
+
+bool Manager::deleteWord(int direction)
+{
+    pruneReferences();
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    return direction < 0
+        ? mFocused->eraseWordBackward()
+        : mFocused->eraseWordForward();
 }
 
 bool Manager::moveCaret(int direction, bool extendSelection)
