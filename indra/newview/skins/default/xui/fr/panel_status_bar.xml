@@ -13,7 +13,7 @@
 	<panel.string name="time">
 		[hour, datetime, slt]:[min, datetime, slt]:[second, datetime, slt] [timezone,datetime, slt]
 	</panel.string>
-	<panel.string name="buycurrencylabel">
+	<panel.string name="balance_label">
 		[AMT] L$
 	</panel.string>
 	<panel name="omnifilter_controls_panel">
@@ -26,7 +26,6 @@
 	</panel>
 	<panel name="balance_bg">
     <text name="balance" tool_tip="Cliquer sur ce bouton pour actualiser votre solde en L$." value="L$ ??" />
-    <button label="Ach. L$" name="buyL" tool_tip="Cliquer pour acheter plus de L$." />
 	</panel>
 	<panel name="time_and_media_bg">
 		<text name="TimeText" tool_tip="Heure actuelle (Pacifique)">
