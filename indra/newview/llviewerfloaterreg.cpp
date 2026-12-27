@@ -91,6 +91,7 @@
 #include "fsmarketbrowser.h"
 #include "fsformeinventory.h"
 #include "fsforme_fittingroom.h"
+#include "llfloatermarketplace.h"
 #include "llfloatermarketplacelistings.h"
 #include "llfloatermediasettings.h"
 #include "llfloatermemleak.h"
