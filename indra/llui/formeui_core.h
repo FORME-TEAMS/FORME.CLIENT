@@ -82,6 +82,11 @@ public:
     void setTextChanged(std::function<void(const std::string&)> callback) { mOnTextChanged = std::move(callback); }
     void setValue(std::string value);
     const std::string& value() const { return mValue; }
+    std::size_t caret() const { return mCaret; }
+    void setCaret(std::size_t caret);
+    bool eraseBackward();
+    bool eraseForward();
+    bool moveCaret(int direction);
     Element* parent() const { return mParent; }
     const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
 
@@ -108,6 +113,7 @@ private:
     ElementKind mKind{ElementKind::Panel};
     std::string mText;
     std::string mValue;
+    std::size_t mCaret{0};
     std::string mPlaceholder;
     bool mSecure{false};
     std::function<void(const std::string&)> mOnTextChanged;
@@ -151,6 +157,8 @@ public:
     void clearFocus();
     bool insertText(const std::string& utf8);
     bool backspace();
+    bool deleteForward();
+    bool moveCaret(int direction);
     bool activateFocused();
     bool focusNext(bool reverse = false);
     bool clearFocusedText();
