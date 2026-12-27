@@ -50,8 +50,6 @@ public:
     typedef std::map<LLUUID, LLPanelGroupLandMoney*> group_id_map_t;
     static group_id_map_t sGroupIDs;
 
-    static void processGroupAccountDetailsReply(LLMessageSystem* msg,  void** data);
-    static void processGroupAccountSummaryReply(LLMessageSystem* msg, void** data);
 
     virtual void setGroupID(const LLUUID& id);
 
