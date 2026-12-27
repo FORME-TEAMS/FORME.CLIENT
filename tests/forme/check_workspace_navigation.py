@@ -99,12 +99,12 @@ for obsolete_source in ("llfloatereditenvironmentbase.cpp", "llfloatereditextday
 # Keep the server environment receiver and renderer; remove only local editing.
 assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
 assert (ROOT / "indra/newview/llenvironment.h").is_file()
+environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
+environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
 assert "PushExpEnvironment" in environment_cpp
 assert "requestRegion(" in environment_cpp
 assert "requestParcel(" in environment_cpp
 assert not (XUI / "panel_forme_chat_header.xml").exists()
-environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
-environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
 for obsolete_api in ("setManualEnvironment", "saveToSettings()", "loadFromSettings()", "loadSkyWaterFromSettings",
                      "updateRegion(", "updateParcel(", "resetRegion(", "resetParcel(",
                      "coroUpdateEnvironment", "coroResetEnvironment", "setSharedEnvironment",
@@ -122,6 +122,7 @@ shutdown = (ROOT / "indra/newview/llappviewer.cpp").read_text()
 assert "loadFromSettings()" not in startup
 assert "saveToSettings()" not in shutdown
 world_menu = (ROOT / "indra/newview/llviewermenu.cpp").read_text()
+assert '#include "llenvironment.h"' not in world_menu
 for obsolete_callback in ("World.EnvSettings", "World.EnableEnvSettings",
                           "World.EnvPreset", "World.EnableEnvPreset", "env_adjust_snapshot"):
     assert obsolete_callback not in world_menu
