@@ -99,26 +99,6 @@
 			<check_box label="グループへの寄贈を許可" name="check deed" tool_tip="グループのオフィサーはこの土地をグループに寄贈できます。グループの土地割り当てによってサポートされます。"/>
 			<button label="寄贈…" name="Deed..." tool_tip="選択したグループのオフィサーのみ、土地を寄贈できます。"/>
 			<check_box label="所有者が譲渡と共に寄贈" name="check contrib" tool_tip="土地がグループに寄贈されるとき、前の所有者は譲渡が成立するよう、十分な面積の土地を寄付します。"/>
-			<text name="For Sale:">
-				販売の有無：
-			</text>
-			<text name="Not for sale.">
-				販売対象外
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				価格：L$ [PRICE]（L$ [PRICE_PER_SQM]／㎡）
-			</text>
-			<button label="土地を売る" name="Sell Land..."/>
-			<text name="For sale to">
-				販売先：[BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				オブジェクトを一緒に販売
-			</text>
-			<text name="Selling with no objects in parcel.">
-				オブジェクトは販売しない
-			</text>
-			<button label="土地販売の取り消し" label_selected="土地販売の取り消し" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				取得日時：
 			</text>
@@ -137,9 +117,7 @@
 			<text name="DwellText">
 				読み込んでいます…
 			</text>
-			<button label="土地の購入" name="Buy Land..."/>
 			<button label="スクリプト情報…" name="Scripts..."/>
-			<button label="グループに購入" name="Buy For Group..."/>
 			<button label="入場許可を購入" name="Buy Pass..." tool_tip="この土地への一時的なアクセスを許可します。"/>
 			<button label="土地の放棄" name="Abandon Land..."/>
 			<button label="土地を取り戻す" name="Reclaim Land..."/>

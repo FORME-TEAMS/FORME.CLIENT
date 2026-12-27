@@ -7,5 +7,4 @@
 	<pie_slice label="パーティクルを無視" name="Mute Particle"/>
 	<pie_slice label="入場許可購入" name="Land Buy Pass Pie"/>
 	<pie_slice label="地形を編集" name="Edit Terrain" forme_creator_only="true"/>
-	<pie_slice label="土地を購入" name="Land Buy Pie"/>
-</pie_menu>
+	</pie_menu>

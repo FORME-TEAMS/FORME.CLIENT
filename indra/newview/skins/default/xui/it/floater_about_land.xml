@@ -99,26 +99,6 @@
 			<check_box label="Permetti cessione al gruppo" name="check deed" tool_tip="Un funzionario del gruppo può cedere questa terra al gruppo stesso cosicchè essa sarà supportata dalle terre del gruppo."/>
 			<button label="Cedi" name="Deed..." tool_tip="Puoi solo offrire terra se sei un funzionario del gruppo selezionato."/>
 			<check_box label="Il proprietario fa un contributo con la cessione" name="check contrib" tool_tip="Quando la terra è ceduta al gruppo, il proprietario precedente contribuisce con abbastanza allocazione di terra per supportarlo."/>
-			<text name="For Sale:">
-				In vendita:
-			</text>
-			<text name="Not for sale.">
-				Non in vendita.
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				Prezzo: [PRICE]L$ ([PRICE_PER_SQM]L$/m²).
-			</text>
-			<button label="Vendere..." name="Sell Land..."/>
-			<text name="For sale to">
-				In vendita a: [BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				Gli oggetti sono inclusi nella vendita.
-			</text>
-			<text name="Selling with no objects in parcel.">
-				Gli oggetti non sono inclusi nella vendita.
-			</text>
-			<button font="SansSerifSmall" label="Annulla la vendita" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				Data:
 			</text>
@@ -135,9 +115,7 @@
 			<text name="DwellText" width="140">
 				Caricamento in corso...
 			</text>
-			<button label="Acquistare..." name="Buy Land..."/>
 			<button label="Info script" name="Scripts..."/>
-			<button label="Acquistare per il gruppo" name="Buy For Group..."/>
 			<button label="Comprare pass..." name="Buy Pass..." tool_tip="Un pass ti da un accesso temporaneo in questo territorio."/>
 			<button label="Abbandonare la terra" name="Abandon Land..."/>
 			<button label="Reclamare la terra" name="Reclaim Land..."/>

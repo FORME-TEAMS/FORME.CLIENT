@@ -119,7 +119,6 @@
 		<menu_item_call label="Dettagli terreno" name="About Land"/>
 		<menu_item_call label="Dettagli regione" name="RegionEstate"/>
 		<menu_item_call label="Imposta qui la mia Home" name="Set Home to Here"/>
-		<menu_item_call label="Compra questo terreno" name="Buy Land"/>
 		<menu_item_call label="I Miei Terreni" name="My Land"/>
 		<menu_item_call label="La mia casa Linden" name="Linden Home"/>
 		<menu label="Mostra altro" name="LandShow">
