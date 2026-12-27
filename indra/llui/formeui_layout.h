@@ -77,6 +77,13 @@ inline std::vector<float> distributeFlexSizes(
         {
             const float minimum = std::max(0.f, items[i].minimum);
             const float maximum = std::max(minimum, items[i].maximum);
+            // Keep the distribution pass and the application pass on the
+            // same eligible set; saturated items must not dilute other shares.
+            if (remaining > 0.f && sizes[i] + 0.01f >= maximum)
+                continue;
+            if (remaining < 0.f && sizes[i] - 0.01f <= minimum)
+                continue;
+
             const float weight = remaining > 0.f
                 ? std::max(0.f, items[i].grow)
                 : std::max(0.f, items[i].shrink) * std::max(1.f, preferred[i]);
