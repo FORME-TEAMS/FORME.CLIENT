@@ -24,6 +24,17 @@ for name, expected in contract['resources'].items():
         assert tabs == ['panel_ls_people', 'panel_ls_groups', 'panel_ls_places', 'panel_ls_events']
         assert not any(node.get('class') in {'panel_ls_land', 'panel_ls_web'} for node in root.iter())
         continue
+    if name == 'panel_group_land_money.xml':
+        names = {node.get('name') for node in root.iter() if node.get('name')}
+        required = {'land_money_tab', 'group_parcel_list', 'map_button',
+                    'your_contribution_line_editor', 'group_over_limit_icon',
+                    'group_over_limit_text', 'total_land_in_use_value',
+                    'land_available_value', 'total_contributed_land_value'}
+        assert required <= names
+        forbidden = {'group_money_tab_container', 'group_money_sales_tab',
+                     'group_money_details_tab', 'group_money_planning_tab'}
+        assert not (forbidden & names)
+        continue
     if name == 'floater_about_land.xml':
         names = {node.get('name') for node in root.iter() if node.get('name')}
         # Land management remains; commercial parcel sale/purchase controls are gone.
