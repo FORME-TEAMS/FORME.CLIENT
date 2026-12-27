@@ -452,11 +452,6 @@ Medianı yalnız bir üzdə yerləşdirmək üçün &quot;Üzü seçmək&quot; �
 	<notification name="MustAgreeToLogIn">
 		[CURRENT_GRID] şəbəkəsinə daxil olmaq üçün İstifadəçi Müqaviləsinin şərtlərini qəbul etməlisiniz.
 	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Xeyr"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		Geyim dəstini geyinmək alınmadı.
 Geyim qovluğunda paltar, bədən hissələri və ya əlavələr yoxdur.
@@ -742,15 +737,6 @@ Onlar müvəqqəti olaraq hərəkət etmək, danışmaq və dünya ilə əlaqə 
 	<notification name="AcquireErrorObjectSpan">
 		ALQI XƏTASI: obyektlər birdən çox bölgəni əhatə edir.
 Bütün satın alınan əşyaları eyni bölgəyə köçürün.
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-L$ almaq haqqında məlumat üçün [_URL] ünvanına keçmək istədiyinə əminsiniz?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		Bloklanmış siyahıya yeni element əlavə etmək mümkün olmadı: [MUTE_LIMIT] element limitinə çatdı.
@@ -3335,13 +3321,6 @@ Bu obyektin nəyə ehtiyacı olduğunu tam başa düşməyincə hesabınıza gir
 			<button name="Client_Side_Mute" text="Blokla"/>
 			<button name="Client_Side_Ignore" text="Sayma"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Ödənişiniz üçün təşəkkür edirik!
-
-L$ balansınız emal tamamlandıqda yenilənəcək. Əgər emal 20 dəqiqədən çox çəkirsə, əməliyyatınız ləğv edilə bilər. Bu halda, alış məbləği ABŞ dolları balansınıza köçürüləcək.
-
-Ödənişinizin statusunu şəxsi kabinetdə əməliyyat tarixçənizdə yoxlaya bilərsiniz.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Hərəkət düymələriniz indi obyekt tərəfindən idarə olunur.
