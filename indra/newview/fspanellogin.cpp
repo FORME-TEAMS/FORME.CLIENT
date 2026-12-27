@@ -815,10 +815,14 @@ void FSPanelLogin::setFields(LLPointer<LLCredential> credential, bool from_start
     if (sInstance->mNativeLoginScreen)
     {
         LLLineEditor* password_edit = sInstance->getChild<LLLineEditor>("password_edit");
-        const std::string nativePassword = sInstance->mPasswordModified
-            ? password_edit->getText() : std::string();
-        const bool hasSavedPassword = !password_edit->getText().empty() &&
-            !sInstance->mPasswordModified;
+        const std::string legacyPassword = password_edit->getText();
+        const bool hasSavedPassword = legacyPassword == "Enter a password" ||
+            (!legacyPassword.empty() && !sInstance->mPasswordModified);
+        const std::string nativePassword =
+            sInstance->mPasswordModified && !hasSavedPassword
+                ? legacyPassword : std::string();
+        if (hasSavedPassword)
+            sInstance->mPasswordModified = false;
         sInstance->mNativeLoginScreen->setCredentials(
             username_combo->getValue().asString(), nativePassword,
             hasSavedPassword, remember);
