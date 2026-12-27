@@ -156,6 +156,21 @@ bool LoginScreen::handleBackspace()
     return mManager.backspace();
 }
 
+bool LoginScreen::handleDelete()
+{
+    return mManager.deleteForward();
+}
+
+bool LoginScreen::handleArrowLeft()
+{
+    return mManager.moveCaret(-1);
+}
+
+bool LoginScreen::handleArrowRight()
+{
+    return mManager.moveCaret(1);
+}
+
 bool LoginScreen::handleTab(bool reverse)
 {
     return mManager.focusNext(reverse);
