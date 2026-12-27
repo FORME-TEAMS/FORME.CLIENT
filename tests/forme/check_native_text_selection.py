@@ -33,7 +33,7 @@ for method in ("handleArrowLeft(bool extendSelection)",
 bridge_lines = LOGIN_BRIDGE.splitlines()
 for key in ("KEY_LEFT", "KEY_RIGHT", "KEY_HOME", "KEY_END"):
     index = next(i for i, line in enumerate(bridge_lines) if f"case {key}:" in line)
-    block = "\\n".join(bridge_lines[index:index + 5])
+    block = "\n".join(bridge_lines[index:index + 5])
     assert "MASK_SHIFT" in block, block
 
 for scenario in ("reverseSelection", "forwardSelection", "snappedSelection", "emptySelection"):
