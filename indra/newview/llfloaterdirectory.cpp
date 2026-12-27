@@ -34,12 +34,10 @@
 #include "llpaneldirpeople.h"
 #include "llpaneldirgroups.h"
 #include "llpaneldirplaces.h"
-#include "llpaneldirclassified.h"
 #include "llpaneldirweb.h"
 #include "llscrollbar.h"
 #include "llviewercontrol.h"
 #include "llpanelavatar.h"
-#include "llpanelclassified.h"
 #include "llpanelgroup.h"
 #include "llpanelplaces.h"
 #include "llpanelprofile.h"
@@ -56,7 +54,6 @@ LLFloaterDirectory::LLFloaterDirectory(const std::string& name)
     mPanelAvatarp(nullptr),
     mPanelGroupp(nullptr),
     mPanelPlacep(nullptr),
-    mPanelClassifiedp(nullptr),
     mPanelEventp(nullptr),
     // <FS:Ansariel> Add "open profile" button
     mOpenProfileBtn(nullptr),
@@ -71,7 +68,6 @@ LLFloaterDirectory::~LLFloaterDirectory()
 bool LLFloaterDirectory::postBuild()
 {
     const std::vector<std::string> panel_names = {
-        "panel_dir_classified",
         "panel_dir_events",
         "panel_dir_places",
         "panel_dir_land",
@@ -93,8 +89,6 @@ bool LLFloaterDirectory::postBuild()
     mPanelGroupp->hideBackBtn();
     mPanelPlacep = findChild<LLPanelPlaces>("panel_places");
     mPanelPlacep->hideBackBtn();
-    mPanelClassifiedp = findChild<LLPanelClassifiedInfo>("panel_classified_info");
-    mPanelClassifiedp->setBackgroundVisible(false);
     mPanelEventp = findChild<LLPanelEventInfo>("panel_event_info");
 
     // <FS:Ansariel> Add "open profile" button
@@ -180,7 +174,6 @@ void LLFloaterDirectory::hideAllDetailPanels()
     if (mPanelAvatarp) mPanelAvatarp->setVisible(false);
     if (mPanelGroupp) mPanelGroupp->setVisible(false);
     if (mPanelPlacep) mPanelPlacep->setVisible(false);
-    if (mPanelClassifiedp) mPanelClassifiedp->setVisible(false);
     if (mPanelEventp) mPanelEventp->setVisible(false);
 
     mOpenProfileBtn->setVisible(false); // <FS:Ansariel> Add "open profile" button

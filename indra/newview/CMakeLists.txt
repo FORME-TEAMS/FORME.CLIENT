@@ -324,7 +324,6 @@ set(viewer_SOURCE_FILES
     llfloatercamerapresets.cpp
     llfloaterchangeitemthumbnail.cpp
     llfloaterchatmentionpicker.cpp
-    llfloaterclassified.cpp
     llfloatercolorpicker.cpp
     llfloaterconversationlog.cpp
     llfloaterconversationpreview.cpp
@@ -542,10 +541,8 @@ set(viewer_SOURCE_FILES
     llpanelavatar.cpp
     llpanelavatartag.cpp
     llpanelblockedlist.cpp
-    llpanelclassified.cpp
     llpanelcontents.cpp
     llpaneldirbrowser.cpp
-    llpaneldirclassified.cpp
     llpaneldirevents.cpp
     llpaneldirgroups.cpp
     llpaneldirland.cpp
@@ -1157,7 +1154,6 @@ set(viewer_HEADER_FILES
     llfloaterchangeitemthumbnail.h
     llfloaterchatmentionpicker.h
     llfloatercamera.h
-    llfloaterclassified.h
     llfloatercolorpicker.h
     llfloaterconversationlog.h
     llfloaterconversationpreview.h
@@ -1372,10 +1368,8 @@ set(viewer_HEADER_FILES
     llpanelavatar.h
     llpanelavatartag.h
     llpanelblockedlist.h
-    llpanelclassified.h
     llpanelcontents.h
     llpaneldirbrowser.h
-    llpaneldirclassified.h
     llpaneldirevents.h
     llpaneldirgroups.h
     llpaneldirland.h

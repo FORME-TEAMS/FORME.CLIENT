@@ -97,7 +97,6 @@ public:
     static void processDirPlacesReply(LLMessageSystem* msg, void**);
     static void processDirEventsReply(LLMessageSystem* msg, void**);
     static void processDirGroupsReply(LLMessageSystem* msg, void**);
-    static void processDirClassifiedReply(LLMessageSystem* msg, void**);
     static void processDirLandReply(LLMessageSystem *msg, void**);
 
     std::string filterShortWords( const std::string source_string, int shortest_word_length, bool& was_filtered );
@@ -108,7 +107,6 @@ public:
 protected:
     void updateResultCount();
 
-    void addClassified(LLCtrlListInterface *list, const LLUUID& classified_id, const std::string& name, const U32 creation_date, const S32 price_for_listing);
     LLSD createLandSale(const LLUUID& parcel_id, bool is_auction, bool is_for_sale, const std::string& name, S32 *type);
 
     static void onKeystrokeName(LLLineEditor* line, void* data);
@@ -161,7 +159,6 @@ const S32 PLACE_CODE = 1;
 //const S32 OFFLINE_CODE = 3;
 const S32 AVATAR_CODE = 3;
 const S32 GROUP_CODE = 4;
-const S32 CLASSIFIED_CODE = 5;
 const S32 FOR_SALE_CODE = 6;    // for sale place
 const S32 AUCTION_CODE = 7;     // for auction place
 const S32 POPULAR_CODE = 8;     // popular by dwell

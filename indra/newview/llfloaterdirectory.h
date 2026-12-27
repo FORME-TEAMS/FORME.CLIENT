@@ -35,13 +35,11 @@
 #include "llpaneldirpeople.h"
 #include "llpaneldirgroups.h"
 #include "llpaneldirplaces.h"
-#include "llpaneldirclassified.h"
 
 class LLDirectoryCore;
 class LLPanelDirBrowser;
 
 class LLPanelDirAdvanced;
-class LLPanelDirClassified;
 class LLPanelDirEvents;
 class LLPanelDirGroups;
 class LLPanelDirLand;
@@ -52,7 +50,6 @@ class LLPanelProfileSecondLife;
 class LLPanelEventInfo;
 class LLPanelGroup;
 class LLPanelPlaces;
-class LLPanelClassifiedInfo;
 
 class LLButton;
 class LLTabContainer;
@@ -77,7 +74,6 @@ public:
     LLPanelEventInfo* mPanelEventp;
     LLPanelGroup* mPanelGroupp;
     LLPanelPlaces* mPanelPlacep;
-    LLPanelClassifiedInfo* mPanelClassifiedp;
 
     // <FS:Ansariel> Add "open profile" button
     LLButton* mOpenProfileBtn;

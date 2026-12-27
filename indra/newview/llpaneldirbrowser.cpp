@@ -47,7 +47,6 @@
 #include "llnotificationsutil.h"
 #include "llpanelavatar.h"
 #include "llpanelgroup.h"
-#include "llpanelclassified.h"
 #include "llpaneldirevents.h"
 #include "llpaneldirland.h"
 #include "llproductinforequest.h"
@@ -367,16 +366,6 @@ void LLPanelDirBrowser::showDetailPanel(S32 type, LLSD id)
             key["type"] = "remote_place";
             key["id"]= id;
             mFloaterDirectory->mPanelPlacep->onOpen(key);
-        }
-        break;
-    case CLASSIFIED_CODE:
-        if (mFloaterDirectory && mFloaterDirectory->mPanelClassifiedp)
-        {
-            mFloaterDirectory->mPanelClassifiedp->setVisible(true);
-            LLSD key;
-            key["classified_id"] = id;
-            key["from_search"] = true;
-            mFloaterDirectory->mPanelClassifiedp->onOpen(key);
         }
         break;
     case EVENT_CODE:
@@ -790,88 +779,6 @@ void LLPanelDirBrowser::processDirGroupsReply(LLMessageSystem* msg, void**)
 }
 
 
-// static
-void LLPanelDirBrowser::processDirClassifiedReply(LLMessageSystem* msg, void**)
-{
-    FSPanelSearchClassifieds::processSearchReply(msg, nullptr); // <FS:Ansariel> FS legacy search
-
-    S32 i;
-    S32 num_new_rows;
-
-    LLUUID agent_id;
-    LLUUID query_id;
-
-    msg->getUUID("AgentData", "AgentID", agent_id);
-    if (agent_id != gAgent.getID())
-    {
-        LL_WARNS() << "Message for wrong agent " << agent_id
-            << " in processDirClassifiedReply" << LL_ENDL;
-        return;
-    }
-
-    msg->getUUID("QueryData", "QueryID", query_id);
-    LLPanelDirBrowser* self = get_if_there(gDirBrowserInstances, query_id, (LLPanelDirBrowser*)NULL);
-    if (!self)
-    {
-        return;
-    }
-
-    if (msg->getNumberOfBlocks("StatusData"))
-    {
-        U32 status;
-        msg->getU32("StatusData", "Status", status);
-        if (status & STATUS_SEARCH_CLASSIFIEDS_BANNEDWORD)
-        {
-            LLNotificationsUtil::add("SearchWordBanned");
-        }
-    }
-
-    self->mHaveSearchResults = true;
-
-    LLCtrlListInterface *list = self->childGetListInterface("results");
-    if (!list) return;
-
-    if (!list->getCanSelect())
-    {
-        list->operateOnAll(LLCtrlListInterface::OP_DELETE);
-        self->mResultsContents = LLSD();
-    }
-
-    num_new_rows = msg->getNumberOfBlocksFast(_PREHASH_QueryReplies);
-    self->mResultsReceived += num_new_rows;
-
-    num_new_rows = self->showNextButton(num_new_rows);
-    for (i = 0; i < num_new_rows; i++)
-    {
-        LLUUID classified_id;
-        std::string name;
-        U32 creation_date = 0;  // unix timestamp
-        U32 expiration_date = 0;    // future use
-        S32 price_for_listing = 0;
-        msg->getUUID("QueryReplies", "ClassifiedID", classified_id, i);
-        msg->getString("QueryReplies", "Name", name, i);
-        msg->getU32("QueryReplies","CreationDate",creation_date,i);
-        msg->getU32("QueryReplies","ExpirationDate",expiration_date,i);
-        msg->getS32("QueryReplies","PriceForListing",price_for_listing,i);
-
-        if ( classified_id.notNull() )
-        {
-            self->addClassified(list, classified_id, name, creation_date, price_for_listing);
-
-            LLSD content;
-            content["type"] = CLASSIFIED_CODE;
-            content["name"] = name;
-            self->mResultsContents[classified_id.asString()] = content;
-        }
-    }
-    // The server does the initial sort, by price paid per listing and date. JC
-    self->updateResultCount();
-
-    // Poke the result received timer
-    self->mLastResultTimer.reset();
-    self->mDidAutoSelect = false;
-}
-
 void LLPanelDirBrowser::processDirLandReply(LLMessageSystem *msg, void**)
 {
     FSPanelSearchLand::processSearchReply(msg, nullptr); // <FS:Ansariel> FS legacy search
@@ -1015,28 +922,6 @@ void LLPanelDirBrowser::processDirLandReply(LLMessageSystem *msg, void**)
     // Poke the result received timer
     self->mLastResultTimer.reset();
     self->mDidAutoSelect = false;
-}
-
-void LLPanelDirBrowser::addClassified(LLCtrlListInterface *list, const LLUUID& pick_id, const std::string& name, const U32 creation_date, const S32 price_for_listing)
-{
-    std::string type = llformat("%d", CLASSIFIED_CODE);
-
-    LLSD row;
-    row["id"] = pick_id;
-
-    row["columns"][0]["column"] = "icon";
-    row["columns"][0]["type"] = "icon";
-    row["columns"][0]["value"] = "icon_top_pick.tga";
-
-    row["columns"][1]["column"] = "name";
-    row["columns"][1]["value"] = name;
-    row["columns"][1]["font"] = "SANSSERIF";
-
-    row["columns"][2]["column"] = "price";
-    row["columns"][2]["value"] = price_for_listing;
-    row["columns"][2]["font"] = "SansSerifSmall";
-
-    list->addElement(row);
 }
 
 LLSD LLPanelDirBrowser::createLandSale(const LLUUID& parcel_id, bool is_auction, bool is_for_sale,  const std::string& name, S32 *type)
