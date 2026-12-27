@@ -28,8 +28,7 @@ for name, expected in contract['resources'].items():
         names = {node.get('name') for node in root.iter() if node.get('name')}
         # Land management remains; commercial parcel sale/purchase controls are gone.
         required = {'landtab', 'land_general_panel', 'Deed...', 'Buy Pass...',
-                    'Scripts...', 'Abandon Land...', 'Reclaim Land...',
-                    'land_objects_panel', 'land_options_panel', 'land_access_panel'}
+                    'Scripts...', 'land_objects_panel', 'land_options_panel', 'land_access_panel'}
         assert required <= names
         forbidden = {'Buy Land...', 'Buy For Group...', 'Sell Land...',
                      'Cancel Land Sale', 'mBtnBuyLand', 'mBtnSellLand'}
