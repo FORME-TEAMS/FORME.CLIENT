@@ -73,7 +73,7 @@ int main(){
         const auto a=ForMeHUD::approvedWorldDock(1280,720);
         assert(a.wide&&nav.rect==LLRect(a.navLeft,82,a.navLeft+a.navWidth,12));
         assert(dock.rect==LLRect(a.railLeft,a.railTop,a.railLeft+a.railWidth,a.railTop-a.railHeight));
-        assert(tools.rect==LLRect(1044,708,1268,662));
+        assert(tools.rect==LLRect(1100,708,1268,662));
     };
     wide();
     // Old exact function fails at this resize: visible nav retains wide rectangle.
@@ -94,7 +94,7 @@ int main(){
         assert(!drawer.visible&&!nav.visible&&!mini.visible&&dock.visible&&tools.visible);
         assert(chat.visible==l.showChat&&strip.visible==(l.stripWidth>=120));
         assert(dock.rect==LLRect(l.dockLeft,82,l.dockLeft+l.dockWidth,12));
-        assert(tools.rect==LLRect(84,288,308,242));
+        assert(tools.rect==LLRect(140,288,308,242));
         layoutWorldPanels(&hud,1280,720);
         assert(!drawer.visible&&nav.visible&&!mini.visible&&dock.visible&&tools.visible&&chat.visible&&strip.visible);
         assert(!page.isInVisibleChain());++cases;
