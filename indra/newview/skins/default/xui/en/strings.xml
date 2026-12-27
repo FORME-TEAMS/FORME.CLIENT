@@ -348,7 +348,6 @@ If you feel this is an error, please contact ForMe.World</string>
 	<string name="TooltipAgentRequestFriend">Click to send a friend request to this Resident</string>
 	<string name="TooltipGroupUrl">Click to view this group's description</string>
 	<string name="TooltipEventUrl">Click to view this event's description</string>
-	<string name="TooltipClassifiedUrl">Click to view this classified</string>
 	<string name="TooltipParcelUrl">Click to view this parcel's description</string>
 	<string name="TooltipTeleportUrl">Click to teleport to this location</string>
 	<string name="TooltipObjectIMUrl">Click to view this object's description</string>
@@ -1342,19 +1341,9 @@ The [[MARKETPLACE_CREATE_STORE_URL] Marketplace store] is returning errors.
 	<string name="EnvironmentNormalMap">Normal Map</string>
 	<string name="EnvironmentTransparent">Transparent</string>
 
-	<!-- panel classified -->
-	<string name="ClassifiedClicksTxt">Clicks: [TELEPORT] teleport, [MAP] map, [PROFILE] profile</string>
-	<string name="ClassifiedUpdateAfterPublish">(will update after publish)</string>
-
     <!-- panel picks -->
-    <string name="NoPicksClassifiedsText">You haven't created any Picks or Classifieds. Click the New button to create a Pick or Classified.</string>
     <string name="NoPicksText">You haven't created any Picks. Click the New button to create a Pick.</string>
-    <string name="NoClassifiedsText">You haven't created any Classifieds. Click the New button to create a Classified.</string>
-    <string name="NoAvatarPicksClassifiedsText">User has no picks or classifieds</string>
     <string name="NoAvatarPicksText">This person has no picks</string>
-    <string name="NoAvatarClassifiedsText">This person has no classifieds</string>
-    <string name="PicksClassifiedsLoadingText">Loading...</string>
-
 	<!-- Multi Preview Floater -->
 	<string name="MultiPreviewTitle">Preview</string>
 	<string name="MultiPropertiesTitle">Properties</string>
@@ -2353,8 +2342,6 @@ If the message does not appear in the next few minutes, it may have been dropped
   <string name="to create a group">to create a group</string>
   <string name="to join a group">to join a group</string>
   <string name="to upload">to upload</string>
-  <string name="to publish a classified ad">to publish a classified ad</string>
-
   <string name="uploading_costs">Uploading costs L$ [AMOUNT]</string>
   <string name="this_costs">This costs L$ [AMOUNT]</string>
   
