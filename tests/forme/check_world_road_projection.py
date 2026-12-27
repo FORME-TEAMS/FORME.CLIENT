@@ -147,9 +147,33 @@ void checkPaint(const ForMeWorldRoadPaint::Mask& mask)
     const double count=mask.width*mask.height;
     assert(std::abs(edge/count-.02)<=.5/255+1e-12 && std::abs(centre/count-.004)<=.5/255+1e-12);
 }
+std::size_t checkMipChain(const ForMeWorldRoadPaint::MipChain& chain,std::size_t w,std::size_t h)
+{
+    assert(!chain.levels.empty() && chain.levels.size()<=ForMeWorldRoadPaint::MAX_MIP_LEVELS && !chain.runtimeReady());
+    std::size_t bytes=0;
+    for (std::size_t i=0;i<chain.levels.size();++i)
+    {
+        const auto& level=chain.levels[i];
+        assert(level.width==w && level.height==h && level.road_id==chain.levels.front().road_id &&
+            level.source_strip_sha256==chain.levels.front().source_strip_sha256);
+        assert((w==1 && h==1)==(i+1==chain.levels.size()));
+        checkPaint(level);bytes+=level.rg.size();
+        w=std::max<std::size_t>(1,w/2);h=std::max<std::size_t>(1,h/2);
+    }
+    assert(bytes<=ForMeWorldRoadPaint::MAX_MIP_RG_BYTES &&
+        (chain.levels.back().rg==std::vector<std::uint8_t>{5,1}));
+    return bytes;
+}
+void checkSameMips(const ForMeWorldRoadPaint::MipChain& a,const ForMeWorldRoadPaint::MipChain& b)
+{
+    assert(a.levels.size()==b.levels.size());
+    for (std::size_t i=0;i<a.levels.size();++i)
+        assert(a.levels[i].width==b.levels[i].width && a.levels[i].height==b.levels[i].height &&
+            a.levels[i].rg==b.levels[i].rg);
+}
 int main(int argc,char** argv)
 {
-    assert(argc==2);
+    assert(argc==3);
     const auto index=grid(); Controller controller,other;
     const auto owner=controller.attach("road",index.identity(),index);
     const auto wrong=other.attach("road",index.identity(),index);
@@ -219,12 +243,46 @@ int main(int argc,char** argv)
     assert(painted->mask.rg[2*11]==122 && painted->mask.rg[2*12]==255 &&
         painted->mask.rg[2*14]==20 && painted->mask.rg[2*127+1]==255 &&
         painted->mask.rg[2*(127*256+127)+1]==0);
+    const auto mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,256,128);
+    const auto mips_part=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,1,1,256,128);
+    assert(mips && mips_part && mips->chain.levels.size()==9 && !mips->runtimeReady() &&
+        mips->ribbon.positions==painted->ribbon.positions && mips->chain.levels.front().rg==painted->mask.rg &&
+        matchesFrame(mips->ribbon,*frame) && !matchesFrame(mips->ribbon,*other_frame));
+    assert(checkMipChain(mips->chain,256,128)==87382);
+    checkSameMips(mips->chain,mips_part->chain);
+    // Exact integration differs from rounding an average of already-rounded
+    // texels: centre of level 4, row 0 / x7: [0,41,0,41] -> 21, exact -> 20.
+    const auto& preceding=mips->chain.levels[3];const auto& direct=mips->chain.levels[4];
+    assert(preceding.width==32 && preceding.height==16 && direct.width==16 && direct.height==8);
+    const unsigned avg=(preceding.rg[2*14+1]+preceding.rg[2*15+1]+
+        preceding.rg[2*(32+14)+1]+preceding.rg[2*(32+15)+1]+2)/4;
+    assert(avg==21 && direct.rg[2*7+1]==20);
+    {
+        std::ofstream output(argv[2],std::ios::binary);
+        for (const auto& level:mips->chain.levels)
+            output.write(reinterpret_cast<const char*>(level.rg.data()),static_cast<std::streamsize>(level.rg.size()));
+        output.close();assert(output);
+    }
+    const auto min_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,1,16,16);
+    const auto max_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,1,1024,1024);
+    const auto narrow_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,1,16,1024);
+    const auto flat_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,1,1024,16);
+    assert(min_mips && max_mips && narrow_mips && flat_mips && min_mips->chain.levels.size()==5 &&
+        max_mips->chain.levels.size()==11 && narrow_mips->chain.levels.size()==11 && flat_mips->chain.levels.size()==11);
+    assert(checkMipChain(min_mips->chain,16,16)==682);
+    assert(checkMipChain(max_mips->chain,1024,1024)==ForMeWorldRoadPaint::MAX_MIP_RG_BYTES);
+    assert(checkMipChain(narrow_mips->chain,16,1024)==checkMipChain(flat_mips->chain,1024,16));
+    assert(!ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,15,16) &&
+        !ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,16,48) &&
+        !ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,2048,16) &&
+        !ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,16,std::numeric_limits<std::size_t>::max()));
     const auto min_mask=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,1,16,16);
     const auto max_mask=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,1,1024,1024);
     assert(min_mask && max_mask && max_mask->mask.rg.size()==2*1024*1024);
     checkPaint(min_mask->mask);checkPaint(max_mask->mask);
     auto wrong_paint=paint;wrong_paint.bands[1].dash_period_m=9;
-    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128) &&
+        !ForMeWorldRoadPaint::buildMipChain(source,wrong_paint,sha,*frame,0,2,256,128));
     wrong_paint=paint;wrong_paint.bands[0].u_bounds[0]=.04;
     assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
     wrong_paint=paint;wrong_paint.bands[2].material_id="unknown";
@@ -339,7 +397,11 @@ int main(int argc,char** argv)
     const auto shifted_paint=ForMeWorldRoadPaint::build(source,paint,sha,*rebased,0,2,256,128);
     assert(shifted_paint && shifted_paint->mask.rg==painted->mask.rg &&
         shifted_paint->ribbon.uv==painted->ribbon.uv && !matchesFrame(painted->ribbon,*rebased));
-    assert(!ForMeWorldRoadPaint::build(source,paint,sha,*narrow,0,1,256,128));
+    assert(!ForMeWorldRoadPaint::build(source,paint,sha,*narrow,0,1,256,128) &&
+        !ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*narrow,0,1,256,128));
+    const auto shifted_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*rebased,0,2,256,128);
+    assert(shifted_mips && shifted_mips->ribbon.uv==mips->ribbon.uv && !matchesFrame(mips->ribbon,*rebased));
+    checkSameMips(mips->chain,shifted_mips->chain);
     // Max station count and U16 range. Every interval remains explicit.
     std::vector<Vertex> long_vertices;
     std::vector<Triangle> long_triangles;
@@ -397,7 +459,14 @@ int main(int argc,char** argv)
         real_paint->mask.rg==real_shift->mask.rg && real_paint->ribbon.uv==real_shift->ribbon.uv &&
         !ForMeWorldRoadPaint::build(generated,oar_paint,sha,missing,0,769,256,128));
     checkPaint(real_paint->mask);
-    std::cout << "Pinned ROAD-COAST-01 original marking metadata + 256x128 linear RG coverage, source interval/rebase PASS\n";
+    const auto real_mips=ForMeWorldRoadPaint::buildMipChain(generated,oar_paint,sha,*frame,0,769,256,128);
+    const auto real_mips_part=ForMeWorldRoadPaint::buildMipChain(generated,oar_paint,sha,*frame,100,200,256,128);
+    const auto real_mips_shift=ForMeWorldRoadPaint::buildMipChain(generated,oar_paint,sha,*rebased,0,769,256,128);
+    assert(real_mips && real_mips_part && real_mips_shift && real_mips->ribbon.positions==road->positions &&
+        !ForMeWorldRoadPaint::buildMipChain(generated,oar_paint,sha,missing,0,769,256,128));
+    checkSameMips(mips->chain,real_mips->chain);checkSameMips(real_mips->chain,real_mips_part->chain);
+    checkSameMips(real_mips->chain,real_mips_shift->chain);
+    std::cout << "Pinned ROAD-COAST-01 original marking metadata + 256x128 linear RG coverage + 9 analytic mips, source interval/rebase PASS\n";
 #endif
 #ifdef ACTUAL_SHOULDERS
     auto shoulder=projectShoulders(generated,oar_shoulders,sha,*frame,0,769);
@@ -448,7 +517,7 @@ int main(int argc,char** argv)
     std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase + 3080 source bases PASS\n";
 #endif
 #endif
-    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16, opt-in source basis and linear RG paint mask PASS\n";
+    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16, opt-in source basis, linear RG paint mask + analytic mip chain PASS\n";
 }
 '''
 with tempfile.TemporaryDirectory() as d:
@@ -544,22 +613,33 @@ with tempfile.TemporaryDirectory() as d:
     cpp.write_text(fixture)
     subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),"-o",str(binary)],check=True)
     mask_file=root/"paint-mask.rg8"
-    subprocess.run([str(binary),str(mask_file)],check=True)
+    mip_file=root/"paint-mips.rg8"
+    subprocess.run([str(binary),str(mask_file),str(mip_file)],check=True)
     mask_bytes=mask_file.read_bytes()
     assert len(mask_bytes)==65536
     # Independent rational pixel-box integration with exact Fraction arithmetic.
     def overlap(a,b,low,high):
         return max(Fraction(0),min(b,high)-max(a,low))
-    expected_mask=bytearray()
-    for y in range(128):
-        c,d=Fraction(y,128),Fraction(y+1,128)
-        dash=128*overlap(c,d,Fraction(0),Fraction(4,10))
-        for x in range(256):
-            a,b=Fraction(x,256),Fraction(x+1,256)
-            r=256*(overlap(a,b,Fraction(45,1000),Fraction(55,1000))+
-                   overlap(a,b,Fraction(945,1000),Fraction(955,1000)))
-            g=256*dash*overlap(a,b,Fraction(495,1000),Fraction(505,1000))
-            expected_mask.extend((int(r*255+Fraction(1,2)),int(g*255+Fraction(1,2))))
+    expected_chain=bytearray()
+    w,h=256,128
+    while True:
+        for y in range(h):
+            c,d=Fraction(y,h),Fraction(y+1,h)
+            dash=h*overlap(c,d,Fraction(0),Fraction(4,10))
+            for x in range(w):
+                a,b=Fraction(x,w),Fraction(x+1,w)
+                r=w*(overlap(a,b,Fraction(45,1000),Fraction(55,1000))+
+                     overlap(a,b,Fraction(945,1000),Fraction(955,1000)))
+                g=w*dash*overlap(a,b,Fraction(495,1000),Fraction(505,1000))
+                expected_chain.extend((int(r*255+Fraction(1,2)),int(g*255+Fraction(1,2))))
+        if w==h==1:
+            break
+        w,h=max(1,w//2),max(1,h//2)
+    expected_mask=expected_chain[:65536]
+    mip_bytes=mip_file.read_bytes()
+    assert len(mip_bytes)==87382 and mip_bytes==expected_chain
+    assert hashlib.sha256(mip_bytes).hexdigest()=="d080dc82ceeddd925fbf2f7f5fc3d45fa19626ec78e3acd87ababec12d2829df"
+    print("Actual C++ 256x128..1x1 analytic 9-level RG8 chain: 87382 bytes, exact per-level Fraction + SHA-256 PASS")
     assert mask_bytes==expected_mask
     assert hashlib.sha256(mask_bytes).hexdigest()=="896d22202f717bd1c23748c087c5edf15ded52189e4ff02e221cdb5607f2bd3d"
     print("Actual C++ 256x128 RG8 mask: 65536 bytes, exact SHA-256 PASS")

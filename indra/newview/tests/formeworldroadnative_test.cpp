@@ -158,6 +158,46 @@ void world_road_native_object_t::test<1>()
     auto wrong_paint=paint;wrong_paint.bands[1].dash_on_m=3;
     ensure("native paint profile or dimension rejected",!Stage::buildPaintedCorridor(source,shoulders,wrong_paint,sha,*frame,0,2,256,128) &&
         !Stage::buildPaintedRibbon(source,paint,sha,*frame,0,2,256,15));
+    const auto expected_mips=ForMeWorldRoadPaint::buildMipChain(source,paint,sha,*frame,0,2,256,128);
+    auto native_mips=Stage::buildPaintMipCorridor(source,shoulders,paint,sha,*frame,0,2,256,128);
+    const auto native_mip_ribbon=Stage::buildPaintMipRibbon(source,paint,sha,*frame,0,2,16,32);
+    ensure("native analytic mip stages",expected_mips.has_value() && native_mips.has_value() &&
+        native_mip_ribbon.has_value() && native_mips->paintImages().has_value() &&
+        native_mip_ribbon->paintImages().has_value() && !native_mips->paintMask() &&
+        !native_mip_ribbon->paintMask() && !painted->paintImages() && !shaded->paintImages() &&
+        native_mips->matchesFrame(*frame) && !native_mips->matchesFrame(*foreign_frame));
+    const auto& images=*native_mips->paintImages();
+    static_assert(!std::is_copy_constructible_v<ForMeWorldRoadNative::PaintImages>);
+    static_assert(std::is_same_v<decltype(images.level(0)),const LLImageRaw*>);
+    ensure("native mip ownership and metadata",images.levels()==9 && images.roadId()==source.road_id &&
+        images.sourceStripSha256()==sha && images.periodMetres()==10 && !images.runtimeReady() &&
+        !images.level(images.levels()) && !images.level(std::numeric_limits<std::size_t>::max()));
+    std::size_t rgba_bytes=0;
+    for (std::size_t n=0;n<images.levels();++n)
+    {
+        const auto* image=images.level(n);
+        const auto& mask=expected_mips->chain.levels[n];
+        ensure("native mip actual image owned once",image && image->getNumRefs()==1);
+        LLImageDataSharedLock lock(image);
+        ensure("native mip dimensions and data",!image->isBufferInvalid() && image->getWidth()==mask.width &&
+            image->getHeight()==mask.height && image->getComponents()==4 &&
+            image->getDataSize()==static_cast<S32>(4*mask.width*mask.height));
+        const auto* data=image->getData();ensure("native mip data",data!=nullptr);
+        for (std::size_t i=0;i<mask.width*mask.height;++i)
+            ensure("native mip exact RGBA byte storage",data[4*i]==mask.rg[2*i] && data[4*i+1]==mask.rg[2*i+1] &&
+                data[4*i+2]==0 && data[4*i+3]==255);
+        rgba_bytes+=static_cast<std::size_t>(image->getDataSize());
+    }
+    ensure("native mip bytes and terminal",rgba_bytes==174764 && rgba_bytes<=images.MAX_RGBA_BYTES &&
+        native_mip_ribbon->paintImages()->levels()==6 && native_mip_ribbon->paintImages()->level(4)->getWidth()==1 &&
+        native_mip_ribbon->paintImages()->level(4)->getHeight()==2);
+    ensure("native invalid analytic mip request",!Stage::buildPaintMipCorridor(source,shoulders,wrong_paint,sha,*frame,0,2,256,128) &&
+        !Stage::buildPaintMipRibbon(source,paint,sha,*frame,0,2,16,48));
+    const auto* owned_first=images.level(0);
+    Stage moved_mips(std::move(*native_mips));
+    ensure("native mip move ownership",!native_mips->paintImages() && native_mips->surfaces().empty() &&
+        moved_mips.paintImages().has_value() && moved_mips.paintImages()->level(0)==owned_first &&
+        owned_first->getNumRefs()==1 && moved_mips.matchesFrame(*frame));
     Stage moved_painted(std::move(*painted));
     ensure("painted move ownership",!painted->paintMask() && painted->surfaces().empty() &&
         moved_painted.paintMask().has_value() && moved_painted.matchesFrame(*frame));
@@ -185,7 +225,8 @@ void world_road_native_object_t::test<1>()
         Stage::buildRibbon(source,*narrow,0,2).has_value() &&
         !Stage::buildCorridor(source,shoulders,sha,*narrow,0,2) &&
         !Stage::buildAttributedCorridor(source,shoulders,sha,*narrow,0,2) &&
-        !Stage::buildPaintedCorridor(source,shoulders,paint,sha,*narrow,0,2,256,128) && !moved.matchesFrame(*narrow));
+        !Stage::buildPaintedCorridor(source,shoulders,paint,sha,*narrow,0,2,256,128) &&
+        !Stage::buildPaintMipCorridor(source,shoulders,paint,sha,*narrow,0,2,256,128) && !moved.matchesFrame(*narrow));
     input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=2;
     ensure("road rebase",controller.update(*owner,3,input));
     const auto rebased=controller.snapshot();
@@ -204,5 +245,16 @@ void world_road_native_object_t::test<1>()
     ensure("native rebase paint unchanged",current_painted.has_value() && current_painted->paintMask().has_value() &&
         current_painted->paintMask()->rg==moved_painted.paintMask()->rg &&
         current_painted->matchesFrame(*rebased) && !moved_painted.matchesFrame(*rebased));
+    const auto current_mips=Stage::buildPaintMipCorridor(source,shoulders,paint,sha,*rebased,0,2,256,128);
+    ensure("native mip rebase",current_mips.has_value() && current_mips->paintImages().has_value() &&
+        current_mips->matchesFrame(*rebased) && !moved_mips.matchesFrame(*rebased) &&
+        current_mips->paintImages()->levels()==moved_mips.paintImages()->levels());
+    for (std::size_t n=0;n<current_mips->paintImages()->levels();++n)
+    {
+        const auto* a=current_mips->paintImages()->level(n);const auto* b=moved_mips.paintImages()->level(n);
+        LLImageDataSharedLock lock_a(a);LLImageDataSharedLock lock_b(b);
+        ensure("native mip rebase identical bytes",a->getDataSize()==b->getDataSize() &&
+            std::equal(a->getData(),a->getData()+a->getDataSize(),b->getData()));
+    }
 }
 }

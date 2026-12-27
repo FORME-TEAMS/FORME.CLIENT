@@ -2978,7 +2978,7 @@ if (LL_TESTS)
 
   LL_ADD_INTEGRATION_TEST(formeworldroadnative
     formeworldroadnative.cpp
-    "llmath;llcommon"
+    "llimage;llmath;llcommon"
     )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures

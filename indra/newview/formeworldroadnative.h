@@ -6,6 +6,7 @@
 #include "llmath.h"
 #include "llsimdmath.h"
 #include "v2math.h"
+#include "llimage.h"
 #include "formeworldroadpaint.h"
 
 namespace ForMeWorldRoadNative
@@ -46,6 +47,33 @@ private:
     std::vector<U16> mIndices;
 };
 
+// Native CPU image ownership only, no GL texture. Explicit RGBA byte storage
+// avoids relying on the legacy two-component image/GL luminance-alpha mapping.
+class PaintImages final
+{
+public:
+    PaintImages(const PaintImages&)=delete;
+    PaintImages& operator=(const PaintImages&)=delete;
+    PaintImages(PaintImages&&)=default;
+    PaintImages& operator=(PaintImages&&)=delete;
+    const std::string& roadId() const { return mRoadId; }
+    const std::string& sourceStripSha256() const { return mSourceStripSha256; }
+    std::size_t levels() const { return mLevels.size(); }
+    // Borrowed read-only view, valid while this Stage owns the image.
+    const LLImageRaw* level(std::size_t index) const
+    {
+        return index<mLevels.size() ? mLevels[index].get() : nullptr;
+    }
+    static constexpr std::size_t MAX_RGBA_BYTES=2*ForMeWorldRoadPaint::MAX_MIP_RG_BYTES;
+    static constexpr double periodMetres() { return ForMeWorldRoadPaint::PERIOD_M; }
+    static constexpr bool runtimeReady() { return false; }
+private:
+    friend class Stage;
+    PaintImages()=default;
+    std::string mRoadId,mSourceStripSha256;
+    std::vector<LLPointer<LLImageRaw>> mLevels;
+};
+
 class Stage final
 {
 public:
@@ -79,6 +107,16 @@ public:
         const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
         std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
 
+    // Opt-in full analytic mips, converted to RGBA CPU images. These
+    // builders own PaintImages exclusively; paintMask() remains empty.
+    static std::optional<Stage> buildPaintMipRibbon(const Strip& ribbon,const ForMeWorldRoadPaint::Profile& paint,
+        std::string_view expected_strip_sha256,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
+    static std::optional<Stage> buildPaintMipCorridor(const Strip& ribbon,const Shoulders& shoulders,
+        const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
+
+    const std::optional<PaintImages>& paintImages() const { return mPaintImages; }
     const std::optional<ForMeWorldRoadPaint::Mask>& paintMask() const { return mPaint; }
     const std::vector<Surface>& surfaces() const { return mSurfaces; }
     bool matchesFrame(const Snapshot& frame) const;
@@ -88,7 +126,10 @@ private:
     // Internal validated project/projectShoulders outputs only.
     static std::optional<Stage> fromPackets(std::vector<ForMeWorldRoadProjection::Packet>&& packets,
         const Snapshot& frame,bool include_basis=false);
+    static std::optional<PaintImages> fromMips(ForMeWorldRoadPaint::MipChain&& chain,
+        std::string_view road_id,std::string_view expected_strip_sha256);
     std::vector<Surface> mSurfaces;
     std::optional<ForMeWorldRoadPaint::Mask> mPaint;
+    std::optional<PaintImages> mPaintImages;
 };
 }

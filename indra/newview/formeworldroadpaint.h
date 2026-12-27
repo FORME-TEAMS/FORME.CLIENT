@@ -10,6 +10,7 @@ using ForMeWorldRoadProjection::Strip;
 using ForMeWorldRoadProjection::Packet;
 using ForMeWorldFrame::Snapshot;
 constexpr std::size_t MIN_DIMENSION=16,MAX_DIMENSION=1024;
+constexpr std::size_t MAX_MIP_LEVELS=11,MAX_MIP_RG_BYTES=2796202;
 constexpr std::size_t MAX_STATIONS=2048;
 constexpr std::string_view EDGE_MATERIAL="FORME-ROAD-EDGE-PAINT";
 constexpr std::string_view CENTRE_MATERIAL="FORME-ROAD-CENTRE-PAINT";
@@ -44,6 +45,18 @@ struct PaintedRibbon
 {
     Packet ribbon;
     Mask mask;
+    static constexpr bool runtimeReady() { return false; }
+};
+struct MipChain
+{
+    // Largest to smallest, no stored duplicate base mask.
+    std::vector<Mask> levels;
+    static constexpr bool runtimeReady() { return false; }
+};
+struct PaintedMipRibbon
+{
+    Packet ribbon;
+    MipChain chain;
     static constexpr bool runtimeReady() { return false; }
 };
 namespace Detail
@@ -128,5 +141,32 @@ inline std::optional<PaintedRibbon> build(const Strip& road,const Profile& profi
     auto ribbon=ForMeWorldRoadProjection::projectAttributed(road,frame,first_section,section_count);
     if (!ribbon) return std::nullopt;
     return PaintedRibbon{std::move(*ribbon),Detail::makeMask(road,expected_strip_sha256,width,height)};
+}
+
+// Explicit full analytic mip chain for the same authored source. Every level
+// integrates the original period, not the preceding level's quantized bytes.
+// Rectangular levels halve each axis independently down to one texel. No GPU
+// mip generator, filtering, texture upload or interpretation is performed.
+inline std::optional<PaintedMipRibbon> buildMipChain(const Strip& road,const Profile& profile,
+    std::string_view expected_strip_sha256,const Snapshot& frame,std::size_t first_section,
+    std::size_t section_count,std::size_t width,std::size_t height)
+{
+    if (!Detail::validDimension(width) || !Detail::validDimension(height) ||
+        !valid(road,profile,expected_strip_sha256)) return std::nullopt;
+    auto ribbon=ForMeWorldRoadProjection::projectAttributed(road,frame,first_section,section_count);
+    if (!ribbon) return std::nullopt;
+    MipChain chain;
+    chain.levels.reserve(MAX_MIP_LEVELS);
+    std::size_t bytes=0;
+    while (true)
+    {
+        const auto count=2*width*height; // validated 1..1024, no overflow
+        if (chain.levels.size()>=MAX_MIP_LEVELS || count>MAX_MIP_RG_BYTES-bytes) return std::nullopt;
+        chain.levels.push_back(Detail::makeMask(road,expected_strip_sha256,width,height));
+        bytes+=count;
+        if (width==1 && height==1) break;
+        width=std::max<std::size_t>(1,width/2);height=std::max<std::size_t>(1,height/2);
+    }
+    return PaintedMipRibbon{std::move(*ribbon),std::move(chain)};
 }
 }

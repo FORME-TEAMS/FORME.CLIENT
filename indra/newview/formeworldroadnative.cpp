@@ -12,9 +12,10 @@ static_assert(sizeof(LLVector4a)==4*sizeof(float) && alignof(LLVector4a)>=16);
 static_assert(sizeof(LLVector2)==2*sizeof(float));
 static_assert(std::is_same_v<U16,std::uint16_t>);
 
-Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces)),mPaint(std::move(other.mPaint))
+Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces)),mPaint(std::move(other.mPaint)),
+    mPaintImages(std::move(other.mPaintImages))
 {
-    other.mSurfaces.clear();other.mPaint.reset();
+    other.mSurfaces.clear();other.mPaint.reset();other.mPaintImages.reset();
 }
 
 bool Stage::matchesFrame(const Snapshot& frame) const
@@ -113,6 +114,93 @@ std::optional<Stage> Stage::buildPaintedCorridor(const Strip& ribbon,const Shoul
     if (!stage) return std::nullopt;
     stage->mPaint=std::move(source->mask);
     return stage;
+}
+
+std::optional<Stage> Stage::buildPaintMipRibbon(const Strip& ribbon,const ForMeWorldRoadPaint::Profile& paint,
+    std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height)
+{
+    auto source=ForMeWorldRoadPaint::buildMipChain(ribbon,paint,expected_strip_sha256,frame,
+        first_section,section_count,width,height);
+    if (!source) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.push_back(std::move(source->ribbon));
+    auto stage=fromPackets(std::move(packets),frame,true);
+    if (!stage) return std::nullopt;
+    auto images=fromMips(std::move(source->chain),ribbon.road_id,expected_strip_sha256);
+    if (!images) return std::nullopt;
+    stage->mPaintImages.emplace(std::move(*images));
+    return stage;
+}
+
+std::optional<Stage> Stage::buildPaintMipCorridor(const Strip& ribbon,const Shoulders& shoulders,
+    const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height)
+{
+    auto source=ForMeWorldRoadPaint::buildMipChain(ribbon,paint,expected_strip_sha256,frame,
+        first_section,section_count,width,height);
+    if (!source) return std::nullopt;
+    auto sides=ForMeWorldRoadProjection::projectAttributedShoulders(
+        ribbon,shoulders,expected_strip_sha256,frame,first_section,section_count);
+    if (!sides) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.reserve(3);
+    packets.push_back(std::move(source->ribbon));
+    packets.push_back(std::move(sides->left));
+    packets.push_back(std::move(sides->right));
+    auto stage=fromPackets(std::move(packets),frame,true);
+    if (!stage) return std::nullopt;
+    auto images=fromMips(std::move(source->chain),ribbon.road_id,expected_strip_sha256);
+    if (!images) return std::nullopt;
+    stage->mPaintImages.emplace(std::move(*images));
+    return stage;
+}
+
+std::optional<PaintImages> Stage::fromMips(ForMeWorldRoadPaint::MipChain&& chain,
+    std::string_view road_id,std::string_view expected_strip_sha256)
+{
+    if (chain.levels.empty() || chain.levels.size()>ForMeWorldRoadPaint::MAX_MIP_LEVELS) return std::nullopt;
+    auto width=chain.levels.front().width,height=chain.levels.front().height;
+    if (!ForMeWorldRoadPaint::Detail::validDimension(width) ||
+        !ForMeWorldRoadPaint::Detail::validDimension(height)) return std::nullopt;
+    std::size_t rg_bytes=0,rgba_bytes=0;
+    for (std::size_t i=0;i<chain.levels.size();++i)
+    {
+        const auto& mask=chain.levels[i];
+        const auto count=width*height; // validated 1..1024
+        if (mask.road_id!=road_id || mask.source_strip_sha256!=expected_strip_sha256 ||
+            mask.width!=width || mask.height!=height || mask.rg.size()!=2*count ||
+            2*count>ForMeWorldRoadPaint::MAX_MIP_RG_BYTES-rg_bytes ||
+            4*count>PaintImages::MAX_RGBA_BYTES-rgba_bytes ||
+            (width==1 && height==1)!=(i+1==chain.levels.size())) return std::nullopt;
+        rg_bytes+=2*count;rgba_bytes+=4*count;
+        width=std::max<std::size_t>(1,width/2);height=std::max<std::size_t>(1,height/2);
+    }
+    PaintImages result;
+    result.mRoadId=road_id;result.mSourceStripSha256=expected_strip_sha256;
+    result.mLevels.reserve(chain.levels.size());
+    for (auto& mask:chain.levels)
+    {
+        const auto count=mask.width*mask.height;
+        LLPointer<LLImageRaw> image=new LLImageRaw(static_cast<U16>(mask.width),static_cast<U16>(mask.height),4);
+        if (!image) return std::nullopt;
+        {
+            LLImageDataLock lock(image.get());
+            if (image->isBufferInvalid() || image->getWidth()!=mask.width || image->getHeight()!=mask.height ||
+                image->getComponents()!=4 || image->getDataSize()!=static_cast<S32>(4*count)) return std::nullopt;
+            auto* data=image->getData();
+            if (!data) return std::nullopt;
+            for (std::size_t i=0;i<count;++i)
+            {
+                data[4*i]=mask.rg[2*i];data[4*i+1]=mask.rg[2*i+1];
+                data[4*i+2]=0;data[4*i+3]=255;
+            }
+        }
+        // Retain only the native pixels, not a second base mask/chain.
+        std::vector<std::uint8_t>().swap(mask.rg);
+        result.mLevels.push_back(std::move(image));
+    }
+    return std::optional<PaintImages>{std::move(result)};
 }
 
 std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snapshot& frame,bool include_basis)
