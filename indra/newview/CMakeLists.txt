@@ -1187,6 +1187,7 @@ set(viewer_HEADER_FILES
     formeworldorigin.h
     formeworldframe.h
     formeworldterrain.h
+    formeworldterrainlod.h
     formeworldterrainprojection.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
