@@ -96,8 +96,8 @@ void LoginScreen::build()
     mRemember = remember.get();
     remember->setOnClick([this]()
     {
-        mRemember->setState(mRemember->state() == ElementState::Selected
-            ? ElementState::Normal : ElementState::Selected);
+        mRememberMe = !mRememberMe;
+        mRemember->setState(mRememberMe ? ElementState::Selected : ElementState::Normal);
     });
     card->addChild(std::move(remember));
 
@@ -108,7 +108,7 @@ void LoginScreen::build()
     submit->setOnClick([this]()
     {
         if (mActions.onLogin)
-            mActions.onLogin(mUsername->value(), mPassword->value(), mRemember->state() == ElementState::Selected);
+            mActions.onLogin(mUsername->value(), mPassword->value(), mRememberMe);
     });
     card->addChild(std::move(submit));
 
