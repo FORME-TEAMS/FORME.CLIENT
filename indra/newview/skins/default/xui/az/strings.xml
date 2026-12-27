@@ -674,9 +674,6 @@ Bunun səhv olduğunu düşünürsünüzsə, buraya məktub göndərin: ForMe.Wo
 	<string name="TooltipEventUrl">
 		Tədbirin təsvirinə baxmaq üçün klikləyin
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Bu elana baxmaq üçün klikləyin
-	</string>
 	<string name="TooltipParcelUrl">
 		Saytın təsvirinə baxmaq üçün klikləyin
 	</string>
@@ -2766,31 +2763,13 @@ etmək haqqında kömək almaq üçün ForMe.World ünvanına keçin.
 	<string name="EnvironmentNormalMap">Normal xəritəsi</string>
 	<string name="EnvironmentTransparent">Şəffaf</string>
 
-	<string name="ClassifiedClicksTxt">
-		Kliklər: teleport [TELEPORT], xəritə [MAP], Profil [PROFILE]
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(paylaşımdan sonra yenilənəcək)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Siz kolleksiya və ya reklam yaratmamısınız. Kolleksiya və ya reklam yaratmaq üçün aşağıdakı plus düyməsini klikləyin
-	</string>
 	<string name="NoPicksText">
 		Siz heç bir seçim etməmisiniz. Seçim etmək üçün Yarat düyməsini klikləyin.
-	</string>
-	<string name="NoClassifiedsText">
-		Heç bir reklam etməmisiniz. Reklam etmək üçün Yarat düyməsini klikləyin.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Sakinin seçimləri və ya reklamları yoxdur
 	</string>
 	<string name="NoAvatarPicksText">
 		İstifadəçinin kolleksiyası yoxdur
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		İstifadəçinin reklamı yoxdur
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Yüklənir...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4866,9 +4845,6 @@ Mesaj növbəti bir neçə dəqiqə ərzində görünməzsə, o, server tərəfi
 	</string>
 	<string name="to upload">
 		şəbəkə içi ötürülmə üçün
-	</string>
-	<string name="to publish a classified ad">
-		elan yerləşdirmək üçün
 	</string>
 	<string name="uploading_costs">
 		Yükləmə xərci L$[AMOUNT]
