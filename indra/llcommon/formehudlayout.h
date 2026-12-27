@@ -72,76 +72,16 @@ inline ApprovedWorldDock approvedWorldDock(int width, int height)
 
 // The embedded page host may become empty during a window resize. Keep its
 // local rectangle inside the window without changing the normal anchors.
-struct HomeViewport
+struct WorkspaceViewport
 {
     int left, bottom, right, top;
 };
-inline HomeViewport homeViewport(int width, int height)
+inline WorkspaceViewport workspaceViewport(int width, int height)
 {
     const int w = std::max(0, width), h = std::max(0, height);
     const int left = std::min(w, w < 560 ? 88 : 100);
     const int bottom = std::min(h, 12);
     return {left, bottom, std::max(left, w - 12), std::max(bottom, h - 100)};
-}
-
-// Keep the established normal sizes, but omit a duplicate Home section when
-// its entire geometry does not fit. Native routes remain in the navigation.
-struct HomeSections
-{
-    int usableWidth, heroHeight, statusTop, statusHeight, columns, rows, cardGap,
-        cardWidth, featureTop, cardHeight, lowerTop, availableLowerHeight, desiredLowerHeight;
-    bool compact, veryNarrow, wide, heroVisible, statusVisible, featuresVisible;
-};
-inline HomeSections homeSections(int pageWidth, int pageHeight)
-{
-    constexpr int margin = 16, gap = 12;
-    const int usable = std::max(0, pageWidth) > 2 * margin ? pageWidth - 2 * margin : 0;
-    const int height = std::max(0, pageHeight);
-    const bool compact = usable < 520, veryNarrow = usable < 360, wide = usable >= 850;
-    const int heroHeight = veryNarrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
-    const int statusHeight = compact ? 38 : 44;
-    const int baseCardHeight = compact ? 92 : (wide ? 126 : 108);
-    const int desiredLowerHeight = compact ? 116 : (wide ? 184 : 148);
-    const int statusTop = margin + heroHeight + gap;
-    const bool heroVisible = usable >= 160 && height >= heroHeight + 2 * margin;
-    const bool statusVisible = heroVisible && height >= statusTop + statusHeight + margin;
-    const int columns = wide ? 5 : (veryNarrow ? 1 : (compact ? 2 : 3));
-    const int rows = (5 + columns - 1) / columns;
-    const int cardGap = compact ? 8 : 12;
-    const int cardWidth = std::max(0, usable - cardGap * (columns - 1)) / columns;
-    const int featureTop = statusTop + statusHeight + gap;
-    const int featureGaps = (rows - 1) * cardGap;
-    const int featureAvailable = height - featureTop - margin - featureGaps;
-    const int cardHeight = std::min(baseCardHeight, featureAvailable > 0 ? featureAvailable / rows : 0);
-    const bool featuresVisible = statusVisible && cardWidth >= 88 && cardHeight >= 64;
-    const int lowerTop = featureTop + rows * cardHeight + featureGaps + gap;
-    return {usable, heroHeight, statusTop, statusHeight, columns, rows, cardGap, cardWidth,
-        featureTop, cardHeight, lowerTop, height - lowerTop - margin, desiredLowerHeight,
-        compact, veryNarrow, wide, heroVisible, statusVisible, featuresVisible};
-}
-
-// Home lower panels must keep two shortcut buttons within the right card.
-// The height is a minimum, not a cap: the row fills the remaining viewport.
-struct HomeLowerRow
-{
-    int leftWidth, rightWidth, height, shortcutWidth;
-    bool visible;
-};
-inline HomeLowerRow homeLowerRow(int usableWidth, int availableHeight,
-                                 int desiredHeight, bool featuresVisible)
-{
-    constexpr int gap = 12;
-    constexpr int minCardWidth = 2 * 80 + 36 + 8;
-    // The compact first action row ends at y=80; the second starts at h-38.
-    constexpr int minHeight = 124;
-    if (!featuresVisible || usableWidth < 2 * minCardWidth + gap ||
-        availableHeight < std::max(minHeight, desiredHeight))
-    {
-        return {0, 0, 0, 0, false};
-    }
-    const int left = (usableWidth - gap) / 2;
-    const int right = usableWidth - left - gap;
-    return {left, right, availableHeight, (right - 36 - 8) / 2, true};
 }
 
 // Login art is decorative: reserve a separate lane to the left of the
