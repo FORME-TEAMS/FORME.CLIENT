@@ -5828,9 +5828,6 @@ static std::string reason_from_transaction_type(S32 transaction_type,
         case TRANS_UPLOAD_CHARGE:
             return LLTrans::getString("to upload");
 
-        case TRANS_CLASSIFIED_CHARGE:
-            return LLTrans::getString("to publish a classified ad");
-
         case TRANS_GIFT:
             // Simulator returns "Payment" if no custom description has been entered
             return (item_desc == "Payment" ? std::string() : item_desc);
