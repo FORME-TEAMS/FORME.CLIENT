@@ -67,8 +67,9 @@ void Element::setValue(std::string value)
         return;
     mValue = std::move(value);
     mCaret = mValue.size();
-    if (mOnTextChanged)
-        mOnTextChanged(mValue);
+    auto callback = mOnTextChanged;
+    if (callback)
+        callback(mValue);
 }
 
 void Element::setCaret(std::size_t caret)
@@ -86,8 +87,9 @@ bool Element::eraseBackward()
     const std::size_t start = previousUtf8Boundary(mValue, mCaret);
     mValue.erase(start, mCaret - start);
     mCaret = start;
-    if (mOnTextChanged)
-        mOnTextChanged(mValue);
+    auto callback = mOnTextChanged;
+    if (callback)
+        callback(mValue);
     return true;
 }
 
@@ -97,8 +99,9 @@ bool Element::eraseForward()
         return false;
     const std::size_t end = nextUtf8Boundary(mValue, mCaret);
     mValue.erase(mCaret, end - mCaret);
-    if (mOnTextChanged)
-        mOnTextChanged(mValue);
+    auto callback = mOnTextChanged;
+    if (callback)
+        callback(mValue);
     return true;
 }
 
@@ -115,8 +118,15 @@ bool Element::moveCaret(int direction)
 
 Element& Element::addChild(std::unique_ptr<Element> child)
 {
-    if (!child || child.get() == this || child->mParent)
+    if (!child || child->mParent)
         return *this;
+
+    // Reject inserting this element or any ancestor below one of its
+    // descendants; otherwise recursive traversal and destruction would cycle.
+    for (Element* ancestor = this; ancestor; ancestor = ancestor->mParent)
+        if (ancestor == child.get())
+            return *this;
+
     child->mParent = this;
     mChildren.emplace_back(std::move(child));
     return *mChildren.back();
@@ -479,13 +489,20 @@ void Manager::pruneReferences()
 
     if (mHovered && !containsElement(*mRoot, mHovered))
         mHovered = nullptr;
-    else if (mHovered && !mHovered->visible())
+    else if (mHovered && (!mHovered->visible() || !mHovered->enabled()))
+    {
+        mHovered->setState(ElementState::Normal);
         mHovered = nullptr;
+    }
 
     if (mPressed && !containsElement(*mRoot, mPressed))
         mPressed = nullptr;
     else if (mPressed && (!mPressed->visible() || !mPressed->enabled()))
+    {
+        mPressed->setState(mPressed == mFocused
+            ? ElementState::Focused : ElementState::Normal);
         mPressed = nullptr;
+    }
 }
 
 Element* Manager::focused()
@@ -613,10 +630,16 @@ bool Manager::insertText(const std::string& utf8)
         return false;
 
     std::string value = mFocused->value();
-    const std::size_t caret = std::min(mFocused->caret(), value.size());
+    Element* edited = mFocused;
+    const std::size_t caret = std::min(edited->caret(), edited->value().size());
+    std::string value = edited->value();
     value.insert(caret, utf8);
-    mFocused->setValue(std::move(value));
-    mFocused->setCaret(caret + utf8.size());
+    edited->setValue(std::move(value));
+
+    // Text-change handlers may replace or remove the focused field.
+    pruneReferences();
+    if (mFocused == edited)
+        edited->setCaret(caret + utf8.size());
     return true;
 }
 
