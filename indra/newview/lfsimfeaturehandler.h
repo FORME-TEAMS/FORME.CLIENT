@@ -70,7 +70,6 @@ public:
     boost::signals2::connection setSayRangeCallback(const SignaledType<U32>::changed_signal_t& slot);
     boost::signals2::connection setShoutRangeCallback(const SignaledType<U32>::changed_signal_t& slot);
     boost::signals2::connection setWhisperRangeCallback(const SignaledType<U32>::changed_signal_t& slot);
-    boost::signals2::connection setAvatarPickerCallback(const SignaledType<std::string>::changed_signal_t& slot);
 
     // Accessors
     bool simSupportsExport() const { return mSupportsExport; }
@@ -83,14 +82,12 @@ public:
     U32 shoutRange() const { return mShoutRange; }
     U32 whisperRange() const { return mWhisperRange; }
     ExportSupport exportPolicy() const;
-    std::string avatarPickerURL() const { return mAvatarPickerURL; }
 
     F32 simulatorFPS() const { return mSimulatorFPS; }
     F32 simulatorFPSFactor() const { return mSimulatorFPSFactor; }
     F32 simulatorFPSWarn() const { return mSimulatorFPSWarn; }
     F32 simulatorFPSCrit() const { return mSimulatorFPSCrit; }
 
-    bool hasAvatarPicker() const { return mHasAvatarPicker; }
 
     // <COLOSI opensim multi-currency support>
     std::string helperUriOverride() const { return mHelperUriOverride; }
@@ -108,14 +105,12 @@ private:
     SignaledType<U32> mSayRange;
     SignaledType<U32> mShoutRange;
     SignaledType<U32> mWhisperRange;
-    SignaledType<std::string> mAvatarPickerURL;
 
     F32 mSimulatorFPS;
     F32 mSimulatorFPSFactor;
     F32 mSimulatorFPSWarn;
     F32 mSimulatorFPSCrit;
 
-    bool mHasAvatarPicker;
 
     // <COLOSI opensim multi-currency support>
     std::string mHelperUriOverride;
