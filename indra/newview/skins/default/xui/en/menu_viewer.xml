@@ -5359,12 +5359,7 @@
             <menu_item_call
              label="Force Owner To Me"
              name="Owner To Me">
-                <menu_item_call.on_click
-                 function="Admin.HandleForceParcelOwnerToMe" />
-                <menu_item_call.on_enable
-                 function="IsGodCustomerService" />
-            </menu_item_call>
-            <menu_item_call
+                            <menu_item_call
              label="Set to Linden Content"
              name="Set to Linden Content">
                 <menu_item_call.on_click
