@@ -1,47 +1,13 @@
 #!/usr/bin/env python3
-"""Generate verified viewer PNGs and HTML-matched image crops from WebP masters."""
+"""Prepare and verify the native ForMe Lucide icon atlas."""
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSET_DIR = ROOT / "indra/newview/skins/default/textures/forme_home"
-OUTPUT_DIR = ASSET_DIR / "generated"
-SOURCES = (
-    "source_city.webp",
-    "source_portrait.webp",
-    "source_event.webp",
-    "source_explore.webp",
-    "source_social.webp",
-    "source_create.webp",
-    "source_progress.webp",
-    "source_earn.webp",
-    "source_news_city.webp",
-    "source_news_home.webp",
-    "source_login_backdrop.webp",
-    "source_login_portrait.webp",
-)
 
-# The reference CSS uses a mixture of stretched backgrounds, object-fit:cover,
-# and alpha masks. Prepare those exact viewports here because XUI image controls
-# stretch textures rather than implementing CSS background-position/object-fit.
-DERIVATIVES = {
-    "reference_city.png": ("source_city.webp", 807, 322, "stretch-mask-left"),
-    "reference_portrait.png": ("source_portrait.webp", 359, 937, "cover-mask-right-60"),
-    "reference_event.png": ("source_event.webp", 566, 216, "cover-center"),
-    "reference_explore.png": ("source_explore.webp", 280, 181, "cover-center"),
-    "reference_social.png": ("source_social.webp", 277, 181, "cover-center"),
-    "reference_create.png": ("source_create.webp", 280, 181, "cover-center"),
-    "reference_progress.png": ("source_progress.webp", 282, 181, "cover-center"),
-    "reference_earn.png": ("source_earn.webp", 292, 181, "cover-center"),
-    "reference_news_city.png": ("source_news_city.webp", 136, 101, "cover-center"),
-    "reference_news_home.png": ("source_news_home.webp", 136, 101, "cover-center"),
-    "reference_login_backdrop.png": ("source_login_backdrop.webp", 1672, 941, "cover-center-auth-gradient"),
-    "reference_login_portrait.png": ("source_login_portrait.webp", 900, 941, "cover-left-mask-login"),
-}
 
 
 def load_pillow():
@@ -53,115 +19,6 @@ def load_pillow():
             "Install project requirements with: python -m pip install -r requirements.txt"
         ) from error
     return Image, ImageDraw
-
-
-def save_verified(image, target, check):
-    if check:
-        if not target.is_file():
-            raise SystemExit(f"Missing generated artwork: {target}; run scripts/forme_prepare_artwork.py")
-        Image, ImageDraw = load_pillow()
-        with Image.open(target) as generated:
-            generated.load()
-            if generated.format != "PNG" or generated.size != image.size:
-                raise SystemExit(f"Invalid generated PNG dimensions/format: {target}")
-            if generated.convert("RGBA").tobytes() != image.convert("RGBA").tobytes():
-                raise SystemExit(f"Generated PNG pixels differ from expected reference transform: {target}")
-        return
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        prefix=target.stem + ".", suffix=".png", dir=target.parent, delete=False
-    ) as temporary:
-        temporary_path = Path(temporary.name)
-    try:
-        image.save(temporary_path, format="PNG", optimize=False, compress_level=9)
-        temporary_path.replace(target)
-    finally:
-        temporary_path.unlink(missing_ok=True)
-    Image, _ = load_pillow()
-    with Image.open(target) as generated:
-        generated.load()
-        if generated.size != image.size or generated.convert("RGBA").tobytes() != image.convert("RGBA").tobytes():
-            raise SystemExit(f"Generated PNG verification failed: {target}")
-
-
-def render_derivative(Image, source, width, height, mode):
-    source = source.convert("RGBA")
-    if mode == "stretch-mask-left":
-        result = source.resize((width, height), Image.Resampling.LANCZOS)
-        alpha = Image.new("L", (width, height), 255)
-        pixels = alpha.load()
-        fade_end = round(130 * width / 988)
-        for x in range(width):
-            value = 0 if x == 0 else (255 if x >= fade_end else round(255 * x / fade_end))
-            for y in range(height):
-                pixels[x, y] = value
-        result.putalpha(alpha)
-        return result
-
-    scale = max(width / source.width, height / source.height)
-    resized = source.resize(
-        (round(source.width * scale), round(source.height * scale)),
-        Image.Resampling.LANCZOS,
-    )
-    extra_x = resized.width - width
-    extra_y = resized.height - height
-    if mode == "cover-center":
-        anchor_x, anchor_y = 0.5, 0.5
-    elif mode == "cover-mask-right-60":
-        anchor_x, anchor_y = 0.6, 0.0
-    elif mode == "cover-center-auth-gradient":
-        anchor_x, anchor_y = 0.5, 0.5
-    elif mode == "cover-left-mask-login":
-        anchor_x, anchor_y = 0.0, 0.5
-    else:
-        raise ValueError(f"Unknown artwork transform: {mode}")
-    left = round(extra_x * anchor_x)
-    top = round(extra_y * anchor_y)
-    result = resized.crop((left, top, left + width, top + height))
-
-    if mode == "cover-mask-right-60":
-        alpha = Image.new("L", (width, height), 255)
-        pixels = alpha.load()
-        fade_start = round(width * 360 / 440)
-        for x in range(fade_start, width):
-            value = round(255 * (width - x) / max(1, width - fade_start))
-            for y in range(height):
-                pixels[x, y] = value
-        result.putalpha(alpha)
-    elif mode == "cover-center-auth-gradient":
-        pixels = result.load()
-        stops = ((0.0, 0.04), (0.38, 0.06), (0.58, 0.46), (1.0, 0.68))
-        for x in range(width):
-            progress = x / max(1, width - 1)
-            opacity = stops[-1][1]
-            for (x0, a0), (x1, a1) in zip(stops, stops[1:]):
-                if x0 <= progress <= x1:
-                    opacity = a0 + (a1 - a0) * (progress - x0) / (x1 - x0)
-                    break
-            for y in range(height):
-                red, green, blue, alpha = pixels[x, y]
-                pixels[x, y] = (
-                    round(red * (1 - opacity) + 13 * opacity),
-                    round(green * (1 - opacity) + 8 * opacity),
-                    round(blue * (1 - opacity) + 24 * opacity),
-                    alpha,
-                )
-    elif mode == "cover-left-mask-login":
-        alpha = Image.new("L", (width, height), 255)
-        pixels = alpha.load()
-        fade_start = round(1672 * 0.38)
-        fade_end = round(1672 * 0.61)
-        for x in range(width):
-            if x <= fade_start:
-                value = 255
-            elif x >= fade_end:
-                value = 0
-            else:
-                value = round(255 * (fade_end - x) / (fade_end - fade_start))
-            for y in range(height):
-                pixels[x, y] = value
-        result.putalpha(alpha)
-    return result
 
 
 def render_secondary_icon(Image, ImageDraw, name: str):
@@ -254,34 +111,8 @@ def prepare_icon_atlas(Image, ImageDraw, check: bool = False) -> None:
 
 def prepare(check: bool = False) -> None:
     Image, ImageDraw = load_pillow()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     prepare_icon_atlas(Image, ImageDraw, check)
 
-    for filename in SOURCES:
-        source_path = ASSET_DIR / filename
-        target = OUTPUT_DIR / (source_path.stem + ".png")
-        if not source_path.is_file():
-            raise SystemExit(f"Missing immutable ForMe artwork master: {source_path}")
-        with Image.open(source_path) as source:
-            source.load()
-            mode = "RGBA" if "A" in source.getbands() or "transparency" in source.info else "RGB"
-            original = source.convert(mode)
-            save_verified(original, target, check)
-            print(f"Prepared {target.relative_to(ROOT)} ({original.width}×{original.height})")
-
-    for filename, (source_name, width, height, mode) in DERIVATIVES.items():
-        source_path = ASSET_DIR / source_name
-        target = OUTPUT_DIR / filename
-        with Image.open(source_path) as source:
-            source.load()
-            derivative = render_derivative(Image, source, width, height, mode)
-            save_verified(derivative, target, check)
-        print(f"Prepared {target.relative_to(ROOT)} ({width}×{height}; {mode})")
-
-    print(
-        f"ForMe artwork: {len(SOURCES)} immutable source PNGs and "
-        f"{len(DERIVATIVES)} HTML-matched derivatives verified."
-    )
 
 
 def main() -> int:
