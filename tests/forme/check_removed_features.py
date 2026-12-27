@@ -7,6 +7,11 @@ import re
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 NEWVIEW = ROOT / 'indra/newview'
+# Legacy classifieds are removed from the native profile tabs.
+profile = ET.parse(NEWVIEW / 'skins/default/xui/en/floater_profile.xml').getroot()
+assert not any(node.get('name') == 'panel_profile_classifieds' for node in profile.iter())
+assert not list((NEWVIEW / 'skins/default/xui').rglob('panel_profile_classifieds.xml'))
+
 # Retired payment/land-holdings windows are physically absent; core parcel editing remains.
 for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
     for suffix in ('.cpp', '.h'):
