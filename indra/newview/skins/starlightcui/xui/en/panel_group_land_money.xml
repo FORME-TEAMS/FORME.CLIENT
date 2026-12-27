@@ -326,49 +326,5 @@
              left_pad="15"
 	     width="25" />
         </panel>
-      <panel
-         border="false"
-         follows="all"
-         label="SALES"
-         layout="topleft"
-         left="0"
-        
-         name="group_money_sales_tab"
-         top="0"
-         width="313">
-            <text_editor
-             enabled="false"
-             type="string"
-             follows="all"
-             height="185"
-             layout="topleft"
-             left="0"
-             max_length="4096"
-             name="group_money_sales_text"
-             top="2"
-             width="313"
-             word_wrap="true">
-                Loading...
-            </text_editor>
-           <button
-	     follows="left|top"
-	     height="18"
-	     image_overlay="Arrow_Left_Off"
-	     layout="topleft"
-	     name="earlier_sales_button"
-	     tool_tip="Back"
-             left="200"
-             top_pad="0"
-	     width="25" />
-             <button
-	     follows="left|top"
-	     height="18"
-	     image_overlay="Arrow_Right_Off"
-	     layout="topleft"
-	     left_pad="15"
-         name="later_sales_button"
-	     tool_tip="Next"
-	     width="25" />
-        </panel>
-    </tab_container>
+      </tab_container>
 </panel>
