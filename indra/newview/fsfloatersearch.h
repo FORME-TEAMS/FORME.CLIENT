@@ -217,41 +217,6 @@ private:
     LLScrollListCtrl*   mSearchResults;
 };
 
-class FSPanelSearchClassifieds : public FSSearchPanelBase
-{
-    LOG_CLASS(FSFloaterSearch);
-public:
-    FSPanelSearchClassifieds();
-    static void processSearchReply(LLMessageSystem* msg, void**);
-
-    void focusDefaultElement() override;
-
-private:
-    bool postBuild() override;
-    virtual ~FSPanelSearchClassifieds();
-
-    void onBtnFind();
-    void onSelectItem();
-    void onBtnNext();
-    void onBtnBack();
-
-    void find();
-    void resetSearch();
-    S32  showNextButton(S32);
-
-    const LLUUID& getQueryID() const { return mQueryID; }
-
-    S32         mNumResultsReturned;
-    S32         mStartSearch;
-    S32         mResultsReceived;
-    LLSD        mResultsContent;
-    LLUUID      mQueryID;
-
-    LLSearchComboBox*   mSearchComboBox;
-    LLScrollListCtrl*   mSearchResults;
-    LLComboBox*         mClassifiedsCategory;
-};
-
 class FSPanelSearchEvents : public FSSearchPanelBase
 {
     LOG_CLASS(FSFloaterSearch);
@@ -320,8 +285,7 @@ public:
     {
         SC_AVATAR,
         SC_GROUP,
-        SC_PLACE,
-        SC_CLASSIFIED
+        SC_PLACE
     }   ESearchCategory;
 
     struct _Params : public LLInitParam::Block<_Params, LLFloater::Params>
@@ -341,7 +305,6 @@ public:
     void onSelectedItem(const LLUUID& selected_item, ESearchCategory type);
     void onSelectedEvent(const S32 selected_event);
     void displayParcelDetails(const LLParcelData& parcel_data);
-    void displayClassifiedDetails(LLAvatarClassifiedInfo*& c_info);
     void displayAvatarDetails(LLAvatarData* avatar_data);
     void displayGroupDetails(LLGroupMgrGroupData*& group_data);
     bool displayEventDetails(LLEventInfo event);
@@ -384,7 +347,6 @@ private:
     FSPanelSearchPlaces*    mPanelPlaces;
     FSPanelSearchEvents*    mPanelEvents;
     FSPanelSearchLand*      mPanelLand;
-    FSPanelSearchClassifieds* mPanelClassifieds;
     FSPanelSearchWeb*       mPanelWeb;
 
     LLPanel*        mDetailsPanel;
