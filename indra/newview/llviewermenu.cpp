@@ -329,9 +329,7 @@ void handle_object_lock();
 void handle_object_asset_ids();
 void force_take_copy();
 
-void handle_force_parcel_owner_to_me();
 void handle_force_parcel_to_content();
-void handle_claim_public_land();
 
 void handle_god_request_avatar_geometry();    // Hack for easy testing of new avatar geometry
 void reload_vertex_shader();
@@ -3129,14 +3127,6 @@ class LLAdminHandleObjectAssetIDs: public view_listener_t
 };
 
 //Admin >Parcel
-class LLAdminHandleForceParcelOwnerToMe: public view_listener_t
-{
-    bool handleEvent(const LLSD& userdata)
-    {
-        handle_force_parcel_owner_to_me();
-        return true;
-    }
-};
 class LLAdminHandleForceParcelToContent: public view_listener_t
 {
     bool handleEvent(const LLSD& userdata)
@@ -3145,15 +3135,6 @@ class LLAdminHandleForceParcelToContent: public view_listener_t
         return true;
     }
 };
-class LLAdminHandleClaimPublicLand: public view_listener_t
-{
-    bool handleEvent(const LLSD& userdata)
-    {
-        handle_claim_public_land();
-        return true;
-    }
-};
-
 // Admin > Region
 class LLAdminHandleRegionDumpTempAssetData: public view_listener_t
 {
@@ -5964,55 +5945,10 @@ void handle_object_asset_ids()
     }
 }
 
-void handle_force_parcel_owner_to_me()
-{
-    LLViewerParcelMgr::getInstance()->sendParcelGodForceOwner( gAgent.getID() );
-}
-
 void handle_force_parcel_to_content()
 {
     LLViewerParcelMgr::getInstance()->sendParcelGodForceToContent();
 }
-
-void handle_claim_public_land()
-{
-    if (LLViewerParcelMgr::getInstance()->getSelectionRegion() != gAgent.getRegion())
-    {
-        LLNotificationsUtil::add("ClaimPublicLand");
-        return;
-    }
-
-    LLVector3d west_south_global;
-    LLVector3d east_north_global;
-    LLViewerParcelMgr::getInstance()->getSelection(west_south_global, east_north_global);
-    LLVector3 west_south = gAgent.getPosAgentFromGlobal(west_south_global);
-    LLVector3 east_north = gAgent.getPosAgentFromGlobal(east_north_global);
-
-    LLMessageSystem* msg = gMessageSystem;
-    msg->newMessage("GodlikeMessage");
-    msg->nextBlock("AgentData");
-    msg->addUUID("AgentID", gAgent.getID());
-    msg->addUUID("SessionID", gAgent.getSessionID());
-    msg->addUUIDFast(_PREHASH_TransactionID, LLUUID::null); //not used
-    msg->nextBlock("MethodData");
-    msg->addString("Method", "claimpublicland");
-    msg->addUUID("Invoice", LLUUID::null);
-    std::string buffer;
-    buffer = llformat( "%f", west_south.mV[VX]);
-    msg->nextBlock("ParamList");
-    msg->addString("Parameter", buffer);
-    buffer = llformat( "%f", west_south.mV[VY]);
-    msg->nextBlock("ParamList");
-    msg->addString("Parameter", buffer);
-    buffer = llformat( "%f", east_north.mV[VX]);
-    msg->nextBlock("ParamList");
-    msg->addString("Parameter", buffer);
-    buffer = llformat( "%f", east_north.mV[VY]);
-    msg->nextBlock("ParamList");
-    msg->addString("Parameter", buffer);
-    gAgent.sendReliableMessage();
-}
-
 
 // HACK for easily testing new avatar geometry
 void handle_god_request_avatar_geometry()
@@ -12227,9 +12163,7 @@ void initialize_menus()
     view_listener_t::addMenu(new LLAdminHandleObjectAssetIDs(), "Admin.HandleObjectAssetIDs");
 
     // Admin >Parcel
-    view_listener_t::addMenu(new LLAdminHandleForceParcelOwnerToMe(), "Admin.HandleForceParcelOwnerToMe");
     view_listener_t::addMenu(new LLAdminHandleForceParcelToContent(), "Admin.HandleForceParcelToContent");
-    view_listener_t::addMenu(new LLAdminHandleClaimPublicLand(), "Admin.HandleClaimPublicLand");
 
     // Admin >Region
     view_listener_t::addMenu(new LLAdminHandleRegionDumpTempAssetData(), "Admin.HandleRegionDumpTempAssetData");
