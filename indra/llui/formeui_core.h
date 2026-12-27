@@ -98,6 +98,18 @@ private:
     std::function<void()> mOnClick;
 };
 
+class Renderer
+{
+public:
+    // Draws the visible FORME UI tree using the viewer's active LLRender context.
+    void draw(const Element& root);
+
+private:
+    void drawElement(const Element& element);
+    void drawSolidRect(const Rect& bounds, const Color& color);
+    void drawBorder(const Rect& bounds, const Color& color, float thickness);
+};
+
 class Manager
 {
 public:
