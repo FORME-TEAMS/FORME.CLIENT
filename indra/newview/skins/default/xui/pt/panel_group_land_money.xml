@@ -75,12 +75,5 @@
 			<button label="&lt; Anterior" label_selected="&lt; Anterior" name="earlier_details_button" tool_tip="Voltar"/>
 			<button label="Próximo &gt;" label_selected="Próximo &gt;" name="later_details_button" tool_tip="Avançar"/>
 		</panel>
-		<panel label="Vendas" name="group_money_sales_tab">
-			<text_editor name="group_money_sales_text">
-				Carregando...
-			</text_editor>
-			<button label="&lt; Anterior" label_selected="&lt; Anterior" name="earlier_sales_button" tool_tip="Voltar"/>
-			<button label="Próximo &gt;" label_selected="Próximo &gt;" name="later_sales_button" tool_tip="Avançar"/>
-		</panel>
-	</tab_container>
+		</tab_container>
 </panel>

@@ -72,12 +72,5 @@
 			<button label="&lt; 傳回" label_selected="&lt; 返回" name="earlier_details_button" tool_tip="傳回" />
 			<button label="下一個 &gt;" label_selected="下一個 &gt;" name="later_details_button" tool_tip="下一個" />
 		</panel>
-		<panel label="銷售" name="group_money_sales_tab">
-			<text_editor name="group_money_sales_text">
-				載入中...
-			</text_editor>
-			<button label="&lt; 傳回" label_selected="&lt; 返回" name="earlier_sales_button" tool_tip="傳回" />
-			<button label="下一個 &gt;" label_selected="下一個 &gt;" name="later_sales_button" tool_tip="下一個" />
-		</panel>
-	</tab_container>
+		</tab_container>
 </panel>

@@ -60,14 +60,7 @@
             <button name="earlier_details_button" tool_tip="Раньше" />
             <button name="later_details_button" tool_tip="Позже" />
         </panel>
-        <panel label="Продажи" name="group_money_sales_tab">
-            <text_editor name="group_money_sales_text">
-				Загрузка...
-			</text_editor>
-            <button name="earlier_sales_button" tool_tip="Раньше" />
-            <button name="later_sales_button" tool_tip="Позже" />
-        </panel>
-    </tab_container>
+        </tab_container>
     <text name="total_land_in_use_value">[AREA] м²</text>
     <text name="land_available_value">[AREA] м²</text>
     <text name="total_contributed_land_value">[AREA] м²</text>

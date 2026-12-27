@@ -74,12 +74,5 @@
 			<button name="earlier_details_button" tool_tip="Geri"/>
 			<button name="later_details_button" tool_tip="Sonraki"/>
 		</panel>
-		<panel label="SATIŞLAR" name="group_money_sales_tab">
-			<text_editor name="group_money_sales_text">
-				Yükleniyor...
-			</text_editor>
-			<button name="earlier_sales_button" tool_tip="Geri"/>
-			<button name="later_sales_button" tool_tip="Sonraki"/>
-		</panel>
-	</tab_container>
+		</tab_container>
 </panel>

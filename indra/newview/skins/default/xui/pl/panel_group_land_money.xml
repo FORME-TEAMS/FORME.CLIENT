@@ -59,12 +59,5 @@
 			<button name="earlier_details_button" tool_tip="Wcześniej"/>
 			<button name="later_details_button" tool_tip="Później"/>
 		</panel>
-		<panel label="Sprzedaż" name="group_money_sales_tab">
-			<text_editor name="group_money_sales_text">
-				Ładowanie...
-			</text_editor>
-			<button name="earlier_sales_button" tool_tip="Wcześniej"/>
-			<button name="later_sales_button" tool_tip="Później"/>
-		</panel>
-	</tab_container>
+		</tab_container>
 </panel>
