@@ -3,6 +3,8 @@
  */
 #pragma once
 #include "formeworldroadprojection.h"
+#include <memory>
+#include <set>
 
 namespace ForMeWorldRoadJson
 {
@@ -41,4 +43,55 @@ private:
 // compared to the exact supplied bytes, not a signature, package or trust
 // check; absence leaves verifiedSourceSha256() empty. No path/IO/activation.
 std::optional<Ribbon> decode(std::string_view text,std::optional<std::string_view> expected_sha256=std::nullopt);
+
+constexpr std::size_t MAX_SHOULDER_BYTES=4u*1024u*1024u;
+inline constexpr std::string_view SHOULDER_CLASSIFICATION="draft-road-shoulder-source-geometry";
+
+// Move-only ownership of both linked sides. Tile-id views reference stable
+// set nodes in the heap-owned Storage, never the input JSON or DOM.
+class ShoulderPair final
+{
+public:
+    ShoulderPair(const ShoulderPair&)=delete;
+    ShoulderPair& operator=(const ShoulderPair&)=delete;
+    ShoulderPair(ShoulderPair&&) noexcept=default;
+    ShoulderPair& operator=(ShoulderPair&&)=delete;
+    ForMeWorldRoadProjection::Shoulders view() const &
+    {
+        if (!mStorage) return {};
+        const auto& s=*mStorage;
+        return {1,ROAD_ID,SHOULDER_CLASSIFICATION,COORDINATES,s.strip_sha,3,20,s.max_offset,s.stations,
+            {s.left,s.left_triangles},{s.right,s.right_triangles}};
+    }
+    ForMeWorldRoadProjection::Shoulders view() const &&=delete;
+    std::optional<std::string_view> verifiedSourceSha256() const &
+    {
+        if (!mStorage || !mStorage->verified_sha) return std::nullopt;
+        return *mStorage->verified_sha;
+    }
+    std::optional<std::string_view> verifiedSourceSha256() const &&=delete;
+    static constexpr bool runtimeReady() { return false; }
+private:
+    struct Storage
+    {
+        std::set<std::string> tiles;
+        std::string strip_sha;
+        std::optional<std::string> verified_sha;
+        std::size_t stations=0;
+        double max_offset=0;
+        std::vector<ForMeWorldRoadProjection::ShoulderVertex> left,right;
+        std::vector<ForMeWorldRoadProjection::Triangle> left_triangles,right_triangles;
+    };
+    ShoulderPair() : mStorage(std::make_unique<Storage>()) {}
+    friend std::optional<ShoulderPair> decodeShoulders(std::string_view,const Ribbon&,std::optional<std::string_view>);
+    std::unique_ptr<Storage> mStorage;
+};
+
+// Requires a Ribbon whose exact supplied bytes matched its caller's SHA-256,
+// and whose verified digest equals the shoulder's declared source_strip_sha256.
+// Optional shoulder SHA checks exact supplied bytes only. Tile hashes are
+// syntax/metadata, not verified RAW32 contents; no trust/IO/runtime activation.
+// Borrowed views may not outlive or be retained across the move of their owner.
+std::optional<ShoulderPair> decodeShoulders(std::string_view text,const Ribbon& road,
+    std::optional<std::string_view> expected_sha256=std::nullopt);
 }

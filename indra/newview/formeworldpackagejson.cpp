@@ -314,12 +314,11 @@ bool closeArea(double a,double b)
 {
     return std::abs(a-b)<=std::max(1e-6,std::abs(b)*1e-10);
 }
-bool bytesMatch(std::string_view text,std::string_view digest)
+bool bytesMatch(std::string_view text,std::string_view digest,std::string_view name="coast-strip.json")
 {
     // Fixed logical name only for the existing supplied-byte hash contract,
     // not an actual path, manifest lookup or file operation.
     using namespace ForMeWorldPackageIntegrity;
-    constexpr std::string_view name="coast-strip.json";
     const std::array<DeclaredFile,1> declared{{{name,digest}}};
     const std::array<SuppliedFile,1> supplied{{{name,std::as_bytes(std::span<const char>(text.data(),text.size()))}}};
     return contentsMatch(declared,supplied);
@@ -461,6 +460,127 @@ std::optional<Ribbon> decode(std::string_view text,std::optional<std::string_vie
         require(closeArea(area,static_cast<double>(sum)) && closeArea(area,WIDTH*horizontal));
         if (expected_sha256) result.mVerifiedSha=std::string(*expected_sha256);
         return std::optional<Ribbon>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
+}
+
+namespace
+{
+using ForMeWorldRoadProjection::ShoulderVertex;
+using ForMeWorldRoadProjection::ShoulderRole;
+using ForMeWorldRoadProjection::Strip;
+using ForMeWorldRoadProjection::Detail::crossXY;
+constexpr double SHOULDER_WIDTH=3;
+constexpr std::size_t MAX_COAST_TILES=64;
+void parseShoulderSide(const json::value& value,bool left,const Strip& road,
+    const std::set<std::string>& tiles,std::set<std::string_view>& consumed,
+    std::vector<ShoulderVertex>& vertices,std::vector<Triangle>& triangles)
+{
+    const auto& side=strict::object(value,{"vertices","triangles","projected_area_m2"});
+    const auto& positions=strict::array(side.at("vertices"),2*MAX_STATIONS);
+    const auto& faces=strict::array(side.at("triangles"),2*MAX_STATIONS-2);
+    require(positions.size()==road.vertices.size() && faces.size()==road.triangles.size());
+    vertices.reserve(positions.size());triangles.reserve(faces.size());
+    for (std::size_t i=0;i<positions.size();++i)
+    {
+        const bool inner=left ? i%2==1 : i%2==0;
+        const auto& v=inner ?
+            strict::object(positions[i],{"position_m","role","chainage_m","road_vertex_index"}) :
+            strict::object(positions[i],{"position_m","role","chainage_m","tile_id","design_offset_m"});
+        const auto p=numericArray<3>(v.at("position_m"));
+        require(withinDraft(p));
+        const double chainage=strict::number(v.at("chainage_m"));
+        if (inner)
+        {
+            require(strict::string(v.at("role"))=="road-inner");
+            const auto idx=strict::integer(v.at("road_vertex_index"),road.vertices.size()-1);
+            vertices.push_back({p,chainage,ShoulderRole::RoadInner,static_cast<std::uint32_t>(idx),{},{}});
+        }
+        else
+        {
+            require(strict::string(v.at("role"))=="terrain-outer" && p[0]<WORLD_METRES && p[1]<WORLD_METRES);
+            const auto tile=tiles.find(strict::string(v.at("tile_id")));
+            require(tile!=tiles.end());
+            consumed.emplace(*tile);
+            const double offset=strict::number(v.at("design_offset_m"));
+            // Widened producer uses the very same miter cross-section: each
+            // nominal 3m shoulder extends its road edge by 3/26 of that chord.
+            const auto n=2*(i/2);
+            const auto& a=road.vertices[n].position;
+            const auto& b=road.vertices[n+1].position;
+            const auto& edge=left ? a : b;
+            const double sign=left ? -1 : 1;
+            for (std::size_t axis=0;axis<2;++axis)
+                require(close(p[axis],edge[axis]+sign*(b[axis]-a[axis])*SHOULDER_WIDTH/WIDTH));
+            vertices.push_back({p,chainage,ShoulderRole::TerrainOuter,{},std::string_view(*tile),offset});
+        }
+    }
+    long double sum=0;
+    for (const auto& value:faces)
+    {
+        const auto& face=strict::array(value,3);require(face.size()==3);
+        Triangle tri{};
+        for (std::size_t k=0;k<3;++k)
+            tri[k]=static_cast<std::uint32_t>(strict::integer(face[k],positions.size()-1));
+        const double area=crossXY(vertices[tri[0]].position,vertices[tri[1]].position,vertices[tri[2]].position)/2;
+        require(area>ForMeWorldRoadProjection::Detail::SHOULDER_EPS_AREA);
+        sum+=area;
+        triangles.push_back(tri);
+    }
+    const double declared_area=strict::number(side.at("projected_area_m2"));
+    require(declared_area>0 && closeArea(declared_area,static_cast<double>(sum)));
+}
+}
+std::optional<ShoulderPair> decodeShoulders(std::string_view text,const Ribbon& road,
+    std::optional<std::string_view> expected_sha256)
+{
+    const auto& road_pin=road.verifiedSourceSha256();
+    if (!road_pin || text.empty() || text.size()>MAX_SHOULDER_BYTES ||
+        (expected_sha256 && !bytesMatch(text,*expected_sha256,"coast-shoulders.json"))) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","coordinate_system","road_id",
+            "nominal_shoulder_width_m","station_count","sides","max_abs_design_offset_m","authoring_max_offset_m",
+            "source_inventory_sha256","source_strip_sha256","verified_consumed_tiles"});
+        require(strict::integer(root.at("schema_version"),1)==1 &&
+            strict::string(root.at("classification"))==SHOULDER_CLASSIFICATION &&
+            strict::string(root.at("coordinate_system"))==COORDINATES &&
+            strict::string(root.at("road_id"))==ROAD_ID &&
+            strict::number(root.at("nominal_shoulder_width_m"))==SHOULDER_WIDTH &&
+            strict::number(root.at("authoring_max_offset_m"))==OFFSET_LIMIT &&
+            strict::hashText(strict::string(root.at("source_inventory_sha256"))) &&
+            strict::string(root.at("source_strip_sha256"))==*road_pin);
+        const auto strip=road.view();
+        require(ForMeWorldRoadProjection::valid(strip));
+        ShoulderPair result;
+        auto& storage=*result.mStorage;
+        storage.stations=strict::integer(root.at("station_count"),MAX_STATIONS);
+        require(storage.stations==strip.vertices.size()/2);
+        storage.strip_sha=*road_pin;
+        storage.max_offset=strict::number(root.at("max_abs_design_offset_m"));
+        require(0<=storage.max_offset && storage.max_offset<=OFFSET_LIMIT);
+        std::string previous;
+        for (const auto& value:strict::array(root.at("verified_consumed_tiles"),MAX_COAST_TILES))
+        {
+            const auto& tile=strict::object(value,{"id","sha256"});
+            auto id=strict::string(tile.at("id"));
+            require(id.size()==5 && id[0]=='T' && id[1]=='0' && id[2]>='0' && id[2]<='7' &&
+                id[3]=='0' && id[4]>='0' && id[4]<='7' && previous<id &&
+                strict::hashText(strict::string(tile.at("sha256"))));
+            previous=id;
+            storage.tiles.insert(std::move(id));
+        }
+        const auto& sides=strict::object(root.at("sides"),{"left","right"});
+        std::set<std::string_view> consumed;
+        parseShoulderSide(sides.at("left"),true,strip,storage.tiles,consumed,storage.left,storage.left_triangles);
+        parseShoulderSide(sides.at("right"),false,strip,storage.tiles,consumed,storage.right,storage.right_triangles);
+        // Every outer tile must be declared and every declaration consumed.
+        // This verifies metadata closure only, not the actual RAW32 contents.
+        require(consumed.size()==storage.tiles.size() &&
+            ForMeWorldRoadProjection::validShoulders(strip,result.view(),*road_pin));
+        if (expected_sha256) storage.verified_sha=std::string(*expected_sha256);
+        return std::optional<ShoulderPair>{std::move(result)};
     }
     catch (const strict::Invalid&) { return std::nullopt; }
 }

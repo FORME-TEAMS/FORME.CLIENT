@@ -140,9 +140,92 @@ def reject(data,pin=None):
     raise AssertionError("invalid input unexpectedly admitted by model")
 
 
+def shoulder_model(text,road_text,road_pin,expected=None):
+    assert road_pin is not None
+    source_model(road_text,road_pin)
+    assert 0<len(text)<=MAX_BYTES
+    if expected is not None:
+        assert hashlib.sha256(text).hexdigest()==expected
+    d=json.loads(text.decode("utf-8"),object_pairs_hook=unique)
+    road=json.loads(road_text)
+    keys(d,"schema_version classification coordinate_system road_id nominal_shoulder_width_m station_count sides max_abs_design_offset_m authoring_max_offset_m source_inventory_sha256 source_strip_sha256 verified_consumed_tiles")
+    assert integer(d["schema_version"],1)==1 and d["classification"]=="draft-road-shoulder-source-geometry"
+    assert d["coordinate_system"]==road["coordinate_system"] and d["road_id"]==road["road_id"]
+    assert finite(d["nominal_shoulder_width_m"])==3 and finite(d["authoring_max_offset_m"])==20
+    assert type(d["source_inventory_sha256"]) is str and re.fullmatch("[0-9a-f]{64}",d["source_inventory_sha256"])
+    assert d["source_strip_sha256"]==road_pin
+    stations=integer(d["station_count"],2048)
+    assert stations==len(road["stations"])
+    tile_ids=[];consumed=set()
+    assert type(d["verified_consumed_tiles"]) is list and len(d["verified_consumed_tiles"])<=64
+    for tile in d["verified_consumed_tiles"]:
+        keys(tile,"id sha256")
+        assert type(tile["id"]) is str and re.fullmatch("T0[0-7]0[0-7]",tile["id"])
+        assert type(tile["sha256"]) is str and re.fullmatch("[0-9a-f]{64}",tile["sha256"])
+        tile_ids.append(tile["id"])
+    assert tile_ids==sorted(set(tile_ids))
+    offsets=[]
+    keys(d["sides"],"left right")
+    for side in ("left","right"):
+        left=side=="left"
+        surface=d["sides"][side]
+        keys(surface,"vertices triangles projected_area_m2")
+        vertices,faces=surface["vertices"],surface["triangles"]
+        assert type(vertices) is list and type(faces) is list
+        assert len(vertices)==2*stations and len(faces)==2*stations-2
+        positions=[]
+        for i,v in enumerate(vertices):
+            inner=i%2==int(left)
+            keys(v,"position_m role chainage_m "+("road_vertex_index" if inner else "tile_id design_offset_m"))
+            p=point(v["position_m"]);positions.append(p)
+            station=i//2
+            edge_index=2*station+int(not left)
+            edge=point(road["vertices"][edge_index]["position_m"])
+            assert finite(v["chainage_m"])==road["vertices"][edge_index]["uv"][1]
+            if inner:
+                assert v["role"]=="road-inner" and integer(v["road_vertex_index"],len(vertices)-1)==edge_index and p==edge
+            else:
+                assert v["role"]=="terrain-outer" and p[0]<8192 and p[1]<8192
+                tile=f"T{int(p[1]//1024):02d}{int(p[0]//1024):02d}"
+                assert v["tile_id"]==tile and tile in tile_ids
+                consumed.add(tile)
+                offset=finite(v["design_offset_m"])
+                assert offset==edge[2]-p[2] and abs(offset)<=20
+                offsets.append(abs(offset))
+                a,b=(point(x["position_m"]) for x in road["vertices"][2*station:2*station+2])
+                assert all(close(p[k],edge[k]+(-1 if left else 1)*(b[k]-a[k])*3/26) for k in (0,1))
+        areas=[]
+        for i,face in enumerate(faces):
+            n=i-i%2
+            assert type(face) is list and len(face)==3
+            assert [integer(k,len(vertices)-1) for k in face]==([n,n+1,n+2] if i%2==0 else [n+1,n+3,n+2])
+            area=cross(*(positions[j] for j in face))/2
+            assert area>1e-7
+            areas.append(area)
+            if i%2==0:
+                corners=[positions[k] for k in (n,n+1,n+3,n+2)]
+                assert all(cross(corners[k],corners[(k+1)%4],corners[(k+2)%4])>1e-7 for k in range(4))
+                assert all(max(v[k] for v in corners)-min(v[k] for v in corners)<=128 for k in (0,1))
+        declared=finite(surface["projected_area_m2"])
+        assert declared>0 and math.isclose(declared,math.fsum(areas),abs_tol=1e-6,rel_tol=1e-10)
+    assert consumed==set(tile_ids) and finite(d["max_abs_design_offset_m"])==max(offsets)
+    return stations,4*stations,4*stations-4,len(consumed)
+
+
+def reject_shoulder(data,road,road_pin,pin=None):
+    try:
+        shoulder_model(data,road,road_pin,pin)
+    except (ValueError,TypeError,KeyError,AssertionError,OverflowError,UnicodeError):
+        return
+    raise AssertionError("invalid shoulder accepted by independent model")
+
+
 parser=argparse.ArgumentParser()
 parser.add_argument("--coast-strip",type=Path)
+parser.add_argument("--shoulders",type=Path)
 args=parser.parse_args()
+if args.shoulders is not None and args.coast_strip is None:
+    parser.error("--shoulders requires --coast-strip")
 native=(VIEW/"tests/formeworldroadjson_test.cpp").read_text()
 fixture=re.search(r'fixture=R"JSON\((.*?)\)JSON";',native,re.S).group(1).encode()
 pin="0575e1b9c8e0e477a924f1c19c824180e766ef63e11ab623b7e2bbe296d5bbc6"
@@ -172,6 +255,39 @@ for old,new in negative:
 reject(fixture+b" {}")
 reject(b" "*(MAX_BYTES+1))
 print("Independent Python road JSON source-model: synthetic accepted; 19 invalid cases rejected (not native decoder)")
+shoulder_fixture=re.search(r'shoulder_fixture=R"SHOULDER\((.*?)\)SHOULDER";',native,re.S).group(1).encode()
+shoulder_pin="229e933b625cd2cfcd41779e3d83a3481d745281bde079809cbfb4cb60b6754b"
+assert shoulder_model(shoulder_fixture,fixture,pin,shoulder_pin)==(2,8,4,1)
+assert shoulder_model(shoulder_fixture+b" ",fixture,pin)==(2,8,4,1)
+reject_shoulder(shoulder_fixture+b" ",fixture,pin,shoulder_pin)
+reject_shoulder(shoulder_fixture,fixture,None)
+reject_shoulder(shoulder_fixture,fixture+b" ",pin)
+negative_shoulder=[
+    (b'"station_count":2',b'"station_count":2,"station_count":2'),
+    (b'"station_count":2',b'"station_count":2,"extra":1'),
+    (b'"tile_id":"T0000"',b'"tile_id":"T0000","road_vertex_index":0'),
+    (pin.encode(),b"a"*64),
+    (b'"id":"T0000"',b'"id":"T0001"'),
+    (b'"tile_id":"T0000"',b'"tile_id":"T0001"'),
+    (b'"station_count":2',b'"station_count":2.0'),
+    (b'"position_m":[84,100,9]',b'"position_m":[83,100,9]'),
+    (b'"road_vertex_index":0',b'"road_vertex_index":1'),
+    (b'"design_offset_m":1',b'"design_offset_m":2'),
+    (b'"projected_area_m2":30',b'"projected_area_m2":29'),
+    (b'"id":"T0000"',b'"id":"T0000","id":"T0000"'),
+    (b'"sha256":"'+b"b"*64+b'"',b'"sha256":"bad"'),
+    (b'"max_abs_design_offset_m":1',b'"max_abs_design_offset_m":2'),
+]
+for old,new in negative_shoulder:
+    assert old in shoulder_fixture
+    reject_shoulder(shoulder_fixture.replace(old,new,1),fixture,pin)
+# Extraneous but syntactically valid declared tile is not consumed.
+extra=json.loads(shoulder_fixture)
+extra["verified_consumed_tiles"].append({"id":"T0001","sha256":"c"*64})
+reject_shoulder(json.dumps(extra).encode(),fixture,pin)
+reject_shoulder(shoulder_fixture+b" {}",fixture,pin)
+reject_shoulder(b" "*(MAX_BYTES+1),fixture,pin)
+print("Independent Python shoulder JSON source-model: synthetic accepted; 20 invalid cases rejected (not native decoder)")
 
 # Actual existing typed header ABI constraints only (no Boost parser or fake implementation).
 ownership=r'''
@@ -182,11 +298,14 @@ using namespace ForMeWorldRoadJson;
 static_assert(!std::is_copy_constructible_v<Ribbon> && std::is_move_constructible_v<Ribbon>);
 template<class T> concept RvalueView=requires(T&& t){std::move(t).view();};
 static_assert(!RvalueView<Ribbon>);
+static_assert(!std::is_copy_constructible_v<ShoulderPair> && std::is_move_constructible_v<ShoulderPair>);
+static_assert(!RvalueView<ShoulderPair>);
+void checkShoulders(const ShoulderPair& s) { const auto view=s.view(); (void)view; }
 void check(const Ribbon& r) { const auto view=r.view();(void)view; }
 '''
 subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),"-fsyntax-only","-x","c++","-"],
                input=ownership,text=True,check=True)
-print("Actual C++ owning Ribbon header and non-temporary view constraint PASS (no native decoder)")
+print("Actual C++ owning Ribbon/ShoulderPair headers and non-temporary view constraints PASS (no native decoder)")
 
 if args.coast_strip is not None:
     with args.coast_strip.open("rb") as f:
@@ -227,3 +346,17 @@ int main(int argc,char** argv)
         subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),
                         str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto","-o",str(binary)],check=True)
         subprocess.run([str(binary),str(args.coast_strip)],check=True)
+
+if args.shoulders is not None:
+    with args.shoulders.open("rb") as f:
+        shoulder_data=f.read(MAX_BYTES+1)
+    actual_shoulder_pin="899c5bf713a69e3c4cf734b6c45706430f322b50404c9a727582a82918a76ec3"
+    assert shoulder_model(shoulder_data,data,actual_pin,actual_shoulder_pin)==(770,3080,3076,9)
+    reject_shoulder(shoulder_data+b" ",data,actual_pin,actual_shoulder_pin)
+    print("Actual pinned OAR shoulder schema/linked geometry/metadata model: 770 stations / 3080 vertices / 3076 triangles / 9 tiles PASS")
+    with tempfile.TemporaryDirectory() as temp:
+        cpp=Path(temp)/"shoulder-pin.cpp";binary=Path(temp)/"shoulder-pin"
+        cpp.write_text(cpp_source.replace("477841","551077").replace("coast-strip.json","coast-shoulders.json").replace(actual_pin,actual_shoulder_pin))
+        subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),
+                        str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto","-o",str(binary)],check=True)
+        subprocess.run([str(binary),str(args.shoulders)],check=True)

@@ -315,6 +315,7 @@ int main(int argc,char** argv)
     }
     const Shoulders shoulders{1,"ROAD-COAST-01","draft-road-shoulder-source-geometry",
         "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",sha,3,20,1,3,{sl,triangles},{sr,triangles}};
+    assert(validShoulders(source,shoulders,sha));
     const auto shoulders_full=projectShoulders(source,shoulders,sha,*frame,0,2);
     assert(shoulders_full && shoulders_full->left.surface==SurfaceKind::LeftShoulder &&
         shoulders_full->right.surface==SurfaceKind::RightShoulder && all->surface==SurfaceKind::Ribbon);
@@ -335,8 +336,10 @@ int main(int argc,char** argv)
     assert(shaded_sides->left.normals[1]!=shaded->normals[0] &&
         shaded_sides->right.normals[0]!=shaded->normals[1]);
     auto shbad=shoulders;shbad.source_strip_sha256="bad";
+    assert(!validShoulders(source,shbad,sha));
     assert(!projectShoulders(source,shbad,sha,*frame,0,2) && !projectAttributedShoulders(source,shbad,sha,*frame,0,2));
     shbad=shoulders;shbad.max_abs_design_offset_m=0;
+    assert(!validShoulders(source,shbad,sha));
     assert(!projectShoulders(source,shbad,sha,*frame,0,2));
     shbad=shoulders;shbad.left=shoulders.right;
     assert(!projectShoulders(source,shbad,sha,*frame,0,2));
@@ -469,6 +472,8 @@ int main(int argc,char** argv)
     std::cout << "Pinned ROAD-COAST-01 original marking metadata + 256x128 linear RG coverage + 9 analytic mips, source interval/rebase PASS\n";
 #endif
 #ifdef ACTUAL_SHOULDERS
+    assert(validShoulders(generated,oar_shoulders,sha));
+    assert(!validShoulders(generated,oar_shoulders,"bad"));
     auto shoulder=projectShoulders(generated,oar_shoulders,sha,*frame,0,769);
     assert(shoulder && shoulder->left.section_count==769 && shoulder->right.section_count==769 &&
         shoulder->left.positions.size()==1540 && shoulder->right.positions.size()==1540 &&

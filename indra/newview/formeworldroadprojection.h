@@ -404,11 +404,10 @@ inline bool outerMatches(const ShoulderVertex& outer,const Vertex& road,double m
 // metadata consistency only; exact geometry links are checked independently.
 namespace Detail
 {
-inline std::optional<ShoulderPackets> projectShouldersImpl(const Strip& road,const Shoulders& shoulders,
-    std::string_view expected_strip_sha256,const Snapshot& frame,
-    std::size_t first_section,std::size_t section_count,bool include_basis)
+inline bool shoulderMetadataMatches(const Strip& road,const Shoulders& shoulders,
+    std::string_view expected_strip_sha256)
 {
-    if (!valid(road) || shoulders.schema_version!=1 || shoulders.road_id!=road.road_id ||
+    return !(!valid(road) || shoulders.schema_version!=1 || shoulders.road_id!=road.road_id ||
         shoulders.classification!="draft-road-shoulder-source-geometry" ||
         shoulders.coordinate_system!=road.coordinate_system ||
         !Detail::validDigest(expected_strip_sha256) || shoulders.source_strip_sha256!=expected_strip_sha256 ||
@@ -417,11 +416,15 @@ inline std::optional<ShoulderPackets> projectShouldersImpl(const Strip& road,con
         shoulders.left.vertices.size()!=road.vertices.size() ||
         shoulders.right.vertices.size()!=road.vertices.size() ||
         shoulders.left.triangles.size()!=road.triangles.size() ||
-        shoulders.right.triangles.size()!=road.triangles.size()) return std::nullopt;
-    const auto total=shoulders.station_count-1;
-    if (first_section>=total || section_count==0 || section_count>total-first_section) return std::nullopt;
-    // At most two bounded surface arrays (2*65534 vertices) and two packets;
-    // no renderer buffer or partial result escapes if either side fails.
+        shoulders.right.triangles.size()!=road.triangles.size());
+}
+struct ShoulderSurfaces
+{
+    std::vector<Vertex> left,right;
+};
+inline std::optional<ShoulderSurfaces> shoulderSurfaces(const Strip& road,const Shoulders& shoulders)
+{
+    // At most two bounded surface arrays (2*65534 vertices).
     std::vector<Vertex> left,right;
     left.reserve(road.vertices.size());right.reserve(road.vertices.size());
     double max_offset=0;
@@ -443,12 +446,30 @@ inline std::optional<ShoulderPackets> projectShouldersImpl(const Strip& road,con
         !Detail::validSurface(left,shoulders.left.triangles) ||
         !Detail::validSurface(right,shoulders.right.triangles) ||
         !Detail::convexShoulder(left) || !Detail::convexShoulder(right)) return std::nullopt;
-    auto l=Detail::projectSurface(road.road_id,SurfaceKind::LeftShoulder,left,frame,first_section,section_count,include_basis);
+    return ShoulderSurfaces{std::move(left),std::move(right)};
+}
+inline std::optional<ShoulderPackets> projectShouldersImpl(const Strip& road,const Shoulders& shoulders,
+    std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count,bool include_basis)
+{
+    if (!shoulderMetadataMatches(road,shoulders,expected_strip_sha256)) return std::nullopt;
+    const auto total=shoulders.station_count-1;
+    if (first_section>=total || section_count==0 || section_count>total-first_section) return std::nullopt;
+    auto surfaces=shoulderSurfaces(road,shoulders);
+    if (!surfaces) return std::nullopt;
+    auto l=Detail::projectSurface(road.road_id,SurfaceKind::LeftShoulder,surfaces->left,frame,first_section,section_count,include_basis);
     if (!l) return std::nullopt;
-    auto r=Detail::projectSurface(road.road_id,SurfaceKind::RightShoulder,right,frame,first_section,section_count,include_basis);
+    auto r=Detail::projectSurface(road.road_id,SurfaceKind::RightShoulder,surfaces->right,frame,first_section,section_count,include_basis);
     if (!r) return std::nullopt;
     return ShoulderPackets{std::move(*l),std::move(*r)};
 }
+}
+
+// Validate both linked source sides without render-frame selection.
+inline bool validShoulders(const Strip& road,const Shoulders& shoulders,std::string_view expected_strip_sha256)
+{
+    return Detail::shoulderMetadataMatches(road,shoulders,expected_strip_sha256) &&
+        Detail::shoulderSurfaces(road,shoulders).has_value();
 }
 
 inline std::optional<ShoulderPackets> projectShoulders(const Strip& road,const Shoulders& shoulders,
