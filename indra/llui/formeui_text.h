@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <string>
 #include <string_view>
+#include <algorithm>
 
 namespace FORMEUI::Text
 {
@@ -84,6 +85,30 @@ inline std::size_t characterCount(std::string_view value)
         if ((ch & 0xc0) != 0x80)
             ++count;
     return count;
+}
+
+struct SelectionRange
+{
+    std::size_t start{0};
+    std::size_t end{0};
+};
+
+inline std::size_t clampBoundary(std::string_view value, std::size_t position)
+{
+    position = position < value.size() ? position : value.size();
+    while (position > 0 && position < value.size() &&
+        (static_cast<unsigned char>(value[position]) & 0xc0) == 0x80)
+        --position;
+    return position;
+}
+
+inline SelectionRange selectionRange(std::string_view value,
+                                     std::size_t anchor,
+                                     std::size_t caret)
+{
+    anchor = clampBoundary(value, anchor);
+    caret = clampBoundary(value, caret);
+    return {std::min(anchor, caret), std::max(anchor, caret)};
 }
 } // namespace FORMEUI::Text
 
