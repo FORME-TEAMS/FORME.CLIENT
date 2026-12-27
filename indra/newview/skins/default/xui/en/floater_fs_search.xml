@@ -71,12 +71,6 @@
 			layout="topleft"
 			name="panel_ls_places" />
 		<panel
-			class="panel_ls_land"
-			filename="panel_fs_search_legacy_land.xml"
-			label="Land Sales"
-			layout="topleft"
-			name="panel_ls_land" />
-		<panel
 			class="panel_ls_events"
 			filename="panel_fs_search_legacy_events.xml"
 			label="Events"

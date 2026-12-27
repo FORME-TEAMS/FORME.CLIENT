@@ -175,39 +175,6 @@ private:
     LLComboBox*         mPlacesCategory;
 };
 
-class FSPanelSearchLand : public FSSearchPanelBase
-{
-    LOG_CLASS(FSFloaterSearch);
-public:
-    FSPanelSearchLand();
-    static void processSearchReply(LLMessageSystem* msg, void**);
-
-private:
-    bool postBuild() override;
-    virtual ~FSPanelSearchLand();
-
-    void onBtnFind();
-    void onSelectItem();
-    void onBtnNext();
-    void onBtnBack();
-
-    void find();
-    void resetSearch();
-    S32  showNextButton(S32);
-
-    const LLUUID& getQueryID() const { return mQueryID; }
-
-    S32         mNumResultsReturned;
-    S32         mStartSearch;
-    S32         mResultsReceived;
-    LLSD        mResultsContent;
-    LLUUID      mQueryID;
-
-    LLLineEditor*       mPriceEditor;
-    LLLineEditor*       mAreaEditor;
-    LLScrollListCtrl*   mSearchResults;
-};
-
 class FSPanelSearchEvents : public FSSearchPanelBase
 {
     LOG_CLASS(FSFloaterSearch);
@@ -317,7 +284,6 @@ private:
     FSPanelSearchGroups*    mPanelGroups;
     FSPanelSearchPlaces*    mPanelPlaces;
     FSPanelSearchEvents*    mPanelEvents;
-    FSPanelSearchLand*      mPanelLand;
 
     LLPanel*        mDetailsPanel;
     LLTextEditor*   mDetailTitle;

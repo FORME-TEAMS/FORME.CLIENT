@@ -17,6 +17,11 @@ for name, expected in contract['resources'].items():
     # structure and action bindings are covered by check_login_dashboard.py.
     if name == 'panel_sidetray_home_tab.xml':
         continue
+    if name == 'floater_fs_search.xml':
+        tabs = [node.get('name') for node in root.find('tab_container') or []]
+        assert tabs == ['panel_ls_people', 'panel_ls_groups', 'panel_ls_places', 'panel_ls_events']
+        assert not any(node.get('class') in {'panel_ls_land', 'panel_ls_web'} for node in root.iter())
+        continue
     if name == 'floater_about_land.xml':
         names = {node.get('name') for node in root.iter() if node.get('name')}
         # Land management remains; commercial parcel sale/purchase controls are gone.
