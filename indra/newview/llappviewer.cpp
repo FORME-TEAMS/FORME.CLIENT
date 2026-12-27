@@ -2241,7 +2241,6 @@ bool LLAppViewer::cleanup()
     if (LLEnvironment::instanceExists())
     {
         //Store environment settings if necessary
-        LLEnvironment::getInstance()->saveToSettings();
     }
 
     AOEngine::deleteSingleton();
