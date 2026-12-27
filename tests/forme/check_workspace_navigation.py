@@ -97,6 +97,23 @@ for obsolete_source in ("llfloatereditenvironmentbase.cpp", "llfloatereditextday
 # Keep the server environment receiver and renderer; remove only local editing.
 assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
 assert (ROOT / "indra/newview/llenvironment.h").is_file()
+environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
+environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
+for obsolete_api in ("setManualEnvironment", "saveToSettings()", "loadFromSettings()", "loadSkyWaterFromSettings"):
+    assert obsolete_api not in environment_cpp
+    assert obsolete_api not in environment_h
+settings = (ROOT / "indra/newview/app_settings/settings.xml").read_text()
+for obsolete_setting in ("EnvironmentPersistAcrossLogin", "FSEnvironmentManualTransitionTime",
+                         "FSRepeatedEnvTogglesShared", "FSUseCompactEnvironmentFloaters"):
+    assert obsolete_setting not in settings
+startup = (ROOT / "indra/newview/llstartup.cpp").read_text()
+shutdown = (ROOT / "indra/newview/llappviewer.cpp").read_text()
+assert "loadFromSettings()" not in startup
+assert "saveToSettings()" not in shutdown
+world_menu = (ROOT / "indra/newview/llviewermenu.cpp").read_text()
+for obsolete_callback in ("World.EnvSettings", "World.EnableEnvSettings",
+                          "World.EnvPreset", "World.EnableEnvPreset", "env_adjust_snapshot"):
+    assert obsolete_callback not in world_menu
 
 textures = ET.parse(ROOT / "indra/newview/skins/default/textures/textures.xml").getroot()
 for name in ("Forme_Approved_Login_Backdrop", "Forme_Approved_Login_Portrait", "Forme_Approved_Logo"):
