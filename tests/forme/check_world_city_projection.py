@@ -11,15 +11,17 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
+parser.add_argument('--materials', type=Path)
 args = parser.parse_args()
+if args.materials and (not args.city or not args.details): parser.error('--materials requires --city and --details')
 if args.details and not args.city: parser.error('--details requires --city')
 
 fixture = r'''
-#include "formeworldcitydetails.h"
+#include "formeworldcitymaterials.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -197,6 +199,143 @@ void checkActualDetails(const City& input,const Details::Source& details,std::st
     assert(count==1165 && triangles==13980);
     std::cout << "PASS exact OAR 1165 decorative solids / 9320 vertices / 13980 outward triangles with parent anchors\n";
 }
+namespace Materials=ForMeWorldCityMaterials;
+void checkMaterialSolid(const Materials::Solid& source,const Materials::SolidPacket& p,
+    const std::array<GlobalPosition,8>& original,const Snapshot& frame)
+{
+    assert(p.source_solid_id==source.source_solid_id && p.parent_instance_id==source.parent_instance_id && p.kind==source.kind);
+    for (std::size_t i=0;i<6;++i)
+    {
+        const auto& a=source.faces[i];const auto& b=p.faces[i];
+        assert(Materials::IDS[b.material_index]==a.material_id);
+        for (std::size_t j=0;j<4;++j)
+        {
+            for (std::size_t k=0;k<3;++k)
+                assert(b.positions[j][k]==static_cast<float>(original[a.vertex_indices[j]][k]-frame.origin.render_origin[k]));
+            for (std::size_t k=0;k<2;++k) assert(b.uv_m[j][k]==static_cast<float>(a.uv_m[j][k]));
+        }
+        for (std::size_t j=0;j<2;++j)
+        {
+            std::array<std::uint16_t,3> idx{};
+            for (std::size_t k=0;k<3;++k)
+            {
+                idx[k]=b.indices[3*j+k];assert(idx[k]<4);
+                assert(a.vertex_indices[idx[k]]==FACES[2*i+j][k]);
+            }
+            GlobalPosition u{},v{};
+            for (std::size_t k=0;k<3;++k)
+            {
+                u[k]=double(b.positions[idx[1]][k])-b.positions[idx[0]][k];
+                v[k]=double(b.positions[idx[2]][k])-b.positions[idx[0]][k];
+            }
+            const GlobalPosition cross{u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]};
+            assert(cross[0]*b.normal[0]+cross[1]*b.normal[1]+cross[2]*b.normal[2]>0);
+            const auto& uv0=b.uv_m[idx[0]];const auto& uv1=b.uv_m[idx[1]];const auto& uv2=b.uv_m[idx[2]];
+            const double du1=double(uv1[0])-uv0[0],dv1=double(uv1[1])-uv0[1],du2=double(uv2[0])-uv0[0],dv2=double(uv2[1])-uv0[1];
+            assert(du1*dv2-dv1*du2>0 && b.tangent[3]==1);
+            // Metric U/V increase along the authored tangent/bitangent on actual geometry.
+            const double along=u[0]*b.tangent[0]+u[1]*b.tangent[1]+u[2]*b.tangent[2];
+            const GlobalPosition bitangent{b.normal[1]*b.tangent[2]-b.normal[2]*b.tangent[1],
+                b.normal[2]*b.tangent[0]-b.normal[0]*b.tangent[2],b.normal[0]*b.tangent[1]-b.normal[1]*b.tangent[0]};
+            const double across=u[0]*bitangent[0]+u[1]*bitangent[1]+u[2]*bitangent[2];
+            assert(std::abs(along-du1)<.01 && std::abs(across-dv1)<.01);
+        }
+    }
+}
+void checkSyntheticMaterials(const City& input,const Snapshot& frame)
+{
+    const auto& b=input.buildings.front();auto mass=project(input,frame);assert(mass);
+    Materials::Solid s{b.instance_id,b.instance_id,"mass",{}};
+    const std::array<std::string_view,6> names{"bottom","roof","south","east","north","west"};
+    const std::array<std::array<std::uint32_t,4>,6> verts{{{0,1,2,3},{4,5,6,7},{0,1,4,5},{1,2,5,6},{2,3,6,7},{0,3,4,7}}};
+    const double x=b.vertices[6][0]-b.vertices[0][0],y=b.vertices[6][1]-b.vertices[0][1],z=b.vertices[6][2]-b.vertices[0][2];
+    using UVRow=std::array<Materials::Pair,4>;
+    const std::array<UVRow,6> uv{{UVRow{{{0,y},{x,y},{x,0},{0,0}}},
+        UVRow{{{0,0},{x,0},{x,y},{0,y}}},UVRow{{{0,0},{x,0},{0,z},{x,z}}},
+        UVRow{{{0,0},{y,0},{0,z},{y,z}}},UVRow{{{0,0},{x,0},{0,z},{x,z}}},
+        UVRow{{{y,0},{0,0},{y,z},{0,z}}}}};
+    for (std::size_t i=0;i<6;++i)
+        s.faces[i]={names[i],i==0?"FORME-MAT-CITY-BASE":i==1?"FORME-MAT-CITY-ROOF":"FORME-MAT-RESIDENTIAL-WALL",
+            {static_cast<std::uint32_t>(2*i),static_cast<std::uint32_t>(2*i+1)},verts[i],uv[i]};
+    std::array<bool,Materials::MATERIAL_COUNT> used{};
+    auto trySolid=[&](const auto& solid){return Materials::Detail::projectSolid(solid,b.instance_id,b.instance_id,"mass",
+        "FORME-MAT-RESIDENTIAL-WALL",b.vertices,mass->buildings[0].positions,used);};
+    auto p=trySolid(s);assert(p);checkMaterialSolid(s,*p,b.vertices,frame);
+    auto before=used;auto reject=[&](auto modify){auto bad=s;modify(bad);assert(!trySolid(bad) && used==before);};
+    reject([](auto& bad){bad.faces[5].uv_m[0][0]+=1;});
+    reject([](auto& bad){std::swap(bad.faces[2].vertex_indices[0],bad.faces[2].vertex_indices[1]);});
+    reject([](auto& bad){bad.faces[0].triangle_indices={1,0};});
+    reject([](auto& bad){bad.faces[1].material_id="FORME-MAT-CITY-BASE";});
+    reject([](auto& bad){bad.source_solid_id="wrong";});
+    std::array<Materials::Material,Materials::MATERIAL_COUNT> palette{};
+    for (std::size_t i=0;i<palette.size();++i) palette[i]={Materials::IDS[i],{.2,.3,.4},.8,0};
+    assert(Materials::Detail::palette(palette));auto copy=palette;copy[1].id=copy[0].id;assert(!Materials::Detail::palette(copy));
+    copy=palette;copy[0].roughness=.59;assert(!Materials::Detail::palette(copy));
+    copy=palette;copy[0].base_color_linear_rgb[1]=std::numeric_limits<double>::quiet_NaN();assert(!Materials::Detail::palette(copy));
+    std::cout << "PASS synthetic six face UV orientations, canonical corners/indices, matte palette and rejection\n";
+}
+void checkActualMaterials(const City& input,const Details::Source& details,const Materials::Source& source,
+    std::string_view massPin,std::string_view detailsPin,const Snapshot& frame)
+{
+    auto packet=Materials::project(input,details,source,massPin,detailsPin,frame);
+    assert(packet && Materials::matchesFrame(*packet,frame) && !packet->runtimeReady() && packet->solids.size()==1174);
+    for (const auto& m:source.materials)
+    {
+        const auto i=Materials::Detail::materialIndex(m.id);assert(i);
+        const auto& p=packet->materials[*i];assert(p.id==m.id && p.roughness==static_cast<float>(m.roughness) && p.metallic==0);
+        for (std::size_t k=0;k<3;++k) assert(p.base_color_linear_rgb[k]==static_cast<float>(m.base_color_linear_rgb[k]));
+    }
+    std::size_t n=0;
+    for (std::size_t g=0;g<input.buildings.size();++g)
+    {
+        checkMaterialSolid(source.solids[n],packet->solids[n],input.buildings[g].vertices,frame);++n;
+        for (const auto& c:details.buildings[g].components)
+        {
+            checkMaterialSolid(source.solids[n],packet->solids[n],c.vertices,frame);++n;
+        }
+    }
+    assert(n==1174);
+    auto wrong=source;wrong.face_count--;assert(!Materials::project(input,details,wrong,massPin,detailsPin,frame));
+    assert(!Materials::project(input,details,source,massPin,"wrong",frame));
+    std::vector<Materials::Solid> tampered(source.solids.begin(),source.solids.end());
+    wrong=source;wrong.solids=tampered;tampered.back().faces[5].uv_m[0][0]+=1;
+    assert(!Materials::project(input,details,wrong,massPin,detailsPin,frame));
+    auto other=frame;other.origin.frame_sequence++;assert(!Materials::matchesFrame(*packet,other));
+    std::cout << "PASS pinned OAR 13 matte materials, 1174 solids, 7044 faces, 28176 face corners / 14088 triangles\n";
+}
+struct MaterialFixture
+{
+    std::vector<std::string> strings;
+    std::array<Materials::Material,Materials::MATERIAL_COUNT> palette{};
+    std::vector<Materials::Solid> solids;
+    std::string_view token()
+    {
+        strings.emplace_back();assert(std::cin >> strings.back());return strings.back();
+    }
+    void read(std::size_t n)
+    {
+        assert(n>0 && n<=Materials::MAX_SOLIDS);
+        strings.reserve(Materials::MATERIAL_COUNT+15*n);
+        solids.resize(n);
+        for (auto& m:palette)
+        {
+            m.id=token();for (auto& v:m.base_color_linear_rgb) assert(std::cin >> v);
+            assert(std::cin >> m.roughness >> m.metallic);
+        }
+        for (auto& solid:solids)
+        {
+            solid.source_solid_id=token();solid.parent_instance_id=token();solid.kind=token();
+            for (auto& face:solid.faces)
+            {
+                face.face=token();face.material_id=token();
+                for (auto& t:face.triangle_indices) assert(std::cin >> t);
+                for (auto& v:face.vertex_indices) assert(std::cin >> v);
+                for (auto& uv:face.uv_m) for (auto& v:uv) assert(std::cin >> v);
+            }
+        }
+        std::string extra;assert(!(std::cin >> extra));
+    }
+};
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
@@ -205,7 +344,7 @@ int main()
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
         "FORME-BUILDING-CENTRAL-B01-BLOCKOUT@T0403:B01",{3300,4400,3320,4420}),
         building("B02","FORME-BUILDING-CENTRAL-B02-BLOCKOUT","FORME-BUILDING-CENTRAL-B02-BLOCKOUT@T0403:B02",{3330,4400,3350,4420})}};
-    auto input=city(buildings);check(input,*frame);checkDetails(input,*frame);
+    auto input=city(buildings);check(input,*frame);checkDetails(input,*frame);checkSyntheticMaterials(input,*frame);
     auto saved=project(input,*frame);assert(saved);
     auto reject=[&](auto change){auto copy=buildings;change(copy);assert(!project(city(copy),*frame));};
     reject([](auto& b){b[0].triangles[0]={0,1,2};});
@@ -235,6 +374,7 @@ int main()
 }
 '''
 
+material_tokens = []
 if args.city:
     data = args.city.read_bytes()
     assert hashlib.sha256(data).hexdigest() == 'e31f2ad3da8330dcd5e71b7ccf19f5f535ecd47b1ed070e5aee21f407ff40f09'
@@ -289,6 +429,24 @@ if args.city:
             assignments.append(f'actualDetails.{name}={cpp(detail[name])};')
         assignments.append('actualDetails.buildings=detailGroups;')
         assignments.append('checkActualDetails(generated,actualDetails,' + cpp(hashlib.sha256(data).hexdigest()) + ',*frame);')
+        if args.materials:
+            raw_materials = args.materials.read_bytes()
+            assert hashlib.sha256(raw_materials).hexdigest() == 'e5ba17660b307527c3fd9e1b1e3b19c18a580a43473073426451008ec39ca15b'
+            mat = json.loads(raw_materials)
+            for identity, m in mat['materials'].items():
+                material_tokens.extend([identity, *map(repr,m['base_color_linear_rgb']), repr(m['roughness']), repr(m['metallic'])])
+            for solid in mat['solids']:
+                material_tokens.extend([solid['source_solid_id'],solid['parent_instance_id'],solid['kind']])
+                for face in solid['faces']:
+                    material_tokens.extend([face['face'],face['material_id'],*map(str,face['triangle_indices']),*map(str,face['vertex_indices'])])
+                    for uv in face['uv_m']:
+                        material_tokens.extend(map(repr,uv))
+            assignments.append('MaterialFixture materialFixture;materialFixture.read('+str(len(mat['solids']))+');')
+            assignments.append('Materials::Source actualMaterials{};')
+            for name in ('schema_version','classification','world_id','tile_id','coordinate_system','provenance','uv_units','material_count','solid_count','face_count','triangle_count','face_corner_count','source_mass_sha256','source_details_sha256','source_palette_sha256','terrain_sha256','source_inventory_sha256'):
+                assignments.append(f'actualMaterials.{name}={cpp(mat[name])};')
+            assignments.append('actualMaterials.materials=materialFixture.palette;actualMaterials.solids=materialFixture.solids;')
+            assignments.append('checkActualMaterials(generated,actualDetails,actualMaterials,'+cpp(hashlib.sha256(data).hexdigest())+','+cpp(hashlib.sha256(raw).hexdigest())+',*frame);')
     fixture = fixture.replace('// EXTERNAL_FIXTURE', '\n'.join(assignments))
 
 with tempfile.TemporaryDirectory() as work:
@@ -297,4 +455,4 @@ with tempfile.TemporaryDirectory() as work:
     executable = work / 'city'
     source.write_text(fixture, encoding='utf-8')
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-I',str(VIEW),str(source),'-o',str(executable)],check=True)
-    subprocess.run([str(executable)],check=True)
+    subprocess.run([str(executable)],input=' '.join(material_tokens),text=True,check=True)
