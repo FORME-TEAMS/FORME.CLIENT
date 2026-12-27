@@ -43,12 +43,6 @@
             parameter="marketplace_listings" />
         </menu_item_call>
 
-        <menu_item_call
-         label="Buy L$"
-         name="Buy and Sell L$">
-            <menu_item_call.on_click
-             function="BuyCurrency" />
-        </menu_item_call>
 
       <menu_item_call
            label="Premium ForMe.World"
