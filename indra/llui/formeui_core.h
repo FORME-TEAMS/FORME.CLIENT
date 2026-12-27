@@ -1,0 +1,121 @@
+/**
+ * @file formeui_core.h
+ * @brief Native C++ UI foundation for FORME.CLIENT.
+ *
+ * This module is independent from XUI/XML. Rendering is supplied by the
+ * FORME UI renderer and the viewer's existing graphics backend.
+ */
+#ifndef LL_FORMEUI_CORE_H
+#define LL_FORMEUI_CORE_H
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace FORMEUI
+{
+struct Color
+{
+    float r{0.f}, g{0.f}, b{0.f}, a{1.f};
+};
+
+struct Rect
+{
+    float left{0.f}, bottom{0.f}, width{0.f}, height{0.f};
+
+    bool contains(float x, float y) const;
+};
+
+enum class ElementState : std::uint8_t
+{
+    Normal, Hovered, Pressed, Focused, Selected, Disabled
+};
+
+enum class LayoutMode : std::uint8_t
+{
+    Absolute, Vertical, Horizontal
+};
+
+struct Style
+{
+    Color background{0.12f, 0.10f, 0.16f, 0.94f};
+    Color border{0.38f, 0.25f, 0.52f, 0.9f};
+    Color foreground{0.94f, 0.92f, 0.98f, 1.f};
+    float border_width{1.f};
+    float radius{12.f};
+    float padding{12.f};
+    float gap{8.f};
+};
+
+class Element
+{
+public:
+    explicit Element(std::string id);
+    virtual ~Element() = default;
+
+    Element(const Element&) = delete;
+    Element& operator=(const Element&) = delete;
+
+    Element& addChild(std::unique_ptr<Element> child);
+    bool removeChild(const std::string& id);
+    Element* find(const std::string& id);
+    const Element* find(const std::string& id) const;
+
+    const std::string& id() const { return mId; }
+    Element* parent() const { return mParent; }
+    const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
+
+    void setBounds(const Rect& bounds) { mBounds = bounds; }
+    const Rect& bounds() const { return mBounds; }
+    void setVisible(bool visible) { mVisible = visible; }
+    bool visible() const { return mVisible; }
+    void setEnabled(bool enabled) { mEnabled = enabled; }
+    bool enabled() const { return mEnabled; }
+    void setLayout(LayoutMode mode) { mLayout = mode; }
+    LayoutMode layout() const { return mLayout; }
+    void setStyle(const Style& style) { mStyle = style; }
+    const Style& style() const { return mStyle; }
+    void setState(ElementState state) { mState = state; }
+    ElementState state() const { return mState; }
+
+    virtual void measureAndArrange();
+
+private:
+    std::string mId;
+    Element* mParent{nullptr};
+    std::vector<std::unique_ptr<Element>> mChildren;
+    Rect mBounds;
+    Style mStyle;
+    LayoutMode mLayout{LayoutMode::Absolute};
+    ElementState mState{ElementState::Normal};
+    bool mVisible{true};
+    bool mEnabled{true};
+};
+
+class Manager
+{
+public:
+    Manager();
+    Element& root() { return *mRoot; }
+    const Element& root() const { return *mRoot; }
+
+    void setViewport(float width, float height);
+    void layout();
+    Element* hitTest(float x, float y);
+    void setPointerPosition(float x, float y);
+    void setPointerDown(bool down);
+    void clearFocus();
+    Element* focused() const { return mFocused; }
+
+private:
+    Element* hitTestRecursive(Element& element, float x, float y);
+    std::unique_ptr<Element> mRoot;
+    Element* mFocused{nullptr};
+    float mPointerX{0.f};
+    float mPointerY{0.f};
+    bool mPointerDown{false};
+};
+
+} // namespace FORMEUI
+#endif
