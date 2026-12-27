@@ -2397,7 +2397,7 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
     }
     if (auto* tools = hud->findChildView("forme_hud_tools", false))
     {
-        tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
+        tools->setShape(LLRect(width - 180, height - 12, width - 12, height - 58));
         tools->setVisible(true);
     }
 }
@@ -2721,9 +2721,6 @@ static void openForMePhotoTool(LLUICtrl* ctrl, const LLSD& param)
         layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
         LLFloaterReg::showInstance("snapshot");
     }
-    else if (action == "lighting" && page->findChildView("forme_hud_photo_lighting", false) == ctrl &&
-             RlvActions::canChangeEnvironment())
-        LLFloaterReg::showInstance("env_adjust_snapshot");
 }
 
 static void updateForMeHomeStatus(MainPanel* root)
@@ -2769,7 +2766,6 @@ void MainPanel::draw()
                 view->setVisible(false);
         }
     }
-    updateForMeHomeStatus(this);
     updateForMeMap(this, {});
     LLPanel::draw();
 }
@@ -2787,10 +2783,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
             brand->setVisible(!compact_nav);
         const S32 nav_width = compact_nav
             ? std::min<S32>(116, std::max<S32>(64, (width - 48) / 2)) : 116;
-        const S32 home_left = compact_nav ? 16 : 260;
-        const S32 world_left = compact_nav ? home_left + nav_width + 8 : 384;
-        if (LLView* home = top_bar->getChildView("forme_workspace_home", false))
-            home->setShape(LLRect(home_left, 47, home_left + nav_width, 7));
+        const S32 world_left = compact_nav ? 16 : 260;
         if (LLView* world = top_bar->getChildView("forme_workspace_world", false))
             world->setShape(LLRect(world_left, 47, world_left + nav_width, 7));
     }
@@ -2820,8 +2813,8 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
         };
         position("forme_sidebar_brand", 0, 12, 76, 26, branded);
         position("forme_sidebar_divider", 18, 48, 40, 1, branded);
-        const char* routes[] = {"home", "world", "people", "inventory", "fitting_room", "community", "market"};
-        for (S32 i = 0; i < 7; ++i)
+        const char* routes[] = {"world", "people", "inventory", "fitting_room", "community", "market"};
+        for (S32 i = 0; i < 6; ++i)
         {
             const std::string name = std::string("forme_sidebar_") + routes[i];
             const S32 top = start + i * step;
@@ -3039,6 +3032,9 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
 void MainPanel::navigateTo(const std::string& route)
 {
+    // FORME opens directly into the 3D world; legacy Home links resolve to World.
+    if (route.empty() || route == "home") { navigateTo("world"); return; }
+
     // Only settings may open before the server has accepted the login.
     if (route == "settings") { LLFloaterReg::showInstance("preferences"); return; }
     if (LLStartUp::getStartupState() < STATE_WORLD_INIT) return;
@@ -3080,7 +3076,7 @@ void MainPanel::navigateTo(const std::string& route)
     LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
     LLPanel* inworld_hud = getChild<LLPanel>("forme_inworld_hud", false);
 
-    const bool show_home = route.empty() || route == "home";
+    const bool show_home = false;
     const bool show_world = route == "world";
     const bool show_people = route == "people";
     const bool show_inventory = route == "inventory";
@@ -3103,7 +3099,6 @@ void MainPanel::navigateTo(const std::string& route)
     {
         LLPanel* nav = sidebar->findChild<LLPanel>("forme_sidebar", false);
         if (!nav) nav = sidebar;
-        set_route_toggle(nav, "forme_sidebar_home", show_home);
         set_route_toggle(nav, "forme_sidebar_world", show_world);
         set_route_toggle(nav, "forme_sidebar_people", show_people);
         set_route_toggle(nav, "forme_sidebar_inventory", show_inventory);
