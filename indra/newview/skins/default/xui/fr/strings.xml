@@ -636,9 +636,6 @@ Si vous pensez qu'il s'agit d'une erreur, veuillez contacter ForMe.World.
 	<string name="TooltipEventUrl">
 		Cliquez pour afficher la description de cet événement
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Cliquez pour afficher cette petite annonce
-	</string>
 	<string name="TooltipParcelUrl">
 		Cliquez pour afficher la description de cette parcelle
 	</string>
@@ -2779,31 +2776,13 @@ ForMe.World pour vous aider à résoudre ce problème.
 	<string name="EnvironmentTransparent">
 		Transparent
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Clics : [TELEPORT] téléportation, [MAP] carte, [PROFILE] profil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(mise à jour après la publication)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Vous n&apos;avez pas créé de favoris ni de petites annonces Cliquez sur le bouton Plus pour créer un favori ou une petite annonce.
-	</string>
 	<string name="NoPicksText">
 		Vous n&apos;avez pas créé de favoris Cliquer sur le bouton Nouveau pour créer un favori
-	</string>
-	<string name="NoClassifiedsText">
-		Vous n&apos;avez pas créé de petites annonces Cliquer sur le bouton Nouveau pour créer une petite annonce.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		L&apos;utilisateur n&apos;a ni favoris ni petites annonces.
 	</string>
 	<string name="NoAvatarPicksText">
 		L&apos;utilisateur n&apos;a pas de favoris
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		L&apos;utilisateur n&apos;a pas de petites annonces
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Chargement...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4947,9 +4926,6 @@ Pour en savoir plus, rendez-vous sur ForMe.World
 	</string>
 	<string name="to upload">
 		pour charger
-	</string>
-	<string name="to publish a classified ad">
-		pour publier une petite annonce
 	</string>
 	<string name="uploading_costs">
 		Le chargement coûte [AMOUNT] L$
