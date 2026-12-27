@@ -1295,7 +1295,6 @@ with the same filename but different name
   <texture name="Forme_Round_Selection" file_name="forme_round/Selection.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
   <texture name="Forme_Round_Clear" file_name="forme_round/Clear.png" scale.left="24" scale.top="40" scale.right="40" scale.bottom="24" />
   <texture name="Forme_WMap_More" file_name="forme_round/More.png" />
-  <texture name="ForMe_Icon_Home" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="0" clip.right="64" clip.top="128" clip.bottom="64" />
   <texture name="ForMe_Icon_Globe" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="64" clip.right="128" clip.top="128" clip.bottom="64" />
   <texture name="ForMe_Icon_Users" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="128" clip.right="192" clip.top="128" clip.bottom="64" />
   <texture name="ForMe_Icon_Backpack" file_name="forme_ui/ForMe_Lucide_Icons.png" preload="true" clip.left="192" clip.right="256" clip.top="128" clip.bottom="64" />
