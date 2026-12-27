@@ -147,6 +147,9 @@ public:
     void setPointerDown(bool down);
     void setFocus(Element* element);
     void clearFocus();
+    bool insertText(const std::string& utf8);
+    bool backspace();
+    bool activateFocused();
     Element* focused() const { return mFocused; }
 
 private:
