@@ -64,4 +64,10 @@ for word_navigation in ("previousWordBoundary", "nextWordBoundary",
                         "handleWordLeft", "handleWordRight"):
     assert word_navigation in CORE_CPP + CORE_H + LOGIN_CPP + LOGIN_BRIDGE + TEXT_H, word_navigation
 
-print("PASS native text editing: Unicode selection, clipboard, secure fields, horizontal scroll, pointer selection and word navigation")
+for word_editing in ("bool Element::eraseWordBackward()",
+                     "bool Element::eraseWordForward()",
+                     "bool Manager::deleteWord(int direction)",
+                     "handleWordBackspace", "handleWordDelete"):
+    assert word_editing in CORE_CPP + CORE_H + LOGIN_CPP + LOGIN_BRIDGE, word_editing
+
+print("PASS native text editing: Unicode selection, clipboard, secure fields, horizontal scroll, pointer selection and word navigation and word deletion")
