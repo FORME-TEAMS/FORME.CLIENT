@@ -6,7 +6,7 @@
 #include "llmath.h"
 #include "llsimdmath.h"
 #include "v2math.h"
-#include "formeworldroadprojection.h"
+#include "formeworldroadpaint.h"
 
 namespace ForMeWorldRoadNative
 {
@@ -71,6 +71,15 @@ public:
         std::string_view expected_strip_sha256,const Snapshot& frame,
         std::size_t first_section,std::size_t section_count);
 
+    // Opt-in source mask belongs only to Ribbon; no extra coplanar geometry.
+    static std::optional<Stage> buildPaintedRibbon(const Strip& ribbon,const ForMeWorldRoadPaint::Profile& paint,
+        std::string_view expected_strip_sha256,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
+    static std::optional<Stage> buildPaintedCorridor(const Strip& ribbon,const Shoulders& shoulders,
+        const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
+
+    const std::optional<ForMeWorldRoadPaint::Mask>& paintMask() const { return mPaint; }
     const std::vector<Surface>& surfaces() const { return mSurfaces; }
     bool matchesFrame(const Snapshot& frame) const;
     static constexpr bool runtimeReady() { return false; }
@@ -80,5 +89,6 @@ private:
     static std::optional<Stage> fromPackets(std::vector<ForMeWorldRoadProjection::Packet>&& packets,
         const Snapshot& frame,bool include_basis=false);
     std::vector<Surface> mSurfaces;
+    std::optional<ForMeWorldRoadPaint::Mask> mPaint;
 };
 }

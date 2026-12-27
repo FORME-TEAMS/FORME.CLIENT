@@ -134,6 +134,33 @@ void world_road_native_object_t::test<1>()
         shaded_part->surfaces()[1].normals()[0]==shaded->surfaces()[1].normals()[2] &&
         shaded_part->surfaces()[2].tangents()[0]==shaded->surfaces()[2].tangents()[2]);
     ensure("native attributed no invalid corridor",!Stage::buildAttributedCorridor(source,shoulders,"bad",*frame,0,2));
+    const ForMeWorldRoadPaint::Profile paint{1,"draft-road-paint-source-geometry",source.road_id,
+        source.coordinate_system,sha,triangles.size(),3,{
+        ForMeWorldRoadPaint::Band{"left-accent","FORME-ROAD-EDGE-PAINT",{.045,.055},std::nullopt,std::nullopt},
+        ForMeWorldRoadPaint::Band{"centre-accent","FORME-ROAD-CENTRE-PAINT",{.495,.505},4,10},
+        ForMeWorldRoadPaint::Band{"right-accent","FORME-ROAD-EDGE-PAINT",{.945,.955},std::nullopt,std::nullopt}}};
+    const auto expected_paint=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,256,128);
+    auto painted=Stage::buildPaintedCorridor(source,shoulders,paint,sha,*frame,0,2,256,128);
+    const auto only_painted=Stage::buildPaintedRibbon(source,paint,sha,*frame,0,2,256,128);
+    ensure("native painted strict stages",expected_paint.has_value() && painted.has_value() &&
+        only_painted.has_value() && painted->matchesFrame(*frame) && !painted->matchesFrame(*foreign_frame) &&
+        painted->surfaces().size()==3 && only_painted->surfaces().size()==1 &&
+        painted->paintMask().has_value() && only_painted->paintMask().has_value() &&
+        !shaded->paintMask() && !stage->paintMask() && !single->paintMask());
+    ensure("native paint metadata and coverage",painted->paintMask()->road_id==source.road_id &&
+        painted->paintMask()->source_strip_sha256==sha &&
+        painted->paintMask()->width==256 && painted->paintMask()->height==128 &&
+        painted->paintMask()->rg==expected_paint->mask.rg &&
+        only_painted->paintMask()->rg==expected_paint->mask.rg);
+    for (std::size_t n=0;n<3;++n)
+        ensure("paint retains only original attributed surfaces",painted->surfaces()[n].positions().size()==shaded->surfaces()[n].positions().size() &&
+            painted->surfaces()[n].indices()==shaded->surfaces()[n].indices());
+    auto wrong_paint=paint;wrong_paint.bands[1].dash_on_m=3;
+    ensure("native paint profile or dimension rejected",!Stage::buildPaintedCorridor(source,shoulders,wrong_paint,sha,*frame,0,2,256,128) &&
+        !Stage::buildPaintedRibbon(source,paint,sha,*frame,0,2,256,15));
+    Stage moved_painted(std::move(*painted));
+    ensure("painted move ownership",!painted->paintMask() && painted->surfaces().empty() &&
+        moved_painted.paintMask().has_value() && moved_painted.matchesFrame(*frame));
     const auto& a=stage->surfaces()[0];const auto& b=stage->surfaces()[1];const auto& c=stage->surfaces()[2];
     for (std::size_t i=0;i<3;++i)
         ensure("native identical linked edges",a.positions()[2*i]==b.positions()[2*i+1] &&
@@ -157,7 +184,8 @@ void world_road_native_object_t::test<1>()
     ensure("road shoulder-only tile required",narrow.has_value() &&
         Stage::buildRibbon(source,*narrow,0,2).has_value() &&
         !Stage::buildCorridor(source,shoulders,sha,*narrow,0,2) &&
-        !Stage::buildAttributedCorridor(source,shoulders,sha,*narrow,0,2) && !moved.matchesFrame(*narrow));
+        !Stage::buildAttributedCorridor(source,shoulders,sha,*narrow,0,2) &&
+        !Stage::buildPaintedCorridor(source,shoulders,paint,sha,*narrow,0,2,256,128) && !moved.matchesFrame(*narrow));
     input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=2;
     ensure("road rebase",controller.update(*owner,3,input));
     const auto rebased=controller.snapshot();
@@ -172,5 +200,9 @@ void world_road_native_object_t::test<1>()
         !moved_shaded.matchesFrame(*rebased) &&
         current_shaded->surfaces()[0].normals()[0]==moved_shaded.surfaces()[0].normals()[0] &&
         current_shaded->surfaces()[2].tangents()[0]==moved_shaded.surfaces()[2].tangents()[0]);
+    const auto current_painted=Stage::buildPaintedCorridor(source,shoulders,paint,sha,*rebased,0,2,256,128);
+    ensure("native rebase paint unchanged",current_painted.has_value() && current_painted->paintMask().has_value() &&
+        current_painted->paintMask()->rg==moved_painted.paintMask()->rg &&
+        current_painted->matchesFrame(*rebased) && !moved_painted.matchesFrame(*rebased));
 }
 }

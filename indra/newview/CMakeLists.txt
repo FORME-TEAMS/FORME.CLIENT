@@ -1192,6 +1192,7 @@ set(viewer_HEADER_FILES
     formeworldterrainlod.h
     formeworldterrainprojection.h
     formeworldroadprojection.h
+    formeworldroadpaint.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
     formeworldroadnative.h

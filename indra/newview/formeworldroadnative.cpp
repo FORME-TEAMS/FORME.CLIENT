@@ -12,9 +12,9 @@ static_assert(sizeof(LLVector4a)==4*sizeof(float) && alignof(LLVector4a)>=16);
 static_assert(sizeof(LLVector2)==2*sizeof(float));
 static_assert(std::is_same_v<U16,std::uint16_t>);
 
-Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces))
+Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces)),mPaint(std::move(other.mPaint))
 {
-    other.mSurfaces.clear();
+    other.mSurfaces.clear();other.mPaint.reset();
 }
 
 bool Stage::matchesFrame(const Snapshot& frame) const
@@ -79,6 +79,40 @@ std::optional<Stage> Stage::buildAttributedCorridor(const Strip& ribbon,const Sh
     packets.push_back(std::move(sides->left));
     packets.push_back(std::move(sides->right));
     return fromPackets(std::move(packets),frame,true);
+}
+
+std::optional<Stage> Stage::buildPaintedRibbon(const Strip& ribbon,const ForMeWorldRoadPaint::Profile& paint,
+    std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height)
+{
+    auto source=ForMeWorldRoadPaint::build(ribbon,paint,expected_strip_sha256,frame,first_section,section_count,width,height);
+    if (!source) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.push_back(std::move(source->ribbon));
+    auto stage=fromPackets(std::move(packets),frame,true);
+    if (!stage) return std::nullopt;
+    stage->mPaint=std::move(source->mask);
+    return stage;
+}
+
+std::optional<Stage> Stage::buildPaintedCorridor(const Strip& ribbon,const Shoulders& shoulders,
+    const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height)
+{
+    auto source=ForMeWorldRoadPaint::build(ribbon,paint,expected_strip_sha256,frame,first_section,section_count,width,height);
+    if (!source) return std::nullopt;
+    auto sides=ForMeWorldRoadProjection::projectAttributedShoulders(
+        ribbon,shoulders,expected_strip_sha256,frame,first_section,section_count);
+    if (!sides) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.reserve(3);
+    packets.push_back(std::move(source->ribbon));
+    packets.push_back(std::move(sides->left));
+    packets.push_back(std::move(sides->right));
+    auto stage=fromPackets(std::move(packets),frame,true);
+    if (!stage) return std::nullopt;
+    stage->mPaint=std::move(source->mask);
+    return stage;
 }
 
 std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snapshot& frame,bool include_basis)

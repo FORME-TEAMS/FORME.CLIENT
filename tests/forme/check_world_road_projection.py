@@ -5,24 +5,28 @@
 import argparse
 import hashlib
 import json
+import math
+from fractions import Fraction
 from pathlib import Path
 import subprocess
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/"indra/newview"
-assert "formeworldroadprojection.h" in (VIEW/"CMakeLists.txt").read_text()
+assert all(name in (VIEW/"CMakeLists.txt").read_text() for name in ("formeworldroadprojection.h","formeworldroadpaint.h"))
 parser=argparse.ArgumentParser()
 parser.add_argument("--coast-strip",type=Path)
 parser.add_argument("--shoulders",type=Path)
+parser.add_argument("--markings",type=Path)
 
 args=parser.parse_args()
-if args.shoulders is not None and args.coast_strip is None:
-    parser.error("--shoulders requires --coast-strip")
+if (args.shoulders is not None or args.markings is not None) and args.coast_strip is None:
+    parser.error("--shoulders or --markings requires --coast-strip")
 fixture=r'''
-#include "formeworldroadprojection.h"
+#include "formeworldroadpaint.h"
 #include <bit>
 #include <cassert>
+#include <fstream>
 #include <iostream>
 using namespace ForMeWorldRoadProjection;
 using namespace ForMeWorldPackageIndex;
@@ -107,8 +111,45 @@ void checkSlice(const Packet& full,const Packet& part)
             std::bit_cast<std::uint32_t>(full.tangents[i+offset][j]));
     }
 }
-int main()
+ForMeWorldRoadPaint::Profile paintProfile(const Strip& road,std::string_view digest)
 {
+    using ForMeWorldRoadPaint::Band;
+    return {1,"draft-road-paint-source-geometry",road.road_id,road.coordinate_system,digest,road.triangles.size(),3,{
+        Band{"left-accent","FORME-ROAD-EDGE-PAINT",{.045,.055},std::nullopt,std::nullopt},
+        Band{"centre-accent","FORME-ROAD-CENTRE-PAINT",{.495,.505},4,10},
+        Band{"right-accent","FORME-ROAD-EDGE-PAINT",{.945,.955},std::nullopt,std::nullopt}}};
+}
+double intersection(double a,double b,double low,double high)
+{
+    return std::max(0.0,std::min(b,high)-std::max(a,low));
+}
+void checkPaint(const ForMeWorldRoadPaint::Mask& mask)
+{
+    // Independent floating area oracle for every texel; production uses exact
+    // integer overlap and round-half-up. Quantization error <= half a U8 step.
+    assert(mask.rg.size()==2*mask.width*mask.height && mask.periodMetres()==10 && !mask.runtimeReady());
+    double edge=0,centre=0;
+    for (std::size_t y=0;y<mask.height;++y)
+        for (std::size_t x=0;x<mask.width;++x)
+        {
+            const double a=double(x)/mask.width,b=double(x+1)/mask.width;
+            const double c=double(y)/mask.height,d=double(y+1)/mask.height;
+            const double e=(intersection(a,b,.045,.055)+intersection(a,b,.945,.955))*mask.width;
+            const double m=intersection(a,b,.495,.505)*mask.width*intersection(c,d,0,.4)*mask.height;
+            const auto offset=2*(y*mask.width+x);
+            const double r=mask.rg[offset]/255.0,g=mask.rg[offset+1]/255.0;
+            assert(std::abs(r-e)<=.5/255+1e-12 && std::abs(g-m)<=.5/255+1e-12);
+            const auto mirrored=2*(y*mask.width+mask.width-1-x);
+            assert(mask.rg[offset]==mask.rg[mirrored] && mask.rg[offset+1]==mask.rg[mirrored+1]);
+            assert(mask.rg[offset]==mask.rg[2*x]); // continuous edge bands
+            edge+=r;centre+=g;
+        }
+    const double count=mask.width*mask.height;
+    assert(std::abs(edge/count-.02)<=.5/255+1e-12 && std::abs(centre/count-.004)<=.5/255+1e-12);
+}
+int main(int argc,char** argv)
+{
+    assert(argc==2);
     const auto index=grid(); Controller controller,other;
     const auto owner=controller.attach("road",index.identity(),index);
     const auto wrong=other.attach("road",index.identity(),index);
@@ -161,6 +202,48 @@ int main()
     assert(!project(source,*frame,2,1) && !project(source,*frame,0,0) &&
         !project(source,*frame,1,std::numeric_limits<std::size_t>::max()));
     constexpr std::string_view sha="bb181101753bbb3f24f3308098d5759c695035f607649705df58ae87de328d7d";
+    const auto paint=paintProfile(source,sha);
+    const auto painted=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,256,128);
+    const auto paint_part=ForMeWorldRoadPaint::build(source,paint,sha,*frame,1,1,256,128);
+    assert(painted && paint_part && !painted->runtimeReady() && painted->ribbon.positions==all->positions &&
+        painted->ribbon.normals==shaded->normals && painted->mask.rg==paint_part->mask.rg &&
+        painted->mask.road_id==source.road_id && painted->mask.source_strip_sha256==sha &&
+        matchesFrame(painted->ribbon,*frame) && !matchesFrame(painted->ribbon,*other_frame));
+    checkPaint(painted->mask);
+    {
+        std::ofstream output(argv[1],std::ios::binary);
+        output.write(reinterpret_cast<const char*>(painted->mask.rg.data()),
+            static_cast<std::streamsize>(painted->mask.rg.size()));
+        output.close();assert(output);
+    }
+    assert(painted->mask.rg[2*11]==122 && painted->mask.rg[2*12]==255 &&
+        painted->mask.rg[2*14]==20 && painted->mask.rg[2*127+1]==255 &&
+        painted->mask.rg[2*(127*256+127)+1]==0);
+    const auto min_mask=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,1,16,16);
+    const auto max_mask=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,1,1024,1024);
+    assert(min_mask && max_mask && max_mask->mask.rg.size()==2*1024*1024);
+    checkPaint(min_mask->mask);checkPaint(max_mask->mask);
+    auto wrong_paint=paint;wrong_paint.bands[1].dash_period_m=9;
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    wrong_paint=paint;wrong_paint.bands[0].u_bounds[0]=.04;
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    wrong_paint=paint;wrong_paint.bands[2].material_id="unknown";
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    wrong_paint=paint;wrong_paint.source_face_count=3;
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    wrong_paint=paint;wrong_paint.surface_count=2;
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    wrong_paint=paint;wrong_paint.source_strip_sha256="bad";
+    assert(!ForMeWorldRoadPaint::build(source,wrong_paint,sha,*frame,0,2,256,128));
+    assert(!ForMeWorldRoadPaint::build(source,paint,"bad",*frame,0,2,256,128) &&
+        !ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,15,16) &&
+        !ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,16,48) &&
+        !ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,2048,16) &&
+        !ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,16,std::numeric_limits<std::size_t>::max()));
+    auto long_step=vertices;long_step[2].uv[1]=long_step[3].uv[1]=129;
+    long_step[4].uv[1]=long_step[5].uv[1]=130;
+    assert(project(strip(long_step,triangles),*frame,0,2) &&
+        !ForMeWorldRoadPaint::build(strip(long_step,triangles),paint,sha,*frame,0,2,256,128));
     std::vector<ShoulderVertex> sl,sr;
     for (std::size_t n=0;n<vertices.size();n+=2)
     {
@@ -253,6 +336,10 @@ int main()
         fresh_sides->right.tangents==shaded_sides->right.tangents);
     checkSlice(*shaded,*fresh_basis);checkSlice(shaded_sides->left,fresh_sides->left);
     checkSlice(shaded_sides->right,fresh_sides->right);
+    const auto shifted_paint=ForMeWorldRoadPaint::build(source,paint,sha,*rebased,0,2,256,128);
+    assert(shifted_paint && shifted_paint->mask.rg==painted->mask.rg &&
+        shifted_paint->ribbon.uv==painted->ribbon.uv && !matchesFrame(painted->ribbon,*rebased));
+    assert(!ForMeWorldRoadPaint::build(source,paint,sha,*narrow,0,1,256,128));
     // Max station count and U16 range. Every interval remains explicit.
     std::vector<Vertex> long_vertices;
     std::vector<Triangle> long_triangles;
@@ -301,6 +388,17 @@ int main()
     checkBasis(*road_basis,oar_vertices,oar_triangles);checkSlice(*road_basis,*part_basis);
     checkSlice(*road_basis,*shifted_basis);
     std::cout << "Pinned ROAD-COAST-01: 770 stations / 1538 triangles, full and interval projection + 1540 source bases PASS\n";
+#ifdef ACTUAL_MARKINGS
+    const auto real_paint=ForMeWorldRoadPaint::build(generated,oar_paint,sha,*frame,0,769,256,128);
+    const auto real_part=ForMeWorldRoadPaint::build(generated,oar_paint,sha,*frame,100,200,256,128);
+    const auto real_shift=ForMeWorldRoadPaint::build(generated,oar_paint,sha,*rebased,0,769,256,128);
+    assert(real_paint && real_part && real_shift && real_paint->ribbon.positions==road->positions &&
+        real_paint->mask.rg==painted->mask.rg && real_paint->mask.rg==real_part->mask.rg &&
+        real_paint->mask.rg==real_shift->mask.rg && real_paint->ribbon.uv==real_shift->ribbon.uv &&
+        !ForMeWorldRoadPaint::build(generated,oar_paint,sha,missing,0,769,256,128));
+    checkPaint(real_paint->mask);
+    std::cout << "Pinned ROAD-COAST-01 original marking metadata + 256x128 linear RG coverage, source interval/rebase PASS\n";
+#endif
 #ifdef ACTUAL_SHOULDERS
     auto shoulder=projectShoulders(generated,oar_shoulders,sha,*frame,0,769);
     assert(shoulder && shoulder->left.section_count==769 && shoulder->right.section_count==769 &&
@@ -350,7 +448,7 @@ int main()
     std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase + 3080 source bases PASS\n";
 #endif
 #endif
-    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16 and opt-in source basis PASS\n";
+    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16, opt-in source basis and linear RG paint mask PASS\n";
 }
 '''
 with tempfile.TemporaryDirectory() as d:
@@ -400,8 +498,68 @@ with tempfile.TemporaryDirectory() as d:
             bridge+=("const Shoulders oar_shoulders{1,"+json.dumps(sh["road_id"])+","+json.dumps(sh["classification"])+","
                      +json.dumps(sh["coordinate_system"])+","+json.dumps(sh["source_strip_sha256"])+",3,20,"
                      +repr(sh["max_abs_design_offset_m"])+",770,{oar_left,oar_left_triangles},{oar_right,oar_right_triangles}};\n#define ACTUAL_SHOULDERS\n")
-        fixture=fixture.replace("int main()",bridge+"\n#define ACTUAL_OAR\nint main()")
+        if args.markings is not None:
+            with args.markings.open("rb") as f:
+                paint_bytes=f.read(4*1024*1024+1)
+            assert len(paint_bytes)==3412512
+            assert hashlib.sha256(paint_bytes).hexdigest()=="c26367a54b3b349b3c73d4d7916cce115a8dd7fe0af9d9a9ffcbc8755b1d6991"
+            markings=json.loads(paint_bytes)
+            assert markings["source_strip_sha256"]==hashlib.sha256(data).hexdigest()
+            assert markings["source_face_count"]==len(road["triangles"]) and markings["surface_count"]==3
+            assert len(markings["surfaces"])==3 and markings["vertex_count"]==26208 and markings["triangle_count"]==8736
+            expected=[("left-accent","FORME-ROAD-EDGE-PAINT",.045,.055,None,None),
+                      ("centre-accent","FORME-ROAD-CENTRE-PAINT",.495,.505,4,10),
+                      ("right-accent","FORME-ROAD-EDGE-PAINT",.945,.955,None,None)]
+            total_length=road["vertices"][-1]["uv"][1]
+            bands=[]
+            def optional(v):
+                return "std::nullopt" if v is None else repr(v)
+            for surface,contract in zip(markings["surfaces"],expected):
+                name,material,low,high,on,period=contract
+                assert (surface["id"],surface["material_id"],*surface["u_bounds"],
+                        surface["dash_on_m"],surface["dash_period_m"])==contract
+                area_list=[]
+                for triangle in surface["triangles"]:
+                    a,b,c=(surface["vertices"][i]["uv"] for i in triangle)
+                    area=((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2
+                    assert area>0 and all(low-1e-12<=p[0]<=high+1e-12 for p in (a,b,c))
+                    if period is not None:
+                        # One closed on-window contains the triangle (at exact
+                        # boundaries, adjacent off windows have zero area).
+                        phase=math.floor(min(p[1] for p in (a,b,c))/period)
+                        assert max(p[1] for p in (a,b,c))<=phase*period+on+1e-10
+                    area_list.append(area)
+                cycles=math.floor(total_length/period) if period else 0
+                on_length=(cycles*on+min(on,total_length-cycles*period)) if period else total_length
+                assert math.isclose(math.fsum(area_list),on_length*(high-low),rel_tol=1e-10,abs_tol=1e-9)
+                assert math.isclose(math.fsum(area_list),surface["uv_area"],rel_tol=1e-10,abs_tol=1e-9)
+                bands.append("ForMeWorldRoadPaint::Band{"+json.dumps(surface["id"])+","+json.dumps(surface["material_id"])+
+                             ",{"+values(surface["u_bounds"])+"},"+optional(surface["dash_on_m"])+","+optional(surface["dash_period_m"])+"}")
+            bridge+=("const ForMeWorldRoadPaint::Profile oar_paint{"+str(markings["schema_version"])+","+
+                     ",".join(json.dumps(markings[k]) for k in ("classification","road_id","coordinate_system","source_strip_sha256"))+
+                     ","+str(markings["source_face_count"])+","+str(markings["surface_count"])+",{"+",".join(bands)+"}};\n#define ACTUAL_MARKINGS\n")
+            print("Pinned OAR marking UV areas and authored bands verified on 8736 triangles")
+        fixture=fixture.replace("int main(int argc,char** argv)",bridge+"\n#define ACTUAL_OAR\nint main(int argc,char** argv)")
     cpp=root/"road.cpp";binary=root/"road"
     cpp.write_text(fixture)
     subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),"-o",str(binary)],check=True)
-    subprocess.run([str(binary)],check=True)
+    mask_file=root/"paint-mask.rg8"
+    subprocess.run([str(binary),str(mask_file)],check=True)
+    mask_bytes=mask_file.read_bytes()
+    assert len(mask_bytes)==65536
+    # Independent rational pixel-box integration with exact Fraction arithmetic.
+    def overlap(a,b,low,high):
+        return max(Fraction(0),min(b,high)-max(a,low))
+    expected_mask=bytearray()
+    for y in range(128):
+        c,d=Fraction(y,128),Fraction(y+1,128)
+        dash=128*overlap(c,d,Fraction(0),Fraction(4,10))
+        for x in range(256):
+            a,b=Fraction(x,256),Fraction(x+1,256)
+            r=256*(overlap(a,b,Fraction(45,1000),Fraction(55,1000))+
+                   overlap(a,b,Fraction(945,1000),Fraction(955,1000)))
+            g=256*dash*overlap(a,b,Fraction(495,1000),Fraction(505,1000))
+            expected_mask.extend((int(r*255+Fraction(1,2)),int(g*255+Fraction(1,2))))
+    assert mask_bytes==expected_mask
+    assert hashlib.sha256(mask_bytes).hexdigest()=="896d22202f717bd1c23748c087c5edf15ded52189e4ff02e221cdb5607f2bd3d"
+    print("Actual C++ 256x128 RG8 mask: 65536 bytes, exact SHA-256 PASS")
