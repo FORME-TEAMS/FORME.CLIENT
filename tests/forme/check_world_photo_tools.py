@@ -94,7 +94,7 @@ int main(){
  denied(nullptr,"snapshot");
  denied(&other,"snapshot");
  denied(&snapshot,"lighting");
- for(LLView* view:std::vector<LLView*>{&root,&hud,&drawer,&page,&snapshot}){
+ for(LLView* view:std::vector<LLView*>{&root,&hud,&drawer,&photoPage,&snapshot}){
      view->visible=false; denied(&snapshot,"snapshot"); view->visible=true;
      view->enabled=false; denied(&snapshot,"snapshot"); view->enabled=true;
  }
