@@ -8368,8 +8368,7 @@ class LLAvatarToggleSearch : public view_listener_t
 {
     bool handleEvent(const LLSD& userdata)
     {
-        // <FS:Ansariel> Legacy search toggle
-        const std::string instance_name = gSavedSettings.getBOOL("FSUseFSLegacySearch") ? "search" : "legacy_search";
+        const std::string instance_name = "search";
 
         LLFloater* instance = LLFloaterReg::findInstance(instance_name);
         if (LLFloater::isMinimized(instance))
@@ -8393,15 +8392,13 @@ class LLAvatarToggleSearch : public view_listener_t
     }
 };
 
-// <FS:Ansariel> Legacy search toggle
 class FSAvatarSearchVisible : public view_listener_t
 {
     bool handleEvent(const LLSD& userdata)
     {
-        return LLFloaterReg::instanceVisible(gSavedSettings.getBOOL("FSUseFSLegacySearch") ? "search" : "legacy_search", LLSD());
+        return LLFloaterReg::instanceVisible("search", LLSD());
     }
 };
-// </FS:Ansariel>
 
 class LLAvatarResetSkeleton : public view_listener_t
 {
