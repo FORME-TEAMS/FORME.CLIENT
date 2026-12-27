@@ -54,12 +54,14 @@ inline std::vector<float> distributeFlexSizes(
         float totalWeight = 0.f;
         for (std::size_t i = 0; i < items.size(); ++i)
         {
+            const float minimum = std::max(0.f, items[i].minimum);
+            const float maximum = std::max(minimum, items[i].maximum);
             if (remaining > 0.f)
             {
-                if (sizes[i] + 0.01f < std::max(items[i].minimum, items[i].maximum))
+                if (sizes[i] + 0.01f < maximum)
                     totalWeight += std::max(0.f, items[i].grow);
             }
-            else if (sizes[i] - 0.01f > std::max(0.f, items[i].minimum))
+            else if (sizes[i] - 0.01f > minimum)
             {
                 totalWeight += std::max(0.f, items[i].shrink) *
                     std::max(1.f, preferred[i]);
