@@ -50,6 +50,10 @@ for path in (ROOT / 'indra/newview/skins').glob('**/textures/textures.xml'):
 
 registered = re.findall(r'LLFloaterReg::add\(\s*"([^"]+)"\s*,\s*"([^"]+)"',
                         (ROOT / 'indra/newview/llviewerfloaterreg.cpp').read_text())
+registered_ids = {identifier for identifier, _ in registered}
+assert not ({'buy_land', 'sell_land'} & registered_ids)
+assert not (XUI / 'floater_buy_land.xml').exists()
+assert not (XUI / 'floater_sell_land.xml').exists()
 custom = {'add_payment_method', 'bulk_upload', 'fs_camera_small', 'fs_nearby_chat',
           'emoji_complete', 'mini_map', 'new_feature_notification', 'world_map', 'avatar_align_mini'}
 framed = 0
