@@ -673,9 +673,6 @@ Se ritieni che si tratti di un errore, contatta ForMe.World
 	<string name="TooltipEventUrl">
 		Clic per vedere la descrizione dell&apos;evento
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Clic per vedere questa inserzione
-	</string>
 	<string name="TooltipParcelUrl">
 		Clic per vedere la descrizione del lotto
 	</string>
@@ -2749,31 +2746,13 @@ ForMe.World per avere aiuto nella soluzione.
 	<string name="RegionSettings">
 		Impostazioni regione
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Clic: [TELEPORT] teleport, [MAP] mappa, [PROFILE] profilo
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(si aggiornerà dopo la pubblicazione)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Non hai creato luoghi preferiti né inserzioni. Clicca il pulsante Nuovo per creare un luogo preferito o un'inserzione.
-	</string>
 	<string name="NoPicksText">
 		Non hai creato luoghi preferiti. Clicca il pulsante Nuovo per creare un luogo preferito.
-	</string>
-	<string name="NoClassifiedsText">
-		Non hai creato inserzioni. Clicca il pulsante Nuovo per creare un'inserzione.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Nessun luogo preferito/inserzione
 	</string>
 	<string name="NoAvatarPicksText">
 		Nessun luogo preferito
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		Nessuna inserzione
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Caricamento in corso...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4874,9 +4853,6 @@ Se non appare nei prossimi minuti, potrebbe essere stato eliminato dal server.
 	</string>
 	<string name="to upload">
 		per caricare
-	</string>
-	<string name="to publish a classified ad">
-		per pubblicare un&apos;inserzione
 	</string>
 	<string name="giving">
 		Vuoi dare
