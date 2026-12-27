@@ -37,8 +37,7 @@
 		<panel label="地點" name="panel_ls_places" />
 		<panel label="土地銷售" name="panel_ls_land" />
 		<panel label="活動" name="panel_ls_events" />
-		<panel label="廣告" name="panel_ls_classifieds" />
-	</tab_container>
+</tab_container>
 	<!-- Details/Action Panes -->
 	<panel name="panel_ls_details">
 		<text_editor name="title" value="未定義名稱" />
