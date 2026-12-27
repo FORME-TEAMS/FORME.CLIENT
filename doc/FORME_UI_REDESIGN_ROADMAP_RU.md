@@ -638,3 +638,17 @@ Home показывает текущий регион и состояние до
 - Добавлены проверки отсутствия исходников/окон Land Holdings и Add Payment Method. Старые пустые Linden Home URL string nodes оставлены только ради неизменности общего UI semantic contract; listener и menu actions физически удалены, строковые значения пустые и не показываются пользователю.
 
 **CI:** после последних правок запущены новые policy и macOS workflows для текущей ветки; итоговая проверка ещё выполняется. Полная компиляция пока не подтверждена.
+
+
+### Этап очистки клиентских подсистем — блок 3 (Directory / Classifieds)
+
+**Удалено физически:**
+
+- Старый Directory: `LLFloaterDirectory`, все `LLPanelDir*` панели, XUI всех локализаций, регистрации, CMake entries, menu toggle fallback `legacy_search`, настройки последней вкладки и legacy search selector.
+- Classifieds: старые floater/panel layouts и C++ modules (где ещё присутствовали), обработчики directory/classified network replies в startup, classified-specific avatar-properties API/структуры и callbacks, категории и login fee hooks.
+- Удалены classifieds-only notifications, settings и строки во всех поставлявшихся языках. Для оставшейся вкладки Picks ключ загрузки переименован с `PicksClassifiedsLoadingText` в `PicksLoadingText`; сам Picks сохранён.
+- Добавлены CI-проверки отсутствия старых исходников, XUI, settings, notifications и strings во всех локализациях.
+
+**Сохранено:** собственные профили, People/Friends, Picks, сообщения, поиск/каталог FORME Shop и региональные редакторы. Новый профиль больше не содержит Classifieds tab.
+
+**Проверка:** policy workflow на текущем наборе изменений выполняется; окончательный статус сборки будет зафиксирован после завершения CI. Старый Marketplace Listings (VMM inventory outbox) остаётся отдельной задачей: его inventory hooks глубоко связаны с bridge/model и требуют отдельного безопасного удаления, не затрагивающего FORME Shop.
