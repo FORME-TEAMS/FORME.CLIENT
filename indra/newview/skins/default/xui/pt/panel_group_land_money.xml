@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Sem entradas
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Você não tem permissão para ver as informações financeiras do grupo.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Carregando...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Não foi possível definir sua contribuição de terra.
 	</panel.string>
@@ -53,27 +47,10 @@
 	<text name="your_contribution_max_value">
 		([AMOUNT] máx.)
 	</text>
-	<text name="group_money_heading" width="120">
-		L$ do grupo
-	</text>
 	<icon image_name="Parcel_Exp_Color" left="100" name="group_over_limit_icon"/>
 	<text name="group_over_limit_text">
 		Você não tem terra suficiente.
 	</text>
 
 
-	<tab_container name="group_money_tab_container">
-		<panel label="Planejamento" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Carregando...
-			</text_editor>
-		</panel>
-		<panel label="Detalhes" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Carregando...
-			</text_editor>
-			<button label="&lt; Anterior" label_selected="&lt; Anterior" name="earlier_details_button" tool_tip="Voltar"/>
-			<button label="Próximo &gt;" label_selected="Próximo &gt;" name="later_details_button" tool_tip="Avançar"/>
-		</panel>
-		</tab_container>
-</panel>
+	</panel>
