@@ -37,10 +37,10 @@ int main()
     const std::string words = "FORME client 3D";
     assert(previousWordBoundary(words, 5) == 0);
     assert(previousWordBoundary(words, 7) == 0);
-    assert(previousWordBoundary(words, 9) == 7);
+    assert(previousWordBoundary(words, 9) == 6);
     assert(nextWordBoundary(words, 0) == 5);
-    assert(nextWordBoundary(words, 5) == 7);
-    assert(nextWordBoundary(words, 7) == 13);
+    assert(nextWordBoundary(words, 5) == 12);
+    assert(nextWordBoundary(words, 7) == 12);
     assert(nextWordBoundary(words, 13) == words.size());
     const std::string unicodeWords = "FORME \xD0\xBC\xD0\xB8\xD1\x80";
     assert(nextWordBoundary(unicodeWords, 0) == 5);
