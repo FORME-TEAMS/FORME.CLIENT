@@ -28,6 +28,13 @@ for name, expected in contract['resources'].items():
                      'Cancel Land Sale', 'mBtnBuyLand', 'mBtnSellLand'}
         assert not (forbidden & names)
         continue
+    if name in {'menu_land.xml', 'menu_pie_land.xml', 'menu_viewer.xml'}:
+        actions = {node.get('function') for node in root.iter() if node.get('function')}
+        assert 'Land.Buy' not in actions and 'World.EnableBuyLand' not in actions
+        if name in {'menu_land.xml', 'menu_pie_land.xml'}:
+            # Temporary access is a separate feature and must remain available.
+            assert 'Land.BuyPass' in actions and 'Land.EnableBuyPass' in actions
+        continue
     def semantic_nodes(node):
         if node.tag == 'notification' and node.get('name') in {'ForMeMarketConfirm', 'ForMeMarketRecover'}:
             assert node.find("./form/button[@name='Cancel']").get('default') == 'true'
