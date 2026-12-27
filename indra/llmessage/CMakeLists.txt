@@ -21,7 +21,6 @@ set(llmessage_SOURCE_FILES
     llcachename.cpp
     llchainio.cpp
     llcircuit.cpp
-    llclassifiedflags.cpp
     llcoproceduremanager.cpp
     llcorehttputil.cpp
     lldatapacker.cpp
@@ -100,7 +99,6 @@ set(llmessage_HEADER_FILES
     llchainio.h
     llcipher.h
     llcircuit.h
-    llclassifiedflags.h
     llcoproceduremanager.h
     llcorehttputil.h
     lldatapacker.h
