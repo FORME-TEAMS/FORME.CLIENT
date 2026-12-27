@@ -230,6 +230,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_graphics_availability.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_workspace_navigation.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_home_live_status.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_home_places.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_action_tools.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_photo_tools.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_animation_inventory.py')])

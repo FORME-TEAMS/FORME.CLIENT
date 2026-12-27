@@ -3027,7 +3027,7 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
                   18 + button_width + button_gap, 48, button_width, 32);
             place(shortcuts, "workspace_home_shortcut_settings", lower_height, 18,
                   lower_height - 38, button_width, 28);
-            place(shortcuts, "workspace_home_shortcuts_note", lower_height,
+            place(shortcuts, "workspace_home_shortcut_places", lower_height,
                   18 + button_width + button_gap, lower_height - 38, button_width, 28);
         }
     }
@@ -3230,6 +3230,24 @@ void LLViewerWindow::initBase()
             {
                 main_view->navigateTo(param.asString());
             }
+        });
+
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.HomePlaces",
+        [](LLUICtrl* ctrl, const LLSD&)
+        {
+            if (!ctrl || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+                gDisconnected || LLStartUp::getStartupState() != STATE_STARTED ||
+                !isAgentAvatarValid() || !RlvActions::canShowLocation()) return;
+            auto* root = ctrl->getParentByType<MainPanel>();
+            auto* host = root ? root->findChild<LLPanel>("workspace_content_host", false) : nullptr;
+            auto* home = host ? host->findChild<LLPanel>("workspace_home_page", false) : nullptr;
+            auto* shortcuts = home ? home->findChild<LLPanel>("workspace_home_shortcuts", false) : nullptr;
+            if (!shortcuts || !shortcuts->isInVisibleChain() ||
+                shortcuts->findChildView("workspace_home_shortcut_places", false) != ctrl) return;
+            LLSD key;
+            key["type"] = "open_landmark_tab";
+            LLFloaterSidePanelContainer::showPanel("places", key);
         });
 
     // In-world HUD actions open embedded client panels, not legacy floating windows.

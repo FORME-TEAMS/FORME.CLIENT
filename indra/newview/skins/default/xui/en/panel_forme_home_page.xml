@@ -148,7 +148,8 @@
             image_pressed="Forme_Round_Selection">
       <button.commit_callback function="ForMe.Navigate" parameter="settings"/>
     </button>
-    <text name="workspace_home_shortcuts_note" layout="topleft" left="180" top="120" width="158" height="38"
-          wrap="true" font="SansSerifSmall" text_color="0.72 0.68 0.78 1">Единый интерфейс ForMe World</text>
+    <button name="workspace_home_shortcut_places" layout="topleft" left="180" top="112" width="158" height="42" label="Места" tool_tip="Мои сохранённые места" image_unselected="Forme_Round_Field" image_selected="Forme_Round_Accent" image_pressed="Forme_Round_Selection">
+      <button.commit_callback function="ForMe.HomePlaces"/>
+    </button>
   </panel>
 </panel>
