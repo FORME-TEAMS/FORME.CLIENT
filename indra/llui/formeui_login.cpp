@@ -27,6 +27,17 @@ Style panelStyle()
     return style;
 }
 
+Style textStyle()
+{
+    Style style;
+    style.background.a = 0.f;
+    style.border.a = 0.f;
+    style.border_width = 0.f;
+    style.foreground = {0.94f, 0.92f, 0.98f, 1.f};
+    style.padding = 2.f;
+    return style;
+}
+
 Style fieldStyle()
 {
     Style style;
@@ -64,11 +75,16 @@ void LoginScreen::build()
 
     auto brand = std::make_unique<Element>("login-brand", ElementKind::Label);
     brand->setText("FORME");
+    Style brandStyle = textStyle();
+    brandStyle.large = true;
+    brandStyle.bold = true;
+    brand->setStyle(brandStyle);
     brand->setBounds({0.f, 0.f, 420.f, 54.f});
     card->addChild(std::move(brand));
 
     auto subtitle = std::make_unique<Element>("login-subtitle", ElementKind::Label);
     subtitle->setText("Войдите в свой аккаунт");
+    subtitle->setStyle(textStyle());
     subtitle->setBounds({0.f, 0.f, 420.f, 28.f});
     card->addChild(std::move(subtitle));
 
@@ -114,12 +130,14 @@ void LoginScreen::build()
 
     auto registerButton = std::make_unique<Element>("login-register", ElementKind::Button);
     registerButton->setText("Создать аккаунт");
+    registerButton->setStyle(textStyle());
     registerButton->setBounds({0.f, 0.f, 420.f, 36.f});
     registerButton->setOnClick([this]() { if (mActions.onRegister) mActions.onRegister(); });
     card->addChild(std::move(registerButton));
 
     auto forgot = std::make_unique<Element>("login-forgot", ElementKind::Button);
     forgot->setText("Забыли пароль?");
+    forgot->setStyle(textStyle());
     forgot->setBounds({0.f, 0.f, 420.f, 28.f});
     forgot->setOnClick([this]() { if (mActions.onForgotPassword) mActions.onForgotPassword(); });
     card->addChild(std::move(forgot));
