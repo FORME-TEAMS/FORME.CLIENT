@@ -2388,18 +2388,14 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
                 title->setShape(LLRect(14, layout.chatHeight - 8, layout.chatWidth - 14, layout.chatHeight - 32));
         }
     }
-    if (auto* strip = hud->findChild<LLPanel>("forme_hud_region_strip", false))
-    {
-        strip->setVisible(layout.stripWidth >= 120);
-        strip->setShape(LLRect(12, height - 12, 12 + layout.stripWidth, height - 58));
-        if (auto* title = strip->findChildView("forme_hud_region_name", false))
-            title->setShape(LLRect(14, 36, layout.stripWidth - 14, 10));
-    }
+    // The new FORME main page has one navigation surface. The legacy region
+    // strip and shortcut cluster are intentionally removed from the default
+    // in-world composition; their destinations remain available through the
+    // redesigned main navigation and contextual panels.
+    if (auto* strip = hud->findChildView("forme_hud_region_strip", false))
+        strip->setVisible(false);
     if (auto* tools = hud->findChildView("forme_hud_tools", false))
-    {
-        tools->setShape(LLRect(width - 236, height - 12, width - 12, height - 58));
-        tools->setVisible(true);
-    }
+        tools->setVisible(false);
 }
 
 static bool canShowForMeMapPreview(LLPanel* page)
