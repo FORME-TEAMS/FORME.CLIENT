@@ -7,6 +7,7 @@
 #include "llrender.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace FORMEUI
@@ -108,11 +109,59 @@ void Renderer::drawSolidRect(const Rect& bounds, const Color& color)
         return;
 
     gGL.color4f(color.r, color.g, color.b, color.a);
-    gGL.begin(LLRender::QUADS);
+    // LLRender exposes triangle primitives (not legacy GL_QUADS).
+    gGL.begin(LLRender::TRIANGLE_STRIP);
     gGL.vertex2f(bounds.left, bounds.bottom);
+    gGL.vertex2f(bounds.left, bounds.bottom + bounds.height);
     gGL.vertex2f(bounds.left + bounds.width, bounds.bottom);
     gGL.vertex2f(bounds.left + bounds.width, bounds.bottom + bounds.height);
-    gGL.vertex2f(bounds.left, bounds.bottom + bounds.height);
+    gGL.end();
+}
+
+void Renderer::drawRoundedRect(const Rect& bounds, const Color& color, float radius)
+{
+    if (bounds.width <= 0.f || bounds.height <= 0.f || color.a <= 0.f)
+        return;
+
+    const float r = std::max(0.f, std::min(radius,
+        std::min(bounds.width, bounds.height) * 0.5f));
+    if (r < 0.5f)
+    {
+        drawSolidRect(bounds, color);
+        return;
+    }
+
+    // A triangle fan with six segments per corner provides a smooth,
+    // resolution-independent rounded panel without external assets.
+    constexpr int segmentsPerCorner = 6;
+    constexpr float pi = 3.14159265358979323846f;
+    const float centers[4][2] =
+    {
+        {bounds.left + bounds.width - r, bounds.bottom + r},
+        {bounds.left + bounds.width - r, bounds.bottom + bounds.height - r},
+        {bounds.left + r, bounds.bottom + bounds.height - r},
+        {bounds.left + r, bounds.bottom + r}
+    };
+    const float startAngles[4] = {-90.f, 0.f, 90.f, 180.f};
+
+    gGL.color4f(color.r, color.g, color.b, color.a);
+    gGL.begin(LLRender::TRIANGLE_FAN);
+    gGL.vertex2f(bounds.left + bounds.width * 0.5f,
+        bounds.bottom + bounds.height * 0.5f);
+
+    for (int corner = 0; corner < 4; ++corner)
+    {
+        for (int segment = 0; segment <= segmentsPerCorner; ++segment)
+        {
+            const float angle = (startAngles[corner] +
+                90.f * static_cast<float>(segment) / segmentsPerCorner) * pi / 180.f;
+            gGL.vertex2f(centers[corner][0] + std::cos(angle) * r,
+                centers[corner][1] + std::sin(angle) * r);
+        }
+    }
+
+    // Close the fan at its first perimeter vertex.
+    gGL.vertex2f(centers[0][0], centers[0][1] - r);
     gGL.end();
 }
 
@@ -137,7 +186,7 @@ void Renderer::drawElement(const Element& element)
     const Rect& bounds = element.bounds();
     const Style& style = element.style();
     if (style.background.a > 0.f)
-        drawSolidRect(bounds, style.background);
+        drawRoundedRect(bounds, style.background, style.radius);
     if (style.border_width > 0.f && style.border.a > 0.f)
         drawBorder(bounds, style.border, style.border_width);
 
