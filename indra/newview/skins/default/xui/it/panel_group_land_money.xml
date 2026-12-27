@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Nessuna voce
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Non sei autorizzato a visionare le informazioni finanziarie del gruppo.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Attendi...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Impossibile definire il tuo contributo di terreno
 	</panel.string>
@@ -38,24 +32,7 @@
 	<text name="your_contribution_label" width="120">
 		Il tuo contributo:
 	</text>
-	<text name="group_money_heading">
-		L$ gruppo
-	</text>
 	<text name="group_over_limit_text">
 		Sono necessari più crediti del terreno per mantenere la terra in uso
 	</text>
-	<tab_container name="group_money_tab_container">
-		<panel label="Pianificazione" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Caricamento in corso...
-			</text_editor>
-		</panel>
-		<panel label="Dettagli" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Caricamento in corso...
-			</text_editor>
-			<button name="earlier_details_button" tool_tip="Indietro"/>
-			<button name="later_details_button" tool_tip="Avanti"/>
-		</panel>
-		</tab_container>
-</panel>
+	</panel>

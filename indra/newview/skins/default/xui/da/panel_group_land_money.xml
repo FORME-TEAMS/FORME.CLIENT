@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Intet indhold
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Du har ikke tilladelse til at se gruppens økonomiinformationer.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Indlæser...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Ikke muligt at lave dit bidrag til landet
 	</panel.string>
@@ -57,22 +51,5 @@
 		<text name="group_over_limit_text">
 			Der kræves flere penge for at supportere det land der er i brug
 		</text>
-		<text name="group_money_heading">
-			Gruppe L$
-		</text>
+		</panel>
 	</panel>
-	<tab_container name="group_money_tab_container">
-		<panel label="PLANLÆGNING" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Henter...
-			</text_editor>
-		</panel>
-		<panel label="DETALJER" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Henter...
-			</text_editor>
-			<button label="&lt; Før" label_selected="&lt; Før" name="earlier_details_button" tool_tip="Tilbage"/>
-			<button label="Efter &gt;" label_selected="Efter &gt;" name="later_details_button" tool_tip="Næste"/>
-		</panel>
-		</tab_container>
-</panel>

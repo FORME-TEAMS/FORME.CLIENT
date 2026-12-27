@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Məlumat yoxdur
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Qrupun mühasibat məlumatlarına baxmaq icazəniz yoxdur.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Yüklənir...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Torpaq töhfənizi təyin etmək mümkün deyil
 	</panel.string>
@@ -41,24 +35,7 @@
 	<text name="your_contribution_max_value">
 		(maks.: [AMOUNT])
 	</text>
-	<text name="group_money_heading">
-		Qrup L$
-	</text>
 	<text name="group_over_limit_text" width="380">
 		Sahənin istifadədə saxlanılması üçün daha çox torpaq krediti lazımdır.
 	</text>
-	<tab_container name="group_money_tab_container">
-		<panel label="Xülasə" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Yüklənir...
-			</text_editor>
-		</panel>
-		<panel label="Ətraflı" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Yüklənir...
-			</text_editor>
-			<button name="earlier_details_button" tool_tip="Keçmiş"/>
-			<button name="later_details_button" tool_tip="Yeni"/>
-		</panel>
-		</tab_container>
-</panel>
+	</panel>

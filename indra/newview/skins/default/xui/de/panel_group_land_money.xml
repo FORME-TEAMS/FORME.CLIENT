@@ -9,12 +9,6 @@
 	<panel.string name="epmty_view_group_land_text">
 		Keine Einträge
 	</panel.string>
-	<panel.string name="cant_view_group_accounting_text">
-		Sie sind nicht berechtigt, die Finanzinformationen der Gruppe anzuzeigen.
-	</panel.string>
-	<panel.string name="loading_txt">
-		Wird geladen...
-	</panel.string>
 	<panel.string name="land_contrib_error">
 		Ihr Landbeitrag kann nicht festgelegt werden.
 	</panel.string>
@@ -53,27 +47,10 @@
 	<text name="your_contribution_max_value">
 		([AMOUNT] max.)
 	</text>
-	<text name="group_money_heading" width="120">
-		Gruppen-L$
-	</text>
 	<icon image_name="Parcel_Exp_Color" left="100" name="group_over_limit_icon"/>
 	<text name="group_over_limit_text">
 		Sie verfügen nicht über ausreichend Land.
 	</text>
 
 
-	<tab_container name="group_money_tab_container">
-		<panel label="Planung" name="group_money_planning_tab">
-			<text_editor name="group_money_planning_text">
-				Wird geladen...
-			</text_editor>
-		</panel>
-		<panel label="Details" name="group_money_details_tab">
-			<text_editor name="group_money_details_text">
-				Wird geladen...
-			</text_editor>
-			<button label="&lt; Früher" label_selected="&lt; Früher" name="earlier_details_button" tool_tip="Zurück"/>
-			<button label="Später &gt;" label_selected="Später &gt;" name="later_details_button" tool_tip="Weiter"/>
-		</panel>
-		</tab_container>
-</panel>
+	</panel>
