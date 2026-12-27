@@ -337,7 +337,7 @@ void Renderer::drawElement(const Element& element)
         {
             shown = element.value().empty() ? element.placeholder() : element.value();
             if (element.secure() && !element.value().empty())
-                shown.assign(element.value().size(), '*');
+                shown.assign(utf8CharacterCount(element.value()), '*');
         }
         else
         {
@@ -356,6 +356,20 @@ void Renderer::drawElement(const Element& element)
             const U8 fontStyle = style.bold ? LLFontGL::BOLD : LLFontGL::NORMAL;
             font->renderUTF8(shown, 0, textX, textY, textColor,
                 LLFontGL::LEFT, LLFontGL::VCENTER, fontStyle, LLFontGL::NO_SHADOW);
+
+            if (element.kind() == ElementKind::TextInput &&
+                element.state() == ElementState::Focused)
+            {
+                const std::string prefix = element.secure()
+                    ? std::string(utf8CharacterCount(element.value().substr(0,
+                        std::min(element.caret(), element.value().size()))), '*')
+                    : element.value().substr(0,
+                        std::min(element.caret(), element.value().size()));
+                const F32 caretX = textX + font->getWidthF32(prefix);
+                const Color caretColor = style.foreground;
+                drawSolidRect({caretX, bounds.bottom + bounds.height * 0.22f,
+                    1.5f, bounds.height * 0.56f}, caretColor);
+            }
         }
     }
 
