@@ -61,9 +61,6 @@
 #include "llviewermenu.h" // is_agent_mappable
 #include "llviewerobjectlist.h"
 #include "llvoavatar.h"
-// [RLVa:KB] - @pay
-#include "rlvactions.h"
-// [/RLVa:KB]
 
 
 const S32 EVENTS_PER_IDLE_LOOP_CURRENT_SESSION = 80;
@@ -1556,20 +1553,11 @@ bool LLFloaterIMContainer::enableContextMenuItem(const std::string& item, uuid_v
     if (("can_invite" == item)
         || ("can_chat_history" == item)
         || ("can_share" == item)
-// [RLVa:KB] - @pay
-//        || ("can_pay" == item)
-// [/RLVa:KB]
         || ("report_abuse" == item))
     {
         // Those menu items are enable only if a single avatar is selected
         return is_single_select;
     }
-// [RLVa:KB] - @pay
-    else if ("can_pay" == item)
-    {
-        return is_single_select && RlvActions::canPayAvatar(single_id);
-    }
-// [/RLVa:KB]
     else if ("can_block" == item)
     {
         return (is_single_select ? LLAvatarActions::canBlock(single_id) : false);

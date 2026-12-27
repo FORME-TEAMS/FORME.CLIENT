@@ -60,10 +60,6 @@
 #include "llviewermenu.h"
 #include "llviewerparcelmgr.h"
 #include "lleventapi.h"
-// [RLVa:KB] - Checked: RLVa-2.1.0
-#include "llfloatertools.h"
-#include "rlvactions.h"
-// [/RLVa:KB]
 
 // Used when app not active to avoid processing hover.
 LLTool*         gToolNull   = NULL;
@@ -351,9 +347,6 @@ bool LLToolMgr::canEdit()
 {
     if (!ForMeCreatorAccess::allowed()) return false; // <FS:ForMe> Owner/designer only.
 
-// [RLVa:KB] - Patch: RLVa-2.1.0
-    return LLViewerParcelMgr::getInstance()->allowAgentBuild() && RlvActions::canBuild();
-// [/RLVa:KB]
 //  return LLViewerParcelMgr::getInstance()->allowAgentBuild();
 }
 
@@ -379,32 +372,6 @@ void LLToolMgr::toggleBuildMode(const LLSD& sdname)
 //  bool build_visible = LLFloaterReg::instanceVisible("build");
 //  if (build_visible)
 //  {
-// [RLVa:KB] - Checked: RLVa-2.1.0
-    if (gFloaterTools)
-    {
-        if (gFloaterTools->isShown())
-            leaveBuildMode();
-        else
-            enterBuildMode("build" == sdname.asString());
-    }
-}
-
-void LLToolMgr::enterBuildMode(bool verify_canedit /*=false*/)
-{
-    if (!gFloaterTools)
-        return;
-    if (!gFloaterTools->isShown())
-        gFloaterTools->openFloater();
-    if (!gFloaterTools->isFrontmost())
-        gFloaterTools->setVisibleAndFrontmost(true);
-
-    if (verify_canedit && !canEdit())
-    {
-        return;
-    }
-
-    {
-// [/RLVa:KB]
         ECameraMode camMode = gAgentCamera.getCameraMode();
         if (CAMERA_MODE_MOUSELOOK == camMode || CAMERA_MODE_CUSTOMIZE_AVATAR == camMode)
         {
@@ -443,20 +410,7 @@ void LLToolMgr::enterBuildMode(bool verify_canedit /*=false*/)
         LLViewerJoystick::getInstance()->setNeedsReset();
 
     }
-// [RLVa:KB] - Checked: RLVa-2.1.0
-}
-// [/RLVa:KB]
 //  else
-// [RLVa:KB] - Checked: RLVa-2.1.0
-void LLToolMgr::leaveBuildMode()
-{
-    if ( (!gFloaterTools) || (!gFloaterTools->getVisible()) )
-    {
-        return;
-    }
-
-    gFloaterTools->closeFloater();
-// [/RLVa:KB]
     {
         if (gSavedSettings.getBOOL("EditCameraMovement"))
         {

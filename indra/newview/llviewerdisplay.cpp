@@ -88,11 +88,6 @@
 #include "pipeline.h"
 
 #include <boost/json.hpp>
-// [RLVa:KB] - Checked: 2011-05-22 (RLVa-1.3.1a)
-#include "llvisualeffect.h"
-#include "rlvactions.h"
-#include "rlvlocks.h"
-// [/RLVa:KB]
 #include "llpresetsmanager.h"
 #include "fsdata.h"
 
@@ -1410,9 +1405,6 @@ void render_hud_attachments()
 
     // clamp target zoom level to reasonable values
 //  gAgentCamera.mHUDTargetZoom = llclamp(gAgentCamera.mHUDTargetZoom, 0.1f, 1.f);
-// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a) | Modified: RLVa-1.0.0c
-    gAgentCamera.mHUDTargetZoom = llclamp(gAgentCamera.mHUDTargetZoom, (!gRlvAttachmentLocks.hasLockedHUD()) ? 0.1f : 0.85f, 1.f);
-// [/RLVa:KB]
 
     // smoothly interpolate current zoom level
     gAgentCamera.mHUDCurZoom = lerp(gAgentCamera.mHUDCurZoom, gAgentCamera.getAgentHUDTargetZoom(), LLSmoothInterpolation::getInterpolant(0.03f));
@@ -1645,12 +1637,6 @@ void render_ui(F32 zoom_factor, int subfield)
 
         LL_PROFILE_ZONE_NAMED_CATEGORY_UI("HUD");
     render_hud_elements();
-// [RLVa:KB] - Checked: RLVa-2.2 (@setoverlay)
-        if (RlvActions::hasBehaviour(RLV_BHVR_SETOVERLAY))
-        {
-            LLVfxManager::instance().runEffect(EVisualEffect::RlvOverlay);
-        }
-// [/RLVa:KB]
         LLGLState::checkStates();
         render_hud_attachments();
 

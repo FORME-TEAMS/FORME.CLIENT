@@ -100,12 +100,6 @@
 #include "pipeline.h"
 #include "llviewershadermgr.h"
 // #include "llpanelface.h"  // <FS:Zi> switchable edit texture/materials panel - include not needed
-// [RLVa:KB] - Checked: 2011-05-22 (RLVa-1.3.1a)
-#include "rlvactions.h"
-#include "rlvhandler.h"
-#include "rlvlocks.h"
-#include "rlvmodifiers.h"
-// [/RLVa:KB]
 // <FS:CR> Aurora Sim
 #include "llviewernetwork.h"
 #include "llworld.h"
@@ -898,16 +892,6 @@ bool LLSelectMgr::enableLinkObjects()
     {
         new_value = false;
     }
-// [RLVa:KB] - Checked: 2011-03-19 (RLVa-1.3.0f) | Modified: RLVa-0.2.0g
-    if ( (new_value) && ((rlv_handler_t::isEnabled()) && (!RlvActions::canStand())) )
-    {
-        // Allow only if the avie isn't sitting on any of the selected objects
-        LLObjectSelectionHandle hSel = LLSelectMgr::getInstance()->getSelection();
-        RlvSelectIsSittingOn f(gAgentAvatarp);
-        if (hSel->getFirstRootNode(&f, true) != NULL)
-            new_value = false;
-    }
-// [/RLVa:KB]
     return new_value;
 }
 
@@ -920,16 +904,6 @@ bool LLSelectMgr::enableUnlinkObjects()
         first_editable_object &&
         !first_editable_object->isAttachment() && !first_editable_object->isPermanentEnforced() &&
         ((root_object == NULL) || !root_object->isPermanentEnforced());
-// [RLVa:KB] - Checked: 2011-03-19 (RLVa-1.3.0f) | Modified: RLVa-0.2.0g
-    if ( (new_value) && ((rlv_handler_t::isEnabled()) && (!RlvActions::canStand())) )
-    {
-        // Allow only if the avie isn't sitting on any of the selected objects
-        LLObjectSelectionHandle hSel = LLSelectMgr::getInstance()->getSelection();
-        RlvSelectIsSittingOn f(gAgentAvatarp);
-        if (hSel->getFirstRootNode(&f, true) != NULL)
-            new_value = false;
-    }
-// [/RLVa:KB]
     return new_value;
 }
 
@@ -4306,15 +4280,6 @@ void LLSelectMgr::selectDelete()
 {
     if (!ForMeCreatorAccess::allowed()) return; // <FS:ForMe> Owner/designer only.
 
-// [RLVa:KB] - Checked: 2010-03-23 (RLVa-1.2.0e) | Added: RLVa-1.2.0a
-    if ( (rlv_handler_t::isEnabled()) && (!rlvCanDeleteOrReturn()) )
-    {
-        make_ui_sound("UISndInvalidOp");
-        if (!gFloaterTools->getVisible())
-            deselectAll();
-        return;
-    }
-// [/RLVa:KB]
 
     S32 deleteable_count = 0;
 
@@ -4512,13 +4477,6 @@ bool LLSelectMgr::selectGetEditMoveLinksetPermissions(bool &move, bool &modify)
         {
             this_object_movable = true;
 
-// [RLVa:KB] - Checked: 2010-03-31 (RLVa-1.2.0c) | Modified: RLVa-1.0.0g
-            if ( (rlv_handler_t::isEnabled()) && ((gRlvHandler.hasBehaviour(RLV_BHVR_UNSIT)) || (gRlvHandler.hasBehaviour(RLV_BHVR_SITTP))) )
-            {
-                if ( (isAgentAvatarValid()) && (gAgentAvatarp->isSitting()) && (gAgentAvatarp->getRoot() == object->getRootEdit()) )
-                    move = modify = false;
-            }
-// [/RLVa:KB]
         }
         move = move && this_object_movable;
         modify = modify && object->permModify();
@@ -4703,9 +4661,6 @@ void LLSelectMgr::selectDuplicate(const LLVector3& offset, bool select_copy)
     if (!ForMeCreatorAccess::allowed()) return; // <FS:ForMe> Owner/designer only.
 
 //  if (mSelectedObjects->isAttachment())
-// [RLVa:KB] - Checked: 2010-03-24 (RLVa-1.2.0e) | Added: RLVa-1.2.0a
-    if ( (mSelectedObjects->isAttachment()) || ((rlv_handler_t::isEnabled()) && (!rlvCanDeleteOrReturn())) )
-// [/RLVa:KB]
     {
         //RN: do not duplicate attachments
         make_ui_sound("UISndInvalidOp");
@@ -5183,36 +5138,12 @@ void LLSelectMgr::convertTransient()
 
 void LLSelectMgr::deselectAllIfTooFar()
 {
-// [RLVa:KB] - @edit*
-    // Continuously verify the selection as soon as there is at least one prim we shouldn't be able to edit
-    if ( !mSelectedObjects->isEmpty() && RlvActions::isRlvEnabled() && !RlvActions::canEdit(ERlvCheckType::All) )
-    {
-        struct NotTransientOrFocusedMediaOrEditable : public LLSelectedNodeFunctor
-        {
-            bool apply(LLSelectNode* pNode)
-            {
-                const LLViewerObject* pObj = pNode->getObject();
-                return (!pNode->isTransient()) && (pObj) && (!RlvActions::canEdit(pObj)) && (pObj->getID() != LLViewerMediaFocus::getInstance()->getFocusedObjectID());
-            }
-        } f;
-        if (mSelectedObjects->getFirstRootNode(&f, true))
-            deselectAll();
-    }
-// [/RLVa:KB]
 
     if (mSelectedObjects->isEmpty() || mSelectedObjects->mSelectType == SELECT_TYPE_HUD)
     {
         return;
     }
 
-// [RLVa:KB] - Checked: RLVa-1.2.0
-    // [Fall-back code] Don't allow an active selection (except for HUD attachments - see above) when @interact restricted
-    if (gRlvHandler.hasBehaviour(RLV_BHVR_INTERACT))
-    {
-        deselectAll();
-        return;
-    }
-// [/RLVa:KB]
 
     // HACK: Don't deselect when we're navigating to rate an object's
     // owner or creator.  JC
@@ -5223,22 +5154,12 @@ void LLSelectMgr::deselectAllIfTooFar()
 
     LLVector3d selectionCenter = getSelectionCenterGlobal();
 //  if (gSavedSettings.getBOOL("LimitSelectDistance")
-// [RLVa:KB] - Checked: 2010-04-11 (RLVa-1.2.0e) | Modified: RLVa-0.2.0f
-    static RlvCachedBehaviourModifier<float> s_nFartouchDist(RLV_MODIFIER_FARTOUCHDIST);
-    static LLCachedControl<bool> limit_select_distance(gSavedSettings, "LimitSelectDistance");
-    static LLCachedControl<F32> max_select_distance(gSavedSettings, "MaxSelectDistance");
-    bool fRlvFartouch = gRlvHandler.hasBehaviour(RLV_BHVR_FARTOUCH) && LLToolMgr::instance().inEdit();
-    if ( (limit_select_distance() || (fRlvFartouch) )
-// [/RLVa:KB]
         && (!mSelectedObjects->getPrimaryObject() || !mSelectedObjects->getPrimaryObject()->isAvatar())
         && (mSelectedObjects->getPrimaryObject() != LLViewerMediaFocus::getInstance()->getFocusedObject())
         && !mSelectedObjects->isAttachment()
         && !selectionCenter.isExactlyZero())
     {
 //      F32 deselect_dist = gSavedSettings.getF32("MaxSelectDistance");
-// [RLVa:KB] - Checked: 2010-04-11 (RLVa-1.2.0e) | Modified: RLVa-0.2.0f
-        F32 deselect_dist = (!fRlvFartouch) ? (F32)max_select_distance() : s_nFartouchDist;
-// [/RLVa:KB]
         F32 deselect_dist_sq = deselect_dist * deselect_dist;
 
         LLVector3d select_delta = gAgent.getPositionGlobal() - selectionCenter;
@@ -5413,17 +5334,6 @@ void LLSelectMgr::sendDetach()
         return;
     }
 
-// [RLVa:KB]
-    if ( (rlv_handler_t::isEnabled()) && (gRlvAttachmentLocks.hasLockedAttachmentPoint(RLV_LOCK_REMOVE)) )
-    {
-        LLObjectSelectionHandle hSelect = LLSelectMgr::getInstance()->getSelection();
-        RlvSelectHasLockedAttach f;
-        if ( (hSelect->isAttachment()) && (hSelect->getFirstRootNode(&f, false) != NULL) )
-        {
-            return;
-        }
-    }
-// [/RLVa:KB]
 
     sendListToRegions(
         "ObjectDetach",
@@ -8036,9 +7946,6 @@ bool LLSelectMgr::canDoDelete() const
             can_delete = true;
         }
     }
-// [RLVa:KB] - Checked: 2010-03-23 (RLVa-1.2.0e) | Added: RLVa-1.2.0a
-    can_delete &= (!rlv_handler_t::isEnabled()) || (rlvCanDeleteOrReturn());
-// [/RLVa:KB]
 
     return can_delete;
 }
@@ -8072,11 +7979,6 @@ void LLSelectMgr::deselect()
 bool LLSelectMgr::canDuplicate() const
 {
 //  return const_cast<LLSelectMgr*>(this)->mSelectedObjects->getFirstCopyableObject() != NULL; // HACK: casting away constness - MG
-// [RLVa:KB] - Checked: 2010-03-24 (RLVa-1.2.0e) | Added: RLVa-1.2.0a
-    return
-        (const_cast<LLSelectMgr*>(this)->mSelectedObjects->getFirstCopyableObject() != NULL) &&
-        ( (!rlv_handler_t::isEnabled()) || (rlvCanDeleteOrReturn()) );
-// [/RLVa:KB]
 }
 //-----------------------------------------------------------------------------
 // duplicate()
