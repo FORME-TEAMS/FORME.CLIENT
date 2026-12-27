@@ -680,19 +680,33 @@ void Manager::setPointerPosition(float x, float y)
             std::min(bounds.width - 2.f * std::max(8.f, style.padding),
                 x - bounds.left - std::max(8.f, style.padding)));
         const std::string& value = mPressed->value();
-        std::size_t caret = 0;
+        std::size_t caret = std::min(mPressed->caret(), value.size());
+        std::size_t visibleStart = caret;
+        const F32 scrollWidth = std::max(0.f,
+            bounds.width - 2.f * std::max(8.f, style.padding) - 12.f);
+        while (visibleStart > 0)
+        {
+            const std::size_t previous = Text::previousBoundary(value, visibleStart);
+            const std::string candidate = value.substr(previous, caret - previous);
+            const F32 width = mPressed->secure()
+                ? font->getWidthF32(std::string(Text::characterCount(candidate), '*'))
+                : font->getWidthF32(candidate);
+            if (width > scrollWidth)
+                break;
+            visibleStart = previous;
+        }
+        caret = visibleStart;
         F32 previousWidth = 0.f;
         while (caret < value.size())
         {
             const std::size_t next = Text::nextBoundary(value, caret);
-            const std::string prefix = value.substr(0, next);
+            const std::string character = value.substr(caret, next - caret);
             const F32 width = mPressed->secure()
-                ? font->getWidthF32(std::string(Text::characterCount(prefix), '*'))
-                : font->getWidthF32(prefix);
+                ? font->getWidthF32("*") : font->getWidthF32(character);
             if (targetX < (previousWidth + width) * 0.5f)
                 break;
             caret = next;
-            previousWidth = width;
+            previousWidth += width;
         }
         mPressed->setSelection(mPressed->selectionAnchor(), caret);
     }
@@ -737,19 +751,33 @@ void Manager::setPointerDown(bool down)
                 const F32 targetX = std::max(0.f,
                     mPointerX - bounds.left - std::max(8.f, style.padding));
                 const std::string& value = mPressed->value();
-                std::size_t caret = 0;
+                std::size_t caret = std::min(mPressed->caret(), value.size());
+                std::size_t visibleStart = caret;
+                const F32 scrollWidth = std::max(0.f,
+                    bounds.width - 2.f * std::max(8.f, style.padding) - 12.f);
+                while (visibleStart > 0)
+                {
+                    const std::size_t previous = Text::previousBoundary(value, visibleStart);
+                    const std::string candidate = value.substr(previous, caret - previous);
+                    const F32 width = mPressed->secure()
+                        ? font->getWidthF32(std::string(Text::characterCount(candidate), '*'))
+                        : font->getWidthF32(candidate);
+                    if (width > scrollWidth)
+                        break;
+                    visibleStart = previous;
+                }
+                caret = visibleStart;
                 F32 previousWidth = 0.f;
                 while (caret < value.size())
                 {
                     const std::size_t next = Text::nextBoundary(value, caret);
-                    const std::string prefix = value.substr(0, next);
+                    const std::string character = value.substr(caret, next - caret);
                     const F32 width = mPressed->secure()
-                        ? font->getWidthF32(std::string(Text::characterCount(prefix), '*'))
-                        : font->getWidthF32(prefix);
+                        ? font->getWidthF32("*") : font->getWidthF32(character);
                     if (targetX < (previousWidth + width) * 0.5f)
                         break;
                     caret = next;
-                    previousWidth = width;
+                    previousWidth += width;
                 }
                 mPressed->setCaret(caret);
             }
