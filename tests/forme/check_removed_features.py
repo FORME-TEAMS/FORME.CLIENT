@@ -7,6 +7,20 @@ import re
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 NEWVIEW = ROOT / 'indra/newview'
+# Retired classifieds copy, notifications and settings are physically absent.
+strings = (NEWVIEW / 'skins/default/xui/en/strings.xml').read_text()
+notifications = (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
+for retired in ('TooltipClassifiedUrl', 'ClassifiedClicksTxt', 'ClassifiedUpdateAfterPublish',
+                'NoPicksClassifiedsText', 'NoClassifiedsText', 'NoAvatarPicksClassifiedsText',
+                'NoAvatarClassifiedsText', 'PicksClassifiedsLoadingText', 'to publish a classified ad'):
+    assert retired not in strings, retired
+for retired in ('DeleteClassified', 'ClassifiedSave', 'ClassifiedInsufficientFunds',
+                'ProfileDeleteClassified', 'ProfileUnpublishedClassified', 'BlankClassifiedName',
+                'MinClassifiedPrice', 'ClassifiedMustBeAlphanumeric', 'TeleportToClassified',
+                'PublishClassified', 'SetClassifiedMature', 'NoClassifieds', 'RegionDisallowsClassifieds'):
+    assert f'name="{retired}"' not in notifications, retired
+settings = (NEWVIEW / 'app_settings/settings.xml').read_text()
+assert '<key>EnableClassifieds</key>' not in settings
 # Legacy directory and classifieds sources/layouts are physically absent.
 for retired in ('llfloaterdirectory', 'llfloaterclassified', 'llclassifiedinfo',
                 'llpanelclassified', 'llpaneldirbrowser', 'llpaneldirclassified',
