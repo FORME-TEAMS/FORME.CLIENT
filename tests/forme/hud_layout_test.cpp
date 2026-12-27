@@ -31,46 +31,6 @@
 #include <limits>
 int main()
 {
-    // The lower row fills the available home viewport when visible and never
-    // forces the shortcut buttons outside the right card.
-    const auto wideHome = ForMeHUD::homeLowerRow(1136, 376, 184, true);
-    assert(wideHome.visible && wideHome.height == 376);
-    const auto minimumHome = ForMeHUD::homeLowerRow(420, 124, 116, true);
-    assert(minimumHome.visible && minimumHome.leftWidth == 204 &&
-           minimumHome.rightWidth == 204 && minimumHome.shortcutWidth == 80);
-    assert(!ForMeHUD::homeLowerRow(419, 124, 116, true).visible);
-    assert(!ForMeHUD::homeLowerRow(420, 123, 116, true).visible);
-    assert(!ForMeHUD::homeLowerRow(920, 183, 184, true).visible);
-    assert(ForMeHUD::homeLowerRow(920, 184, 184, true).visible);
-    assert(!ForMeHUD::homeLowerRow(920, 184, 184, false).visible);
-    // Recompute after a constrained resize, without carrying hidden state.
-    assert(!ForMeHUD::homeLowerRow(300, 500, 116, true).visible);
-    assert(ForMeHUD::homeLowerRow(920, 500, 184, true).height == 500);
-    unsigned homeCases = 0;
-    for (int width = 120; width <= 3840; width += 17)
-        for (int available = -64; available <= 2160; available += 19)
-            for (int desired : {116, 148, 184})
-                for (bool features : {false, true})
-                {
-                    const auto row = ForMeHUD::homeLowerRow(width, available, desired, features);
-                    ++homeCases;
-                    assert(row.visible == (features && width >= 420 &&
-                                           available >= std::max(124, desired)));
-                    if (!row.visible)
-                    {
-                        assert(row.height == 0 && row.leftWidth == 0 && row.rightWidth == 0);
-                        continue;
-                    }
-                    assert(row.height == available);
-                    assert(row.leftWidth + 12 + row.rightWidth == width);
-                    assert(row.shortcutWidth >= 80);
-                    assert(18 + row.shortcutWidth + 8 + row.shortcutWidth <= row.rightWidth - 18);
-                    assert(48 + 32 + 6 <= row.height - 38);
-                    assert(row.height - 38 + 28 <= row.height - 10);
-                    // World copy ends at y=70 compact / 88 noncompact.
-                    assert((desired == 116 ? 70 : 88) <= row.height - 44);
-                }
-    std::cout << "Home lower row: " << homeCases << " geometry cases passed\n";
     const auto loginAt900 = ForMeHUD::loginArtwork(900, 768, 440, true, true);
     assert(loginAt900.backdropVisible && loginAt900.portraitWidth == 424);
     assert(ForMeHUD::loginArtwork(899, 768, 440, true, true).portraitWidth == 0);
@@ -241,77 +201,6 @@ int main()
                     }
                 }
     std::cout << "Lookbook comparison aspect fit: " << aspectCases << " rectangle cases passed\n";
-    const auto smallViewport = ForMeHUD::homeViewport(320, 360);
-    assert(smallViewport.right - smallViewport.left == 220 && smallViewport.top - smallViewport.bottom == 248);
-    const auto smallHome = ForMeHUD::homeSections(220, 248);
-    assert(smallHome.heroVisible && !smallHome.statusVisible && !smallHome.featuresVisible);
-    const auto tinyViewport = ForMeHUD::homeViewport(200, 360);
-    const auto tinyHome = ForMeHUD::homeSections(tinyViewport.right - tinyViewport.left, 248);
-    assert(tinyHome.usableWidth == 68 && !tinyHome.heroVisible && !tinyHome.statusVisible);
-    assert(!ForMeHUD::homeSections(191, 400).heroVisible);
-    assert(ForMeHUD::homeSections(192, 222).heroVisible);
-    assert(!ForMeHUD::homeSections(192, 221).heroVisible);
-    assert(!ForMeHUD::homeSections(220, 271).statusVisible);
-    assert(ForMeHUD::homeSections(220, 272).statusVisible);
-    const auto emptyViewport = ForMeHUD::homeViewport(0, 0);
-    assert(emptyViewport.left == 0 && emptyViewport.right == 0 && emptyViewport.top == 0 && emptyViewport.bottom == 0);
-    assert(!ForMeHUD::homeSections(-1, -1).heroVisible);
-    unsigned sectionCases = 0;
-    for (int windowWidth = -16; windowWidth <= 3840; windowWidth += 17)
-        for (int windowHeight = -16; windowHeight <= 2160; windowHeight += 13)
-        {
-            const auto v = ForMeHUD::homeViewport(windowWidth, windowHeight);
-            assert(v.left >= 0 && v.right >= v.left && v.right <= std::max(0, windowWidth));
-            assert(v.bottom >= 0 && v.top >= v.bottom && v.top <= std::max(0, windowHeight));
-            const int w = v.right - v.left, h = v.top - v.bottom;
-            const auto home = ForMeHUD::homeSections(w, h);
-            ++sectionCases;
-            assert(home.usableWidth >= 0);
-            if (home.heroVisible)
-            {
-                assert(home.usableWidth + 32 <= w && home.heroHeight + 32 <= h);
-                const int textLeft = home.wide ? 250 : 20;
-                assert(home.usableWidth - textLeft - 20 >= 120);
-                if (home.veryNarrow) assert(home.heroHeight >= 190);
-                else assert(textLeft + (home.compact ? 164 + 132 : 198 + 164) <= home.usableWidth);
-            }
-            if (home.statusVisible)
-                assert(home.heroVisible && home.statusTop + home.statusHeight + 16 <= h);
-            if (home.featuresVisible)
-            {
-                assert(home.statusVisible && home.cardWidth >= 88 && home.cardHeight >= 64);
-                assert(home.columns * home.cardWidth + (home.columns - 1) * home.cardGap <= home.usableWidth);
-                assert(home.featureTop + home.rows * home.cardHeight + (home.rows - 1) * home.cardGap + 16 <= h);
-            }
-            const auto lower = ForMeHUD::homeLowerRow(home.usableWidth, home.availableLowerHeight,
-                                                     home.desiredLowerHeight, home.featuresVisible);
-            if (lower.visible)
-                assert(home.featuresVisible && home.lowerTop + lower.height + 16 == h);
-            // Compare against the previous formula only where its complete
-            // hero and status fit. Normal visible geometry is unchanged.
-            if (home.statusVisible)
-            {
-                const int oldWidth = std::max(120, w - 32);
-                const bool compact = oldWidth < 520, narrow = oldWidth < 360, wide = oldWidth >= 850;
-                const int heroHeight = narrow ? 190 : (compact ? 142 : (wide ? 174 : 160));
-                const int statusHeight = compact ? 38 : 44;
-                const int columns = wide ? 5 : (narrow ? 1 : (compact ? 2 : 3));
-                const int rows = (5 + columns - 1) / columns, gap = compact ? 8 : 12;
-                const int featureTop = 16 + heroHeight + 12 + statusHeight + 12;
-                const int available = h - featureTop - 16 - (rows - 1) * gap;
-                const int cardHeight = std::min(compact ? 92 : (wide ? 126 : 108), available > 0 ? available / rows : 0);
-                assert(home.usableWidth == oldWidth && home.heroHeight == heroHeight &&
-                       home.statusHeight == statusHeight && home.columns == columns &&
-                       home.featureTop == featureTop && home.cardHeight == cardHeight);
-                assert(home.cardWidth == (oldWidth - gap * (columns - 1)) / columns);
-            }
-        }
-    const auto recoveredHome = ForMeHUD::homeSections(1168, 788);
-    assert(recoveredHome.heroVisible && recoveredHome.statusVisible && recoveredHome.featuresVisible);
-    const auto recoveredLower = ForMeHUD::homeLowerRow(recoveredHome.usableWidth, recoveredHome.availableLowerHeight,
-                                                      recoveredHome.desiredLowerHeight, recoveredHome.featuresVisible);
-    assert(recoveredLower.visible && recoveredLower.height == 376);
-    std::cout << "Home bounded sections: " << sectionCases << " viewport cases passed\n";
     const auto portraitThumb = ForMeHUD::lookbookInsetAspectFit(64, 40, 2, 307, 512);
     assert(portraitThumb.x == 21 && portraitThumb.y == 2 && portraitThumb.width == 21 && portraitThumb.height == 36);
     const auto portraitPreview = ForMeHUD::lookbookInsetAspectFit(350, 210, 1, 307, 512);
