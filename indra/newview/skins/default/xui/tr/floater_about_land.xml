@@ -99,26 +99,6 @@
 			<check_box label="Gruba Devretmeye İzin Ver" name="check deed" tool_tip="Bir gurup görevlisi bu araziyi gruba devredebilir, bu nedenle grubun arazi tahsisiyle desteklenecektir."/>
 			<button label="Devret" name="Deed..." tool_tip="Sadece eğer seçilen grupta bir görevliyseniz arazi devredebilirsiniz."/>
 			<check_box label="Sahip Devirle Katkıda Bulunur" name="check contrib" tool_tip="Arazi gruba devredildiği zaman önceki sahip bunu desteklemek için yeterli miktarda arazi tahsisiyle katkıda bulunur."/>
-			<text name="For Sale:">
-				Satılık:
-			</text>
-			<text name="Not for sale.">
-				Satılık değil
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				Fiyat: L$[PRICE] (L$[PRICE_PER_SQM]/m²)
-			</text>
-			<button label="Araziyi Sat" name="Sell Land..."/>
-			<text name="For sale to">
-				Şu Alıcıya Satılık: [BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				Nesneler satışa dahildir
-			</text>
-			<text name="Selling with no objects in parcel.">
-				Nesneler satışa dahil değildir
-			</text>
-			<button label="Arazi Satışını İptal Et" label_selected="Arazi Satışını İptal Et" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				Alındı:
 			</text>
@@ -137,9 +117,7 @@
 			<text name="DwellText">
 				Yükleniyor...
 			</text>
-			<button label="Arazi Satın Al" name="Buy Land..."/>
 			<button label="Komut Dosyası Bilgileri" name="Scripts..."/>
-			<button label="Grup İçin Satın Al" name="Buy For Group..."/>
 			<button label="Geçiş Hakkı Satın Al" name="Buy Pass..." tool_tip="Geçiş hakkı bu araziye geçici erişiminizi sağlar."/>
 			<button label="Araziyi Terket" name="Abandon Land..."/>
 			<button label="Araziyi Geri Kazan" name="Reclaim Land..."/>

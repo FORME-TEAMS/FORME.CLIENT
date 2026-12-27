@@ -7,5 +7,4 @@
     <pie_slice label="Блокировать частицы" name="Mute Particle" />
     <pie_slice label="Пропуск" name="Land Buy Pass Pie" />
     <pie_slice label="Править" name="Edit Terrain"  forme_creator_only="true"/>
-    <pie_slice label="Купить" name="Land Buy Pie" />
-</pie_menu>
+    </pie_menu>

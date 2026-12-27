@@ -102,27 +102,7 @@
             <check_box label="Разрешить передачу земли группе" name="check deed" tool_tip="Должностное лицо группы может передать эту землю группе с учетом существующего взноса." />
             <button label="Передать" name="Deed..." tool_tip="Вы можете передать землю только если вы являетесь должностным лицом выбранной группы."/>
             <check_box label="Владелец делает взносы при передаче" name="check contrib" tool_tip="Когда земля передается группе, бывший владелец делает взнос, достаточный для поддержки земли."/>
-            <text name="For Sale:">
-                Для продажи:
-            </text>
-            <text name="Not for sale.">
-                Не для продажи
-            </text>
-            <text name="For Sale: Price L$[PRICE].">
-                Цена: L$[PRICE] (L$[PRICE_PER_SQM]/м²)
-            </text>
             <text name="SalePending"/>
-            <button label="Продать землю" name="Sell Land..."/>
-            <text name="For sale to">
-                В продаже для: [BUYER]
-            </text>
-            <text name="Sell with landowners objects in parcel.">
-                Объекты включены в продажу
-            </text>
-            <text name="Selling with no objects in parcel.">
-                Объекты не включены в продажу
-            </text>
-            <button label="Отменить продажу" label_selected="Отменить продажу" name="Cancel Land Sale" />
             <text name="Claimed:">
                 Собственность с:
             </text>
@@ -138,9 +118,7 @@
             <text name="DwellText">
                 Загрузка...
             </text>
-            <button label="Купить землю" name="Buy Land..."/>
             <button label="Информация о скриптах" name="Scripts..."/>
-            <button label="Купить для группы" name="Buy For Group..." />
             <button label="Купить пропуск" name="Buy Pass..." tool_tip="Пропуск дает вам временный доступ на эту землю." />
             <button label="Отказаться от земли" name="Abandon Land..." />
             <button label="Вернуть землю" name="Reclaim Land..."/>

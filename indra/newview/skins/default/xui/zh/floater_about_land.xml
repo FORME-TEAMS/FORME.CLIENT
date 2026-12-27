@@ -105,27 +105,7 @@
 			<check_box label="允許轉讓給群組" name="check deed" tool_tip="群組工作人員可將這土地轉讓給群組，使其得到群組土地設定的支援." />
 			<button label="轉讓" name="Deed..." tool_tip="你必須是所選群組的工作人員才能轉讓土地." />
 			<check_box label="所有者透過轉讓操作進行捐獻" name="check contrib" tool_tip="將土地轉讓給群組，表示上一個所有者會捐獻足夠土地來支援轉讓" />
-			<text name="For Sale:">
-				出售：
-			</text>
-			<text name="Not for sale.">
-				不出售
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				價格：[PRICE] L$ ([PRICE_PER_SQM] L$/平方公尺）
-			</text>
 			<text name="SalePending" />
-			<button label="出售土地" name="Sell Land..." />
-			<text name="For sale to">
-				出售給：[BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				物件連帶一起出售
-			</text>
-			<text name="Selling with no objects in parcel.">
-				此次出售不含物件
-			</text>
-			<button label="取消土地出售" label_selected="取消土地出售" name="Cancel Land Sale" />
 			<text name="Claimed:">
 				認領於：
 			</text>
@@ -144,9 +124,7 @@
 			<text name="DwellText">
 				載入中...
 			</text>
-			<button label="購買土地" name="Buy Land..." />
 			<button label="指令碼資訊" name="Scripts..." />
-			<button label="為群組購買" name="Buy For Group..." />
 			<button label="購買通行權" name="Buy Pass..." tool_tip="通行權允許你暫時可出入這塊土地。" />
 			<button label="放棄土地" name="Abandon Land..." />
 			<button label="收回土地" name="Reclaim Land..." />
