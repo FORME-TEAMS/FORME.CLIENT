@@ -1225,9 +1225,9 @@ with the same filename but different name
 <texture name="LagStatus_Critical" file_name="icons/red_square.png" preload="false" />
 
   <!-- Lossless reference artwork generated from immutable WebP masters during configure. -->
-  <texture name="Forme_Approved_Login_Backdrop" file_name="forme_home/approved_login_backdrop.png" preload="true"/>
-  <texture name="Forme_Approved_Login_Portrait" file_name="forme_home/approved_login_portrait.png" preload="true"/>
-  <texture name="Forme_Approved_Logo" file_name="forme_home/approved_logo.png" preload="true"/>
+  <texture name="Forme_Approved_Login_Backdrop" file_name="forme_login/approved_login_backdrop.png" preload="true"/>
+  <texture name="Forme_Approved_Login_Portrait" file_name="forme_login/approved_login_portrait.png" preload="true"/>
+  <texture name="Forme_Approved_Logo" file_name="forme_login/approved_logo.png" preload="true"/>
   <texture name="Forme_Login_Card" file_name="widgets/Forme_Login_Card.png" preload="true"
            scale.left="16" scale.top="32" scale.right="32" scale.bottom="16" />
   <texture name="Forme_Login_Field" file_name="widgets/Forme_Login_Field.png" preload="true"
