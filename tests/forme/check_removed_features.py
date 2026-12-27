@@ -59,6 +59,15 @@ for path in (NEWVIEW / 'skins/default/xui').rglob('floater_fs_search.xml'):
 contract = (ROOT / 'tests/forme/ui_functions_contract.json').read_text()
 assert 'classified' not in contract.lower(), 'removed Classifieds resources remain in the UI contract'
 
+# Discord Rich Presence is not part of the FORME client.
+for path in ('llappviewer.cpp', 'llappviewer.h', 'llpanelpeople.cpp'):
+    source = (NEWVIEW / path).read_text()
+    for retired in ('LL_DISCORD', 'discordpp', 'EnableDiscord',
+                    'ShowDiscordActivityDetails', 'ShowDiscordActivityState',
+                    'updateDiscordPartyMaxSize', 'updateDiscordActivity'):
+        assert retired not in source, f'{path}: {retired}'
+
+
 # Legacy virtual-currency purchase windows and entry points are physically absent.
 for retired in ('llbuycurrencyhtml', 'llcurrencyuimanager',
                 'llfloaterbuycurrency', 'llfloaterbuycurrencyhtml'):
