@@ -17,7 +17,19 @@ bool Rect::contains(float x, float y) const
     return x >= left && y >= bottom && x < left + width && y < bottom + height;
 }
 
-Element::Element(std::string id) : mId(std::move(id)) {}
+Element::Element(std::string id, ElementKind kind)
+    : mId(std::move(id)), mKind(kind)
+{
+}
+
+void Element::setValue(std::string value)
+{
+    if (mValue == value)
+        return;
+    mValue = std::move(value);
+    if (mOnTextChanged)
+        mOnTextChanged(mValue);
+}
 
 Element& Element::addChild(std::unique_ptr<Element> child)
 {
