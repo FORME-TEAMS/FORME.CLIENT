@@ -2968,8 +2968,8 @@ if (LL_TESTS)
           )
 
   LL_ADD_INTEGRATION_TEST(formeworldterrainnative
-    formeworldterrainnative.cpp
-    "llmath;llcommon"
+    "formeworldterrainnative.cpp;formeworldpackageintegrity.cpp"
+    "llmath;llcommon;ll::openssl"
     )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures

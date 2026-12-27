@@ -16,6 +16,8 @@ using ForMeWorldTerrainAttributes::UvProfile;
 using ForMeWorldTerrainAttributes::Neighbors;
 using ForMeWorldTerrainAttributes::RawLodNeighbors;
 using ForMeWorldTerrainAttributes::BasisSource;
+using ForMeWorldTerrainAttributes::CachedSource;
+using ForMeWorldTerrainAttributes::CachedNeighbors;
 using ForMeWorldTerrain::Heightfield;
 
 // Native CPU input arrays, NOT a vertex buffer or a legacy terrain face.
@@ -43,6 +45,11 @@ public:
     static std::optional<Stage> buildRawLod(const Heightfield& field,std::size_t stride,
         const Snapshot& frame,const UvProfile& profile,const RawLodNeighbors& neighbors={});
 
+    // Current controller-owned generated sources; no externally supplied packet.
+    static std::optional<Stage> buildCachedRawLod(const ForMeWorldFrame::Controller& controller,
+        const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+        const CachedSource& center,const UvProfile& profile,const CachedNeighbors& neighbors={});
+
     bool matchesFrame(const Snapshot& frame) const;
     const std::vector<Batch>& batches() const { return mBatches; }
     const UvProfile& uvProfile() const { return mUvProfile; }
@@ -52,7 +59,7 @@ public:
 
 private:
     Stage()=default;
-    // Only the two internal validated attribute builders may enter this conversion.
+    // Only the internal validated attribute builders may enter this conversion.
     static std::optional<Stage> fromAttributed(ForMeWorldTerrainAttributes::AttributedPacket&& source);
     // Retains source identity, attachment, sequence, origin and tile bounds.
     // Its source CPU batch arrays are cleared after conversion.

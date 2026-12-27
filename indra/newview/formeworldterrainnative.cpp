@@ -42,6 +42,16 @@ std::optional<Stage> Stage::buildRawLod(const Heightfield& field,std::size_t str
     return fromAttributed(std::move(*source));
 }
 
+std::optional<Stage> Stage::buildCachedRawLod(const ForMeWorldFrame::Controller& controller,
+    const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+    const CachedSource& center,const UvProfile& profile,const CachedNeighbors& neighbors)
+{
+    auto source=ForMeWorldTerrainAttributes::buildCachedRawLod(
+        controller,attachment,sequence,center,profile,neighbors);
+    if (!source) return std::nullopt;
+    return fromAttributed(std::move(*source));
+}
+
 std::optional<Stage> Stage::fromAttributed(ForMeWorldTerrainAttributes::AttributedPacket&& source)
 {
     Stage result;

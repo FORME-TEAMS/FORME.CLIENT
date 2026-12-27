@@ -236,4 +236,90 @@ void world_terrain_native_object_t::test<2>()
         current->batches()[0].world_uv[0].mV[0]==moved.batches()[0].world_uv[0].mV[0] &&
         current->batches()[0].positions[0][0]!=moved.batches()[0].positions[0][0]);
 }
+
+template<> template<>
+void world_terrain_native_object_t::test<3>()
+{
+    using namespace ForMeWorldTerrainAttributes;
+    constexpr std::string_view west_hash="b23318d5e3a1fe95a63f07058573405382c94a620ea6bf809ad66d8c5ff1043d";
+    constexpr std::string_view east_hash="e7bc824fdc0bcfa2495881d27021ac656168ee8715b2f8844ef2e96599f8b383";
+    const auto index=indexForMixedNativeTerrain();
+    ensure("cached native index",index.has_value());
+    Controller controller,unrelated;
+    const auto session=controller.attach("native-cache",index->identity(),*index);
+    const auto other=unrelated.attach("native-cache",index->identity(),*index);
+    ensure("cached attachments",session.has_value() && other.has_value());
+    Inputs input{{512,512,50},{0,0},0,8192,8192,2,{}};
+    ensure("cached frame update",controller.update(*session,1,input));
+    const auto frame=controller.snapshot();
+    ensure("cached frame",frame.has_value());
+    const CachedSource west{"T0000",west_hash,256,16},east{"T0001",east_hash,256,64};
+    CachedNeighbors left{},right{};
+    left[1]=east; right[0]=west;
+    const UvProfile profile{{17,42},4};
+    const auto west_bytes=mixedTerrainBytes(0), east_bytes=mixedTerrainBytes(1);
+    ensure("retain west",controller.retainTerrainSource(*session,1,west.tile_id,west.resolution,west_hash,west_bytes));
+    ensure("selected but missing neighbor",!Stage::buildCachedRawLod(controller,*session,1,west,profile,left));
+    ensure("retain east",controller.retainTerrainSource(*session,1,east.tile_id,east.resolution,east_hash,east_bytes));
+    const auto reference=ForMeWorldTerrainAttributes::buildCachedRawLod(controller,*session,1,west,profile,left);
+    auto fine=Stage::buildCachedRawLod(controller,*session,1,west,profile,left);
+    const auto coarse=Stage::buildCachedRawLod(controller,*session,1,east,profile,right);
+    ensure("cached native stages",reference.has_value() && fine.has_value() && coarse.has_value());
+    ensure("cached native metadata",fine->matchesFrame(*frame) && coarse->matchesFrame(*frame) &&
+        fine->basisSource()==BasisSource::RawSampleSlope && coarse->basisSource()==BasisSource::RawSampleSlope &&
+        fine->neighborUsed()==reference->neighbor_used && fine->uvProfile().origin==profile.origin &&
+        fine->uvProfile().metres_per_repeat==profile.metres_per_repeat && !fine->runtimeReady());
+    ensure("cached native batches",fine->batches().size()==1 && coarse->batches().size()==1 &&
+        reference->projection.batches.size()==1 && reference->attributes.size()==1);
+    const auto& f=fine->batches()[0]; const auto& c=coarse->batches()[0];
+    const auto& g=reference->projection.batches[0]; const auto& a=reference->attributes[0];
+    ensure("cached native arrays",f.rows==17 && f.columns==17 && c.rows==5 && c.columns==5 &&
+        f.row_begin==g.row_begin && f.column_begin==g.column_begin &&
+        f.positions.size()==g.positions.size() && f.normals.size()==a.normals.size() &&
+        f.tangents.size()==a.tangents.size() && f.world_uv.size()==a.world_uv.size() && f.indices==g.indices);
+    for (std::size_t i=0;i<f.positions.size();++i)
+    {
+        ensure("cache native alignment",reinterpret_cast<std::uintptr_t>(&f.positions[i])%alignof(LLVector4a)==0 &&
+            reinterpret_cast<std::uintptr_t>(&f.normals[i])%alignof(LLVector4a)==0 &&
+            reinterpret_cast<std::uintptr_t>(&f.tangents[i])%alignof(LLVector4a)==0);
+        for (S32 k=0;k<3;++k)
+            ensure("cache native xyz parity",f.positions[i][k]==g.positions[i][k] &&
+                f.normals[i][k]==a.normals[i][k] && f.tangents[i][k]==a.tangents[i][k]);
+        ensure("cache native fourth lanes/UV",f.positions[i][3]==0.f && f.normals[i][3]==0.f &&
+            f.tangents[i][3]==a.tangents[i][3] &&
+            f.world_uv[i].mV[0]==a.world_uv[i][0] && f.world_uv[i].mV[1]==a.world_uv[i][1]);
+    }
+    for (std::size_t row=0;row<5;++row)
+    {
+        const auto i=row*4*17+16,j=row*5;
+        ensure("cached reciprocal native anchor",f.positions[i]==c.positions[j] &&
+            f.normals[i]==c.normals[j] && f.tangents[i]==c.tangents[j] &&
+            f.world_uv[i].mV[0]==c.world_uv[j].mV[0] && f.world_uv[i].mV[1]==c.world_uv[j].mV[1]);
+    }
+    auto invalid=left;invalid[1]->expected_digest=west_hash;
+    ensure("cached reject pin mismatch",!Stage::buildCachedRawLod(controller,*session,1,west,profile,invalid));
+    ensure("cached reject owner",!Stage::buildCachedRawLod(controller,*other,1,west,profile,left));
+    ensure("cached reject future frame",!Stage::buildCachedRawLod(controller,*session,2,west,profile,left));
+    auto bad=input;bad.max_tiles=0;
+    ensure("cached planner rollback",!controller.update(*session,2,bad) &&
+        Stage::buildCachedRawLod(controller,*session,1,west,profile,left).has_value());
+    Stage moved(std::move(*fine));
+    ensure("cached move ownership",!fine->matchesFrame(*frame) && fine->batches().empty() &&
+        moved.matchesFrame(*frame) && moved.basisSource()==BasisSource::RawSampleSlope);
+    input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;
+    ensure("cached retained through rebase",controller.update(*session,2,input));
+    const auto rebased=controller.snapshot();
+    ensure("cached old frame rejected",rebased.has_value() && !moved.matchesFrame(*rebased) &&
+        !Stage::buildCachedRawLod(controller,*session,1,west,profile,left));
+    const auto current=Stage::buildCachedRawLod(controller,*session,2,west,profile,left);
+    ensure("cached rebase parity",current.has_value() && current->matchesFrame(*rebased) &&
+        current->batches()[0].normals[0]==moved.batches()[0].normals[0] &&
+        current->batches()[0].positions[0][0]!=moved.batches()[0].positions[0][0]);
+    input.camera={512,512,50};input.enter_radius=0;input.exit_radius=0;input.max_tiles=1;
+    ensure("cached eviction",controller.update(*session,3,input));
+    ensure("cache absent selected edge",!Stage::buildCachedRawLod(controller,*session,3,west,profile,left) &&
+        Stage::buildCachedRawLod(controller,*session,3,west,profile).has_value());
+    ensure("cache detach",controller.detach(*session) &&
+        !Stage::buildCachedRawLod(controller,*session,3,west,profile));
+}
 }
