@@ -93,6 +93,8 @@ jobs:
           "$RUNNER_TEMP/ui-layout-test"
           g++ -std=c++20 -Wall -Wextra -Werror -pedantic -Iindra/llui tests/forme/ui_text_test.cpp -o "$RUNNER_TEMP/ui-text-test"
           "$RUNNER_TEMP/ui-text-test"
+      - name: Check native text selection integration
+        run: python3 tests/forme/check_native_text_selection.py
       - name: Check native chat sender names and fmw identity links
         run: python3 tests/forme/check_chat_names.py
       - name: Check CI license compatibility and complete PR ranges
