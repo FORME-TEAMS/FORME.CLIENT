@@ -507,7 +507,7 @@ void LLPanelProfilePicks::updateData()
     }
     if (!getIsLoaded())
     {
-        mNoItemsLabel->setValue(LLTrans::getString("PicksClassifiedsLoadingText"));
+        mNoItemsLabel->setValue(LLTrans::getString("PicksLoadingText"));
         mNoItemsLabel->setVisible(true);
     }
 }
