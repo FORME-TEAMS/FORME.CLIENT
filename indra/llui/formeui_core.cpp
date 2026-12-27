@@ -376,4 +376,44 @@ void Manager::clearFocus()
         mFocused->setState(ElementState::Normal);
     mFocused = nullptr;
 }
+
+bool Manager::insertText(const std::string& utf8)
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible() || utf8.empty())
+        return false;
+
+    mFocused->setValue(mFocused->value() + utf8);
+    return true;
+}
+
+bool Manager::backspace()
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+
+    std::string value = mFocused->value();
+    if (value.empty())
+        return true;
+
+    // Remove one UTF-8 code point, including its continuation bytes.
+    std::size_t start = value.size() - 1;
+    while (start > 0 &&
+        (static_cast<unsigned char>(value[start]) & 0xC0) == 0x80)
+        --start;
+    value.erase(start);
+    mFocused->setValue(std::move(value));
+    return true;
+}
+
+bool Manager::activateFocused()
+{
+    if (!mFocused || mFocused->kind() != ElementKind::Button ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+
+    mFocused->invokeClick();
+    return true;
+}
 } // namespace FORMEUI
