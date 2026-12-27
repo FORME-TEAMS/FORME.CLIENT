@@ -496,33 +496,13 @@ Potrzebujesz konta aby się zalogować do [CURRENT_GRID]. Czy chcesz utworzyć j
 	<notification name="InvalidLocationSLURL">
 		Twój punkt startowy nie znajduje się w prawidłowym świecie.
 	</notification>
-	<notification name="DeleteClassified">
-		Usunąć reklamę &apos;[NAME]&apos;?
-Pamiętaj! Nie ma rekompensaty za poniesione koszta.
-		<usetemplate name="okcancelbuttons" notext="Anuluj" />
-	</notification>
 	<notification name="DeleteMedia">
 		Wybrano usunięcie mediów związanych z tą powierzchnią.
 Czy na pewno chcesz kontynuować?
 		<usetemplate ignoretext="Potwierdź przed usunięciem mediów z obiektu" name="okcancelignore" notext="Nie" yestext="Tak"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		Zapisać zmiany w reklamie [NAME]?
-		<usetemplate canceltext="Anuluj" name="yesnocancelbuttons" notext="Nie zapisuj" yestext="Zapisz"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Nie posiadasz wystarczających środków aby dodać reklamę.
-	</notification>
-	<notification name="ProfileDeleteClassified">
-		Usunąć reklamę &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Anuluj" />
-	</notification>
 	<notification name="ProfileDeletePick">
 		Usunąć miejsce &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Anuluj" />
-	</notification>
-	<notification name="ProfileUnpublishedClassified">
-		Masz nieopublikowane reklamy. Przepadną, jeśli zamkniesz okno.
 		<usetemplate name="okcancelbuttons" notext="Anuluj" />
 	</notification>
 	<notification name="ProfileUnsavedChanges">
@@ -1354,14 +1334,6 @@ ze wszystkich działek w tym symulatorze?
 ze wszystkich działek w tym symulatorze?
 		<usetemplate name="okcancelbuttons" notext="Anuluj" />
 	</notification>
-	<notification name="BlankClassifiedName">
-		Musisz nadać tytuł Twojej reklamie.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Minimalna cena za publikację wynosi [MIN_PRICE]L$.
-
-Wybierz wyższą cenę.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Co najmniej jeden z zaznaczonych przez Ciebie elementów ma połączone z nim obiekty. Jeśli go usuniesz połączenia zostaną usunięte na stałe. Zaleca się usunięcie połączeń w pierwszej kolejności.
 
@@ -1732,9 +1704,6 @@ Zamień materiał [MATERIAL_NUM] na materiał z alphaMode="OPAQUE" lub alphaMode
 		Masz niezapisane zmiany.
 		<usetemplate ignoretext="Potwierdź przed odrzuceniem niezapisanych zmian w ubraniach" name="okcancelignore" notext="Kontynuuj edycję" yestext="Odrzuć" />
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		Tytuł Twojej reklamy musi zaczynać się od litery (A-Z) albo cyfry. Znaki przestankowe są niedozwolone.
-	</notification>
 	<notification name="CantSetBuyObject">
 		Nie możesz wybrać &apos;Kup obiekt&apos;, ponieważ obiekt nie jest na sprzedaż.
 Wybierz obiekt na sprzedaż i spróbuj jeszcze raz.
@@ -2038,10 +2007,6 @@ co przekracza limit [LIMIT].
 		Teleportować do [PICK]?
 		<usetemplate ignoretext="Potwierdź, że chcesz teleportować się do miejsca w Ulubionych" name="okcancelignore" notext="Anuluj" yestext="Teleportuj"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		Teleportować do [CLASSIFIED]?
-		<usetemplate ignoretext="Potwierdź, że chcesz teleportować się do lokalizacji z reklamy" name="okcancelignore" notext="Anuluj" yestext="Teleportuj"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		Teleportować do [HISTORY_ENTRY]?
 		<usetemplate ignoretext="Potwierdź teleportację do lokalizacji z historii" name="okcancelignore" notext="Anuluj" yestext="Teleportuj"/>
@@ -2308,16 +2273,6 @@ Pełne informacje na temat klasyfikacji treści można znaleźć tutaj.
 	</notification>
 	<notification name="MissingNotecardAssetID">
 		ID notki nie zostało znalezione w bazie danych.
-	</notification>
-	<notification name="PublishClassified">
-		Pamiętaj: Opłaty za reklamę są bezzwrotne.
-
-Zamieścić tą reklamę za [AMOUNT]L$?
-		<usetemplate name="okcancelbuttons" notext="Anuluj" />
-	</notification>
-	<notification name="SetClassifiedMature">
-		Czy ta reklama zawiera treść Moderate?
-		<usetemplate canceltext="Anuluj" name="yesnocancelbuttons" notext="Nie" yestext="Tak"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Czy ta grupa zawiera treść Moderate?
@@ -3872,10 +3827,6 @@ Kliknij i przeciągnij gdziekolwiek aby obrócić widok.
 Zmienić tryb i wyłączyć program?
 		<usetemplate name="okcancelbuttons" notext="Anuluj"/>
 	</notification>
-	<notification name="NoClassifieds">
-		Tworzenie i edycja reklam jest możliwa tylko w trybie zaawansowanym. Czy chcesz wylogować się i zmienić tryb? Opcja wyboru trybu życia jest widoczna na ekranie logowania.
-		<usetemplate name="okcancelbuttons" notext="Nie zamykaj" yestext="Zamknij"/>
-	</notification>
 	<notification name="NoGroupInfo">
 		Tworzenie i edycja grup jest możliwa tylko w trybie zaawansowanym. Czy chcesz wylogować się i zmienić tryb? Opcja wyboru trybu życia jest widoczna na ekranie logowania.
 		<usetemplate name="okcancelbuttons" notext="Nie zamykaj" yestext="Zamknij"/>
@@ -4815,9 +4766,6 @@ Spróbuj zaznaczyć mniejszy obszar ziemi.
 	</notification>
 	<notification name="PassPurchased">
 		Kupiłeś/aś przepustkę.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Region nie zezwala na ogłoszenia reklamowe.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Twoja przepustka na tej ziemi za chwilę wygaśnie.
