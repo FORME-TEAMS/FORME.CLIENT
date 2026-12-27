@@ -69,7 +69,10 @@ void Element::setValue(std::string value)
     mCaret = mValue.size();
     auto callback = mOnTextChanged;
     if (callback)
-        callback(mValue);
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
 }
 
 void Element::setCaret(std::size_t caret)
@@ -89,7 +92,10 @@ bool Element::eraseBackward()
     mCaret = start;
     auto callback = mOnTextChanged;
     if (callback)
-        callback(mValue);
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
     return true;
 }
 
@@ -101,7 +107,10 @@ bool Element::eraseForward()
     mValue.erase(mCaret, end - mCaret);
     auto callback = mOnTextChanged;
     if (callback)
-        callback(mValue);
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
     return true;
 }
 
