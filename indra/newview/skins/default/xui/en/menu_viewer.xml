@@ -1354,8 +1354,6 @@
         </menu_item_check>
         <menu_item_separator/>-->
 
-      <!-- Manual environment controls are intentionally omitted: world time and environment come from the server. -->
-
 	    
     
 		<menu
