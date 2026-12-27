@@ -36,7 +36,7 @@ int main()
 
     const std::string words = "FORME client 3D";
     assert(previousWordBoundary(words, 5) == 0);
-    assert(previousWordBoundary(words, 7) == 0);
+    assert(previousWordBoundary(words, 6) == 0);
     assert(previousWordBoundary(words, 9) == 6);
     assert(nextWordBoundary(words, 0) == 5);
     assert(nextWordBoundary(words, 5) == 12);
