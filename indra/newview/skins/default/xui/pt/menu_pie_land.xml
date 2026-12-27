@@ -7,5 +7,4 @@
 	<pie_slice label="Bloq. dono de particulas" name="Mute Particle"/>
 	<pie_slice label="Comprar passe" name="Land Buy Pass Pie"/>
 	<pie_slice label="Editar terreno" name="Edit Terrain" forme_creator_only="true"/>
-	<pie_slice label="Comprar terreno" name="Land Buy Pie"/>
-</pie_menu>
+	</pie_menu>

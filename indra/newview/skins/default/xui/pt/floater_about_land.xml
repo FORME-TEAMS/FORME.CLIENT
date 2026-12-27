@@ -114,27 +114,7 @@
 			<check_box label="Permitir doação ao grupo" name="check deed" tool_tip="Um oficial do grupo pode transferir este terreno, que passará a consumir a cota do grupo."/>
 			<button label="Transferir" label_selected="Transferindo..." name="Deed..." tool_tip="Só é possível transferir se você for oficial do grupo selecionado."/>
 			<check_box label="Dono cede cota ao transferir" name="check contrib" tool_tip="Ao transferir, o dono anterior fornece cota suficiente para manter o terreno."/>
-			<text name="For Sale:">
-				À venda:
-			</text>
-			<text name="Not for sale.">
-				Não está à venda
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				Preço: L$[PRICE] (L$[PRICE_PER_SQM]/m²)
-			</text>
 			<text name="SalePending"/>
-			<button label="Vender terreno" label_selected="Vendendo terreno..." name="Sell Land..."/>
-			<text name="For sale to">
-				À venda para: [BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				Vender com objetos
-			</text>
-			<text name="Selling with no objects in parcel.">
-				Vender sem objetos
-			</text>
-			<button label="Cancelar venda" label_selected="Cancelar venda" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				Registrado em:
 			</text>
@@ -153,9 +133,7 @@
 			<text name="DwellText">
 				Carregando...
 			</text>
-			<button label="Comprar terreno" label_selected="Comprando terreno..." name="Buy Land..."/>
 			<button label="Info de scripts" name="Scripts..."/>
-			<button label="Comprar para grupo" label_selected="Comprando para grupo..." name="Buy For Group..."/>
 			<button label="Comprar passe" label_selected="Comprando passe..." name="Buy Pass..." tool_tip="Um passe dá acesso temporário a este terreno."/>
 			<button label="Abandonar terreno" label_selected="Abandonando terreno..." name="Abandon Land..."/>
 			<button label="Retomar terreno" label_selected="Retomando terreno..." name="Reclaim Land..."/>

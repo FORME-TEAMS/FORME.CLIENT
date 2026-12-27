@@ -90,26 +90,6 @@
 			<check_box label="Udostępnij przypisywanie na Grupę" name="check deed" tool_tip="Oficer Grupy ma prawo przepisać prawo własności działki na Grupę. Działka wspierana jest przez przydziały pochodzące od członków Grupy."/>
 			<button label="Przypisz" name="Deed..." tool_tip="Prawo przypisania działki na Grupę może dokonać jedynie oficer Grupy."/>
 			<check_box label="Właściciel opłaca działkę" name="check contrib" tool_tip="Kiedy działka zostaje przypisana na Grupę, poprzedni Właściciel realizuje wpłaty z nią związane w celu jej utrzymania."/>
-			<text name="For Sale:">
-				Na sprzedaż:
-			</text>
-			<text name="Not for sale.">
-				Nie na sprzedaż
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				Cena: [PRICE]L$ ([PRICE_PER_SQM]L$/m²).
-			</text>
-			<button label="Sprzedaj działkę" name="Sell Land..."/>
-			<text name="For sale to">
-				Na sprzedaż dla: [BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				Obiekty są zawarte w sprzedaży.
-			</text>
-			<text name="Selling with no objects in parcel.">
-				Obiekty nie są zawarte w sprzedaży.
-			</text>
-			<button label="Anuluj sprzedaż" label_selected="Anuluj sprzedaż" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				Data:
 			</text>
@@ -122,9 +102,7 @@
 			<text name="DwellText">
 				Wczytywanie...
 			</text>
-			<button label="Kup działkę" name="Buy Land..."/>
 			<button label="Skrypty" name="Scripts..."/>
-			<button label="Kup dla Grupy" name="Buy For Group..."/>
 			<button label="Kup Przepustkę" name="Buy Pass..." tool_tip="Przepustka udostępnia tymczasowy wstęp na działkę."/>
 			<button label="Porzuć działkę" name="Abandon Land..."/>
 			<button label="Odzyskaj działkę" name="Reclaim Land..."/>
