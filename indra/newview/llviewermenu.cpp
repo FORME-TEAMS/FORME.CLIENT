@@ -69,7 +69,6 @@
 #include "llfloaterabout.h"
 #include "llfloaterbuy.h"
 #include "llfloaterbuycontents.h"
-#include "llbuycurrencyhtml.h"
 #include "llfloatergodtools.h"
 #include "llfloaterimcontainer.h"
 #include "llfloaterland.h"
@@ -6769,9 +6768,10 @@ void handle_buy_or_take()
         }
         else
         {
-            LLStringUtil::format_map_t args;
-            args["AMOUNT"] = llformat("%d", total_price);
-            LLBuyCurrencyHTML::openCurrencyFloater( LLTrans::getString( "this_object_costs", args ), total_price );
+            LLSD args;
+            args["NAME"] = "Object";
+            args["PRICE"] = total_price;
+            LLNotificationsUtil::add("NotEnoughCurrency", args);
         }
     }
     else
@@ -6881,38 +6881,6 @@ S32 selection_price()
 
     return total_price;
 }
-/*
-bool callback_show_buy_currency(const LLSD& notification, const LLSD& response)
-{
-    S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
-    if (0 == option)
-    {
-        LL_INFOS() << "Loading page " << LLNotifications::instance().getGlobalString("BUY_CURRENCY_URL") << LL_ENDL;
-        LLWeb::loadURL(LLNotifications::instance().getGlobalString("BUY_CURRENCY_URL"));
-    }
-    return false;
-}
-*/
-
-void show_buy_currency(const char* extra)
-{
-    // Don't show currency web page for branded clients.
-/*
-    std::ostringstream mesg;
-    if (extra != NULL)
-    {
-        mesg << extra << "\n \n";
-    }
-    mesg << "Go to " << LLNotifications::instance().getGlobalString("BUY_CURRENCY_URL")<< "\nfor information on purchasing currency?";
-*/
-    LLSD args;
-    if (extra != NULL)
-    {
-        args["EXTRA"] = extra;
-    }
-    LLNotificationsUtil::add("PromptGoToCurrencyPage", args);//, LLSD(), callback_show_buy_currency);
-}
-
 void handle_buy()
 {
     if (LLSelectMgr::getInstance()->getSelection()->isEmpty()) return;
@@ -6925,9 +6893,10 @@ void handle_buy()
 
     if (price > 0 && price > gStatusBar->getBalance())
     {
-        LLStringUtil::format_map_t args;
-        args["AMOUNT"] = llformat("%d", price);
-        LLBuyCurrencyHTML::openCurrencyFloater( LLTrans::getString("this_object_costs", args), price );
+        LLSD args;
+        args["NAME"] = "Object";
+        args["PRICE"] = price;
+        LLNotificationsUtil::add("NotEnoughCurrency", args);
         return;
     }
 
@@ -8723,11 +8692,6 @@ void handle_report_abuse()
     // Prevent menu from appearing in screen shot.
     gMenuHolder->hideMenus();
     LLFloaterReporter::showFromMenu(COMPLAINT_REPORT);
-}
-
-void handle_buy_currency()
-{
-    LLBuyCurrencyHTML::openCurrencyFloater();
 }
 
 void handle_recreate_lsl_bridge()
@@ -12898,7 +12862,6 @@ void initialize_menus()
 
     // Generic actions
     commit.add("ReportAbuse", boost::bind(&handle_report_abuse));
-    commit.add("BuyCurrency", boost::bind(&handle_buy_currency));
     view_listener_t::addMenu(new LLToggleSpeak(), "ToggleSpeak");
     view_listener_t::addMenu(new LLPromptShowURL(), "PromptShowURL");
     view_listener_t::addMenu(new LLShowAgentProfile(), "ShowAgentProfile");
