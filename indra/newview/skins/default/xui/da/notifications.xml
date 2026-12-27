@@ -211,10 +211,6 @@ Du skal bruge en konto for at benytte [CURRENT_GRID]. Ønsker du at oprette en k
 Er du sikker på at du vil fortsætte?
 		<usetemplate ignoretext="Bekræft før jeg slette media i et objekt" name="okcancelignore" notext="Nej" yestext="Ja"/>
 	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Ikke nok penge til at oprette annonce.
-		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
 	<notification name="DeleteAvatarPick">
 		Slet favorit &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
 	</notification>
@@ -753,10 +749,6 @@ Prøv venligst igen senere.
 		Teleport til [PICK]?
 		<usetemplate ignoretext="Bekræft at jeg ønsker at teleportere til et sted i favoritter" name="okcancelignore" notext="Annullér" yestext="Teleport"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		Teleport til [CLASSIFIED]?
-		<usetemplate ignoretext="Bekræft at du ønsker at teleportere til lokation in annoncer" name="okcancelignore" notext="Annullér" yestext="Teleport"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		Teleport til [HISTORY_ENTRY]?
 		<usetemplate ignoretext="Bekræft at du ønsker at teleportere til en lokation i din historik" name="okcancelignore" notext="Annullér" yestext="Teleport"/>
@@ -853,10 +845,6 @@ Du kan klikke på &apos;Ændre præference&apos; for at ændre din indholdsratin
 	<notification name="UnableToLoadNotecardAsset">
 		Kunne ikke hente notecard indhold.
 		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		Indeholder denne annonce &apos;Mature&apos; indhold?
-		<usetemplate canceltext="Annullér" name="yesnocancelbuttons" notext="Nej" yestext="Ja"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Indeholder denne gruppe &apos;Mature&apos; indhold?
@@ -1729,10 +1717,6 @@ Klik hvorsomhelst i verden for at rotere din visning
 	</notification>
 	<notification label="" name="ModeChange">
 		For at skifte tilstand skal du genstarte programmet.
-		<usetemplate name="okcancelbuttons" notext="Afslut ikke" yestext="Afslut"/>
-	</notification>
-	<notification label="" name="NoClassifieds">
-		Oprettelse og redigering af annoncer er kun muligt i avanceret tilstand. Ønsker du at logge ud for at skifte tilstand? Valg af tilstand findes på login skærmbilledet.
 		<usetemplate name="okcancelbuttons" notext="Afslut ikke" yestext="Afslut"/>
 	</notification>
 	<notification label="" name="NoGroupInfo">
