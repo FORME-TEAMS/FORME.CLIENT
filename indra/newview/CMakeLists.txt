@@ -1175,6 +1175,7 @@ set(viewer_HEADER_FILES
     formegrouppaging.h
     formeinventoryfolder.h
     formeworldcoordinates.h
+    formeworldpackageindex.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
