@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <limits>
 #include <string>
 #include <vector>
 #include <utility>
@@ -101,6 +102,24 @@ public:
     bool enabled() const { return mEnabled; }
     void setLayout(LayoutMode mode) { mLayout = mode; }
     LayoutMode layout() const { return mLayout; }
+    // Linear-layout sizing constraints and flexible space distribution.
+    void setFlex(float grow, float shrink = 1.f)
+    {
+        mFlexGrow = std::max(0.f, grow);
+        mFlexShrink = std::max(0.f, shrink);
+    }
+    void setMinSize(float width, float height)
+    {
+        mMinWidth = std::max(0.f, width);
+        mMinHeight = std::max(0.f, height);
+        mMaxWidth = std::max(mMaxWidth, mMinWidth);
+        mMaxHeight = std::max(mMaxHeight, mMinHeight);
+    }
+    void setMaxSize(float width, float height)
+    {
+        mMaxWidth = std::max(mMinWidth, width);
+        mMaxHeight = std::max(mMinHeight, height);
+    }
     void setStyle(const Style& style) { mStyle = style; }
     const Style& style() const { return mStyle; }
     void setState(ElementState state) { mState = state; }
@@ -134,6 +153,12 @@ private:
     Rect mBounds;
     Style mStyle;
     LayoutMode mLayout{LayoutMode::Absolute};
+    float mMinWidth{0.f};
+    float mMinHeight{0.f};
+    float mMaxWidth{std::numeric_limits<float>::max()};
+    float mMaxHeight{std::numeric_limits<float>::max()};
+    float mFlexGrow{0.f};
+    float mFlexShrink{1.f};
     ElementState mState{ElementState::Normal};
     bool mVisible{true};
     bool mEnabled{true};
