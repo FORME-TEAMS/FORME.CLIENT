@@ -22,8 +22,8 @@ Style panelStyle()
     style.border = {0.38f, 0.27f, 0.52f, 0.92f};
     style.border_width = 1.f;
     style.radius = 18.f;
-    style.padding = 24.f;
-    style.gap = 12.f;
+    style.padding = 20.f;
+    style.gap = 8.f;
     return style;
 }
 
@@ -141,6 +141,13 @@ void LoginScreen::build()
     forgot->setBounds({0.f, 0.f, 420.f, 28.f});
     forgot->setOnClick([this]() { if (mActions.onForgotPassword) mActions.onForgotPassword(); });
     card->addChild(std::move(forgot));
+
+    auto settings = std::make_unique<Element>("login-settings", ElementKind::Button);
+    settings->setText("Настройки");
+    settings->setStyle(textStyle());
+    settings->setBounds({0.f, 0.f, 420.f, 28.f});
+    settings->setOnClick([this]() { if (mActions.onSettings) mActions.onSettings(); });
+    card->addChild(std::move(settings));
 
     mCard = card.get();
     mManager.root().addChild(std::move(card));
