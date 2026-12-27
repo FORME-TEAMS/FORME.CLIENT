@@ -577,9 +577,6 @@ Lütfen bir dakika içerisinde tekrar oturum açmayı deneyin.
 	<string name="TooltipEventUrl">
 		Bu etkinliğin açıklamasını görmek için tıklayın
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Bu ilanı görmek için tıklayın
-	</string>
 	<string name="TooltipParcelUrl">
 		Bu parselin açıklamasını görmek için tıklayın
 	</string>
@@ -2557,31 +2554,13 @@ ForMe.World adresini ziyaret edin.
 	<string name="EnvironmentTransparent">
 		Saydam
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Tıklamalar: [TELEPORT] ışınlama, [MAP] harita, [PROFILE] profil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(yayınlandıktan sonra güncelleştirilir)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Herhangi bir Seçme veya İlan oluşturmadınız. Bir Seçme veya İlan oluşturmak için aşağıdaki Artı düğmesine tıklayın.
-	</string>
 	<string name="NoPicksText">
 		Herhangi bir Favori oluşturmadınız. Bir Favori oluşturmak için Yeni düğmesine tıklayın.
-	</string>
-	<string name="NoClassifiedsText">
-		Herhangi bir İlan oluşturmadınız. Bir İlan oluşturmak için Yeni düğmesine tıklayın.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Kullanıcının herhangi bir seçmesi veya ilanı yok
 	</string>
 	<string name="NoAvatarPicksText">
 		Kullanıcının favorisi yok
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		Kullanıcının ilanı yok
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Yükleniyor...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4680,9 +4659,6 @@ Daha fazla bilgi için: ForMe.World
 	</string>
 	<string name="to upload">
 		karşıya yüklemek için
-	</string>
-	<string name="to publish a classified ad">
-		bir ilan yayınlamak için
 	</string>
 	<string name="giving">
 		L$ [AMOUNT] veriliyor
