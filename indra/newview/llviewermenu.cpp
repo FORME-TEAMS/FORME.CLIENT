@@ -74,7 +74,6 @@
 #include "llfloaterimcontainer.h"
 #include "llfloaterland.h"
 #include "llfloaterimnearbychat.h"
-#include "llfloaterlandholdings.h"
 #include "llfloaterpathfindingcharacters.h"
 #include "llfloaterpathfindinglinksets.h"
 #include "llfloaterpay.h"
@@ -7839,16 +7838,6 @@ class LLWorldSetHomeLocation : public view_listener_t
     }
 };
 
-class LLWorldLindenHome : public view_listener_t
-{
-    bool handleEvent(const LLSD& userdata)
-    {
-        std::string url = LLFloaterLandHoldings::sHasLindenHome ? LLTrans::getString("lindenhomes_my_home_url") : LLTrans::getString("lindenhomes_get_home_url");
-        LLWeb::loadURL(url);
-        return true;
-    }
-};
-
 class LLWorldTeleportHome : public view_listener_t
 {
     bool handleEvent(const LLSD& userdata)
@@ -12430,7 +12419,6 @@ void initialize_menus()
     view_listener_t::addMenu(new LLWorldTeleportHome(), "World.TeleportHome");
     view_listener_t::addMenu(new LLWorldSetAway(), "World.SetAway");
     view_listener_t::addMenu(new LLWorldSetDoNotDisturb(), "World.SetDoNotDisturb");
-    view_listener_t::addMenu(new LLWorldLindenHome(), "World.LindenHome");
 
     view_listener_t::addMenu(new LLWorldGetAway(), "World.GetAway"); //[SJ FIRE-2177]
     view_listener_t::addMenu(new LLWorldGetBusy(), "World.GetBusy"); //[SJ FIRE-2177]
