@@ -82,7 +82,7 @@ for path in (ROOT/'indra/newview/skins').glob('*/xui/*/floater_fs_nearby_chat.xm
 for name in ('Surface','Dock','Active','Input'):
     path = BASE/'textures'/textures['Forme_HUD_'+name]
     assert struct.unpack('>II', path.read_bytes()[16:24]) == (64,64)
-header = ET.parse(BASE/'xui/en/panel_forme_chat_header.xml').getroot()
+header = ET.parse(BASE/'xui/en/panel_chat_header.xml').getroot()
 assert {'avatar_icon','user_name','time_box','header_ls'} <= {el.get('name') for el in header.iter()}
 # Explicit display-only timestamp preferences; RU contributes labels by native XUI names.
 expected_time = {'forme_time_nearby': ('FSShowTimestampsNearbyChat', 'Nearby chat', 'Чат рядом'), 'forme_time_im': ('FSShowTimestampsIM', 'Private and group chats', 'Личные и групповые чаты')}
