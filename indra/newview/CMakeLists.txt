@@ -338,15 +338,11 @@ set(viewer_SOURCE_FILES
     llfloaterdestinations.cpp
     llfloaterdirectory.cpp
     llfloaterdisplayname.cpp
-    llfloatereditenvironmentbase.cpp
-    llfloatereditextdaycycle.cpp
     llfloateremojipicker.cpp
-    llfloaterenvironmentadjust.cpp
     llfloaterevent.cpp
     llfloaterexperiencepicker.cpp
     llfloaterexperienceprofile.cpp
     llfloaterexperiences.cpp
-    llfloaterfixedenvironment.cpp
     llfloaterfonttest.cpp
     llfloaterforgetuser.cpp
     llfloatergesture.cpp
@@ -379,7 +375,6 @@ set(viewer_SOURCE_FILES
     llfloatermodelpreview.cpp
     llfloatermodeluploadbase.cpp
     llfloatermyscripts.cpp
-    llfloatermyenvironment.cpp
     llfloaternamedesc.cpp
     llfloaternewfeaturenotification.cpp
     llfloaternotificationsconsole.cpp
@@ -569,7 +564,6 @@ set(viewer_SOURCE_FILES
     llpaneleditwater.cpp
     llpaneleditwearable.cpp
     llpanelemojicomplete.cpp
-    llpanelenvironment.cpp
     llpaneleventinfo.cpp
     llpanelexperiencelisteditor.cpp
     llpanelexperiencelog.cpp
@@ -1186,15 +1180,11 @@ set(viewer_HEADER_FILES
     llfloaterdestinations.h
     llfloaterdirectory.h
     llfloaterdisplayname.h
-    llfloatereditenvironmentbase.h
-    llfloatereditextdaycycle.h
     llfloateremojipicker.h
-    llfloaterenvironmentadjust.h
     llfloaterevent.h
     llfloaterexperiencepicker.h
     llfloaterexperienceprofile.h
     llfloaterexperiences.h
-    llfloaterfixedenvironment.h
     llfloaterfonttest.h
     llfloaterforgetuser.h
     llfloatergesture.h
@@ -1239,7 +1229,6 @@ set(viewer_HEADER_FILES
     llfloatermodelpreview.h
     llfloatermodeluploadbase.h
     llfloatermyscripts.h
-    llfloatermyenvironment.h
     llfloaternamedesc.h
     llfloaternewfeaturenotification.h
     llfloaternotificationsconsole.h
@@ -1414,7 +1403,6 @@ set(viewer_HEADER_FILES
     llpaneleditwater.h
     llpaneleditwearable.h
     llpanelemojicomplete.h
-    llpanelenvironment.h
     llpaneleventinfo.h
     llpanelexperiencelisteditor.h
     llpanelexperiencelog.h
