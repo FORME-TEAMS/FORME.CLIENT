@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026, ForMe.World contributors.
 # SPDX-License-Identifier: LGPL-2.1-only
-"""Standalone C++20 city mass projection, optional exact OAR artifact bridge."""
+"""Standalone C++20 city geometry projection, optional exact OAR artifact bridge."""
 import argparse
 import hashlib
 import json
@@ -11,13 +11,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert 'formeworldcityprojection.h' in (VIEW / 'CMakeLists.txt').read_text()
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
+parser.add_argument('--details', type=Path)
 args = parser.parse_args()
+if args.details and not args.city: parser.error('--details requires --city')
 
 fixture = r'''
-#include "formeworldcityprojection.h"
+#include "formeworldcitydetails.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -91,6 +93,110 @@ void check(const City& input,const Snapshot& frame)
         }
     }
 }
+namespace Details=ForMeWorldCityDetails;
+void setBox(Details::Component& c,const Details::Box& b)
+{
+    c.bounds=b;c.vertices={{{b[0],b[1],b[2]},{b[3],b[1],b[2]},{b[3],b[4],b[2]},{b[0],b[4],b[2]},
+        {b[0],b[1],b[5]},{b[3],b[1],b[5]},{b[3],b[4],b[5]},{b[0],b[4],b[5]}}};c.triangles=FACES;
+}
+void checkDetails(const City& input,const Snapshot& frame)
+{
+    std::array<std::array<std::string,5>,2> ids;
+    std::array<std::array<Details::Component,5>,2> components{};
+    std::array<Details::Group,2> groups{};
+    const std::array<std::string_view,5> keys{"south-r01-b01","east-r01-b01","north-r01-b01","west-r01-b01","roof-crown"};
+    const std::array<std::string_view,5> sides{"south","east","north","west","roof"};
+    for (std::size_t g=0;g<2;++g)
+    {
+        const auto& mass=input.buildings[g];const auto b=Details::Detail::parentBox(mass);
+        const std::array<Details::Box,5> boxes{{{b[0]+2,b[1]-.1,104,b[0]+4,b[1],106},
+            {b[3],b[1]+2,104,b[3]+.1,b[1]+4,106},{b[0]+2,b[4],104,b[0]+4,b[4]+.1,106},
+            {b[0]-.1,b[1]+2,104,b[0],b[1]+4,106},{b[0]+5,b[1]+5,b[5],b[3]-5,b[4]-5,b[5]+2}}};
+        for (std::size_t i=0;i<5;++i)
+        {
+            ids[g][i]=std::string(mass.instance_id)+"/"+std::string(keys[i]);
+            auto& c=components[g][i];c.key=keys[i];c.id=ids[g][i];c.anchor_face=sides[i];
+            c.kind=i<4?"facade-panel":"roof-crown";c.material_id=i<4?"FORME-MAT-RESIDENTIAL-ACCENT":"FORME-MAT-ROOF-CROWN-ACCENT";
+            setBox(c,boxes[i]);
+        }
+        groups[g]={mass.asset_id,mass.instance_id,mass.key,mass.use,b,{b[0]-.1,b[1]-.1,b[3]+.1,b[4]+.1},5,components[g]};
+    }
+    Details::Source source{1,"draft-city-decorative-detail-source-geometry",WORLD,TILE,"FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",
+        "Original FORME decorative source massing details; no external assets.",2,10,8,2,80,120,DIGEST,DIGEST,DIGEST,DIGEST,groups};
+    auto packet=Details::project(input,source,DIGEST,frame);assert(packet && Details::matchesFrame(*packet,frame) && !packet->runtimeReady());
+    for (std::size_t g=0;g<2;++g)
+    {
+        assert(packet->groups[g].parent_instance_id==input.buildings[g].instance_id && packet->groups[g].components.size()==5);
+        for (std::size_t i=0;i<5;++i)
+        {
+            const auto& a=components[g][i];const auto& c=packet->groups[g].components[i];
+            assert(c.id==a.id && c.key==a.key && c.kind==a.kind && c.anchor_face==a.anchor_face && c.material_id==a.material_id);
+            for (std::size_t v=0;v<8;++v) for (std::size_t k=0;k<3;++k)
+                assert(c.positions[v][k]==static_cast<float>(a.vertices[v][k]-frame.origin.render_origin[k]));
+            for (std::size_t f=0;f<12;++f)
+            {
+                GlobalPosition u{},v{},away{};
+                for (std::size_t k=0;k<3;++k)
+                {
+                    const double p=c.positions[c.indices[3*f]][k];
+                    u[k]=double(c.positions[c.indices[3*f+1]][k])-p;v[k]=double(c.positions[c.indices[3*f+2]][k])-p;
+                    away[k]=p-(double(c.minimum[k])+c.maximum[k])/2;
+                }
+                assert((u[1]*v[2]-u[2]*v[1])*away[0]+(u[2]*v[0]-u[0]*v[2])*away[1]+(u[0]*v[1]-u[1]*v[0])*away[2]>0);
+            }
+        }
+    }
+    auto wrong=source;wrong.component_count++;assert(!Details::project(input,wrong,DIGEST,frame));
+    wrong=source;wrong.terrain_sha256="wrong";assert(!Details::project(input,wrong,DIGEST,frame));
+    assert(!Details::project(input,source,"wrong",frame));
+    auto change=[&](auto modify){auto saved=components[0][0];modify(components[0][0]);assert(!Details::project(input,source,DIGEST,frame));components[0][0]=saved;};
+    change([](auto& c){c.material_id="FORME-MAT-ROOF-CROWN-ACCENT";});
+    change([](auto& c){c.anchor_face="east";});
+    change([](auto& c){c.id="wrong";});
+    change([](auto& c){c.triangles[0]={0,1,2};});
+    change([](auto& c){auto b=c.bounds;b[4]-=.01;setBox(c,b);});
+    change([](auto& c){auto b=c.bounds;b[1]-=1;setBox(c,b);});
+    change([](auto& c){auto b=c.bounds;b[3]=b[0]+1e-8;setBox(c,b);});
+    auto previous=groups[0].expanded_bounds;groups[0].expanded_bounds[0]+=.01;assert(!Details::project(input,source,DIGEST,frame));groups[0].expanded_bounds=previous;
+    auto changed=frame;changed.origin.frame_sequence++;assert(!Details::matchesFrame(*packet,changed));
+    std::cout << "PASS synthetic 10 decorative components, parent anchors, stable IDs, materials, outward F32 faces and invalid input\n";
+}
+void checkActualDetails(const City& input,const Details::Source& details,std::string_view pin,const Snapshot& frame)
+{
+    auto packet=Details::project(input,details,pin,frame);assert(packet && Details::matchesFrame(*packet,frame));
+    assert(packet->groups.size()==9);std::size_t count=0,triangles=0;
+    for (std::size_t g=0;g<packet->groups.size();++g)
+    {
+        const auto& group=packet->groups[g];const auto& source=details.buildings[g];
+        assert(group.parent_instance_id==source.parent_instance_id && group.components.size()==source.components.size());
+        for (std::size_t i=0;i<group.components.size();++i)
+        {
+            const auto& c=group.components[i];const auto& a=source.components[i];++count;
+            assert(c.id==a.id && c.material_id==a.material_id && c.anchor_face==a.anchor_face && c.key==a.key && c.kind==a.kind);
+            for (std::size_t v=0;v<8;++v) for (std::size_t k=0;k<3;++k)
+                assert(c.positions[v][k]==static_cast<float>(a.vertices[v][k]-frame.origin.render_origin[k]));
+            const auto& p=packet->mass.buildings[g];
+            if (c.anchor_face=="south") assert(c.maximum[1]==p.minimum[1]);
+            else if (c.anchor_face=="east") assert(c.minimum[0]==p.maximum[0]);
+            else if (c.anchor_face=="north") assert(c.minimum[1]==p.maximum[1]);
+            else if (c.anchor_face=="west") assert(c.maximum[0]==p.minimum[0]);
+            else {assert(c.anchor_face=="roof");assert(c.minimum[2]==p.maximum[2]);}
+            for (std::size_t f=0;f<12;++f)
+            {
+                GlobalPosition u{},v{},away{};++triangles;
+                for (std::size_t k=0;k<3;++k)
+                {
+                    const double p0=c.positions[c.indices[3*f]][k];
+                    u[k]=double(c.positions[c.indices[3*f+1]][k])-p0;v[k]=double(c.positions[c.indices[3*f+2]][k])-p0;
+                    away[k]=p0-(double(c.minimum[k])+c.maximum[k])/2;
+                }
+                assert((u[1]*v[2]-u[2]*v[1])*away[0]+(u[2]*v[0]-u[0]*v[2])*away[1]+(u[0]*v[1]-u[1]*v[0])*away[2]>0);
+            }
+        }
+    }
+    assert(count==1165 && triangles==13980);
+    std::cout << "PASS exact OAR 1165 decorative solids / 9320 vertices / 13980 outward triangles with parent anchors\n";
+}
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
@@ -99,7 +205,7 @@ int main()
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
         "FORME-BUILDING-CENTRAL-B01-BLOCKOUT@T0403:B01",{3300,4400,3320,4420}),
         building("B02","FORME-BUILDING-CENTRAL-B02-BLOCKOUT","FORME-BUILDING-CENTRAL-B02-BLOCKOUT@T0403:B02",{3330,4400,3350,4420})}};
-    auto input=city(buildings);check(input,*frame);
+    auto input=city(buildings);check(input,*frame);checkDetails(input,*frame);
     auto saved=project(input,*frame);assert(saved);
     auto reject=[&](auto change){auto copy=buildings;change(copy);assert(!project(city(copy),*frame));};
     reject([](auto& b){b[0].triangles[0]={0,1,2};});
@@ -158,6 +264,31 @@ if args.city:
              'world/hydrology/inland-waterbodies-draft.geojson','source-assets/terrain/generate_world_tile.py')
     assignments.append('generated.source_sha256='+cpp([actual['source_sha256'][path] for path in paths])+';')
     assignments.append('check(generated,*frame);assert(real.size()==9);std::cout << "PASS pinned OAR city: 9 buildings / 72 vertices / 108 outward triangles\\n";')
+    if args.details:
+        raw = args.details.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == '6150a00ff52422ed3394a423d5527d05a6e3ff62cabeb1b3576ac9b69f13ac57'
+        detail = json.loads(raw)
+        n = len(detail['buildings'])
+        assignments.append(f'std::vector<std::vector<Details::Component>> detailComponents({n});')
+        assignments.append(f'std::vector<Details::Group> detailGroups({n});')
+        for g, group in enumerate(detail['buildings']):
+            for name in ('parent_asset_id','parent_instance_id','key','use','component_count'):
+                assignments.append(f'detailGroups[{g}].{name}={cpp(group[name])};')
+            assignments.append(f'detailGroups[{g}].parent_bounds={cpp(group["parent_bounds_m"])};')
+            assignments.append(f'detailGroups[{g}].expanded_bounds={cpp(group["expanded_bounds_xy_m"])};')
+            for c in group['components']:
+                assignments.append(f'detailComponents[{g}].emplace_back();')
+                for name, field in (('key','component_key'),('id','component_id'),('kind','kind'),('anchor_face','anchor_face'),('material_id','material_id'),('bounds','bounds_m')):
+                    assignments.append(f'detailComponents[{g}].back().{name}={cpp(c[field])};')
+                for kind in ('vertices','triangles'):
+                    for i, item in enumerate(c[kind]):
+                        assignments.append(f'detailComponents[{g}].back().{kind}[{i}]={cpp(item)};')
+            assignments.append(f'detailGroups[{g}].components=detailComponents[{g}];')
+        assignments.append('Details::Source actualDetails{};')
+        for name in ('schema_version','classification','world_id','tile_id','coordinate_system','provenance','building_count','component_count','facade_panel_count','roof_crown_count','vertex_count','triangle_count','source_parent_sha256','source_style_sha256','terrain_sha256','source_inventory_sha256'):
+            assignments.append(f'actualDetails.{name}={cpp(detail[name])};')
+        assignments.append('actualDetails.buildings=detailGroups;')
+        assignments.append('checkActualDetails(generated,actualDetails,' + cpp(hashlib.sha256(data).hexdigest()) + ',*frame);')
     fixture = fixture.replace('// EXTERNAL_FIXTURE', '\n'.join(assignments))
 
 with tempfile.TemporaryDirectory() as work:
