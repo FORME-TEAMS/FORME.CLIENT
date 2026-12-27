@@ -144,6 +144,8 @@ void LoginScreen::build()
 
     mCard = card.get();
     mManager.root().addChild(std::move(card));
+    // Keyboard input is ready immediately when the login screen appears.
+    mManager.setFocus(mUsername);
 }
 
 bool LoginScreen::handleCharacter(const std::string& utf8)
