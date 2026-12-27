@@ -207,7 +207,7 @@
 #include "fsfloatervolumecontrols.h"
 #include "fsfloatervramusage.h"
 #include "fsfloaterwearablefavorites.h"
-//#include "fspanelclassified.h"
+
 #include "lggbeamcolormapfloater.h"
 #include "lggbeammapfloater.h"
 #include "llfloaterdisplayname.h"
