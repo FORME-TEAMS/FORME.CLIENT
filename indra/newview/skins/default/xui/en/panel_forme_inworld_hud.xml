@@ -14,7 +14,7 @@
   </panel>
 
   <!-- Contextual tools; map and people keep their existing native viewer actions. -->
-  <panel name="forme_hud_tools" layout="topleft" right="-20" top="18" width="224" height="46"
+  <panel name="forme_hud_tools" layout="topleft" right="-20" top="18" width="168" height="46"
          follows="right|top" background_visible="false" mouse_opaque="false">
     <button name="forme_hud_map" layout="topleft" left="0" top="0" width="48" height="46"
             label=" " image_overlay="ForMe_Icon_Map" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
@@ -30,11 +30,6 @@
             label=" " image_overlay="ForMe_Icon_Eye" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
             image_pressed="Forme_Round_Selection" tool_tip="Камера">
       <button.commit_callback function="ForMe.Navigate" parameter="camera"/>
-    </button>
-    <button name="forme_hud_home" layout="topleft" left="168" top="0" width="48" height="46"
-            label=" " image_overlay="ForMe_Icon_Home" image_overlay_max_size="24" image_unselected="Forme_Round_Window" image_selected="Forme_Round_Accent"
-            image_pressed="Forme_Round_Selection" tool_tip="На главную">
-      <button.commit_callback function="ForMe.Navigate" parameter="home"/>
     </button>
   </panel>
 
@@ -171,9 +166,6 @@
             font="SansSerif" text_color="0.82 0.78 0.88 1">Откройте штатную камеру снимков или личное освещение.</text>
       <button name="forme_hud_photo_snapshot" layout="topleft" left="0" top="78" width="246" height="32" label="Снимок" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
         <button.commit_callback function="ForMe.PhotoTool" parameter="snapshot" />
-      </button>
-      <button name="forme_hud_photo_lighting" layout="topleft" left="254" top="78" width="246" height="32" label="Освещение" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
-        <button.commit_callback function="ForMe.PhotoTool" parameter="lighting" />
       </button>
     </panel>
   </panel>
