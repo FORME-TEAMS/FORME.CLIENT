@@ -673,9 +673,6 @@ Jeśli myślisz, że to błąd skontaktuj się z ForMe.World
 	<string name="TooltipEventUrl">
 		Kliknij aby zobaczyć szczegóły tego wydarzenia
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Kliknij aby zobaczyć tę reklamę
-	</string>
 	<string name="TooltipParcelUrl">
 		Kliknij aby zobaczyć opis tej działki
 	</string>
@@ -2819,31 +2816,13 @@ ForMe.World aby uzyskać pomoc.
 	<string name="EnvironmentTransparent">
 		Przezroczyste
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Kliknij: [TELEPORT] teleportuj, [MAP] mapa, [PROFILE] profil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(zostanie zaktualizowane po publikacji)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Nie dodano nic do Miejsc i Reklam. Kliknij na przycisk Nowe, aby utworzyć Miejsce lub Reklamę.
-	</string>
 	<string name="NoPicksText">
 		Nie dodano żadnych Miejsc. Kliknij na przycisk Nowe, aby utworzyć Miejsce.
-	</string>
-	<string name="NoClassifiedsText">
-		Nie dodano żadnych reklam. Kliknij na przycisk Nowa, aby utworzyć reklamę.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Brak ulubionych miejsc/reklam
 	</string>
 	<string name="NoAvatarPicksText">
 		Brak ulubionych miejsc
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		Brak reklam
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Ładowanie...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4905,9 +4884,6 @@ Jeśli nie pojawi się w ciągu kilku minut może to oznaczać, że została pom
 	</string>
 	<string name="to upload">
 		aby przesłać
-	</string>
-	<string name="to publish a classified ad">
-		publikacja reklamy
 	</string>
 	<string name="uploading_costs">
 		Przesyłanie kosztuje [AMOUNT]L$
