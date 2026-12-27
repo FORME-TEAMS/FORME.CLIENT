@@ -153,4 +153,19 @@ assert 'destination_guide_url' not in (NEWVIEW / 'llstartup.cpp').read_text()
 assert 'DestinationGuideURL' not in settings
 assert not list((NEWVIEW / 'skins').rglob('destinations.png'))
 
+
+# The external Avatar Welcome Pack is retired; the native avatar picker remains.
+for suffix in ('.cpp', '.h'):
+    assert not (NEWVIEW / ('llfloateravatarwelcomepack' + suffix)).exists()
+assert 'llfloateravatarwelcomepack.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text()
+assert 'avatar_welcome_pack' not in (NEWVIEW / 'llviewerfloaterreg.cpp').read_text()
+assert 'AvatarWelcomePack' not in settings
+assert 'avatar-picker-url' not in (NEWVIEW / 'lfsimfeaturehandler.cpp').read_text()
+assert 'GridFeatureCheck' not in (NEWVIEW / 'llviewermenu.cpp').read_text()
+assert 'Avatar Welcome Pack' not in (NEWVIEW / 'skins/default/xui/en/menu_viewer.xml').read_text()
+assert 'name="Destinations"' not in (NEWVIEW / 'skins/default/xui/en/menu_viewer.xml').read_text()
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_avatar_welcome_pack.xml'))
+assert (NEWVIEW / 'llfloateravatarpicker.cpp').exists()
+assert 'avatar_picker' in (NEWVIEW / 'llviewerfloaterreg.cpp').read_text()
+
 print('PASS removed feature sources/resources, fmw packaging and own badge capability wiring')
