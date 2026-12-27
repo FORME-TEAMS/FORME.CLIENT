@@ -790,7 +790,7 @@ bool Manager::deleteForward()
     return mFocused->eraseForward();
 }
 
-bool Manager::moveCaret(int direction)
+bool Manager::moveCaret(int direction, bool extendSelection)
 {
     pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
