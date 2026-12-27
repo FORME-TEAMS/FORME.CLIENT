@@ -84,4 +84,38 @@ for name in ('Surface','Dock','Active','Input'):
     assert struct.unpack('>II', path.read_bytes()[16:24]) == (64,64)
 header = ET.parse(BASE/'xui/en/panel_forme_chat_header.xml').getroot()
 assert {'avatar_icon','user_name','time_box','header_ls'} <= {el.get('name') for el in header.iter()}
-print('PASS native chat controls, real history/editor, all skins, editable dock and default camera/movement actions and packaged line icons')
+# Explicit display-only timestamp preferences; RU contributes labels by native XUI names.
+expected_time = {'forme_time_nearby': ('FSShowTimestampsNearbyChat', 'Nearby chat', 'Чат рядом'), 'forme_time_im': ('FSShowTimestampsIM', 'Private and group chats', 'Личные и групповые чаты')}
+for locale, submenu_label in (('en','Timestamps'),('ru','Время сообщений')):
+    menu = ET.parse(BASE/f'xui/{locale}/menu_forme_chat_actions.xml').getroot()
+    sub = menu.findall("context_menu[@name='forme_timestamps']")
+    assert len(sub) == 1 and sub[0].attrib == {'label':submenu_label,'name':'forme_timestamps'}
+    assert len(list(sub[0])) == 2
+    for node, (name, (setting, en_label, ru_label)) in zip(sub[0], expected_time.items()):
+        assert node.tag == 'menu_item_check'
+        assert node.attrib == {'name':name,'label':(en_label if locale=='en' else ru_label)}
+        assert len(menu.findall(f".//*[@name='{name}']")) == 1
+        if locale == 'en':
+            assert [child.tag for child in node] == ['menu_item_check.on_check','menu_item_check.on_click']
+            assert [child.attrib for child in node] == [{'function':'CheckControl','parameter':setting},{'function':'ToggleControl','parameter':setting}]
+        else:
+            assert len(node) == 0
+settings = ET.parse(ROOT/'indra/newview/app_settings/settings.xml').getroot()
+settings_map = list(settings.find('map'))
+for setting, _, _ in expected_time.values():
+    positions = [i for i, n in enumerate(settings_map) if n.tag == 'key' and n.text == setting]
+    assert len(positions) == 1
+    props = list(settings_map[positions[0]+1]); fields = {props[i].text:(props[i+1].tag,props[i+1].text) for i in range(0,len(props),2)}
+    assert fields['Type'] == ('string','Boolean') and fields['Persist'] == ('integer','1') and fields['Value'] == ('integer','1')
+menu_cpp = (ROOT/'indra/newview/llviewermenu.cpp').read_text(encoding='utf-8')
+assert 'view_listener_t::addMenu(new LLToggleControl(), "ToggleControl");' in menu_cpp
+assert 'view_listener_t::addMenu(new LLCheckControl(), "CheckControl");' in menu_cpp
+toggle = menu_cpp.split('class LLToggleControl : public view_listener_t',1)[1].split('class LLCheckControl : public view_listener_t',1)[0]
+check = menu_cpp.split('class LLCheckControl : public view_listener_t',1)[1].split('class LLTogglePerAccountControl',1)[0]
+assert 'gSavedSettings.getBOOL( control_name )' in toggle and 'gSavedSettings.setBOOL( control_name, !checked )' in toggle
+assert 'gSavedSettings.getBOOL(callback_data)' in check and 'setBOOL' not in check
+assert 'bool show_timestamps_nearby_chat = gSavedSettings.getBOOL("FSShowTimestampsNearbyChat");' in source
+assert 'chat_args["show_time"] = show_timestamps_nearby_chat;' in source
+im_source = (ROOT/'indra/newview/fsfloaterim.cpp').read_text(encoding='utf-8')
+assert 'chat_args["show_time"] = gSavedSettings.getBOOL("FSShowTimestampsIM");' in im_source
+print('PASS native timestamp preferences, chat controls, real history/editor, all skins, editable dock and default camera/movement actions and packaged line icons')

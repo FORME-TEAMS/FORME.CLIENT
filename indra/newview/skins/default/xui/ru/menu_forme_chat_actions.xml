@@ -11,6 +11,10 @@
     <menu_item_check label="Большой" name="font_size_large" />
     <menu_item_check label="Огромный" name="font_size_huge" />
   </context_menu>
+  <context_menu label="Время сообщений" name="forme_timestamps">
+    <menu_item_check label="Чат рядом" name="forme_time_nearby" />
+    <menu_item_check label="Личные и групповые чаты" name="forme_time_im" />
+  </context_menu>
   <menu_item_check label="Добавлять (&gt;) как индикатор набора" name="typing_chevron" />
   <menu_item_check label="Показать оповещение новых сообщений" name="new_message_notification" />
   <menu_item_check label="Показать строку набора" name="show_chat_bar" />

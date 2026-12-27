@@ -44,6 +44,16 @@
       <menu_item_check.on_click function="ChatOptions.Action" parameter="font_size_huge" />
     </menu_item_check>
   </context_menu>
+  <context_menu label="Timestamps" name="forme_timestamps">
+    <menu_item_check label="Nearby chat" name="forme_time_nearby">
+      <menu_item_check.on_check function="CheckControl" parameter="FSShowTimestampsNearbyChat" />
+      <menu_item_check.on_click function="ToggleControl" parameter="FSShowTimestampsNearbyChat" />
+    </menu_item_check>
+    <menu_item_check label="Private and group chats" name="forme_time_im">
+      <menu_item_check.on_check function="CheckControl" parameter="FSShowTimestampsIM" />
+      <menu_item_check.on_click function="ToggleControl" parameter="FSShowTimestampsIM" />
+    </menu_item_check>
+  </context_menu>
   <menu_item_separator />
   <menu_item_check label="Additional chevron (&gt;) as typing indicator" name="typing_chevron">
     <menu_item_check.on_check function="CheckControl" parameter="FSTypingChevronPrefix" />
