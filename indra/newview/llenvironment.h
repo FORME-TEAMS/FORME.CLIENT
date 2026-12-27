@@ -203,12 +203,8 @@ public:
     // and rotated by last cam yaw needed by water rendering shaders
     LLVector4                   getRotatedLightNorm() const;
 
-    static LLSettingsWater::ptr_t createWaterFromLegacyPreset(const std::string filename, LLSD &messages);
-    static LLSettingsSky::ptr_t createSkyFromLegacyPreset(const std::string filename, LLSD &messages);
-    static LLSettingsDay::ptr_t createDayCycleFromLegacyPreset(const std::string filename, LLSD &messages);
 
     // Construct a new day cycle based on the environment.  Replacing either the water or the sky tracks.
-    LLSettingsDay::ptr_t        createDayCycleFromEnvironment(EnvSelection_t env, LLSettingsBase::ptr_t settings);
 
     F32                         getProgress() const                         { return (mCurrentEnvironment) ? mCurrentEnvironment->getProgress() : -1.0f; }
     F32                         getRegionProgress() const                   { return (mEnvironments[ENV_REGION]) ? mEnvironments[ENV_REGION]->getProgress() : -1.0f; }
@@ -398,21 +394,6 @@ private:
     experience_overrides_t      mExperienceOverrides;
 
     DayInstance::ptr_t          getEnvironmentInstance(EnvSelection_t env, bool create = false);
-// <FS:Beq> opensim windlight setting
-#ifdef OPENSIM
-public:
-    std::vector<std::string>    mLegacySkies;
-    std::vector<std::string>    mLegacyWater;
-    std::vector<std::string>    mLegacyDayCycles;
-    std::string                 mWaterPresetName;
-    std::string                 mSkyPresetName;
-    std::string                 mDayCycleName;
-private:
-    void loadLegacyPresets();
-    void loadUserPrefs();
-#endif
-// </FS:Beq>
-
     void                        updateCloudScroll();
 
     void                        onRegionChange();
