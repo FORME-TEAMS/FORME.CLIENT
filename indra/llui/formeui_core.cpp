@@ -379,7 +379,13 @@ void Renderer::drawElement(const Element& element)
                         std::min(element.caret(), element.value().size()))), '*')
                     : element.value().substr(0,
                         std::min(element.caret(), element.value().size()));
-                const F32 caretX = textX + font->getWidthF32(prefix);
+                const F32 innerRight = bounds.left + bounds.width -
+                    std::max(8.f, style.padding);
+                // Keep the insertion caret inside the field even when the value
+                // is longer than the visible text area. Text itself is clipped by
+                // renderUTF8 above; this clamp prevents an orphan caret outside it.
+                const F32 caretX = std::max(textX,
+                    std::min(innerRight - 1.5f, textX + font->getWidthF32(prefix)));
                 const Color caretColor = style.foreground;
                 drawSolidRect({caretX, bounds.bottom + bounds.height * 0.22f,
                     1.5f, bounds.height * 0.56f}, caretColor);
