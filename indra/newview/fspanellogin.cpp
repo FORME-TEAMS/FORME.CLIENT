@@ -219,6 +219,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     };
     nativeActions.onRegister = []() { FSPanelLogin::openNativeRegistration(); };
     nativeActions.onForgotPassword = []() { FSPanelLogin::openNativePasswordRecovery(); };
+    nativeActions.onSettings = []() { LLFloaterReg::showInstance("preferences"); };
     mNativeLoginScreen = std::make_unique<FORMEUI::LoginScreen>(std::move(nativeActions));
     mNativeLoginScreen->setRememberMe(gSavedSettings.getBOOL("RememberPassword"));
     if (LLView* legacyWidgets = getChildView("login_widgets", false))
