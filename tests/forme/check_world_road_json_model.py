@@ -220,12 +220,108 @@ def reject_shoulder(data,road,road_pin,pin=None):
     raise AssertionError("invalid shoulder accepted by independent model")
 
 
+def paint_model(text,road_text,road_pin,expected):
+    assert road_pin is not None
+    source_model(road_text,road_pin)
+    assert 0<len(text)<=MAX_BYTES and hashlib.sha256(text).hexdigest()==expected
+    d=json.loads(text.decode("utf-8"),object_pairs_hook=unique)
+    road=json.loads(road_text)
+    # Independent resource census of the parsed tree; not SAX callback tests.
+    # Count the admitted document's container starts, keys and scalar events.
+    def census(value,depth=0):
+        assert depth<=16
+        if type(value) is dict:
+            assert len(value)<=32
+            assert all(len(k.encode("utf-8"))<=64 for k in value)
+            return 1+len(value)+sum(census(v,depth+1) for v in value.values())
+        if type(value) is list:
+            assert len(value)<=16384
+            return 1+sum(census(v,depth+1) for v in value)
+        if type(value) is str:
+            assert len(value.encode("utf-8"))<=512
+        return 1
+    assert census(d)<=1000000
+    keys(d,"schema_version classification coordinate_system road_id source_strip_sha256 source_face_count surface_count vertex_count triangle_count surfaces")
+    assert integer(d["schema_version"],1)==1 and d["classification"]=="draft-road-paint-source-geometry"
+    assert d["coordinate_system"]==road["coordinate_system"] and d["road_id"]==road["road_id"]
+    assert d["source_strip_sha256"]==road_pin
+    assert integer(d["source_face_count"],4094)==len(road["triangles"]) and integer(d["surface_count"],3)==3
+    assert type(d["surfaces"]) is list and len(d["surfaces"])==3
+    assert integer(d["vertex_count"],49152)==sum(len(s["vertices"]) for s in d["surfaces"])
+    assert integer(d["triangle_count"],16383)==sum(len(s["triangles"]) for s in d["surfaces"])
+    bands=[("left-accent","FORME-ROAD-EDGE-PAINT",.045,.055,None,None),
+           ("centre-accent","FORME-ROAD-CENTRE-PAINT",.495,.505,4,10),
+           ("right-accent","FORME-ROAD-EDGE-PAINT",.945,.955,None,None)]
+    length=road["vertices"][-1]["uv"][1]
+    for surface,(ident,material,low,high,on,period) in zip(d["surfaces"],bands):
+        keys(surface,"id material_id u_bounds dash_on_m dash_period_m uv_area projected_area_m2 vertices triangles")
+        assert surface["id"]==ident and surface["material_id"]==material
+        assert type(surface["u_bounds"]) is list and list(map(finite,surface["u_bounds"]))==[low,high]
+        if on is None:
+            assert surface["dash_on_m"] is None and surface["dash_period_m"] is None
+        else:
+            assert finite(surface["dash_on_m"])==on and finite(surface["dash_period_m"])==period
+        vertices,faces=surface["vertices"],surface["triangles"]
+        assert type(vertices) is list and type(faces) is list
+        assert len(vertices)<=16384 and len(faces)<=5461 and len(vertices)==3*len(faces)
+        uv_areas=[];xy_areas=[];last_parent=0
+        for i,face in enumerate(faces):
+            assert type(face) is list and [integer(k,len(vertices)-1) for k in face]==[3*i,3*i+1,3*i+2]
+            points=[];uvs=[];parents=[]
+            for j in face:
+                v=vertices[j]
+                keys(v,"position_m uv source_face_index")
+                p=point(v["position_m"])
+                assert type(v["uv"]) is list and len(v["uv"])==2
+                uv=tuple(map(finite,v["uv"]))
+                assert low-1e-10<=uv[0]<=high+1e-10 and 0<=uv[1]<=length+1e-10
+                parent=integer(v["source_face_index"],len(road["triangles"])-1)
+                a,b,c=(road["vertices"][k] for k in road["triangles"][parent])
+                u0,u1,u2=(v["uv"] for v in (a,b,c))
+                det=cross(u0,u1,u2)
+                assert det>1e-12
+                w1=cross(u0,uv,u2)/det;w2=cross(u0,u1,uv)/det;w0=1-w1-w2
+                assert min(w0,w1,w2)>=-1e-10 and max(w0,w1,w2)<=1+1e-10
+                # Independent weighted-sum form rather than native affine
+                # delta equation; tolerances allow binary64 arithmetic order.
+                for k in range(3):
+                    expect=math.fsum((w0*a["position_m"][k],w1*b["position_m"][k],w2*c["position_m"][k]))
+                    assert close(p[k],expect)
+                points.append(p);uvs.append(uv);parents.append(parent)
+            assert parents[0]==parents[1]==parents[2] and parents[0]>=last_parent
+            last_parent=parents[0]
+            if on is not None:
+                phase=math.floor(min(v[1] for v in uvs)/period)
+                assert max(v[1] for v in uvs)<=phase*period+on+1e-10
+            uv_area=cross(*uvs)/2;xy_area=cross(*points)/2
+            assert uv_area>1e-12 and xy_area>0
+            uv_areas.append(uv_area);xy_areas.append(xy_area)
+        cycles=math.floor(length/period) if on else 0
+        on_length=(cycles*on+min(on,length-cycles*period)) if on else length
+        expected_uv=on_length*(high-low)
+        declared_uv=finite(surface["uv_area"]);declared_xy=finite(surface["projected_area_m2"])
+        assert declared_uv>=0 and declared_xy>=0
+        assert math.isclose(math.fsum(uv_areas),declared_uv,rel_tol=1e-10,abs_tol=1e-9)
+        assert math.isclose(math.fsum(uv_areas),expected_uv,rel_tol=1e-10,abs_tol=1e-9)
+        assert math.isclose(math.fsum(xy_areas),declared_xy,rel_tol=1e-10,abs_tol=1e-6)
+    return d["vertex_count"],d["triangle_count"]
+
+
+def reject_paint(data,road,road_pin,pin):
+    try:
+        paint_model(data,road,road_pin,pin)
+    except (ValueError,TypeError,KeyError,AssertionError,OverflowError,UnicodeError):
+        return
+    raise AssertionError("invalid paint accepted by independent model")
+
+
 parser=argparse.ArgumentParser()
 parser.add_argument("--coast-strip",type=Path)
 parser.add_argument("--shoulders",type=Path)
+parser.add_argument("--markings",type=Path)
 args=parser.parse_args()
-if args.shoulders is not None and args.coast_strip is None:
-    parser.error("--shoulders requires --coast-strip")
+if (args.shoulders is not None or args.markings is not None) and args.coast_strip is None:
+    parser.error("--shoulders or --markings requires --coast-strip")
 native=(VIEW/"tests/formeworldroadjson_test.cpp").read_text()
 fixture=re.search(r'fixture=R"JSON\((.*?)\)JSON";',native,re.S).group(1).encode()
 pin="0575e1b9c8e0e477a924f1c19c824180e766ef63e11ab623b7e2bbe296d5bbc6"
@@ -288,6 +384,22 @@ reject_shoulder(json.dumps(extra).encode(),fixture,pin)
 reject_shoulder(shoulder_fixture+b" {}",fixture,pin)
 reject_shoulder(b" "*(MAX_BYTES+1),fixture,pin)
 print("Independent Python shoulder JSON source-model: synthetic accepted; 20 invalid cases rejected (not native decoder)")
+paint_fixture=re.search(r'paint_fixture=R"PAINT\((.*?)\)PAINT";',native,re.S).group(1).encode()
+paint_pin="d5f0365888eeac9f0b4f9e107049e2a9bb1c517bee0f7b20db9d263a634989da"
+assert paint_model(paint_fixture,fixture,pin,paint_pin)==(30,10)
+reject_paint(paint_fixture,fixture,None,paint_pin)
+reject_paint(paint_fixture,fixture,pin,"")
+reject_paint(paint_fixture+b" ",fixture,pin,paint_pin)
+reject_paint(b" "*(MAX_BYTES+1),fixture,pin,paint_pin)
+mutations=re.search(r'paint_negatives\{\{(.*?)\}\};',native,re.S).group(1)
+negatives=[json.loads("["+line.strip().removeprefix("{").removesuffix(",").removesuffix("}")+"]") for line in mutations.splitlines() if line.strip()]
+assert len(negatives)==14
+for old,new,digest in negatives:
+    assert old.encode() in paint_fixture
+    amended=paint_fixture.replace(old.encode(),new.encode(),1)
+    assert hashlib.sha256(amended).hexdigest()==digest
+    reject_paint(amended,fixture,pin,digest)
+print("Independent Python paint JSON source-model: synthetic accepted; 14 exact-pin structural/geometry negatives + 4 byte/bound negatives rejected (not native decoder)")
 
 # Actual existing typed header ABI constraints only (no Boost parser or fake implementation).
 ownership=r'''
@@ -300,12 +412,15 @@ template<class T> concept RvalueView=requires(T&& t){std::move(t).view();};
 static_assert(!RvalueView<Ribbon>);
 static_assert(!std::is_copy_constructible_v<ShoulderPair> && std::is_move_constructible_v<ShoulderPair>);
 static_assert(!RvalueView<ShoulderPair>);
+static_assert(!std::is_copy_constructible_v<PaintProfile> && std::is_move_constructible_v<PaintProfile>);
+static_assert(!RvalueView<PaintProfile>);
+void checkPaint(const PaintProfile& p) { const auto view=p.view(); (void)view; }
 void checkShoulders(const ShoulderPair& s) { const auto view=s.view(); (void)view; }
 void check(const Ribbon& r) { const auto view=r.view();(void)view; }
 '''
 subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),"-fsyntax-only","-x","c++","-"],
                input=ownership,text=True,check=True)
-print("Actual C++ owning Ribbon/ShoulderPair headers and non-temporary view constraints PASS (no native decoder)")
+print("Actual C++ owning Ribbon/ShoulderPair/PaintProfile headers and non-temporary view constraints PASS (no native decoder)")
 
 if args.coast_strip is not None:
     with args.coast_strip.open("rb") as f:
@@ -360,3 +475,17 @@ if args.shoulders is not None:
         subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),
                         str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto","-o",str(binary)],check=True)
         subprocess.run([str(binary),str(args.shoulders)],check=True)
+
+if args.markings is not None:
+    with args.markings.open("rb") as f:
+        paint_data=f.read(MAX_BYTES+1)
+    actual_paint_pin="c26367a54b3b349b3c73d4d7916cce115a8dd7fe0af9d9a9ffcbc8755b1d6991"
+    assert paint_model(paint_data,data,actual_pin,actual_paint_pin)==(26208,8736)
+    reject_paint(paint_data+b" ",data,actual_pin,actual_paint_pin)
+    print("Actual pinned OAR marking schema/linked parent UV+XYZ/coverage model: 26208 vertices / 8736 triangle-local faces / 3 bands PASS")
+    with tempfile.TemporaryDirectory() as temp:
+        cpp=Path(temp)/"paint-pin.cpp";binary=Path(temp)/"paint-pin"
+        cpp.write_text(cpp_source.replace("477841","3412512").replace("coast-strip.json","coast-markings.json").replace(actual_pin,actual_paint_pin))
+        subprocess.run(["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW),str(cpp),
+                        str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto","-o",str(binary)],check=True)
+        subprocess.run([str(binary),str(args.markings)],check=True)

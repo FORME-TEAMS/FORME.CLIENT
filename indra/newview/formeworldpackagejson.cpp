@@ -584,4 +584,144 @@ std::optional<ShoulderPair> decodeShoulders(std::string_view text,const Ribbon& 
     }
     catch (const strict::Invalid&) { return std::nullopt; }
 }
+
+namespace
+{
+using ForMeWorldRoadProjection::Pair;
+// Do not raise the shared SAX max_array_size/event/depth limits: this
+// particular producer artifact fits them. Larger inputs are unsupported.
+constexpr std::size_t MAX_MARK_VERTICES_PER_BAND=strict::DuplicateGuard::max_array_size;
+constexpr std::size_t MAX_MARK_FACES_PER_BAND=MAX_MARK_VERTICES_PER_BAND/3;
+constexpr std::size_t MAX_MARK_VERTICES=3*MAX_MARK_VERTICES_PER_BAND;
+constexpr std::size_t MAX_MARK_FACES=3*MAX_MARK_FACES_PER_BAND;
+constexpr double UV_EPS_AREA=1e-12,UV_TOL=1e-10;
+double crossUV(const Pair& a,const Pair& b,const Pair& c)
+{
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+}
+struct PaintVertex
+{
+    GlobalPosition p;
+    Pair uv;
+    std::size_t source;
+};
+PaintVertex parsePaintVertex(const json::value& value,const Strip& road,const ForMeWorldRoadPaint::Band& band)
+{
+    const auto& vertex=strict::object(value,{"position_m","uv","source_face_index"});
+    PaintVertex result{numericArray<3>(vertex.at("position_m")),numericArray<2>(vertex.at("uv")),
+        static_cast<std::size_t>(strict::integer(vertex.at("source_face_index"),road.triangles.size()-1))};
+    const auto& uv=result.uv;
+    require(withinDraft(result.p) && uv[0]>=band.u_bounds[0]-UV_TOL &&
+        uv[0]<=band.u_bounds[1]+UV_TOL && uv[1]>=0 && uv[1]<=road.vertices.back().uv[1]+UV_TOL);
+    const auto& face=road.triangles[result.source];
+    const auto& a=road.vertices[face[0]];
+    const auto& b=road.vertices[face[1]];
+    const auto& c=road.vertices[face[2]];
+    const auto det=crossUV(a.uv,b.uv,c.uv);
+    require(det>UV_EPS_AREA);
+    const double w1=crossUV(a.uv,uv,c.uv)/det,w2=crossUV(a.uv,b.uv,uv)/det,w0=1-w1-w2;
+    require(std::min({w0,w1,w2})>=-UV_TOL && std::max({w0,w1,w2})<=1+UV_TOL);
+    for (std::size_t k=0;k<3;++k)
+        require(close(result.p[k],a.position[k]+w1*(b.position[k]-a.position[k])+w2*(c.position[k]-a.position[k])));
+    return result;
+}
+struct PaintCounts { std::size_t vertices,faces; };
+PaintCounts parsePaintBand(const json::value& value,const Strip& road,const ForMeWorldRoadPaint::Band& band)
+{
+    const auto& s=strict::object(value,{"id","material_id","u_bounds","dash_on_m","dash_period_m",
+        "uv_area","projected_area_m2","vertices","triangles"});
+    require(strict::string(s.at("id"))==band.id && strict::string(s.at("material_id"))==band.material_id &&
+        numericArray<2>(s.at("u_bounds"))==band.u_bounds);
+    if (band.dash_on_m)
+        require(strict::number(s.at("dash_on_m"))==*band.dash_on_m &&
+            strict::number(s.at("dash_period_m"))==*band.dash_period_m);
+    else require(s.at("dash_on_m").is_null() && s.at("dash_period_m").is_null());
+    const auto& vertices=strict::array(s.at("vertices"),MAX_MARK_VERTICES_PER_BAND);
+    const auto& faces=strict::array(s.at("triangles"),MAX_MARK_FACES_PER_BAND);
+    require(vertices.size()==3*faces.size());
+    const double length=road.vertices.back().uv[1];
+    long double sum_uv=0,sum_xy=0;
+    std::size_t previous_source=0;
+    for (std::size_t i=0;i<faces.size();++i)
+    {
+        const auto& f=strict::array(faces[i],3);
+        require(f.size()==3);
+        const auto n=3*i;
+        // The producer emits unshared triangle-local vertices; reject unused
+        // or multiply referenced vertices and noncanonical index ordering.
+        for (std::size_t k=0;k<3;++k)
+            require(strict::integer(f[k],vertices.size()-1)==n+k);
+        const auto a=parsePaintVertex(vertices[n],road,band);
+        const auto b=parsePaintVertex(vertices[n+1],road,band);
+        const auto c=parsePaintVertex(vertices[n+2],road,band);
+        require(a.source==b.source && a.source==c.source && a.source>=previous_source);
+        previous_source=a.source;
+        if (band.dash_on_m)
+        {
+            const double first=std::min({a.uv[1],b.uv[1],c.uv[1]});
+            const double last=std::max({a.uv[1],b.uv[1],c.uv[1]});
+            const double begin=std::floor(first / *band.dash_period_m) * *band.dash_period_m;
+            require(last<=begin+*band.dash_on_m+UV_TOL);
+        }
+        const double uv_area=crossUV(a.uv,b.uv,c.uv)/2;
+        const double xy_area=crossXY(a.p,b.p,c.p)/2;
+        require(uv_area>UV_EPS_AREA && xy_area>0);
+        sum_uv+=uv_area;sum_xy+=xy_area;
+    }
+    const double declared_uv=strict::number(s.at("uv_area")),declared_xy=strict::number(s.at("projected_area_m2"));
+    const auto cycles=band.dash_on_m ? std::floor(length / *band.dash_period_m) : 0;
+    const auto on_length=band.dash_on_m ? cycles * *band.dash_on_m +
+        std::min(*band.dash_on_m,length-cycles * *band.dash_period_m) : length;
+    const double expected_uv=on_length*(band.u_bounds[1]-band.u_bounds[0]);
+    const auto nearUV=[](double a,double b){return std::abs(a-b)<=std::max(1e-9,std::abs(b)*1e-10);};
+    require(declared_uv>=0 && declared_xy>=0 && nearUV(declared_uv,static_cast<double>(sum_uv)) &&
+        nearUV(static_cast<double>(sum_uv),expected_uv) && closeArea(declared_xy,static_cast<double>(sum_xy)));
+    // Area/parent/band checks are not a full nonoverlap or clipping proof.
+    return {vertices.size(),faces.size()};
+}
+}
+PaintProfile::PaintProfile(PaintProfile&& other) noexcept :
+    mVerifiedSha(std::move(other.mVerifiedSha)),mRoadSha(std::move(other.mRoadSha)),mSourceFaceCount(other.mSourceFaceCount)
+{
+    other.mVerifiedSha.clear();other.mRoadSha.clear();other.mSourceFaceCount=0;
+}
+std::optional<PaintProfile> decodePaint(std::string_view text,const Ribbon& road,std::string_view expected_sha256)
+{
+    const auto& road_pin=road.verifiedSourceSha256();
+    if (!road_pin || text.empty() || text.size()>MAX_MARKING_BYTES ||
+        !bytesMatch(text,expected_sha256,"coast-markings.json")) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","coordinate_system","road_id",
+            "source_strip_sha256","source_face_count","surface_count","vertex_count","triangle_count","surfaces"});
+        require(strict::integer(root.at("schema_version"),1)==1 &&
+            strict::string(root.at("classification"))==PAINT_CLASSIFICATION &&
+            strict::string(root.at("coordinate_system"))==COORDINATES &&
+            strict::string(root.at("road_id"))==ROAD_ID &&
+            strict::string(root.at("source_strip_sha256"))==*road_pin &&
+            strict::integer(root.at("surface_count"),3)==3);
+        const auto strip=road.view();
+        PaintProfile result;
+        result.mRoadSha=*road_pin;
+        result.mSourceFaceCount=static_cast<std::size_t>(strict::integer(root.at("source_face_count"),2*MAX_STATIONS-2));
+        // Existing typed paint admission is reused; the returned band storage
+        // consists only of known canonical literals and numeric values.
+        const auto profile=result.view();
+        require(ForMeWorldRoadPaint::valid(strip,profile,*road_pin));
+        const auto& surfaces=strict::array(root.at("surfaces"),3);
+        require(surfaces.size()==3);
+        PaintCounts totals{};
+        for (std::size_t i=0;i<surfaces.size();++i)
+        {
+            const auto counts=parsePaintBand(surfaces[i],strip,profile.bands[i]);
+            totals.vertices+=counts.vertices;totals.faces+=counts.faces;
+        }
+        require(strict::integer(root.at("vertex_count"),MAX_MARK_VERTICES)==totals.vertices &&
+            strict::integer(root.at("triangle_count"),MAX_MARK_FACES)==totals.faces);
+        result.mVerifiedSha=std::string(expected_sha256);
+        return std::optional<PaintProfile>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
+}
 }

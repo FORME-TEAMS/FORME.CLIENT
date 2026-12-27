@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "formeworldroadprojection.h"
+#include "formeworldroadpaint.h"
 #include <memory>
 #include <set>
 
@@ -94,4 +95,42 @@ private:
 // Borrowed views may not outlive or be retained across the move of their owner.
 std::optional<ShoulderPair> decodeShoulders(std::string_view text,const Ribbon& road,
     std::optional<std::string_view> expected_sha256=std::nullopt);
+
+constexpr std::size_t MAX_MARKING_BYTES=4u*1024u*1024u;
+inline constexpr std::string_view PAINT_CLASSIFICATION="draft-road-paint-source-geometry";
+
+// Metadata only. Validated overlay triangles are never retained or emitted as
+// renderer geometry; the existing procedural coverage path is the consumer.
+class PaintProfile final
+{
+public:
+    PaintProfile(const PaintProfile&)=delete;
+    PaintProfile& operator=(const PaintProfile&)=delete;
+    PaintProfile(PaintProfile&& other) noexcept;
+    PaintProfile& operator=(PaintProfile&&)=delete;
+    ForMeWorldRoadPaint::Profile view() const &
+    {
+        using namespace ForMeWorldRoadPaint;
+        return {1,PAINT_CLASSIFICATION,ROAD_ID,COORDINATES,mRoadSha,mSourceFaceCount,3,
+            {{{"left-accent",EDGE_MATERIAL,{.045,.055},{},{}},
+              {"centre-accent",CENTRE_MATERIAL,{.495,.505},ON_M,PERIOD_M},
+              {"right-accent",EDGE_MATERIAL,{.945,.955},{},{}}}}};
+    }
+    ForMeWorldRoadPaint::Profile view() const &&=delete;
+    std::string_view verifiedSourceSha256() const & { return mVerifiedSha; }
+    std::string_view verifiedSourceSha256() const &&=delete;
+    static constexpr bool runtimeReady() { return false; }
+private:
+    PaintProfile()=default;
+    friend std::optional<PaintProfile> decodePaint(std::string_view,const Ribbon&,std::string_view);
+    std::string mVerifiedSha,mRoadSha;
+    std::size_t mSourceFaceCount=0;
+};
+
+// Both exact byte pins are required: Ribbon previously byte-matched a caller
+// pin, and supplied paint text must byte-match expected_sha256. Not a signed
+// manifest or authentication. Never loads files, enables runtime or accepts
+// overlay vertices for rendering. Borrowed views invalidate on move/destruction.
+std::optional<PaintProfile> decodePaint(std::string_view text,const Ribbon& road,
+    std::string_view expected_sha256);
 }
