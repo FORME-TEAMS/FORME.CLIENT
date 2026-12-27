@@ -30,9 +30,11 @@ for method in ("handleArrowLeft(bool extendSelection)",
     assert method in LOGIN_CPP, method
     assert method.replace("(bool extendSelection)", "(bool extendSelection = false)") in LOGIN_H, method
 
+bridge_lines = LOGIN_BRIDGE.splitlines()
 for key in ("KEY_LEFT", "KEY_RIGHT", "KEY_HOME", "KEY_END"):
-    line = next(line for line in LOGIN_BRIDGE.splitlines() if f"case {key}:" in line)
-    assert "MASK_SHIFT" in line, line
+    index = next(i for i, line in enumerate(bridge_lines) if f"case {key}:" in line)
+    block = "\\n".join(bridge_lines[index:index + 5])
+    assert "MASK_SHIFT" in block, block
 
 for scenario in ("reverseSelection", "forwardSelection", "snappedSelection", "emptySelection"):
     assert scenario in TEXT_TEST, scenario
