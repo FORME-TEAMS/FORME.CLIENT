@@ -500,23 +500,10 @@ Necesitas una cuenta para acceder a [CURRENT_GRID]. ¿Te gustaría crear una aho
 	<notification name="InvalidLocationSLURL">
 		Tu localización inicial no especifica una cuadrícula válida.
 	</notification>
-	<notification name="DeleteClassified">
-		¿Borrar el clasificado &apos;[NAME]&apos;?
-No se reembolsarán las cuotas pagadas.
-		<usetemplate name="okcancelbuttons" notext="Cancelar" yestext="Aceptar"/>
-	</notification>
 	<notification name="DeleteMedia">
 		Has elegido borrar los medios asociados a esta cara.
 ¿Estás seguro de que quieres continuar?
 		<usetemplate ignoretext="Confirmar antes de borrar los medios de un objeto" name="okcancelignore" notext="No" yestext="Sí"/>
-	</notification>
-	<notification name="ClassifiedSave">
-		¿Guardar los cambios en el clasificado [NAME]?
-		<usetemplate canceltext="Cancelar" name="yesnocancelbuttons" notext="No guardar" yestext="Guardar"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		No tienes suficiente dinero para crear un clasificado.
-		<usetemplate name="okbutton" yestext="Aceptar"/>
 	</notification>
 	<notification name="DeleteAvatarPick">
 		¿Borrar el destacado &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
@@ -1287,14 +1274,6 @@ en TODO EL TERRENO de esta región?
 en TODO EL TERRENO de esta región?
 		<usetemplate name="okcancelbuttons" notext="Cancelar" yestext="Aceptar"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		Debes especificar un nombre para tu clasificado.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		El pago para aparecer en la lista debe ser de, al menos, [MIN_PRICE] L$.
-
-Por favor, elige un pago mayor.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Por lo menos uno de los elementos seleccionados tiene enlaces que lo señalan. Si eliminas este elemento, los enlaces dejarán de funcionar permanentemente. Lo más recomendable es eliminar primero los enlaces.
 
@@ -1614,9 +1593,6 @@ Se superan en [NUM_EXCESS] los [MAX_AGENTS] permitidos en [LIST_TYPE].
 	<notification name="CanNotChangeAppearanceUntilLoaded">
 		No puedes cambiar la apariencia hasta que no se carguen la ropa y la anatomía.
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		El nombre de tu anuncio clasificado debe empezar o con un número o con una letra de la A a la Z. No se permiten signos de puntuación.
-	</notification>
 	<notification name="CantSetBuyObject">
 		No puede seleccionar Comprar el objeto, porque éste no está en venta.
 Por favor, pon en venta el objeto y vuelve a intentarlo.
@@ -1915,10 +1891,6 @@ excediendo el límite de [LIMIT].
 		¿Teleportarte a [PICK]?
 		<usetemplate ignoretext="Confirmar el teleporte a una localización de los Destacados" name="okcancelignore" notext="Cancelar" yestext="Teleportar"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		¿Teleportarte a [CLASSIFIED]?
-		<usetemplate ignoretext="Confirmar el teleporte a una localización de los Clasificados" name="okcancelignore" notext="Cancelar" yestext="Teleportar"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		¿Teleportarte a [HISTORY_ENTRY]?
 		<usetemplate ignoretext="Confirmar que quiero teleportarme a una localización del historial" name="okcancelignore" notext="Cancelar" yestext="Teleportar"/>
@@ -2196,16 +2168,6 @@ Se cambiarán miles de regiones, y se provocará un colapso en el espacio del se
 	<notification name="MissingNotecardAssetID">
 		Se ha perdido en la base de datos la ID de la nota.
 		<usetemplate name="okbutton" yestext="Aceptar"/>
-	</notification>
-	<notification name="PublishClassified">
-		Recuerda: las cuotas que se pagan por los clasificados no son reembolsables.
-
-¿Publicar ahora este anuncio por [AMOUNT] L$?
-		<usetemplate name="okcancelbuttons" notext="Cancelar" yestext="Aceptar"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		¿Este anuncio tiene contenido moderado?
-		<usetemplate canceltext="Cancelar" name="yesnocancelbuttons" notext="No" yestext="Sí"/>
 	</notification>
 	<notification name="SetGroupMature">
 		¿Este grupo tiene contenido moderado?
@@ -3634,10 +3596,6 @@ Has actualizado de manera local una textura obtenida mediante bake de [RESOLUTIO
 		Cambiar entre los diferentes modos requiere que cierres y reinicies ForMe.World.
 		<usetemplate name="okcancelbuttons" yestext="Cerrar" notext="No cerrar"/>
 	</notification>
-	<notification label="" name="NoClassifieds">
-		La creación y edición de clasificados sólo está disponible en el modo Avanzado. ¿Quieres salir y cambiar de modo? El selector de modo se encuentra en la pantalla de inicio de sesión.
-		<usetemplate name="okcancelbuttons" notext="No salir" yestext="Salir"/>
-	</notification>
 	<notification label="" name="NoGroupInfo">
 		La creación y edición de grupos sólo está disponible en el modo Avanzado. ¿Quieres salir y cambiar de modo? El selector de modo se encuentra en la pantalla de inicio de sesión.
 		<usetemplate name="okcancelbuttons" notext="No salir" yestext="Salir"/>
@@ -4296,9 +4254,6 @@ Prueba a seleccionar un terreno más pequeño.
 	</notification>
 	<notification name="PassPurchased">
 		Has comprado un pase.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		La región no permite anuncios.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Tu pase para este terreno está a punto de caducar.
