@@ -100,11 +100,9 @@ public:
 class LLFloaterProfile : public LLFloater {
 public:
     void onClickCloseBtn(bool);
-    void onUnsavedChangesCallback(const LLSD&, const LLSD&, bool);
+    void onUnsavedChangesCallback(const LLSD&, const LLSD&);
     struct Panel {
-        bool unpublished = false;
         int saves = 0;
-        bool hasUnpublishedClassifieds() const { return unpublished; }
         bool hasUnsavedChanges() const { return true; }
         void commitUnsavedChanges() { ++saves; }
     } panel;
@@ -159,14 +157,6 @@ int main() {
     answer(0);
     assert(!previous_session_permissions.mHasUnsavedPermChanges);
 
-    auto old_profile = std::make_unique<LLFloaterProfile>();
-    old_profile->panel.unpublished = true;
-    old_profile->onClickCloseBtn(false);
-    assert(LLNotificationsUtil::prompt == "ProfileUnpublishedClassified");
-    old_profile.reset();
-    LLFloaterProfile replacement;
-    answer(0);
-    assert(replacement.getVisible() && replacement.panel.saves == 0);
 }
 '''
 
