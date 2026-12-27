@@ -556,23 +556,10 @@ Avatarınızın Kullanıcı adını girmeniz gerekmektedir.
 	<notification name="InvalidLocationSLURL">
 		Başlangıç konumunuz için geçerli bir ağ belirtilmedi.
 	</notification>
-	<notification name="DeleteClassified">
-		&apos;[NAME]&apos; ilanı silinsin mi?
-Ödenen ücretler iade edilmeyecektir.
-		<usetemplate name="okcancelbuttons" notext="İptal" yestext="Tamam"/>
-	</notification>
 	<notification name="DeleteMedia">
 		Bu yüzle ilişkili ortamı silmeyi seçtiniz.
 Devam etmek istediğinize emin misiniz?
 		<usetemplate ignoretext="Bir nesneden ortam silmeden önce doğrulama iste" name="okcancelignore" notext="Hayır" yestext="Evet"/>
-	</notification>
-	<notification name="ClassifiedSave">
-		[NAME] ilanına yapılan değişiklikler kaydedilsin mi?
-		<usetemplate canceltext="İptal" name="yesnocancelbuttons" notext="Kaydetme" yestext="Kaydet"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		İlan oluşturmak için yeterli fon yok.
-		<usetemplate name="okbutton" yestext="Tamam"/>
 	</notification>
 	<notification name="DeleteAvatarPick">
 		Seçme &lt;nolink&gt;[PICK]&lt;/nolink&gt; silinsin mi?
@@ -1284,14 +1271,6 @@ bu simdeki TÜM ARAZİLERDEN SİLMEK istediğinize emin misiniz?
 bu simdeki TÜM ARAZİLERDEN SİLMEK istediğinize emin misiniz?
 		<usetemplate name="okcancelbuttons" notext="İptal" yestext="Tamam"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		İlanınız için bir ad belirtmelisiniz.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Listeleme için ödenmesi gereken tutar en az L$ [MIN_PRICE] olmalıdır.
-
-Lütfen daha yüksek bir tutar girin.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Öğelerden en az birinde kendisine işaret eden bağlantılar var.  Bu öğeyi silerseniz, bağlantıları kalıcı olarak çalışmaz hale gelecek.  Önce bağlantıları silmeniz önemle tavsiye edilir.
 
@@ -1606,9 +1585,6 @@ Lütfen sadece bir nesne seçin ve tekrar deneyin.
 	<notification name="CanNotChangeAppearanceUntilLoaded">
 		Giysi ve şekil yüklenene kadar görünüm değiştirilemez.
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		İlanınızın adı A ile Z arasında bir harfle ya da bir sayıyla başlamalıdır.  Noktalama işaretleri kullanılamaz.
-	</notification>
 	<notification name="CantSetBuyObject">
 		Nesne Satın Al komutu ayarlanamadı, çünkü nesne satılık değil.
 Nesneyi satılık olarak ayarlayıp tekrar deneyin.
@@ -1870,10 +1846,6 @@ Lütfen daha sonra tekrar deneyin.
 	<notification name="TeleportToPick">
 		[PICK] konumuna ışınlanılsın mı?
 		<usetemplate ignoretext="Seçme sekmesindeki bir konuma ışınlanma istediğimde doğrulama iste" name="okcancelignore" notext="İptal Et" yestext="Işınla"/>
-	</notification>
-	<notification name="TeleportToClassified">
-		[CLASSIFIED] konumuna ışınlanılsın mı?
-		<usetemplate ignoretext="İlanlardaki bir konuma ışınlanma istediğimde doğrulama iste" name="okcancelignore" notext="İptal Et" yestext="Işınla"/>
 	</notification>
 	<notification name="TeleportToHistoryEntry">
 		[HISTORY_ENTRY] konumuna ışınlanılsın mı?
@@ -2137,16 +2109,6 @@ Devam etmek istiyor musunuz?
 	<notification name="MissingNotecardAssetID">
 		Not kartının varlık kimliği veri tabanında yer almıyor.
 		<usetemplate name="okbutton" yestext="Tamam"/>
-	</notification>
-	<notification name="PublishClassified">
-		Hatırla: İlan ücretleri iade edilmez.
-
-Şimdi L$ [AMOUNT] ödeyerek bu ilanı yayınlamak istiyor musunuz?
-		<usetemplate name="okcancelbuttons" notext="İptal" yestext="Tamam"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		Bu ilan Orta Seviyede içerik barındırıyor mu?
-		<usetemplate canceltext="İptal" name="yesnocancelbuttons" notext="Hayır" yestext="Evet"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Bu grup Orta Seviyede içerik barındırıyor mu?
@@ -3523,10 +3485,6 @@ Görünümünüzü döndürmek için dünya üzerindeki herhangi bir yeri tıkla
 			<button name="cancel" text="İptal Et"/>
 		</form>
 	</notification>
-	<notification label="" name="NoClassifieds">
-		İlan oluşturma ve düzenleme sadece Gelişmiş modda kullanılabilir. Uygulamadan çıkıp, mod değiştirmek ister misiniz? Mod seçici oturum açma ekranında bulunabilir.
-		<usetemplate name="okcancelbuttons" notext="Çıkma" yestext="Çık"/>
-	</notification>
 	<notification label="" name="NoGroupInfo">
 		Grup oluşturma ve düzenleme sadece Gelişmiş modda kullanılabilir. Uygulamadan çıkıp, mod değiştirmek ister misiniz? Mod seçici oturum açma ekranında bulunabilir.
 		<usetemplate name="okcancelbuttons" notext="Çıkma" yestext="Çık"/>
@@ -4200,9 +4158,6 @@ Daha küçük bir arazi parçası seçmeyi deneyin.
 	</notification>
 	<notification name="PassPurchased">
 		Bir geçiş hakkı satın aldınız.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Bölgede seri ilanlara izin verilmiyor.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Bu arazi için geçiş hakkınız sona ermek üzere.
