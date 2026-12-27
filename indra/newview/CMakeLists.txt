@@ -324,7 +324,6 @@ set(viewer_SOURCE_FILES
     llfloaterconversationpreview.cpp
     llfloatercreatelandmark.cpp
     llfloaterdeleteprefpreset.cpp
-    llfloaterdestinations.cpp
     llfloaterdisplayname.cpp
     llfloateremojipicker.cpp
     llfloaterevent.cpp
@@ -1142,7 +1141,6 @@ set(viewer_HEADER_FILES
     llfloaterconversationpreview.h
     llfloatercreatelandmark.h
     llfloaterdeleteprefpreset.h
-    llfloaterdestinations.h
     llfloaterdisplayname.h
     llfloateremojipicker.h
     llfloaterevent.h
