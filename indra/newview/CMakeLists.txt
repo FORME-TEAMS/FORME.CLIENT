@@ -497,6 +497,7 @@ set(viewer_SOURCE_FILES
     formeworldpackageintegrity.cpp
     formeworldpackagedirectory.cpp
     formeworldterrainnative.cpp
+    formeworldroadnative.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -1193,6 +1194,7 @@ set(viewer_HEADER_FILES
     formeworldroadprojection.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
+    formeworldroadnative.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
@@ -2971,6 +2973,11 @@ if (LL_TESTS)
   LL_ADD_INTEGRATION_TEST(formeworldterrainnative
     "formeworldterrainnative.cpp;formeworldpackageintegrity.cpp"
     "llmath;llcommon;ll::openssl"
+    )
+
+  LL_ADD_INTEGRATION_TEST(formeworldroadnative
+    formeworldroadnative.cpp
+    "llmath;llcommon"
     )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures

@@ -1,0 +1,100 @@
+/** Copyright (C) 2026, ForMe.World contributors.
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+#include "formeworldroadnative.h"
+#include <type_traits>
+#include <utility>
+
+namespace ForMeWorldRoadNative
+{
+using ForMeWorldRoadProjection::Packet;
+static_assert(sizeof(LLVector4a)==4*sizeof(float) && alignof(LLVector4a)>=16);
+static_assert(sizeof(LLVector2)==2*sizeof(float));
+static_assert(std::is_same_v<U16,std::uint16_t>);
+
+Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces))
+{
+    other.mSurfaces.clear();
+}
+
+bool Stage::matchesFrame(const Snapshot& frame) const
+{
+    return !mSurfaces.empty() && std::all_of(mSurfaces.begin(),mSurfaces.end(),
+        [&](const Surface& surface)
+        {
+            return !surface.mPositions.empty() &&
+                ForMeWorldRoadProjection::matchesFrame(surface.mBinding,frame);
+        });
+}
+
+std::optional<Stage> Stage::buildRibbon(const Strip& ribbon,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count)
+{
+    auto source=ForMeWorldRoadProjection::project(ribbon,frame,first_section,section_count);
+    if (!source) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.push_back(std::move(*source));
+    return fromPackets(std::move(packets),frame);
+}
+
+std::optional<Stage> Stage::buildCorridor(const Strip& ribbon,const Shoulders& shoulders,
+    std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count)
+{
+    auto source=ForMeWorldRoadProjection::project(ribbon,frame,first_section,section_count);
+    if (!source) return std::nullopt;
+    auto sides=ForMeWorldRoadProjection::projectShoulders(
+        ribbon,shoulders,expected_strip_sha256,frame,first_section,section_count);
+    if (!sides) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.reserve(3);
+    packets.push_back(std::move(*source));
+    packets.push_back(std::move(sides->left));
+    packets.push_back(std::move(sides->right));
+    return fromPackets(std::move(packets),frame);
+}
+
+std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snapshot& frame)
+{
+    constexpr std::array<SurfaceKind,3> ordering{
+        SurfaceKind::Ribbon,SurfaceKind::LeftShoulder,SurfaceKind::RightShoulder};
+    if (packets.size()!=1 && packets.size()!=3) return std::nullopt;
+    const auto& base=packets.front();
+    // Defensive common-frame and interval checks before allocating any native
+    // arrays; all source geometry comes from the internal validated builders.
+    for (std::size_t i=0;i<packets.size();++i)
+    {
+        const auto& p=packets[i];
+        if (p.surface!=ordering[i] || p.road_id!=base.road_id ||
+            p.first_section!=base.first_section || p.section_count!=base.section_count ||
+            p.section_count==0 || p.section_count>=ForMeWorldRoadProjection::MAX_STATIONS ||
+            p.positions.size()!=2*(p.section_count+1) || p.uv.size()!=p.positions.size() ||
+            p.indices.size()!=6*p.section_count ||
+            !ForMeWorldRoadProjection::matchesFrame(p,frame)) return std::nullopt;
+    }
+    Stage result;
+    result.mSurfaces.reserve(packets.size());
+    for (auto& packet:packets)
+    {
+        Surface surface;
+        surface.mPositions.reserve(packet.positions.size());
+        surface.mUv.reserve(packet.uv.size());
+        for (std::size_t i=0;i<packet.positions.size();++i)
+        {
+            const auto& p=packet.positions[i];
+            const auto& uv=packet.uv[i];
+            surface.mPositions.emplace_back(p[0],p[1],p[2],0.f);
+            surface.mUv.emplace_back(uv[0],uv[1]);
+        }
+        surface.mIndices=std::move(packet.indices);
+        // Keep only small frame/surface metadata; release backing memory, not
+        // just sizes. No second large projected vertex/UV/index array persists.
+        std::vector<ForMeWorldCoordinates::RenderPosition>().swap(packet.positions);
+        std::vector<std::array<float,2>>().swap(packet.uv);
+        std::vector<std::uint16_t>().swap(packet.indices);
+        surface.mBinding=std::move(packet);
+        result.mSurfaces.push_back(std::move(surface));
+    }
+    return std::optional<Stage>{std::move(result)};
+}
+}
