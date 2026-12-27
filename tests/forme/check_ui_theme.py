@@ -24,6 +24,19 @@ for name, expected in contract['resources'].items():
         assert tabs == ['panel_ls_people', 'panel_ls_groups', 'panel_ls_places', 'panel_ls_events']
         assert not any(node.get('class') in {'panel_ls_land', 'panel_ls_web'} for node in root.iter())
         continue
+    if name == 'floater_tools.xml':
+        names = {node.get('name') for node in root.iter() if node.get('name')}
+        required = {'land info panel', 'label_area', 'button about land',
+                    'checkbox show owners', 'label_parcel_modify',
+                    'button subdivide land', 'button join land',
+                    'Contents', 'button new script', 'button new notecard',
+                    'button permissions', 'button refresh', 'contents_filter',
+                    'contents_inventory'}
+        assert required <= names
+        forbidden = {'label_area_price', 'label_parcel_trans',
+                     'button buy land', 'button abandon land'}
+        assert not (forbidden & names)
+        continue
     if name == 'panel_group_land_money.xml':
         names = {node.get('name') for node in root.iter() if node.get('name')}
         required = {'land_money_tab', 'group_parcel_list', 'map_button',
