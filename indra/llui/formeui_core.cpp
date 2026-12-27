@@ -199,26 +199,53 @@ void Renderer::drawElement(const Element& element)
 
     const Rect& bounds = element.bounds();
     const Style& style = element.style();
+    Color background = style.background;
+    Color border = style.border;
+
+    if (element.state() == ElementState::Hovered)
+    {
+        background.r = std::min(1.f, background.r + 0.055f);
+        background.g = std::min(1.f, background.g + 0.045f);
+        background.b = std::min(1.f, background.b + 0.075f);
+        border.a = std::min(1.f, border.a + 0.08f);
+    }
+    else if (element.state() == ElementState::Pressed)
+    {
+        background.r *= 0.82f;
+        background.g *= 0.82f;
+        background.b *= 0.82f;
+    }
+    else if (element.state() == ElementState::Selected)
+    {
+        background.r = std::min(1.f, background.r + 0.10f);
+        background.b = std::min(1.f, background.b + 0.14f);
+    }
+    else if (element.state() == ElementState::Disabled)
+    {
+        background.a *= 0.48f;
+        border.a *= 0.45f;
+    }
+
     const float borderWidth = std::max(0.f, std::min(style.border_width,
         std::min(bounds.width, bounds.height) * 0.5f));
 
-    if (borderWidth > 0.f && style.border.a > 0.f)
+    if (borderWidth > 0.f && border.a > 0.f)
     {
         // Draw the border as a rounded outer shape with an inset rounded fill.
         // This keeps the corners consistent instead of stacking square strips.
-        drawRoundedRect(bounds, style.border, style.radius);
-        if (style.background.a > 0.f)
+        drawRoundedRect(bounds, border, style.radius);
+        if (background.a > 0.f)
         {
             const Rect inner{bounds.left + borderWidth, bounds.bottom + borderWidth,
                 std::max(0.f, bounds.width - 2.f * borderWidth),
                 std::max(0.f, bounds.height - 2.f * borderWidth)};
-            drawRoundedRect(inner, style.background,
+            drawRoundedRect(inner, background,
                 std::max(0.f, style.radius - borderWidth));
         }
     }
-    else if (style.background.a > 0.f)
+    else if (background.a > 0.f)
     {
-        drawRoundedRect(bounds, style.background, style.radius);
+        drawRoundedRect(bounds, background, style.radius);
     }
 
     // Text is rendered by the viewer's native font atlas, not an external UI toolkit.
