@@ -107,12 +107,6 @@
 #include "stringize.h"
 #include "llcorehttputil.h"
 #include "lluiusage.h"
-// [RLVa:KB] - Checked: 2011-11-04 (RLVa-1.4.4a)
-#include "rlvactions.h"
-#include "rlvhandler.h"
-#include "rlvhelper.h"
-#include "rlvui.h"
-// [/RLVa:KB]
 
 // Firestorm includes
 #include "fsfloaternearbychat.h"
@@ -249,9 +243,6 @@ private:
 class LLTeleportRequestViaLocationLookAt : public LLTeleportRequestViaLocation
 {
 public:
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    LLTeleportRequestViaLocationLookAt(const LLVector3d &pPosGlobal, const LLVector3& look_at);
-// [/RLVa:KB]
 //  LLTeleportRequestViaLocationLookAt(const LLVector3d &pPosGlobal);
     virtual ~LLTeleportRequestViaLocationLookAt();
 
@@ -263,14 +254,8 @@ public:
     virtual void restartTeleport();
 
 protected:
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    const LLVector3& getLookAt() const { return mLookAt; }
-// [/RLVa:KB]
 
 private:
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    LLVector3 mLookAt;
-// [/RLVa:KB]
 
 };
 
@@ -372,9 +357,6 @@ LLAgent::LLAgent() :
 
     mbAlwaysRun(false),
 //  mbRunning(false),
-// [RLVa:KB] - Checked: 2011-05-11 (RLVa-1.3.0i) | Added: RLVa-1.3.0i
-    mbTempRun(false),
-// [/RLVa:KB]
     mbTeleportKeepsLookAt(false),
 
     mAgentAccess(new LLAgentAccess(gSavedSettings)),
@@ -827,108 +809,6 @@ void LLAgent::moveLeftNudge(S32 direction)
 //-----------------------------------------------------------------------------
 void LLAgent::moveUp(S32 direction)
 {
-// [RLVa:KB] - Checked: RLVa-2.2 (@jump)
-    if ( (!RlvActions::canJump()) && (direction > 0) && (!getFlying()) )
-    {
-        return;
-    }
-// [/Sl:KB]
-
-    mMoveTimer.reset();
-    LLFirstUse::notMoving(false);
-
-    // age chat timer so it fades more quickly when you are intentionally moving
-    ageChat();
-
-    gAgentCamera.setUpKey(LLAgentCamera::directionToKey(direction));
-
-    if (direction > 0)
-    {
-        if (!getFlying())
-        {
-            mLastJumpInputTime = LLTimer::getTotalSeconds();
-        }
-        setControlFlags(AGENT_CONTROL_UP_POS | AGENT_CONTROL_FAST_UP);
-        // <FS:Ansariel> Chalice Yao's crouch toggle
-        gAgentCamera.resetView(true, false, true);
-        // </FS:Ansariel>
-    }
-    else if (direction < 0)
-    {
-        setControlFlags(AGENT_CONTROL_UP_NEG | AGENT_CONTROL_FAST_UP);
-        // <FS:Ansariel> Chalice Yao's crouch toggle
-        if (!gSavedPerAccountSettings.getBOOL("FSCrouchToggleStatus") || !gSavedPerAccountSettings.getBOOL("FSCrouchToggle"))
-        {
-            gAgentCamera.resetView(true, false, true);
-        }
-        // </FS:Ansariel>
-    }
-
-    // <FS:Ansariel> Chalice Yao's crouch toggle
-    //gAgentCamera.resetView();
-    // </FS:Ansariel>
-}
-
-//-----------------------------------------------------------------------------
-// moveYaw()
-//-----------------------------------------------------------------------------
-void LLAgent::moveYaw(F32 mag, bool reset_view)
-{
-    gAgentCamera.setYawKey(mag);
-
-    if (mag > 0)
-    {
-        setControlFlags(AGENT_CONTROL_YAW_POS);
-    }
-    else if (mag < 0)
-    {
-        setControlFlags(AGENT_CONTROL_YAW_NEG);
-    }
-
-    U32 mask = AGENT_CONTROL_YAW_POS | AGENT_CONTROL_YAW_NEG;
-    if ((getControlFlags() & mask) == mask)
-    {
-        // Rotation into both directions should cancel out
-        // But keep sending controls to simulator,
-        // it's needed for script based controls
-        gAgentCamera.setYawKey(0);
-    }
-
-    if (reset_view)
-    {
-// <FS:CR> FIRE-8798: Option to prevent camera reset on movement
-        //gAgentCamera.resetView();
-        gAgentCamera.resetView(true, false, true);
-// </FS:CR>
-    }
-}
-
-//-----------------------------------------------------------------------------
-// movePitch()
-//-----------------------------------------------------------------------------
-void LLAgent::movePitch(F32 mag)
-{
-    gAgentCamera.setPitchKey(mag);
-
-    if (mag > 0)
-    {
-        setControlFlags(AGENT_CONTROL_PITCH_POS);
-    }
-    else if (mag < 0)
-    {
-        setControlFlags(AGENT_CONTROL_PITCH_NEG);
-    }
-}
-
-// Does this parcel allow you to fly?
-bool LLAgent::canFly()
-{
-// [RLVa:KB] - Checked: RLVa-1.0
-    if (!RlvActions::canFly())
-    {
-        return false;
-    }
-// [/RLVa:KB]
     if (isGodlike()) return true;
     // <FS> Always fly
     if (mAlwaysFly)
@@ -983,12 +863,6 @@ void LLAgent::setFlying(bool fly, bool fail_sound)
 
     if (fly)
     {
-// [RLVa:KB] - Checked: RLVa-1.0
-        if (!RlvActions::canFly())
-        {
-            return;
-        }
-// [/RLVa:KB]
 
         bool was_flying = getFlying();
         if (!canFly() && !was_flying)
@@ -1081,13 +955,6 @@ bool LLAgent::isSitting()
 void LLAgent::standUp()
 {
 //  setControlFlags(AGENT_CONTROL_STAND_UP);
-// [RLVa:KB] - Checked: 2010-03-07 (RLVa-1.2.0c) | Added: RLVa-1.2.0a
-    // RELEASE-RLVa: [SL-2.0.0] Check this function's callers since usually they require explicit blocking
-    if ( (!rlv_handler_t::isEnabled()) || (RlvActions::canStand()) )
-    {
-        setControlFlags(AGENT_CONTROL_STAND_UP);
-    }
-// [/RLVa:KB]
 }
 
 void LLAgent::changeParcels()
@@ -1238,9 +1105,6 @@ void LLAgent::setRegion(LLViewerRegion *regionp)
     LLSelectMgr::getInstance()->updateSelectionCenter();
 
 //  LLFloaterMove::sUpdateFlyingStatus();
-// [RLVa:KB] - Checked: 2011-05-27 (RLVa-1.4.0a) | Added: RLVa-1.4.0a
-    LLFloaterMove::sUpdateMovementStatus();
-// [/RLVa:KB]
 
     // <FS:Ansariel> [Legacy Bake]
     // If the newly entered region is using server bakes, and our
@@ -1493,10 +1357,6 @@ LLVector3d LLAgent::getPosGlobalFromAgent(const LLVector3 &pos_agent) const
 
 void LLAgent::sitDown()
 {
-// [RLVa:KB] - Checked: RLVa-1.2.1
-    if (!RlvActions::canGroundSit())
-        return;
-// [/RLVa:KB]
 
     setControlFlags(AGENT_CONTROL_SIT_ON_GROUND);
 }
@@ -2531,9 +2391,6 @@ std::ostream& operator<<(std::ostream &s, const LLAgent &agent)
 bool LLAgent::needsRenderAvatar()
 {
 //  if (gAgentCamera.cameraMouselook() && !LLVOAvatar::sVisibleInFirstPerson)
-// [RLVa:KB] - Checked: RLVa-2.0.2
-    if ( (gAgentCamera.cameraMouselook() && !LLVOAvatar::sVisibleInFirstPerson) || (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWSELF)) )
-// [/RLVa:KB]
     {
         return false;
     }
@@ -2544,9 +2401,6 @@ bool LLAgent::needsRenderAvatar()
 // true if we need to render your own avatar's head.
 bool LLAgent::needsRenderHead()
 {
-// [RLVa:KB] - Checked: RLVa-2.0.2
-    return ((LLVOAvatar::sVisibleInFirstPerson && LLPipeline::sReflectionRender) || (mShowAvatar && !gAgentCamera.cameraMouselook())) && (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWSELFHEAD));
-// [/RLVa:KB]
 //  return (LLVOAvatar::sVisibleInFirstPerson && LLPipeline::sReflectionRender) || (mShowAvatar && !gAgentCamera.cameraMouselook());
 }
 
@@ -2555,12 +2409,6 @@ bool LLAgent::needsRenderHead()
 //-----------------------------------------------------------------------------
 void LLAgent::startTyping()
 {
-// [RLVa:KB] - @redirchat
-    if (!RlvActions::canSendTypingStart())
-    {
-        return;
-    }
-// [/RLVa:KB]
 
     mTypingTimer.reset();
 
@@ -3210,10 +3058,6 @@ void LLAgent::onAnimStop(const LLUUID& id)
     }
     else if (id == ANIM_AGENT_AWAY)
     {
-// [RLVa:KB] - Checked: 2010-05-03 (RLVa-1.2.0g) | Added: RLVa-1.1.0g
-        if (!gRlvHandler.hasBehaviour(RLV_BHVR_ALLOWIDLE))
-            clearAFK();
-// [/RLVa:KB]
 //      clearAFK();
     }
     else if (id == ANIM_AGENT_STANDUP)
@@ -3951,36 +3795,8 @@ void LLAgent::sendRevokePermissions(const LLUUID & target, U32 permissions)
     }
 }
 
-// [RLVa:KB] - Checked: 2011-05-11 (RLVa-1.3.0i) | Added: RLVa-1.3.0i
-void LLAgent::setAlwaysRun()
-{
-    mbAlwaysRun = (!rlv_handler_t::isEnabled()) || (!gRlvHandler.hasBehaviour(RLV_BHVR_ALWAYSRUN));
-    sendWalkRun();
-}
-
-void LLAgent::setTempRun()
-{
-    mbTempRun = (!rlv_handler_t::isEnabled()) || (!gRlvHandler.hasBehaviour(RLV_BHVR_TEMPRUN));
-    sendWalkRun();
-}
-
-void LLAgent::clearAlwaysRun()
-{
-    mbAlwaysRun = false;
-    sendWalkRun();
-}
-
-void LLAgent::clearTempRun()
-{
-    mbTempRun = false;
-    sendWalkRun();
-}
-// [/RLVa:KB]
 
 //void LLAgent::sendWalkRun(bool running)
-// [RLVa:KB] - Checked: 2011-05-11 (RLVa-1.3.0i) | Added: RLVa-1.3.0i
-void LLAgent::sendWalkRun()
-// [/RLVa:KB]
 {
     LLMessageSystem* msgsys = gMessageSystem;
     if (msgsys)
@@ -3990,9 +3806,6 @@ void LLAgent::sendWalkRun()
         msgsys->addUUIDFast(_PREHASH_AgentID, getID());
         msgsys->addUUIDFast(_PREHASH_SessionID, getSessionID());
 //      msgsys->addBOOLFast(_PREHASH_AlwaysRun, bool(running) );
-// [RLVa:KB] - Checked: 2011-05-11 (RLVa-1.3.0i) | Added: RLVa-1.3.0i
-        msgsys->addBOOLFast(_PREHASH_AlwaysRun, bool(getRunning()) );
-// [/RLVa:KB]
         sendReliableMessage();
     }
 }
@@ -5044,9 +4857,6 @@ void LLAgent::onCapabilitiesReceivedAfterTeleport()
 //  const U64& region_handle,
 //  const LLVector3& pos_local,
 //  bool look_at_from_camera)
-// [RLVa:KB] - Checked: RLVa-2.0.0
-void LLAgent::teleportRequest(const U64& region_handle, const LLVector3& pos_local, const LLVector3& look_at)
-// [/RLVa:KB]
 {
     LLViewerRegion* regionp = getRegion();
     if (regionp && teleportCore(region_handle == regionp->getHandle()))
@@ -5081,17 +4891,6 @@ void LLAgent::teleportViaLandmark(const LLUUID& landmark_asset_id)
     }
     // </FS:Ansariel>
 
-// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a) | Modified: RLVa-1.2.1a
-    // NOTE: we'll allow teleporting home unless both @tplm=n *and* @tploc=n restricted
-    if ( (rlv_handler_t::isEnabled()) &&
-         ( ( (landmark_asset_id.notNull()) ? gRlvHandler.hasBehaviour(RLV_BHVR_TPLM)
-                                           : gRlvHandler.hasBehaviour(RLV_BHVR_TPLM) && gRlvHandler.hasBehaviour(RLV_BHVR_TPLOC) ) ||
-           ((gRlvHandler.hasBehaviour(RLV_BHVR_UNSIT)) && (isAgentAvatarValid()) && (gAgentAvatarp->isSitting())) ))
-    {
-        RlvUtil::notifyBlocked(RlvStringKeys::Blocked::Teleport);
-        return;
-    }
-// [/RLVa:KB]
 
     if (landmark_asset_id.isNull())
     {
@@ -5218,26 +5017,6 @@ void LLAgent::restoreCanceledTeleportRequest()
 
 void LLAgent::teleportViaLocation(const LLVector3d& pos_global)
 {
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    if ( (RlvActions::isRlvEnabled()) && (!RlvUtil::isForceTp()) )
-    {
-        if (LLStartUp::getStartupState() < STATE_STARTED)
-        {
-            return;
-        }
-
-        if ( (RlvActions::isLocalTp(pos_global)) ? !RlvActions::canTeleportToLocal(pos_global) : !RlvActions::canTeleportToLocation() )
-        {
-            RlvUtil::notifyBlocked(RlvStringKeys::Blocked::Teleport);
-            return;
-        }
-
-        if ( (gRlvHandler.getCurrentCommand()) && (RLV_BHVR_TPTO == gRlvHandler.getCurrentCommand()->getBehaviourType()) )
-        {
-            gRlvHandler.setCanCancelTp(false);
-        }
-    }
-// [/RLVa:KB]
 
     mTeleportRequest = LLTeleportRequestPtr(new LLTeleportRequestViaLocation(pos_global));
     startTeleportRequest();
@@ -5367,113 +5146,12 @@ void LLAgent::doTeleportViaLocation(const LLVector3d& pos_global)
 }
 
 // Teleport to global position, but keep facing in the same direction
-// [RLVa:KB] - Checked: RLVa-2.0.0
-void LLAgent::teleportViaLocationLookAt(const LLVector3d& pos_global, const LLVector3& look_at)
-{
-    if ( (RlvActions::isRlvEnabled()) && (!RlvUtil::isForceTp()) )
-    {
-        if (LLStartUp::getStartupState() < STATE_STARTED)
-        {
-            return;
-        }
-
-        if ( (RlvActions::isLocalTp(pos_global)) ? !RlvActions::canTeleportToLocal(pos_global) : !RlvActions::canTeleportToLocation() )
-        {
-            RlvUtil::notifyBlocked(RlvStringKeys::Blocked::Teleport);
-            return;
-        }
-
-        if ( (gRlvHandler.getCurrentCommand()) && (RLV_BHVR_TPTO == gRlvHandler.getCurrentCommand()->getBehaviourType()) )
-        {
-            gRlvHandler.setCanCancelTp(false);
-        }
-    }
-
-    mTeleportRequest = LLTeleportRequestPtr(new LLTeleportRequestViaLocationLookAt(pos_global, (look_at.isExactlyZero()) ? LLViewerCamera::getInstance()->getAtAxis() : look_at));
-    startTeleportRequest();
-}
-// [/RLVa:KB]
 //void LLAgent::teleportViaLocationLookAt(const LLVector3d& pos_global)
 //{
 //  mTeleportRequest = LLTeleportRequestPtr(new LLTeleportRequestViaLocationLookAt(pos_global));
 //  startTeleportRequest();
 //}
 
-// [RLVa:KB] - Checked: RLVa-2.0.0
-// <FS:Beq> FIRE-30534 VarRegion TP fixes
-// void LLAgent::doTeleportViaLocationLookAt(const LLVector3d& pos_global, const LLVector3& look_at)
-// {
-//  mbTeleportKeepsLookAt = look_at.isExactlyZero();
-
-//  if(!gAgentCamera.isfollowCamLocked())
-//  {
-//      gAgentCamera.setFocusOnAvatar(false, ANIMATE);  // detach camera form avatar, so it keeps direction
-//  }
-
-//  U64 region_handle = to_region_handle(pos_global);
-// // <FS:CR> Aurora-sim var region teleports
-//  LLSimInfo* simInfo = LLWorldMap::instance().simInfoFromHandle(region_handle);
-//  if (simInfo)
-//  {
-//      region_handle = simInfo->getHandle();
-//  }
-// // </FS:CR>
-//  LLVector3 pos_local = (LLVector3)(pos_global - from_region_handle(region_handle));
-//  teleportRequest(region_handle, pos_local, look_at);
-
-// // <FS:TT> Client LSL Bridge
-//  if (FSLSLBridge::instance().canUseBridge())
-//  {
-//      if (region_handle == to_region_handle(getPositionGlobal()))
-//      {
-//          teleportBridgeLocal(pos_local);
-//      }
-//  }
-// // </FS:TT>
-// }
-void LLAgent::doTeleportViaLocationLookAt(const LLVector3d& pos_global, const LLVector3& look_at)
-{
-    mbTeleportKeepsLookAt = look_at.isExactlyZero();
-
-    if(!gAgentCamera.isfollowCamLocked())
-    {
-        gAgentCamera.setFocusOnAvatar(false, ANIMATE);  // detach camera form avatar, so it keeps direction
-    }
-
-    U64 region_handle{};
-    auto regionp = getRegion();
-    if(regionp)
-    {
-        region_handle = to_region_handle(pos_global, regionp->getOriginGlobal(), regionp->getWidth());
-    }
-    else
-    {
-        region_handle = to_region_handle(pos_global);
-    }
-// Beq Note: if region_handle was obtained to the nearest 256m tile map lookup might give us a better result.
-
-    LLVector3 pos_within_target_region = (LLVector3)(pos_global - from_region_handle(region_handle));
-    teleportRequest(region_handle, pos_within_target_region, look_at);
-
-// <FS:TT> Client LSL Bridge
-    if ( FSLSLBridge::instance().canUseBridge() )
-    {
-        // refresh regionp
-        regionp = getRegion();
-        if( regionp && ( region_handle == regionp->getHandle() ) )
-        {
-            teleportBridgeLocal(pos_within_target_region);
-        }
-    }
-// </FS:TT>
-}
-// </FS:Beq>
-LLAgent::ETeleportState LLAgent::getTeleportState() const
-{
-    return (mTeleportRequest && (mTeleportRequest->getStatus() == LLTeleportRequest::kFailed)) ?
-        TELEPORT_NONE : mTeleportState;
-}
-// [/RLVa:KB]
 //void LLAgent::doTeleportViaLocationLookAt(const LLVector3d& pos_global, const LLVector3& look_at)
 //{
 //  mbTeleportKeepsLookAt = true;
@@ -6278,13 +5956,6 @@ void LLTeleportRequestViaLocation::restartTeleport()
 // LLTeleportRequestViaLocationLookAt
 //-----------------------------------------------------------------------------
 
-// [RLVa:KB] - Checked: RLVa-2.0.0
-LLTeleportRequestViaLocationLookAt::LLTeleportRequestViaLocationLookAt(const LLVector3d &pPosGlobal, const LLVector3& look_at)
-    : LLTeleportRequestViaLocation(pPosGlobal), mLookAt(look_at)
-{
-    LL_INFOS("Teleport") << "LLTeleportRequestViaLocationLookAt created" << LL_ENDL;
-}
-// [/RLVa:KB]
 
 //LLTeleportRequestViaLocationLookAt::LLTeleportRequestViaLocationLookAt(const LLVector3d &pPosGlobal)
 //  : LLTeleportRequestViaLocation(pPosGlobal)
@@ -6309,18 +5980,12 @@ bool LLTeleportRequestViaLocationLookAt::canRestartTeleport()
 void LLTeleportRequestViaLocationLookAt::startTeleport()
 {
     LL_INFOS("Teleport") << "LLTeleportRequestViaLocationLookAt::startTeleport" << LL_ENDL;
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    gAgent.doTeleportViaLocationLookAt(getPosGlobal(), getLookAt());
-// [/RLVa:KB]
 //    gAgent.doTeleportViaLocationLookAt(getPosGlobal());
 }
 
 void LLTeleportRequestViaLocationLookAt::restartTeleport()
 {
     LL_INFOS("Teleport") << "LLTeleportRequestViaLocationLookAt::restartTeleport" << LL_ENDL;
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    gAgent.doTeleportViaLocationLookAt(getPosGlobal(), getLookAt());
-// [/RLVa:KB]
 //    gAgent.doTeleportViaLocationLookAt(getPosGlobal());
 }
 

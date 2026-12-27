@@ -104,11 +104,6 @@
 #include "llanimstatelabels.h"
 #include "lltrans.h"
 #include "llappearancemgr.h"
-// [RLVa:KB] - Checked: RLVa-2.0.1
-#include "rlvactions.h"
-#include "rlvhandler.h"
-#include "rlvmodifiers.h"
-// [/RLVa:KB]
 
 #include "llgesturemgr.h"
 
@@ -3704,21 +3699,10 @@ void LLVOAvatar::idleUpdateNameTag(const LLVector3& root_pos_last)
     static LLCachedControl<bool> use_chat_bubbles(gSavedSettings, "UseChatBubbles");
     static LLCachedControl<bool> use_typing_bubbles(gSavedSettings, "UseTypingBubbles");
 
-// [RLVa:KB] - Checked: RLVa-2.0.1
-    bool fRlvShowAvTag = true, fRlvShowAvName = true;
-    if (RlvActions::isRlvEnabled())
-    {
-        fRlvShowAvTag = RlvActions::canShowNameTag(this);
-        fRlvShowAvName = (fRlvShowAvTag) && (RlvActions::canShowName(RlvActions::SNC_DEFAULT, getID()));
-    }
-// [/RLVa:KB]
     bool visible_chat = use_chat_bubbles && (mChats.size() || mTyping);
     bool visible_typing = use_typing_bubbles && mTyping;
     bool render_name =  visible_chat ||
                 visible_typing ||
-// [RLVa:KB] - Checked: RLVa-2.0.1
-                        ((fRlvShowAvTag) &&
-// [/RLVa:KB]
                         ((sRenderName == RENDER_NAME_ALWAYS) ||
                          (sRenderName == RENDER_NAME_FADE && time_visible < NAME_SHOW_TIME)));
     // If it's your own avatar, don't draw in mouselook, and don't
@@ -3757,96 +3741,6 @@ void LLVOAvatar::idleUpdateNameTag(const LLVector3& root_pos_last)
             new_name = true;
         }
 
-// [RLVa:KB] - Checked: RLVa-0.2.0
-    if (!fRlvShowAvName)
-    {
-        if (mRenderGroupTitles)
-        {
-            mRenderGroupTitles = false;
-            new_name = true;
-        }
-    }
-    else if (sRenderGroupTitles != mRenderGroupTitles)
-// [/RLVa]
-//  if (sRenderGroupTitles != mRenderGroupTitles)
-    {
-        mRenderGroupTitles = sRenderGroupTitles;
-        new_name = true;
-    }
-
-    // First Calculate Alpha
-    // If alpha > 0, create mNameText if necessary, otherwise delete it
-    F32 alpha = 0.f;
-    if (mAppAngle > 5.f)
-    {
-        const F32 START_FADE_TIME = NAME_SHOW_TIME - FADE_DURATION;
-        if (!visible_chat && !visible_typing && sRenderName == RENDER_NAME_FADE && time_visible > START_FADE_TIME)
-        {
-            alpha = 1.f - (time_visible - START_FADE_TIME) / FADE_DURATION;
-        }
-        else
-        {
-            // ...not fading, full alpha
-            alpha = 1.f;
-        }
-    }
-    else if (mAppAngle > 2.f)
-    {
-        // far away is faded out also
-        alpha = (mAppAngle-2.f)/3.f;
-    }
-
-    if (alpha <= 0.f)
-    {
-        if (mNameText)
-        {
-            mNameText->markDead();
-            mNameText = NULL;
-            sNumVisibleChatBubbles--;
-        }
-        return;
-    }
-
-    if (!mNameText)
-    {
-        mNameText = static_cast<LLHUDNameTag*>( LLHUDObject::addHUDObject(
-            LLHUDObject::LL_HUD_NAME_TAG) );
-        //mNameText->setMass(10.f);
-        mNameText->setSourceObject(this);
-        mNameText->setVertAlignment(LLHUDNameTag::ALIGN_VERT_TOP);
-        mNameText->setVisibleOffScreen(true);
-        mNameText->setMaxLines(11);
-        mNameText->setFadeDistance(CHAT_NORMAL_RADIUS, 5.f);
-        sNumVisibleChatBubbles++;
-        new_name = true;
-    }
-
-    mNameText->setPositionAgent(root_pos_last);
-
-    idleUpdateNameTagText(new_name);
-    // Wolfspirit: Following thing is already handled in LLHUDNameTag::lineSegmentIntersect
-    // Fixing bubblechat alpha flashing with commenting this out.
-    // idleUpdateNameTagAlpha(new_name, alpha);
-}
-
-void LLVOAvatar::idleUpdateNameTagText(bool new_name)
-{
-    LLNameValue *title = getNVPair("Title");
-    LLNameValue* firstname = getNVPair("FirstName");
-    LLNameValue* lastname = getNVPair("LastName");
-
-    // Avatars must have a first and last name
-    if (!firstname || !lastname) return;
-
-    // <FS:Ansariel> OpenSim chat distance compatibility
-    static const F32 chat_range_whisper_squared = (F32)(LFSimFeatureHandler::getInstance()->whisperRange() * LFSimFeatureHandler::getInstance()->whisperRange());
-    static const F32 chat_range_say_squared = (F32)(LFSimFeatureHandler::getInstance()->sayRange() * LFSimFeatureHandler::getInstance()->sayRange());
-    static const F32 chat_range_shout_squared = (F32)(LFSimFeatureHandler::getInstance()->shoutRange() * LFSimFeatureHandler::getInstance()->shoutRange());
-    // </FS:Ansariel>
-
-// [RLVa:KB] - Checked: RLVa-2.0.1
-    bool fRlvShowAvName = RlvActions::canShowName(RlvActions::SNC_DEFAULT, getID());
-// [/RLVa:KB]
     // <FS:Ansariel> Show auto-response in nametag
     static LLCachedControl<bool> fsAutorespondMode(gSavedPerAccountSettings, "FSAutorespondMode");
     static LLCachedControl<bool> fsAutorespondNonFriendsMode(gSavedPerAccountSettings, "FSAutorespondNonFriendsMode");
@@ -3870,9 +3764,6 @@ void LLVOAvatar::idleUpdateNameTagText(bool new_name)
         is_muted = isInMuteList();
     }
 //  bool is_friend = isBuddy();
-// [RLVa:KB] - Checked: RLVa-1.2.2
-    bool is_friend = fRlvShowAvName && isBuddy();
-// [/RLVa:KB]
     bool is_cloud = getHasMissingParts();
 
     if (is_appearance != mNameAppearance)
@@ -4078,9 +3969,6 @@ void LLVOAvatar::idleUpdateNameTagText(bool new_name)
                             (isSelf() && (sRenderGroupTitles == RENDER_GROUP_TITLE_SELF));
 
 //      if (render_title && title && title->getString() && title->getString()[0] != '\0')
-// [RLVa:KB] - Checked: RLVa-1.2.2
-        if (render_title && fRlvShowAvName && title && title->getString() && title->getString()[0] != '\0')
-// [/RLVa:KB]
         {
             std::string title_str = title->getString();
             LLStringFn::replace_ascii_controlchars(title_str,LL_UNKNOWN_CHAR);
@@ -4104,10 +3992,6 @@ void LLVOAvatar::idleUpdateNameTagText(bool new_name)
                 clearNameTag();
             }
 
-// [RLVa:KB] - Checked: RLVa-1.2.2
-            if ( (fRlvShowAvName) || (isSelf()) )
-            {
-// [/RLVa:KB]
                 // Might be blank if name not available yet, that's OK
                 if (show_display_names)
                 {
@@ -4143,25 +4027,11 @@ void LLVOAvatar::idleUpdateNameTagText(bool new_name)
 
                     addNameTagLine(username, username_color, LLFontGL::NORMAL, LLFontGL::getFontSansSerifSmall(), true);
                 }
-// [RLVa:KB] - Checked: RLVa-1.2.2
-            }
-            else
-            {
-                addNameTagLine(RlvStrings::getAnonym(av_name), name_tag_color, LLFontGL::NORMAL, LLFontGL::getFontSansSerif(), true, (!av_name.getDisplayName().empty()) );
-            }
-// [/RLVa:KB]
         }
         else  // DISPLAY NAMES OFF
         {
             const LLFontGL* font = LLFontGL::getFontSansSerif();
             std::string full_name = LLCacheName::buildFullName( firstname->getString(), lastname->getString() );
-// [RLVa:KB] - Checked: RLVa-1.2.2
-            if ( (!fRlvShowAvName) && (!isSelf()) )
-            {
-                full_name = RlvStrings::getAnonym(full_name);
-                addNameTagLine(full_name, name_tag_color, LLFontGL::NORMAL, font, true, true);
-            }
-// [/RLVa:KB]
             else // Only check for client tags when not RLV anon -AO
             {
                 if (mClientTagData.has("name") && !mClientTagData["name"].asString().empty())
@@ -4662,40 +4532,6 @@ bool LLVOAvatar::isInMuteList() const
     return muted;
 }
 
-// [RLVa:KB] - Checked: RLVa-2.2 (@setcam_avdist)
-bool LLVOAvatar::isRlvSilhouette() const
-{
-    if (!RlvActions::hasBehaviour(RLV_BHVR_SETCAM_AVDIST))
-        return false;
-
-    // <FS> FIRE-34340-2 Your own avatar and attached animesh shouldn't be a silhouette
-    if (isSelf())
-        return false;
-
-    if (const LLVOAvatar* wearer = getAttachedAvatar())
-    {
-        if (wearer->isSelf())
-            return false;
-    }
-    // </FS>
-
-    static RlvCachedBehaviourModifier<float> s_nSetCamAvDist(RLV_MODIFIER_SETCAM_AVDIST);
-
-    const F64 now = LLFrameTimer::getTotalSeconds();
-    if (now >= mCachedRlvSilhouetteUpdateTime)
-    {
-        const F64 SECONDS_BETWEEN_SILHOUETTE_UPDATES = .5f;
-        bool fIsRlvSilhouette = dist_vec_squared(gAgent.getPositionGlobal(), getPositionGlobal()) > s_nSetCamAvDist() * s_nSetCamAvDist();
-        if (fIsRlvSilhouette != mCachedIsRlvSilhouette)
-        {
-            mCachedIsRlvSilhouette = fIsRlvSilhouette;
-            mNeedsImpostorUpdate = true;
-        }
-        mCachedRlvSilhouetteUpdateTime = now + SECONDS_BETWEEN_SILHOUETTE_UPDATES;
-    }
-    return mCachedIsRlvSilhouette;
-}
-// [/RLVa:KB]
 
 void LLVOAvatar::updateAppearanceMessageDebugText()
 {
@@ -9006,12 +8842,6 @@ void LLVOAvatar::sitDown(bool bSitting)
         // Update Movement Controls according to own Sitting mode
         LLFloaterMove::setSittingMode(bSitting);
 
-// [RLVa:KB] - Checked: 2010-08-29 (RLVa-1.2.1c) | Modified: RLVa-1.2.1c
-        if (rlv_handler_t::isEnabled())
-        {
-            gRlvHandler.onSitOrStand(bSitting);
-        }
-// [/RLVa:KB]
 
         // <FS:PP> Refresh movelock position after sitting down to prevent pulling avatar back to previous one after standing up
         if (bSitting && gSavedPerAccountSettings.getBOOL("UseMoveLock") && gSavedPerAccountSettings.getBOOL("RelockMoveLockAfterMovement"))
@@ -13290,14 +13120,6 @@ void LLVOAvatar::calcMutedAVColor()
     std::string change_msg;
     LLUUID av_id(getID());
 
-// [RLVa:KB] - Checked: RLVa-2.2 (@setcam_avdist)
-    if (isRlvSilhouette())
-    {
-        new_color = LLColor4::silhouette;
-        change_msg = " not rendered: color is silhouette";
-    }
-    else if (getVisualMuteSettings() == AV_DO_NOT_RENDER)
-// [/RLVa:KB]
 //    if (getVisualMuteSettings() == AV_DO_NOT_RENDER)
     {
         // explicitly not-rendered avatars are light grey

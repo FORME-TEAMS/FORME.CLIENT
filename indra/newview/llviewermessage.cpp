@@ -124,12 +124,6 @@
 #include "llpanelplaceprofile.h"
 #include "llviewerregion.h"
 #include "llfloaterregionrestarting.h"
-// [RLVa:KB] - Checked: 2010-03-09 (RLVa-1.2.0a)
-#include "rlvactions.h"
-#include "rlvhandler.h"
-#include "rlvinventory.h"
-#include "rlvui.h"
-// [/RLVa:KB]
 
 #include "llnotificationmanager.h" //
 #include "llexperiencecache.h"
@@ -1726,13 +1720,6 @@ void LLOfferInfo::sendReceiveResponse(bool accept, const LLUUID &destination_fol
     {
         // add buddy to recent people list
 //      LLRecentPeople::instance().add(mFromID);
-// [RLVa:KB] - Checked: RLVa-2.0.1
-        // RELEASE-RLVa: [RLVa-2.0.1] Make sure this stays in sync with the condition in inventory_offer_handler()
-        bool fRlvCanShowName = (!RlvActions::isRlvEnabled()) ||
-            (RlvActions::canShowName(RlvActions::SNC_DEFAULT, mFromID)) || (!RlvUtil::isNearbyAgent(mFromID)) || (RlvUIEnabler::hasOpenIM(mFromID)) || (RlvUIEnabler::hasOpenProfile(mFromID));
-        if (fRlvCanShowName)
-            LLRecentPeople::instance().add(mFromID);
-// [/RLVa:KB]
     }
 
     if (mTransactionID.isNull())
@@ -1913,17 +1900,6 @@ bool LLOfferInfo::inventory_offer_callback(const LLSD& notification, const LLSD&
                 // This is an offer from an agent. In this case, the back
                 // end has already copied the items into your inventory,
                 // so we can fetch it out of our inventory.
-// [RLVa:KB] - Checked: 2010-04-18 (RLVa-1.2.0)
-                if ( (rlv_handler_t::isEnabled()) && (!RlvSettings::getForbidGiveToRLV()) && (LLAssetType::AT_CATEGORY == mType) && (mDesc.find(RLV_PUTINV_PREFIX) == 0) )
-                {
-                    RlvGiveToRLVAgentOffer* pOfferObserver = new RlvGiveToRLVAgentOffer(mObjectID);
-                    pOfferObserver->startFetch();
-                    if (pOfferObserver->isFinished())
-                        pOfferObserver->done();
-                    else
-                        gInventory.addObserver(pOfferObserver);
-                }
-// [/RLVa:KB]
 
                 // <FS:Ansariel> FIRE-3234: Ask if items should be previewed;
                 // ShowOfferedInventory is always true anyway - instead there is
@@ -2015,17 +1991,6 @@ bool LLOfferInfo::inventory_offer_callback(const LLSD& notification, const LLSD&
         }
         else if (mIM == IM_INVENTORY_OFFERED)
         {
-// [RLVa:KB] - Checked: 2010-04-18 (RLVa-1.2.0)
-            if ( (rlv_handler_t::isEnabled()) && (!RlvSettings::getForbidGiveToRLV()) && (LLAssetType::AT_CATEGORY == mType) && (mDesc.find(RLV_PUTINV_PREFIX) == 0) )
-            {
-                RlvGiveToRLVAgentOffer* pOfferObserver = new RlvGiveToRLVAgentOffer(mObjectID);
-                pOfferObserver->startFetch();
-                if (pOfferObserver->isFinished())
-                    pOfferObserver->done();
-                else
-                    gInventory.addObserver(pOfferObserver);
-            }
-// [/RLVa:KB]
 
             if (gSavedSettings.getBOOL("FSUseLegacyInventoryAcceptMessages") && button == IOR_ACCEPT)
             {
@@ -2215,13 +2180,6 @@ bool LLOfferInfo::inventory_task_offer_callback(const LLSD& notification, const 
 // [SL:KB] - Checked: 2010-11-02 (RLVa-1.2.2a) | Added: RLVa-1.2.2a
             std::string name_slurl = LLSLURL("agent", mFromID, "about").getSLURLString();
 
-// [RLVa:KB] - Checked: RLVa-2.0.1
-            // RELEASE-RLVa: [RLVa-2.0.1] Make sure this stays in sync with the condition in inventory_offer_handler()
-            bool fRlvCanShowName = (!RlvActions::isRlvEnabled()) ||
-                (RlvActions::canShowName(RlvActions::SNC_DEFAULT, mFromID)) || (!RlvUtil::isNearbyAgent(mFromID)) || (RlvUIEnabler::hasOpenIM(mFromID)) || (RlvUIEnabler::hasOpenProfile(mFromID));
-            if (!fRlvCanShowName)
-                name_slurl = LLSLURL("agent", mFromID, "rlvanonym").getSLURLString();
-// [/RLVa:KB]
 
             from_string = LLTrans::getString("InvOfferAnObjectNamed") + " "+ LLTrans::getString("'") + mFromName
                 + LLTrans::getString("'")+" " + LLTrans::getString("InvOfferOwnedBy") + name_slurl;
@@ -2241,33 +2199,6 @@ bool LLOfferInfo::inventory_task_offer_callback(const LLSD& notification, const 
     switch(button)
     {
         case IOR_ACCEPT:
-// [RLVa:KB] - Checked: 2010-09-23 (RLVa-1.2.1)
-            // Only treat the offer as 'Give to #RLV' if:
-            //   - the user has enabled the feature
-            //   - the inventory offer came from a script (and specifies a folder)
-            //   - the name starts with the prefix - mDesc format: '[OBJECTNAME]'  ( http://slurl.com/... )
-            if ( (rlv_handler_t::isEnabled()) && (IM_TASK_INVENTORY_OFFERED == mIM) && (LLAssetType::AT_CATEGORY == mType) && (mDesc.find(RLV_PUTINV_PREFIX) == 1) )
-            {
-                if (!RlvSettings::getForbidGiveToRLV())
-                {
-                    const LLUUID& idRlvRoot = RlvInventory::instance().getSharedRootID();
-                    if (idRlvRoot.notNull())
-                        mFolderID = idRlvRoot;
-
-                    // "accepted_in_rlv" is sent from RlvGiveToRLVTaskOffer *after* we have the folder
-                    RlvGiveToRLVTaskOffer* pOfferObserver = new RlvGiveToRLVTaskOffer(mTransactionID);
-                    gInventory.addObserver(pOfferObserver);
-                }
-                else
-                {
-                    std::string::size_type idxToken = mDesc.find("'  ( http://");
-                    if (std::string::npos != idxToken)
-                    {
-                        RlvBehaviourNotifyHandler::sendNotification("accepted_in_inv inv_offer " + mDesc.substr(1, idxToken - 1));
-                    }
-                }
-            }
-// [/RLVa:KB]
 
             destination = mFolderID;
             //don't spam user if flooded
@@ -2289,15 +2220,6 @@ bool LLOfferInfo::inventory_task_offer_callback(const LLSD& notification, const 
         default:
             // close button probably (or any of the fall-throughs from above)
             destination = gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH);
-// [RLVa:KB] - Checked: 2010-09-23 (RLVa-1.2.1e) | Added: RLVa-1.2.1e
-            if ( (rlv_handler_t::isEnabled()) &&
-                 (IM_TASK_INVENTORY_OFFERED == mIM) && (LLAssetType::AT_CATEGORY == mType) && (mDesc.find(RLV_PUTINV_PREFIX) == 1) )
-            {
-                std::string::size_type idxToken = mDesc.find("'  ( http://");
-                if (std::string::npos != idxToken)
-                    RlvBehaviourNotifyHandler::sendNotification("declined inv_offer " + mDesc.substr(1, idxToken - 1));
-            }
-// [/RLVa:KB]
             // <FS:Ansariel> Leave this notification in
             if (gSavedSettings.getBOOL("LogInventoryDecline"))
             {
@@ -2882,14 +2804,6 @@ void process_chat_from_simulator(LLMessageSystem *msg, void **user_data)
 //      if (chat.mSourceType == CHAT_SOURCE_OBJECT
 //          && chat.mChatType != CHAT_TYPE_DEBUG_MSG
 //          && gSavedSettings.getBOOL("EffectScriptChatParticles") )
-// [RLVa:KB] - Checked: 2010-03-09 (RLVa-1.2.0b) | Modified: RLVa-1.0.0g
-        if ( ((chat.mSourceType == CHAT_SOURCE_OBJECT) && (chat.mChatType != CHAT_TYPE_DEBUG_MSG)) &&
-             // <FS:PP> gSavedSettings to LLCachedControl
-             // (gSavedSettings.getBOOL("EffectScriptChatParticles")) &&
-             (EffectScriptChatParticles) &&
-             // </FS:PP>
-             ((!rlv_handler_t::isEnabled()) || (CHAT_TYPE_OWNER != chat.mChatType)) )
-// [/RLVa:KB]
         {
             LLPointer<LLViewerPartSourceChat> psc = new LLViewerPartSourceChat(chatter->getPositionAgent());
             psc->setSourceObject(chatter);
@@ -2955,92 +2869,6 @@ void process_chat_from_simulator(LLMessageSystem *msg, void **user_data)
         }
         // NaCl End
 
-// [RLVa:KB] - Checked: 2010-04-23 (RLVa-1.2.0f) | Modified: RLVa-1.2.0f
-        if ( (rlv_handler_t::isEnabled()) && (CHAT_TYPE_START != chat.mChatType) && (CHAT_TYPE_STOP != chat.mChatType) )
-        {
-            // NOTE: chatter can be NULL (may not have rezzed yet, or could be another avie's HUD attachment)
-            bool is_attachment = (chatter) ? chatter->isAttachment() : false;
-            bool is_owned_by_me = (chatter) ? chatter->permYouOwner() : false;
-
-            // Filtering "rules":
-            //   avatar  => filter all avie text (unless it's this avie or they're an exemption)
-            //   objects => filter everything except attachments this avie owns (never filter llOwnerSay or llRegionSayTo chat)
-            if ( ( (CHAT_SOURCE_AGENT == chat.mSourceType) && (from_id != gAgent.getID()) ) ||
-                 ( (CHAT_SOURCE_OBJECT == chat.mSourceType) && ((!is_owned_by_me) || (!is_attachment)) &&
-                   (CHAT_TYPE_OWNER != chat.mChatType) && (CHAT_TYPE_DIRECT != chat.mChatType) ) )
-            {
-                bool fIsEmote = RlvUtil::isEmote(mesg);
-                static LLCachedControl<bool> RestrainedLoveShowEllipsis(gSavedSettings, "RestrainedLoveShowEllipsis"); // <FS:PP> gSavedSettings to LLCachedControl
-                if ((!fIsEmote) &&
-                    (((gRlvHandler.hasBehaviour(RLV_BHVR_RECVCHAT)) && (!gRlvHandler.isException(RLV_BHVR_RECVCHAT, from_id))) ||
-                     ((gRlvHandler.hasBehaviour(RLV_BHVR_RECVCHATFROM)) && (gRlvHandler.isException(RLV_BHVR_RECVCHATFROM, from_id))) ))
-                {
-                    // <FS:PP> gSavedSettings to LLCachedControl
-                    // if ( (gRlvHandler.filterChat(mesg, false)) && (!gSavedSettings.getBOOL("RestrainedLoveShowEllipsis")) )
-                    if ( (gRlvHandler.filterChat(mesg, false)) && (!RestrainedLoveShowEllipsis) )
-                    // </FS:PP>
-                        return;
-                }
-                else if ((fIsEmote) &&
-                         (((gRlvHandler.hasBehaviour(RLV_BHVR_RECVEMOTE)) && (!gRlvHandler.isException(RLV_BHVR_RECVEMOTE, from_id))) ||
-                          ((gRlvHandler.hasBehaviour(RLV_BHVR_RECVEMOTEFROM)) && (gRlvHandler.isException(RLV_BHVR_RECVEMOTEFROM, from_id))) ))
-                {
-                    // <FS:PP> gSavedSettings to LLCachedControl
-                    // if (!gSavedSettings.getBOOL("RestrainedLoveShowEllipsis"))
-                    if (!RestrainedLoveShowEllipsis)
-                    // </FS:PP>
-                        return;
-                    mesg = "/me ...";
-                }
-            }
-
-            // Filtering "rules":
-            //   avatar => filter only their name (unless it's this avie)
-            //   other  => filter everything
-            if (!RlvActions::canShowName(RlvActions::SNC_DEFAULT))
-            {
-                if (CHAT_SOURCE_AGENT != chat.mSourceType)
-                {
-                    if (chat.mChatType != CHAT_TYPE_RADAR) // Radar messages are already correct anonymized
-                    {
-                        RlvUtil::filterNames(chat.mFromName);
-                    }
-                }
-                else if (!RlvActions::canShowName(RlvActions::SNC_DEFAULT, chat.mFromID))
-                {
-                    LLAvatarName av_name;
-                    if (LLAvatarNameCache::get(chat.mFromID, &av_name))
-                    {
-                        chat.mFromName = RlvStrings::getAnonym(av_name);
-                    }
-                    else
-                    {
-                        chat.mFromName = RlvStrings::getAnonym(chat.mFromName);
-                    }
-                    chat.mRlvNamesFiltered = true;
-                }
-            }
-
-            // Create an "objectim" URL for objects if we're either @shownames or @showloc restricted
-            // (we need to do this now because we won't be have enough information to do it later on)
-            if ( (CHAT_SOURCE_OBJECT == chat.mSourceType) &&
-                 ( (!RlvActions::canShowName(RlvActions::SNC_DEFAULT)) || (!RlvActions::canShowLocation()) ) )
-            {
-                LLSD sdQuery;
-                sdQuery["name"] = chat.mFromName;
-                sdQuery["owner"] = owner_id;
-
-                if ( (!RlvActions::canShowName(RlvActions::SNC_DEFAULT, owner_id)) && (!is_owned_by_me) )
-                    sdQuery["rlv_shownames"] = true;
-
-                const LLViewerRegion* pRegion = LLWorld::getInstance()->getRegionFromPosAgent(chat.mPosAgent);
-                if (pRegion)
-                    sdQuery["slurl"] = LLSLURL(pRegion->getName(), chat.mPosAgent).getLocationString();
-
-                chat.mURL = LLSLURL("objectim", from_id, LLURI::mapToQueryString(sdQuery)).getSLURLString();
-            }
-        }
-// [/RLVa:KB]
 
         bool ircstyle = false;
 
@@ -3112,98 +2940,6 @@ void process_chat_from_simulator(LLMessageSystem *msg, void **user_data)
                 }
                 // </FS:KC>
 
-// [RLVa:KB] - Checked: 2010-02-XX (RLVa-1.2.0a) | Modified: RLVa-1.1.0f
-                // TODO-RLVa: [RLVa-1.2.0] consider rewriting this before a RLVa-1.2.0 release
-                if ( (rlv_handler_t::isEnabled()) && (mesg.length() > 3) && (RLV_CMD_PREFIX == mesg[0]) && (CHAT_TYPE_OWNER == chat.mChatType) &&
-                     ((!chatter) || (!chatter->isAttachment()) || (!chatter->isTempAttachment()) || (RlvSettings::getEnableTemporaryAttachments())) )
-                {
-                    mesg.erase(0, 1);
-                    LLStringUtil::toLower(mesg);
-
-                    std::string strExecuted, strFailed, strRetained, *pstr;
-
-                    boost_tokenizer tokens(mesg, boost::char_separator<char>(",", "", boost::drop_empty_tokens));
-                    for (boost_tokenizer::iterator itToken = tokens.begin(); itToken != tokens.end(); ++itToken)
-                    {
-                        std::string strCmd = *itToken;
-
-                        ERlvCmdRet eRet = gRlvHandler.processCommand(from_id, strCmd, true);
-                        if ( (RlvSettings::getDebug()) &&
-                             ( (!RlvSettings::getDebugHideUnsetDup()) ||
-                               ((RLV_RET_SUCCESS_UNSET != eRet) && (RLV_RET_SUCCESS_DUPLICATE != eRet)) ) )
-                        {
-                            if ( RLV_RET_SUCCESS == (eRet & RLV_RET_SUCCESS) )
-                                pstr = &strExecuted;
-                            else if ( RLV_RET_FAILED == (eRet & RLV_RET_FAILED) )
-                                pstr = &strFailed;
-                            else if (RLV_RET_RETAINED == eRet)
-                                pstr = &strRetained;
-                            else
-                            {
-                                RLV_ASSERT(false);
-                                pstr = &strFailed;
-                            }
-
-                            const char* pstrSuffix = RlvStrings::getStringFromReturnCode(eRet);
-                            if (pstrSuffix)
-                                strCmd.append(" (").append(pstrSuffix).append(")");
-
-                            if (!pstr->empty())
-                                pstr->push_back(',');
-                            pstr->append(strCmd);
-                        }
-                    }
-
-                    if (RlvForceWear::instanceExists())
-                        RlvForceWear::instance().done();
-
-                    if ( (!RlvSettings::getDebug()) || ((strExecuted.empty()) && (strFailed.empty()) && (strRetained.empty())) )
-                        return;
-
-                    // Silly people want comprehensive debug messages, blah :p
-                    if ( (!strExecuted.empty()) && (strFailed.empty()) && (strRetained.empty()) )
-                    {
-                        chat.mText = " executes: @";
-                        mesg = strExecuted;
-                    }
-                    else if ( (strExecuted.empty()) && (!strFailed.empty()) && (strRetained.empty()) )
-                    {
-                        chat.mText = " failed: @";
-                        mesg = strFailed;
-                    }
-                    else if ( (strExecuted.empty()) && (strFailed.empty()) && (!strRetained.empty()) )
-                    {
-                        chat.mText = " retained: @";
-                        mesg = strRetained;
-                    }
-                    else
-                    {
-                        chat.mText = ": @";
-                        if (!strExecuted.empty())
-                            mesg += "\n    - executed: @" + strExecuted;
-                        if (!strFailed.empty())
-                            mesg += "\n    - failed: @" + strFailed;
-                        if (!strRetained.empty())
-                            mesg += "\n    - retained: @" + strRetained;
-                    }
-
-                    break;
-                }
-// [/RLVa:KB]
-// [RLVa:KB] - Checked: 2010-03-09 (RLVa-1.2.0b) | Modified: RLVa-1.0.0g
-                // Copy/paste from above
-                if  ( (rlv_handler_t::isEnabled()) && (chatter) && (chat.mSourceType == CHAT_SOURCE_OBJECT) &&
-                      (gSavedSettings.getBOOL("EffectScriptChatParticles")) )
-                {
-                    LLPointer<LLViewerPartSourceChat> psc = new LLViewerPartSourceChat(chatter->getPositionAgent());
-                    psc->setSourceObject(chatter);
-                    psc->setColor(color);
-                    //We set the particles to be owned by the object's owner,
-                    //just in case they should be muted by the mute list
-                    psc->setOwnerUUID(owner_id);
-                    LLViewerPartSim::getInstance()->addPartSource(psc);
-                }
-// [/RLVa:KB]
             case CHAT_TYPE_DEBUG_MSG:
             case CHAT_TYPE_NORMAL:
             case CHAT_TYPE_DIRECT:
@@ -3424,9 +3160,6 @@ void process_teleport_start(LLMessageSystem *msg, void**)
     LLViewerMessage::getInstance()->mTeleportStartedSignal();
 
 //  if (teleport_flags & TELEPORT_FLAGS_DISABLE_CANCEL)
-// [RLVa:KB] - Checked: 2010-04-07 (RLVa-1.2.0d) | Added: RLVa-0.2.0b
-    if ( ((teleport_flags & TELEPORT_FLAGS_DISABLE_CANCEL) && !gSavedSettings.getBOOL("FSAlwaysShowTPCancel")) || (!gRlvHandler.getCanCancelTp()) )
-// [/RLVa:KB]
     {
         gViewerWindow->setProgressCancelButtonVisible(false);
     }
@@ -3469,9 +3202,6 @@ void process_teleport_progress(LLMessageSystem* msg, void**)
     U32 teleport_flags = 0x0;
     msg->getU32("Info", "TeleportFlags", teleport_flags);
 //  if (teleport_flags & TELEPORT_FLAGS_DISABLE_CANCEL)
-// [RLVa:KB] - Checked: 2010-04-07 (RLVa-1.2.0d) | Added: RLVa-0.2.0b
-    if ( ((teleport_flags & TELEPORT_FLAGS_DISABLE_CANCEL) && !gSavedSettings.getBOOL("FSAlwaysShowTPCancel")) || (!gRlvHandler.getCanCancelTp()) )
-// [/RLVa:KB]
     {
         gViewerWindow->setProgressCancelButtonVisible(false);
     }
@@ -4051,9 +3781,6 @@ void process_agent_movement_complete(LLMessageSystem* msg, void**)
 
     // send walk-vs-run status
 //  gAgent.sendWalkRun(gAgent.getRunning() || gAgent.getAlwaysRun());
-// [RLVa:KB] - Checked: 2011-05-11 (RLVa-1.3.0i) | Added: RLVa-1.3.0i
-    gAgent.sendWalkRun();
-// [/RLVa:KB]
 
     // If the server version has changed, display an info box and offer
     // to display the release notes, unless this is the initial log in.
@@ -6809,15 +6536,6 @@ void process_alert_core(const std::string& message, bool modal)
         }
 
             std::string new_msg =LLNotifications::instance().getGlobalString(text);
-// [RLVa:KB] - Checked: RLVa-1.4.5
-            if ( (new_msg == text) && (RlvActions::isRlvEnabled()) )
-            {
-                if (!RlvActions::canShowLocation())
-                    RlvUtil::filterLocation(new_msg);
-                if (!RlvActions::canShowName(RlvActions::SNC_DEFAULT))
-                    RlvUtil::filterNames(new_msg);
-            }
-// [/RLVa:KB]
             args["MESSAGE"] = new_msg;
             LLNotificationsUtil::add("SystemMessage", args);
         }
@@ -6825,15 +6543,6 @@ void process_alert_core(const std::string& message, bool modal)
     {
         LLSD args;
         std::string new_msg =LLNotifications::instance().getGlobalString(message);
-// [RLVa:KB] - Checked: RLVa-1.4.5
-        if ( (new_msg == message) && (RlvActions::isRlvEnabled()) )
-        {
-            if (!RlvActions::canShowLocation())
-                RlvUtil::filterLocation(new_msg);
-            if (!RlvActions::canShowName(RlvActions::SNC_DEFAULT))
-                RlvUtil::filterNames(new_msg);
-        }
-// [/RLVa:KB]
         args["ERROR_MESSAGE"] = new_msg;
         LLNotificationsUtil::add("ErrorMessage", args);
     }
@@ -6849,15 +6558,6 @@ void process_alert_core(const std::string& message, bool modal)
             std::string localized_msg;
             bool is_message_localized = LLTrans::findString(localized_msg, new_msg);
 
-// [RLVa:KB] - Checked: RLVa-1.4.5
-            if ( (new_msg == message) && (RlvActions::isRlvEnabled()) )
-            {
-                if (!RlvActions::canShowLocation())
-                    RlvUtil::filterLocation(new_msg);
-                if (!RlvActions::canShowName(RlvActions::SNC_DEFAULT))
-                    RlvUtil::filterNames(new_msg);
-            }
-// [/RLVa:KB]
 
             args["MESSAGE"] = is_message_localized ? localized_msg : new_msg;
             LLNotificationsUtil::add("SystemMessageTip", args);
@@ -7114,14 +6814,6 @@ void notify_cautioned_script_question(const LLSD& notification, const LLSD& resp
             }
         }
 
-// [RLVa:KB] - Checked: 2010-04-23 (RLVa-1.2.0g) | Modified: RLVa-1.0.0a
-        if (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC))
-        {
-            notice.setArg("[REGIONNAME]", RlvStrings::getString(RlvStringKeys::Hidden::Region));
-            notice.setArg("[REGIONPOS]", RlvStrings::getString(RlvStringKeys::Hidden::Generic));
-        }
-        else if (!foundpos)
-// [/RLVa:KB]
 //      if (!foundpos)
         {
             // unable to determine location of the object
@@ -7142,10 +6834,6 @@ void notify_cautioned_script_question(const LLSD& notification, const LLSD& resp
         {
 //          if ((orig_questions & script_perm.permbit)
 //              && script_perm.caution)
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-            if ((orig_questions & script_perm.permbit)
-                && ((script_perm.caution) || (notification["payload"]["rlv_notify"].asBoolean())) )
-// [/RLVa:KB]
             {
                 count++;
                 caution = true;
@@ -7165,23 +6853,6 @@ void notify_cautioned_script_question(const LLSD& notification, const LLSD& resp
 
         // log a chat message as long as at least one requested permission
         // is a caution permission
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-        if (caution)
-        {
-            // <FS:Ansariel> [FS communication UI]
-            //LLFloaterIMNearbyChat* nearby_chat = LLFloaterReg::getTypedInstance<LLFloaterIMNearbyChat>("nearby_chat");
-            FSFloaterNearbyChat* nearby_chat = FSFloaterNearbyChat::getInstance();
-            // </FS:Ansariel> [FS communication UI]
-            if(nearby_chat)
-            {
-                LLChat chat_msg(notice.getString());
-                chat_msg.mFromName = SYSTEM_FROM;
-                chat_msg.mFromID = LLUUID::null;
-                chat_msg.mSourceType = CHAT_SOURCE_SYSTEM;
-                nearby_chat->addMessage(chat_msg);
-            }
-        }
-// [/RLVa:KB]
 //      if (caution)
 //      {
 //          LLChat chat(notice.getString());
@@ -7261,20 +6932,11 @@ bool script_question_cb(const LLSD& notification, const LLSD& response)
 
     // only log a chat message if caution prompts are enabled
 //  if (gSavedSettings.getBOOL("PermissionsCautionEnabled"))
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-    if ( (gSavedSettings.getBOOL("PermissionsCautionEnabled")) || (notification["payload"]["rlv_notify"].asBoolean()) )
-// [/RLVa:KB]
     {
         // log a chat message, if appropriate
         notify_cautioned_script_question(notification, response, orig, allowed);
     }
 
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-    if ( (allowed) && (notification["payload"].has("rlv_blocked")) )
-    {
-        RlvUtil::notifyBlocked(notification["payload"]["rlv_blocked"].asString(), LLSD().with("OBJECT", notification["payload"]["object_name"]));
-    }
-// [/RLVa:KB]
 
     if ( response["Mute"] ) // mute
     {
@@ -7472,62 +7134,6 @@ void process_script_question(LLMessageSystem *msg, void **user_data)
             payload["object_name"] = object_name;
             payload["owner_name"] = owner_name;
 
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-            if (rlv_handler_t::isEnabled())
-            {
-                RlvUtil::filterScriptQuestions(questions, payload);
-
-                if ( (questions) && (gRlvHandler.hasBehaviour(RLV_BHVR_ACCEPTPERMISSION)) )
-                {
-                    const LLViewerObject* pObj = gObjectList.findObject(taskid);
-                    if (pObj)
-                    {
-                        if ( (pObj->permYouOwner()) && (!pObj->isAttachment()) )
-                        {
-                            questions &= ~(SCRIPT_PERMISSIONS[SCRIPT_PERMISSION_TAKE_CONTROLS].permbit |
-                                SCRIPT_PERMISSIONS[SCRIPT_PERMISSION_ATTACH].permbit);
-                        }
-                        else
-                        {
-                            questions &= ~(SCRIPT_PERMISSIONS[SCRIPT_PERMISSION_TAKE_CONTROLS].permbit);
-                        }
-                        payload["rlv_notify"] = !pObj->permYouOwner();
-                    }
-                }
-            }
-
-            if ( (!caution) && (!questions) && (experienceid.isNull()) )
-            {
-                LLNotifications::instance().forceResponse(
-                    LLNotification::Params("ScriptQuestion").substitutions(args).payload(payload), 0/*YES*/);
-                return;
-            }
-
-            // <FS:Ansariel> FIRE-7374: Moved spam/throttle check after RLVa check
-            // NaCl - Antispam Registry
-            if (NACLAntiSpamRegistry::instance().checkQueue(ANTISPAM_QUEUE_SCRIPT_DIALOG, taskid, ANTISPAM_SOURCE_OBJECT))
-            {
-                return;
-            }
-            // NaCl End
-
-            switch (question_throttle.noteAction(throttle_name))
-            {
-                case LLStringThrottle::THROTTLE_NEWLY_BLOCKED:
-                    LL_INFOS("Messaging") << "process_script_question throttled"
-                            << " owner_name:" << owner_name
-                            << LL_ENDL;
-                    // Fall through
-
-                case LLStringThrottle::THROTTLE_BLOCKED:
-                    // Escape altogether until we recover
-                    return;
-
-                case LLStringThrottle::THROTTLE_OK:
-                    break;
-            }
-            // </FS:Ansariel>
-// [/RLVa:KB]
 
             // check whether cautions are even enabled or not
             const char* notification = "ScriptQuestion";
@@ -7971,15 +7577,6 @@ void send_lures(const LLSD& notification, const LLSD& response)
     LLAgentUI::buildSLURL(slurl);
     text.append("\r\n").append(slurl.getSLURLString());
 
-// [RLVa:KB] - Checked: RLVa-2.0.0
-    // Filter the lure message if any of the recipients are IM-blocked
-    const LLSD& sdRecipients = notification["payload"]["ids"];
-    if ( (gRlvHandler.isEnabled()) &&
-         (std::any_of(sdRecipients.beginArray(), sdRecipients.endArray(), [](const LLSD& id) { return !RlvActions::canStartIM(id.asUUID()) || !RlvActions::canSendIM(id.asUUID()); })) )
-    {
-        text = RlvStrings::getString(RlvStringKeys::Hidden::Generic);
-    }
-// [/RLVa:KB]
 
     LLMessageSystem* msg = gMessageSystem;
     msg->newMessageFast(_PREHASH_StartLure);
@@ -8000,15 +7597,9 @@ void send_lures(const LLSD& notification, const LLSD& response)
 
         // Record the offer.
         {
-// [RLVa:KB] - Checked: RLVa-2.0.1
-            bool fRlvCanShowName = (!notification["payload"].has("rlv_shownames")) ? true : !notification["payload"]["rlv_shownames"].asBoolean();
-// [/RLVa:KB]
             LLAvatarName av_name;
             LLAvatarNameCache::get(target_id, &av_name);  // for im log filenames
             LLSD args;
-// [RLVa:KB] - Checked: 2014-03-31 (Catznip-3.6)
-            args["TO_NAME"] = LLSLURL("agent", target_id, (fRlvCanShowName) ? "completename" : "rlvanonym").getSLURLString();;
-// [/RLVa:KB]
 //          args["TO_NAME"] = LLSLURL("agent", target_id, "completename").getSLURLString();
 
             LLSD payload;
@@ -8019,10 +7610,6 @@ void send_lures(const LLSD& notification, const LLSD& response)
             LLNotificationsUtil::add("TeleportOfferSent", args, payload);
 
             // Add the recepient to the recent people list.
-// [RLVa:KB] - Checked: RLVa-2.0.1
-            if (fRlvCanShowName)
-                LLRecentPeople::instance().add(target_id);
-// [/RLVa:KB]
 //          LLRecentPeople::instance().add(target_id);
         }
     }
@@ -8068,32 +7655,9 @@ void handle_lure(const uuid_vec_t& ids)
     if (!gAgent.getRegion()) return;
 
     LLSD edit_args;
-// [RLVa:KB] - Checked: 2010-04-07 (RLVa-1.2.0d) | Modified: RLVa-1.0.0a
-    edit_args["REGION"] = (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)) ? gAgent.getRegion()->getName() : RlvStrings::getString(RlvStringKeys::Hidden::Generic);
-// [/RLVa:KB]
 //  edit_args["REGION"] = gAgent.getRegion()->getName();
 
     LLSD payload;
-// [RLVa:KB] - Checked: RLVa-2.0.1
-    bool fRlvShouldHideNames = false;
-    for (const LLUUID& idAgent : ids)
-    {
-        // Only allow offering teleports if everyone is a @tplure exception or able to map this avie under @showloc=n
-        if (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC))
-        {
-            const LLRelationship* pBuddyInfo = LLAvatarTracker::instance().getBuddyInfo(idAgent);
-            if ( (!gRlvHandler.isException(RLV_BHVR_TPLURE, idAgent, ERlvExceptionCheck::Permissive)) &&
-                 ((!pBuddyInfo) || (!pBuddyInfo->isOnline()) || (!pBuddyInfo->isRightGrantedTo(LLRelationship::GRANT_MAP_LOCATION))) )
-            {
-                RlvUtil::notifyBlocked(RlvStringKeys::Blocked::TeleportOffer);
-                return;
-            }
-        }
-        fRlvShouldHideNames |= !RlvActions::canShowName(RlvActions::SNC_TELEPORTOFFER, idAgent);
-        payload["ids"].append(idAgent);
-    }
-    payload["rlv_shownames"] = fRlvShouldHideNames;
-// [/RLVa:KB]
 //  for (std::vector<LLUUID>::const_iterator it = ids.begin();
 //      it != ids.end();
 //      ++it)
@@ -8291,19 +7855,6 @@ bool callback_script_dialog(const LLSD& notification, const LLSD& response)
         }
     }
 
-// [RLVa:KB] - @sendchat and @sendchannel/sendchannelexcept
-    if ( (RlvActions::isRlvEnabled()) && (0 <= button_idx) )
-    {
-        const S32 nChannel = notification["payload"]["chat_channel"].asInteger();
-
-        // *TODO-RLVa: it's too late into the release cycle to block all script interactions so just take care of the nearby chat loophole for now
-        bool fBlock = (0 == nChannel) ? RlvActions::hasBehaviour(RLV_BHVR_SENDCHAT) : /*!RlvActions::canSendChannel(nChannel)*/false;
-        if (fBlock)
-        {
-            button_idx = -1;
-        }
-    }
-// [/RLVa:KB]
 
     if (0 <= button_idx)
     {

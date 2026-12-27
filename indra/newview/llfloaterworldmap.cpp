@@ -96,10 +96,6 @@
 #include <algorithm>
 #include <limits>
 
-// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a)
-#include "rlvhandler.h"
-#include "rlvactions.h"
-// [/RLVa:KB]
 #include "llsdutil.h"
 #include "llsdutil_math.h"
 #include "alfloaterregiontracker.h"
@@ -809,11 +805,7 @@ void LLFloaterWorldMap::draw()
 //  //  getChildView("Clear")->setEnabled((bool)tracking_status);
 //  getChildView("Show Destination")->setEnabled((bool)tracking_status || LLWorldMap::getInstance()->isTracking());
 //  getChildView("copy_slurl")->setEnabled((mSLURL.isValid()) );
-//// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a) | Added: RLVa-1.2.1a
-//  childSetEnabled("Go Home",
-//      (!rlv_handler_t::isEnabled()) || !(gRlvHandler.hasBehaviour(RLV_BHVR_TPLM) && gRlvHandler.hasBehaviour(RLV_BHVR_TPLOC)));
-//// [/RLVa:KB]
-    mTeleportButton->setEnabled((bool)tracking_status);
+//    mTeleportButton->setEnabled((bool)tracking_status);
     mShowDestinationButton->setEnabled((bool)tracking_status || LLWorldMap::getInstance()->isTracking());
     mCopySlurlButton->setEnabled((mSLURL.isValid()) );
     mGoHomeButton->setEnabled((!rlv_handler_t::isEnabled()) || !(gRlvHandler.hasBehaviour(RLV_BHVR_TPLM) && gRlvHandler.hasBehaviour(RLV_BHVR_TPLOC)));
@@ -1046,9 +1038,6 @@ void LLFloaterWorldMap::trackLocation(const LLVector3d& pos_global)
 
     std::string tooltip("");
     mTrackedStatus = LLTracker::TRACKING_LOCATION;
-// [RLVa:KB] - Checked: 2012-02-08 (RLVa-1.4.5) | Added: RLVa-1.4.5
-    LLTracker::trackLocation(pos_global, (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC)) ? full_name : RlvStrings::getString(RlvStringKeys::Hidden::Generic).c_str(), tooltip);
-// [/RLVa:KB]
 //  LLTracker::trackLocation(pos_global, full_name, tooltip);
     LLWorldMap::getInstance()->cancelTracking();        // The floater is taking over the tracking
 
@@ -1078,19 +1067,6 @@ void LLFloaterWorldMap::trackLocation(const LLVector3d& pos_global)
 // enable/disable teleport destination coordinates
 void LLFloaterWorldMap::enableTeleportCoordsDisplay( bool enabled )
 {
-// [RLVa:KB] - Checked: 2012-02-08 (RLVa-1.4.5) | Added: RLVa-1.4.5
-    LLUICtrl* pCtrl = getChild<LLUICtrl>("events_label");
-    pCtrl->setVisible(!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC));
-
-    mTeleportCoordSpinX->setVisible(!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC));
-    mTeleportCoordSpinX->setEnabled(enabled);
-
-    mTeleportCoordSpinY->setVisible(!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC));
-    mTeleportCoordSpinY->setEnabled(enabled);
-
-    mTeleportCoordSpinZ->setVisible(!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC));
-    mTeleportCoordSpinZ->setEnabled(enabled);
-// [/RLVa:KB]
 //    mTeleportCoordSpinX->setEnabled(enabled);
 //    mTeleportCoordSpinY->setEnabled(enabled);
 //    mTeleportCoordSpinZ->setEnabled(enabled);
@@ -1143,21 +1119,6 @@ void LLFloaterWorldMap::updateLocation()
             // Make sure we know where we are before setting the current user position
             std::string agent_sim_name;
             gotSimName = LLWorldMap::getInstance()->simNameFromPosGlobal( agentPos, agent_sim_name );
-// [RLVa:KB] - Checked: 2012-02-08 (RLVa-1.4.5) | Added: RLVa-1.4.5
-            if (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC))
-            {
-                mSetToUserPosition = false;
-
-                // Fill out the location field
-                mLocationEditor->setValue(RlvStrings::getString(RlvStringKeys::Hidden::Region));
-
-                // update the coordinate display with location of avatar in region
-                updateTeleportCoordsDisplay( agentPos );
-
-                mSLURL = LLSLURL();
-            }
-            else if (gotSimName)
-// [/RLVa:KB]
 //          if ( gotSimName )
             {
                 mSetToUserPosition = false;
@@ -1219,16 +1180,6 @@ void LLFloaterWorldMap::updateLocation()
         updateTeleportCoordsDisplay( coord_pos );
 
         // simNameFromPosGlobal can fail, so don't give the user an invalid SLURL
-// [RLVa:KB] - Checked: 2012-02-08 (RLVa-1.4.5) | Added: RLVa-1.4.5
-        if (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC))
-        {
-            mSLURL = LLSLURL();
-            mLocationEditor->setValue(RlvStrings::getString(RlvStringKeys::Hidden::Region));
-        }
-// <FS:Beq pp Oren> FORE-30768 Slurls in Var regions are b0rked
-        // else if (gotSimName)
-        else if (sim_info)
-// [/RLVa:KB]
 //      if ( gotSimName )
         {
             // mSLURL = LLSLURL(sim_name, pos_global);
@@ -1245,15 +1196,6 @@ void LLFloaterWorldMap::updateLocation()
             mSLURL = LLSLURL();
         }
 
-// [RLVa:KB] - Checked: 2009-07-04 (RLVa-1.0.0a)
-/*
-        if (gRlvHandler.hasBehaviour(RLV_BHVR_SHOWLOC))
-        {
-            mLocationEditor->setValue(RlvStrings::getString(RlvStringKeys::Hidden::Region));
-            mSLURL.clear();
-        }
-*/
-// [/RLVa:KB]
     }
 }
 
