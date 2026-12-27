@@ -50,4 +50,10 @@ for shortcut in ("case 'A':", "case 'C':", "case 'X':", "case 'V':",
                  "utf8str_to_wstring", "wstring_to_utf8str"):
     assert shortcut in LOGIN_BRIDGE, shortcut
 
-print("PASS native text selection: Unicode ranges, replacement, rendering, mouse drag and Shift navigation")
+for scroll_behavior in ("std::size_t displayStart = 0",
+                        "const std::string visibleText = shown.substr(displayStart)",
+                        "const F32 scrollWidth = std::max(0.f",
+                        "mPressed->setSelection(mPressed->selectionAnchor(), caret)"):
+    assert scroll_behavior in CORE_CPP, scroll_behavior
+
+print("PASS native text editing: Unicode selection, clipboard shortcuts, secure fields, horizontal scroll and pointer selection")
