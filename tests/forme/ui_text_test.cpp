@@ -12,6 +12,7 @@ int main()
     using FORMEUI::Text::isValidUtf8;
     using FORMEUI::Text::nextBoundary;
     using FORMEUI::Text::previousBoundary;
+    using FORMEUI::Text::selectionRange;
 
     const std::string mixed = "A\xC3\xA9\xE2\x82\xAC\xF0\x9F\x8C\x8D";
     assert(isValidUtf8(mixed));
@@ -24,6 +25,14 @@ int main()
     assert(previousBoundary(mixed, 6) == 3);
     assert(previousBoundary(mixed, 3) == 1);
     assert(previousBoundary(mixed, 1) == 0);
+    const auto reverseSelection = selectionRange(mixed, 6, 1);
+    assert(reverseSelection.start == 1 && reverseSelection.end == 6);
+    const auto forwardSelection = selectionRange(mixed, 1, 6);
+    assert(forwardSelection.start == 1 && forwardSelection.end == 6);
+    const auto snappedSelection = selectionRange(mixed, 2, 5);
+    assert(snappedSelection.start == 1 && snappedSelection.end == 3);
+    const auto emptySelection = selectionRange(mixed, 3, 3);
+    assert(emptySelection.start == emptySelection.end);
 
     assert(isValidUtf8(""));
     assert(isValidUtf8("plain ASCII"));
@@ -35,6 +44,6 @@ int main()
     assert(!isValidUtf8(std::string("\xF0\x9F\x8C", 3)));      // truncated sequence
     assert(!isValidUtf8(std::string("\xE2\x28\xA1", 3)));     // invalid continuation
 
-    std::cout << "FORME UI UTF-8 validation and caret boundaries: 19 assertions passed\n";
+    std::cout << "FORME UI UTF-8 validation and caret boundaries: 23 assertions passed\n";
     return 0;
 }
