@@ -301,7 +301,6 @@ set(viewer_SOURCE_FILES
     llflexibleobject.cpp
     llfloater360capture.cpp
     llfloaterabout.cpp
-    llfloateravatarwelcomepack.cpp
     llfloaterbvhpreview.cpp
     llfloaterautoreplacesettings.cpp
     llfloateravatarpicker.cpp
@@ -1118,7 +1117,6 @@ set(viewer_HEADER_FILES
     llflexibleobject.h
     llfloater360capture.h
     llfloaterabout.h
-    llfloateravatarwelcomepack.h
     llfloaterbvhpreview.h
     llfloaterautoreplacesettings.h
     llfloateravatarpicker.h
