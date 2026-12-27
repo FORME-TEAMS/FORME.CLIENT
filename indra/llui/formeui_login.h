@@ -32,6 +32,10 @@ public:
     bool handleCharacter(const std::string& utf8);
     bool handleBackspace();
     bool handleDelete();
+    bool handleSelectAll();
+    bool selectedText(std::string& text) const;
+    bool handleCut();
+    bool handlePaste(const std::string& utf8);
     bool handleArrowLeft(bool extendSelection = false);
     bool handleArrowRight(bool extendSelection = false);
     bool handleHome(bool extendSelection = false);
