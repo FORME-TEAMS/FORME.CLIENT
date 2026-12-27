@@ -9,13 +9,6 @@
         text_color="0.92 0.90 0.94 1">fm</text>
   <panel name="forme_sidebar_divider" layout="topleft" left="18" top="58" width="40" height="1"
          background_visible="true" background_opaque="true" bg_opaque_color="0.34 0.31 0.39 0.75"/>
-  <button name="forme_sidebar_home" layout="topleft" left="10" top="76" width="56" height="48"
-          image_overlay="ForMe_Icon_Home" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
-          image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection" tool_tip="Главная" is_toggle="true" image_overlay_color="0.78 0.70 0.92 1" image_overlay_selected_color="0.98 0.88 1 1" image_overlay_disabled_color="0.50 0.46 0.56 0.45">
-    <button.commit_callback function="ForMe.Navigate" parameter="home"/>
-  </button>
-  <text name="forme_sidebar_home_label" layout="topleft" left="0" top="122" width="76" height="16"
-        halign="center" font="SansSerifSmall" text_color="0.76 0.73 0.80 1">Главная</text>
   <button name="forme_sidebar_world" layout="topleft" left="10" top="146" width="56" height="48"
           image_overlay="ForMe_Icon_Globe" image_overlay_max_size="26" image_unselected="Forme_WMap_Clear"
           image_hover_unselected="Forme_Round_Field" image_pressed="Forme_Round_Selection"
