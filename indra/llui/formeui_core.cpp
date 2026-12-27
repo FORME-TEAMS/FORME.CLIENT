@@ -472,6 +472,32 @@ void Manager::setPointerDown(bool down)
         if (mPressed)
         {
             setFocus(mPressed);
+            if (mPressed->kind() == ElementKind::TextInput)
+            {
+                const Rect& bounds = mPressed->bounds();
+                const Style& style = mPressed->style();
+                LLFontGL* font = style.large
+                    ? LLFontGL::getFontSansSerifBig()
+                    : LLFontGL::getFontSansSerif();
+                const F32 targetX = std::max(0.f,
+                    mPointerX - bounds.left - std::max(8.f, style.padding));
+                const std::string& value = mPressed->value();
+                std::size_t caret = 0;
+                F32 previousWidth = 0.f;
+                while (caret < value.size())
+                {
+                    const std::size_t next = nextUtf8Boundary(value, caret);
+                    const std::string prefix = value.substr(0, next);
+                    const F32 width = mPressed->secure()
+                        ? font->getWidthF32(std::string(utf8CharacterCount(prefix), '*'))
+                        : font->getWidthF32(prefix);
+                    if (targetX < (previousWidth + width) * 0.5f)
+                        break;
+                    caret = next;
+                    previousWidth = width;
+                }
+                mPressed->setCaret(caret);
+            }
             mPressed->setState(ElementState::Pressed);
         }
         return;
