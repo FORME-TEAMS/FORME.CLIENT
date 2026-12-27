@@ -609,14 +609,6 @@ There was a problem writing animation data.  Please try again later.
 
   <notification
    icon="alertmodal.tga"
-   name="UploadAuctionSnapshotFail"
-   type="alertmodal">
-There was a problem uploading the auction snapshot due to the following reason: [REASON]
-    <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
    name="UnableToViewContentsMoreThanOne"
    type="alertmodal">
 Unable to view the contents of more than one item at a time.
@@ -1647,21 +1639,6 @@ Would you like to shutdown the viewer and launch it manually again in order to a
    name="ChangeLanguage"
    type="alertmodal">
 The selected language or time format will be applied after restarting [APP_NAME].
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="GoToAuctionPage"
-   type="alertmodal">
-    Go to the [CURRENT_GRID] web page to see auction details or make a bid?
-    <tag>confirm</tag>
-    <url option="0" name="url">
-
-    </url>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
   </notification>
 
   <notification
@@ -2738,19 +2715,6 @@ No parcel selected.
    type="alertmodal">
 Unable to force land ownership because selection spans multiple regions. Please select a smaller area and try again.
   <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="ForceOwnerAuctionWarning"
-   type="alertmodal">
-This parcel is up for auction. Forcing ownership will cancel the auction and potentially make some residents unhappy if bidding has begun.
-Force ownership?
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
   </notification>
 
   <notification
@@ -4736,14 +4700,6 @@ Sorry, you cannot block a Linden.
     <usetemplate
      name="okbutton"
      yestext="OK"/>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotStartAuctionAlreadyForSale"
-   type="alertmodal">
-    You cannot start an auction on a parcel which is already set for sale.  Disable the land sale if you are sure you want to start an auction.
-    <tag>fail</tag>
   </notification>
 
   <notification
@@ -7486,14 +7442,6 @@ Although you&apos;re very nice, you can&apos;t add yourself as a friend.
    name="AddSelfRenderExceptions"
    type="notifytip">
 You can&apos;t add yourself to the rendering exceptions list.
-  </notification>
-
-  <notification
-   icon="notifytip.tga"
-   name="UploadingAuctionSnapshot"
-   type="notifytip">
-Uploading in-world and web site snapshots.
-(Takes about 5 minutes.)
   </notification>
 
   <notification
