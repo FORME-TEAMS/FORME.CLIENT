@@ -94,6 +94,7 @@ public:
     std::size_t selectionStart() const;
     std::size_t selectionEnd() const;
     bool eraseSelection();
+    std::string selectedText() const;
     bool eraseBackward();
     bool eraseForward();
     bool moveCaret(int direction, bool extendSelection = false);
@@ -208,6 +209,9 @@ public:
     bool activateFocused();
     bool focusNext(bool reverse = false);
     bool clearFocusedText();
+    bool selectAll();
+    bool copyFocusedSelection(std::string& text) const;
+    bool eraseFocusedSelection();
     Element* focused();
 
 private:
