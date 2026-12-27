@@ -154,32 +154,21 @@ def verify_universal_app(app):
 
 
 def verify_forme_artwork_bundle(app):
-    """Fail packaging if any generated ForMe texture referenced by XUI is absent."""
+    """Verify only the artwork still used by the direct login UI."""
     texture_root = app / 'Contents/Resources/skins/default/textures'
     required = (
-        'source_city.png', 'source_portrait.png', 'source_event.png',
-        'source_explore.png', 'source_social.png', 'source_create.png',
-        'source_progress.png', 'source_earn.png', 'source_news_city.png',
-        'source_news_home.png', 'source_login_backdrop.png',
-        'source_login_portrait.png',
-        'reference_city.png', 'reference_portrait.png', 'reference_event.png',
-        'reference_explore.png', 'reference_social.png', 'reference_create.png',
-        'reference_progress.png', 'reference_earn.png', 'reference_news_city.png',
-        'reference_news_home.png', 'reference_login_backdrop.png',
-        'reference_login_portrait.png',
+        'forme_ui/ForMe_Lucide_Icons.png',
+        'forme_home/approved_login_backdrop.png',
+        'forme_home/approved_login_portrait.png',
+        'forme_home/approved_logo.png',
     )
-    icon_atlas = texture_root / 'forme_ui/ForMe_Lucide_Icons.png'
-    if not icon_atlas.is_file():
-        raise ValueError('В готовом ForMe.World.app отсутствует Lucide icon atlas: forme_ui/ForMe_Lucide_Icons.png.')
-    missing = [name for name in required
-               if not (texture_root / 'forme_home/generated' / name).is_file()]
+    missing = [name for name in required if not (texture_root / name).is_file()]
     if missing:
-        details = ', '.join(missing)
         raise ValueError(
-            'В готовом ForMe.World.app отсутствуют PNG-текстуры '
-            f'forme_home/generated: {details}. Архив не будет опубликован.'
+            'В готовом ForMe.World.app отсутствуют обязательные текстуры входа: '
+            + ', '.join(missing) + '. Архив не будет опубликован.'
         )
-    print(f'ForMe.World: все {len(required)} PNG-текстур найдены в пакете.')
+    print(f'ForMe.World: все {len(required)} обязательных текстур входа найдены в пакете.')
 
 
 def bundle():
