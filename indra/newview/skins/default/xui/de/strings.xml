@@ -694,9 +694,6 @@ Wenn Sie der Ansicht sind, dass Sie diese Meldung fälschlicherweise erhalten ha
 	<string name="TooltipEventUrl">
 		Anklicken, um Beschreibung der Veranstaltung anzuzeigen
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Anklicken, um diese Anzeige anzuzeigen
-	</string>
 	<string name="TooltipParcelUrl">
 		Anklicken, um Beschreibung der Parzelle anzuzeigen
 	</string>
@@ -2857,31 +2854,13 @@ ForMe.World für Hilfe zum Lösen des Problems.
 	<string name="EnvironmentTransparent">
 		Transparent
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Klicks: [TELEPORT] teleportieren, [MAP] Karte, [PROFILE] Profil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(wird nach Veröffentlichung aktualisiert)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Sie haben keine Auswahl oder Anzeigen erstelllt. Klicken Sie auf die Schaltfläche „Neu“, um eine Auswahl oder Anzeige zu erstellen.
-	</string>
 	<string name="NoPicksText">
 		Sie haben keine Auswahl erstellt. Klicken Sie auf die Schaltfläche „Neu“, um eine Auswahl zu erstellen.
-	</string>
-	<string name="NoClassifiedsText">
-		Sie haben keine Anzeigen erstellt. Klicken Sie auf die Schaltfläche „Neu“, um eine Anzeige zu erstellen.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Der Einwohner hat keine Auswahl oder Anzeigen
 	</string>
 	<string name="NoAvatarPicksText">
 		Der Einwohner hat keine Auswahl
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		Der Einwohner hat keine Anzeigen
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Wird geladen...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -5028,9 +5007,6 @@ Falls die Nachricht nicht innerhalb der nächsten Minuten erscheint, wurde sie v
 	</string>
 	<string name="to upload">
 		fürs Hochladen
-	</string>
-	<string name="to publish a classified ad">
-		um eine Anzeige aufzugeben
 	</string>
 	<string name="uploading_costs">
 		Kosten für Hochladen [AMOUNT] L$
