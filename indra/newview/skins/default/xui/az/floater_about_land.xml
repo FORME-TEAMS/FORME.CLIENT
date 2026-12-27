@@ -32,9 +32,6 @@
             <panel.string name="area_text">
                 Sahə
             </panel.string>
-            <panel.string name="auction_id_text">
-                Hərrac ID-si: [ID]
-            </panel.string>
             <panel.string name="need_tier_to_modify">
                 Bu torpağı dəyişdirmək üçün satınalmanı təsdiq etməlisiniz.
             </panel.string>
@@ -136,7 +133,6 @@
                 Yüklənir...
             </text>
             <button label="Torpağı al" name="Buy Land..."/>
-            <button label="Linden satışı" name="Linden Sale..." tool_tip="Torpaq mülkiyyətində olmalı, müəyyən məzmuna malik olmalı və hərraca çıxarılmamalıdır." />
             <button label="Skriptlər haqqında məlumat" name="Scripts..."/>
             <button label="Qrup üçün alın" name="Buy For Group..." />
             <button label="İcazənamə alın" name="Buy Pass..." tool_tip="İcazənamə sizə bu əraziyə müvəqqəti giriş imkanı verir." />
