@@ -671,9 +671,6 @@ ForMe.World.
     <string name="TooltipEventUrl">
 		Нажмите, чтобы просмотреть описание события
 	</string>
-    <string name="TooltipClassifiedUrl">
-		Нажмите, чтобы посмотреть это объявление
-	</string>
     <string name="TooltipParcelUrl">
 		Нажмите, чтобы посмотреть описание участка
 	</string>
@@ -2749,31 +2746,13 @@ ForMe.World.
     <string name="EnvironmentCloudNoise">Облачный шум</string>
     <string name="EnvironmentNormalMap">Карта нормали</string>
     <string name="EnvironmentTransparent">Прозрачный</string>
-    <string name="ClassifiedClicksTxt">
-		Нажатия: [TELEPORT] телепортация, [MAP] карта, [PROFILE] профиль
-	</string>
-    <string name="ClassifiedUpdateAfterPublish">
-		(будет обновлено после публикации)
-	</string>
-    <string name="NoPicksClassifiedsText">
-		Вы еще не создали подборку или объявление. Нажмите на кнопку 'Плюс', которая находится ниже, чтобы создать подборку или объявление.
-	</string>
     <string name="NoPicksText">
 		Вы не сделали никакой подборки. Нажмите кнопку Создать, чтобы сделать подборку.
-	</string>
-    <string name="NoClassifiedsText">
-		Вы не сделали никакой рекламы. Нажмите кнопку Создать, чтобы сделать рекламу.
-	</string>
-    <string name="NoAvatarPicksClassifiedsText">
-		У пользователя нет подборок или объявлений
 	</string>
     <string name="NoAvatarPicksText">
 		У пользователя нет подборки
 	</string>
-    <string name="NoAvatarClassifiedsText">
-		У пользователя нет объявлений
-	</string>
-    <string name="PicksClassifiedsLoadingText">
+    <string name="PicksLoadingText">
 		Загрузка...
 	</string>
     <string name="MultiPreviewTitle">
@@ -4855,9 +4834,6 @@ ForMe.World.
 	</string>
     <string name="to upload">
 		за загрузку
-	</string>
-    <string name="to publish a classified ad">
-		за публикацию рекламы
 	</string>
     <string name="uploading_costs">
 		Загрузка стоит L$[AMOUNT]
