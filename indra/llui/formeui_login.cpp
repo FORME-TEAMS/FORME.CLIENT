@@ -146,6 +146,51 @@ void LoginScreen::build()
     mManager.root().addChild(std::move(card));
 }
 
+bool LoginScreen::handleCharacter(const std::string& utf8)
+{
+    return mManager.insertText(utf8);
+}
+
+bool LoginScreen::handleBackspace()
+{
+    return mManager.backspace();
+}
+
+bool LoginScreen::handleTab(bool reverse)
+{
+    return mManager.focusNext(reverse);
+}
+
+bool LoginScreen::handleEnter()
+{
+    if (mManager.focused() && mManager.focused()->kind() == ElementKind::Button)
+        return mManager.activateFocused();
+
+    if (mActions.onLogin)
+    {
+        mActions.onLogin(mUsername->value(), mPassword->value(), mRememberMe);
+        return true;
+    }
+    return false;
+}
+
+void LoginScreen::handlePointerMove(float x, float y)
+{
+    mManager.setPointerPosition(x, y);
+}
+
+void LoginScreen::handlePointerDown(float x, float y)
+{
+    mManager.setPointerPosition(x, y);
+    mManager.setPointerDown(true);
+}
+
+void LoginScreen::handlePointerUp(float x, float y)
+{
+    mManager.setPointerPosition(x, y);
+    mManager.setPointerDown(false);
+}
+
 void LoginScreen::reshape(float width, float height)
 {
     mManager.setViewport(width, height);
