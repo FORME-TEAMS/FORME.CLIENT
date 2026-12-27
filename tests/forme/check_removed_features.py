@@ -148,4 +148,9 @@ assert 'floater_destinations.xml' not in contract
 assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_destinations.xml'))
 assert 'DestinationGuideURL' not in settings
 
+
+assert 'destination_guide_url' not in (NEWVIEW / 'llstartup.cpp').read_text()
+assert 'DestinationGuideURL' not in settings
+assert not list((NEWVIEW / 'skins').rglob('destinations.png'))
+
 print('PASS removed feature sources/resources, fmw packaging and own badge capability wiring')
