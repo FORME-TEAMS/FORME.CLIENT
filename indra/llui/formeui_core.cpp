@@ -4,6 +4,7 @@
  */
 #include "llviewerprecompiledheaders.h"
 #include "formeui_core.h"
+#include "formeui_layout.h"
 #include "llrender.h"
 #include "llgl.h"
 #include "llfontgl.h"
@@ -201,22 +202,23 @@ void Element::measureAndArrange()
     const bool vertical = mLayout == LayoutMode::Vertical;
 
     std::vector<Element*> visibleChildren;
-    std::vector<float> mainSizes;
-    std::vector<float> preferredSizes;
+    std::vector<FlexItem> flexItems;
     visibleChildren.reserve(mChildren.size());
-    mainSizes.reserve(mChildren.size());
-    preferredSizes.reserve(mChildren.size());
+    flexItems.reserve(mChildren.size());
 
     for (auto& child : mChildren)
     {
         if (!child->mVisible)
             continue;
-        const float preferred = vertical
-            ? clampHeight(*child, child->mBounds.height)
-            : clampWidth(*child, child->mBounds.width);
+
         visibleChildren.push_back(child.get());
-        preferredSizes.push_back(preferred);
-        mainSizes.push_back(preferred);
+        flexItems.push_back({
+            vertical ? child->mBounds.height : child->mBounds.width,
+            vertical ? child->mMinHeight : child->mMinWidth,
+            vertical ? child->mMaxHeight : child->mMaxWidth,
+            child->mFlexGrow,
+            child->mFlexShrink
+        });
     }
 
     if (visibleChildren.empty())
@@ -225,61 +227,8 @@ void Element::measureAndArrange()
     const float gapTotal = gap * static_cast<float>(visibleChildren.size() - 1);
     const float availableMain = std::max(0.f,
         (vertical ? innerHeight : innerWidth) - gapTotal);
-    float usedMain = 0.f;
-    for (float size : mainSizes)
-        usedMain += size;
-
-    float remaining = availableMain - usedMain;
-    // Iteratively redistribute free space as children reach their min/max bounds.
-    for (std::size_t pass = 0;
-         pass < visibleChildren.size() && std::fabs(remaining) > 0.01f;
-         ++pass)
-    {
-        float totalWeight = 0.f;
-        for (std::size_t i = 0; i < visibleChildren.size(); ++i)
-        {
-            const Element& child = *visibleChildren[i];
-            if (remaining > 0.f)
-            {
-                const float maximum = vertical ? child.mMaxHeight : child.mMaxWidth;
-                if (mainSizes[i] + 0.01f < maximum)
-                    totalWeight += child.mFlexGrow;
-            }
-            else
-            {
-                const float minimum = vertical ? child.mMinHeight : child.mMinWidth;
-                if (mainSizes[i] - 0.01f > minimum)
-                    totalWeight += child.mFlexShrink * std::max(1.f, preferredSizes[i]);
-            }
-        }
-
-        if (totalWeight <= 0.f)
-            break;
-
-        const float before = remaining;
-        float consumed = 0.f;
-        for (std::size_t i = 0; i < visibleChildren.size(); ++i)
-        {
-            Element& child = *visibleChildren[i];
-            const float minimum = vertical ? child.mMinHeight : child.mMinWidth;
-            const float maximum = vertical ? child.mMaxHeight : child.mMaxWidth;
-            const float weight = remaining > 0.f
-                ? child.mFlexGrow
-                : child.mFlexShrink * std::max(1.f, preferredSizes[i]);
-            if (weight <= 0.f)
-                continue;
-
-            const float share = before * weight / totalWeight;
-            const float adjusted = std::max(minimum,
-                std::min(maximum, mainSizes[i] + share));
-            consumed += adjusted - mainSizes[i];
-            mainSizes[i] = adjusted;
-        }
-
-        if (std::fabs(consumed) < 0.01f)
-            break;
-        remaining -= consumed;
-    }
+    const std::vector<float> mainSizes =
+        distributeFlexSizes(flexItems, availableMain);
 
     float cursor = vertical
         ? mBounds.bottom + mBounds.height - padding
