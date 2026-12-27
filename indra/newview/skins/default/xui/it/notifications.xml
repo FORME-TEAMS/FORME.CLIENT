@@ -480,33 +480,13 @@ Devi avere un account per entrare in [CURRENT_GRID]. Vuoi crearne uno adesso?
 	<notification name="InvalidLocationSLURL">
 		La tua posizione iniziale non ha specificato una grid valida.
 	</notification>
-	<notification name="DeleteClassified">
-		Cancella annuncio &apos;[NAME]&apos;?
-Non ci sono rimborsi per la tariffa pagata.
-		<usetemplate name="okcancelbuttons" notext="Annulla" />
-	</notification>
 	<notification name="DeleteMedia">
 		Richiesta cancellazione del media associato a questa faccia.
 Continuare?
 		<usetemplate ignoretext="Conferma prima di eliminare elementi multimediali dall&apos;oggetto" name="okcancelignore" notext="No" yestext="Sì"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		Salvare le modifiche all&apos;annuncio [NAME]?
-		<usetemplate canceltext="Annulla" name="yesnocancelbuttons" notext="Non salvare" yestext="Salva"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Denaro insufficiente per creare un&apos;inserzione.
-	</notification>
-	<notification name="ProfileDeleteClassified">
-		Elimina inserzione &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Annulla" />
-	</notification>
 	<notification name="ProfileDeletePick">
 		Elimina luogo preferito &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Annulla" />
-	</notification>
-	<notification name="ProfileUnpublishedClassified">
-		Hai degli annunci non pubblicati. Andranno persi se chiudi la finestra.
 		<usetemplate name="okcancelbuttons" notext="Annulla" />
 	</notification>
 	<notification name="ProfileUnsavedChanges">
@@ -1270,14 +1250,6 @@ su TUTTI I TERRENI di questa regione?
 su TUTTI I TERRENI di questa regione?
 		<usetemplate name="okcancelbuttons" notext="Annulla" />
 	</notification>
-	<notification name="BlankClassifiedName">
-		Devi specificare un nome per il tuo annuncio.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Il prezzo da pagare per essere messo in lista deve essere almeno [MIN_PRICE]L$.
-
-Introduci un prezzo più alto.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Almeno uno degli oggetti è collegato ad altri oggetti. Se elimini l&apos;oggetto, i relativi link non funzioneranno più.  Si consiglia vivamente di eliminare prima i link.
 
@@ -1628,9 +1600,6 @@ Eccede il [MAX_AGENTS] [LIST_TYPE] limite di [NUM_EXCESS].
 		Sono presenti modifiche non salvate.
 		<usetemplate ignoretext="Conferma prima di eliminare le modifiche all'abbigliamento non salvate" name="okcancelignore" notext="Continua a modificare" yestext="Scarta" />
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		Il nome del tuo annuncio deve iniziare con una lettera da A a Z oppure con un numero. Non sono consentiti caratteri di punteggiatura.
-	</notification>
 	<notification name="CantSetBuyObject">
 		Impossibile impostare &apos;Compra l&apos;oggetto&apos;, perchè l&apos;oggetto non è in vendita.
 Imposta l&apos;oggetto per la vendita e riprova.
@@ -1931,10 +1900,6 @@ Rimuovere l&apos;alias?
 		Conferma il teleport a [PICK]?
 		<usetemplate ignoretext="Conferma che voglio il teleport verso un luogo preferito" name="okcancelignore" notext="Annulla" yestext="Teleport"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		Conferma il teleport a [CLASSIFIED]?
-		<usetemplate ignoretext="Conferma il teleport verso questa posizione negli annunci" name="okcancelignore" notext="Annulla" yestext="Teleport"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		Conferma il teleport a [HISTORY_ENTRY]?
 		<usetemplate ignoretext="Conferma il teleport verso un luogo che compare nella cronologia" name="okcancelignore" notext="Annulla" yestext="Teleport"/>
@@ -2200,16 +2165,6 @@ Continuare?
 	</notification>
 	<notification name="MissingNotecardAssetID">
 		L&apos;UUID dell'annotazione è mancante dal database.
-	</notification>
-	<notification name="PublishClassified">
-		Ricorda: le tariffe per gli annunci non sono rimborsabili.
-
-Pubblica questo annuncio adesso per [AMOUNT]L$?
-		<usetemplate name="okcancelbuttons" notext="Annulla" />
-	</notification>
-	<notification name="SetClassifiedMature">
-		Queste inserzioni includono contenuti di tipo Moderato?
-		<usetemplate canceltext="Annulla" name="yesnocancelbuttons" notext="No" yestext="Si"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Questo gruppo include contenuti di tipo Moderato?
@@ -3722,10 +3677,6 @@ Clicca e trascina dovunque nel mondo per ruotare la visuale
 Confermare l&apos;uscita?
 		<usetemplate name="okcancelbuttons" notext="Annulla"/>
 	</notification>
-	<notification label="" name="NoClassifieds">
-		La creazione e la modifica degli annunci sono disponibili solo in modalità Avanzata. Uscire e cambiare la modalità? Sulla schermata di accesso si può selezionare la modalità.
-		<usetemplate name="okcancelbuttons" notext="Non uscire" yestext="Esci"/>
-	</notification>
 	<notification label="" name="NoGroupInfo">
 		La creazione e la modifica dei gruppi sono disponibili solo in modalità Avanzata. Uscire e cambiare la modalità? Sulla schermata di accesso si può selezionare la modalità.
 		<usetemplate name="okcancelbuttons" notext="Non uscire" yestext="Esci"/>
@@ -4634,9 +4585,6 @@ Prova a selezionare un pezzo di terreno più piccolo.
 	</notification>
 	<notification name="PassPurchased">
 		Hai acquistato un pass.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Nella regione non sono permessi gli annunci pubblicitari.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Il tuo pass per questo terreno è quasi scaduto.
