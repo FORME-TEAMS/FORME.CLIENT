@@ -259,18 +259,6 @@ public:
 
     void    buyPass();
 
-    // Buying Land
-
-    class ParcelBuyInfo;
-    ParcelBuyInfo* setupParcelBuy(const LLUUID& agent_id,
-                                  const LLUUID& session_id,
-                                  const LLUUID& group_id,
-                                  bool is_group_owned,
-                                  bool is_claim,
-                                  bool remove_contribution);
-        // callers responsibility to call deleteParcelBuy() on return value
-    void sendParcelBuy(ParcelBuyInfo*);
-    void deleteParcelBuy(ParcelBuyInfo* *info);
 
     void sendParcelDeed(const LLUUID& group_id);
 
