@@ -44,7 +44,7 @@ for skin in ('default', 'starlight', 'starlightcui', 'vintage'):
     assert root.get('width') == '380' and root.get('height') == '204'
     assert root.get('save_rect') == 'false' and root.get('can_close') == 'false'
     assert root.find(".//*[@name='forme_chat_legacy']").get('visible') == 'false'
-    assert root.find(".//*[@name='chat_history']").get('message_header') == 'panel_forme_chat_header.xml'
+    assert root.find(".//*[@name='chat_history']").get('message_header') == 'panel_chat_header.xml'
     assert root.find(".//*[@name='chat_box']").tag == 'chat_editor'
     assert root.find(".//*[@name='send_chat']").get('image_overlay') == 'Forme_HUD_Send'
     for el in root.iter():
