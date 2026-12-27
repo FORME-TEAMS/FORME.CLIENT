@@ -247,6 +247,16 @@ bool LoginScreen::handleDelete()
     return mManager.deleteForward();
 }
 
+bool LoginScreen::handleWordBackspace()
+{
+    return mManager.deleteWord(-1);
+}
+
+bool LoginScreen::handleWordDelete()
+{
+    return mManager.deleteWord(1);
+}
+
 bool LoginScreen::handleSelectAll()
 {
     return mManager.selectAll();
