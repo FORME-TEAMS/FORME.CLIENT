@@ -8,6 +8,7 @@
 #ifndef LL_FORMEUI_CORE_H
 #define LL_FORMEUI_CORE_H
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <memory>
