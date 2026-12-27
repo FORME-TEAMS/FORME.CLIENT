@@ -148,7 +148,6 @@
 #include "fsradar.h"
 #include "fskeywords.h" // <FS:PP> FIRE-10178: Keyword Alerts in group IM do not work unless the group is in the foreground
 #include "fslslbridge.h"
-#include "fsmoneytracker.h"
 #include "llattachmentsmgr.h"
 #include "lleconomy.h"
 #include "llfloaterbump.h"
@@ -6153,14 +6152,6 @@ static void process_money_balance_reply_extended(LLMessageSystem* msg)
 
     payload["payment_is_group"] = is_name_group;
     payload["payment_message"] = message_notification_well;
-
-    // <FS:Ansariel> TipTracker Support
-    FSMoneyTracker* tipTracker = LLFloaterReg::getTypedInstance<FSMoneyTracker>("money_tracker");
-    if (success && ((tipTracker->isShown() || tipTracker->isMinimized()) || gSavedSettings.getBOOL("FSAlwaysTrackPayments")))
-    {
-        tipTracker->addPayment(name_id, is_name_group, amount, !you_paid_someone);
-    }
-    // </FS:Ansariel>>
 
     // Despite using SLURLs, wait until the name is available before
     // showing the notification, otherwise the UI layout is strange and
