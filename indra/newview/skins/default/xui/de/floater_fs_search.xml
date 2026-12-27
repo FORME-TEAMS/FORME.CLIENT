@@ -40,8 +40,7 @@
 		<panel label="Orte" name="panel_ls_places"/>
 		<panel label="Land-Verkauf" name="panel_ls_land"/>
 		<panel label="Events" name="panel_ls_events"/>
-		<panel label="Anzeigen" name="panel_ls_classifieds"/>
-	</tab_container>
+</tab_container>
 	<!-- Details/Action Panes -->
 	<panel name="panel_ls_details">
 		<text_editor name="title" value="Undefinierter Name"/>
