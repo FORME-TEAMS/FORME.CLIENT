@@ -361,7 +361,6 @@ set(viewer_SOURCE_FILES
     llfloaterjoystick.cpp
     llfloaterlagmeter.cpp
     llfloaterland.cpp
-    llfloaterlandholdings.cpp
     llfloaterlinkreplace.cpp
     llfloaterloadprefpreset.cpp
     llfloatermarketplacelistings.cpp
@@ -1202,7 +1201,6 @@ set(viewer_HEADER_FILES
     llfloaterjoystick.h
     llfloaterlagmeter.h
     llfloaterland.h
-    llfloaterlandholdings.h
     llfloaterlinkreplace.h
     llfloaterloadprefpreset.h
     llfloatermap.h
