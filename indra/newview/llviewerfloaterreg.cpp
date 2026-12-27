@@ -90,7 +90,6 @@
 #include "llfloaterlinkreplace.h"
 #include "llfloaterloadprefpreset.h"
 #include "llfloatermap.h"
-#include "llfloatermarketplace.h"
 #include "fsmarketbrowser.h"
 #include "fsformeinventory.h"
 #include "fsforme_fittingroom.h"
