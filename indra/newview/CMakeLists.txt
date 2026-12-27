@@ -495,6 +495,7 @@ set(viewer_SOURCE_FILES
     fsformeinventory.cpp
     formeworldpackagejson.cpp
     formeworldpackageintegrity.cpp
+    formeworldpackagedirectory.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -1180,6 +1181,7 @@ set(viewer_HEADER_FILES
     formeworldpackageindex.h
     formeworldpackagejson.h
     formeworldpackageintegrity.h
+    formeworldpackagedirectory.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
