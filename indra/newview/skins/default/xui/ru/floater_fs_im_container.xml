@@ -3,6 +3,12 @@
   <search_editor name="forme_conversation_search" label="Поиск диалогов…" />
   <button name="forme_nearby_chat" label="Чат рядом" />
   <check_box name="forme_conversation_unread" label="Непроч." tool_tip="Непрочитанные диалоги; активная и служебные вкладки остаются доступны" />
+  <combo_box name="forme_conversation_kind" tool_tip="Тип диалога; активная и служебные вкладки остаются доступны">
+    <combo_box.item name="kind_all" label="Все" />
+    <combo_box.item name="kind_direct" label="Личные" />
+    <combo_box.item name="kind_group" label="Группы" />
+    <combo_box.item name="kind_adhoc" label="Врем." />
+  </combo_box>
   <button name="forme_new_dialog" label="Начать диалог" />
   <text name="forme_conversation_empty">Здесь появятся личные и групповые диалоги. Выберите друга, чтобы начать разговор.</text>
 </multi_floater>

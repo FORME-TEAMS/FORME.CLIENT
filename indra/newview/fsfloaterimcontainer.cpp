@@ -33,6 +33,7 @@
 #include "llavatariconctrl.h"
 #include "llsearcheditor.h"
 #include "llcheckboxctrl.h"
+#include "llcombobox.h"
 #include "rlvactions.h"
 
 #include "fsfloatercontacts.h"
@@ -107,6 +108,20 @@ bool FSFloaterIMContainer::postBuild()
         });
     }
     else mForMeUnreadOnly = false;
+    mForMeConversationKind = ForMeConversationKind::All;
+    if (auto* type = findChild<LLComboBox>("forme_conversation_kind"))
+    {
+        mForMeFilterAvailable = true;
+        type->setValue(LLSD("all"));
+        type->setCommitCallback([this, type](LLUICtrl* ctrl, const LLSD&) {
+            if (ctrl != type || !type->isInVisibleChain() || !type->isInEnabledChain()) return;
+            const auto value = type->getValue().asString();
+            if (value == "all") mForMeConversationKind = ForMeConversationKind::All;
+            else if (value == "direct") mForMeConversationKind = ForMeConversationKind::Direct;
+            else if (value == "group") mForMeConversationKind = ForMeConversationKind::Group;
+            else if (value == "adhoc") mForMeConversationKind = ForMeConversationKind::AdHoc;
+        });
+    }
 
     mNewMessageConnection = LLIMModel::instance().mNewMsgSignal.connect(boost::bind(&FSFloaterIMContainer::onNewMessageReceived, this, _1));
     // Do not call base postBuild to not connect to mCloseSignal to not close all floaters via Close button
@@ -606,7 +621,8 @@ void FSFloaterIMContainer::reloadEmptyFloaters()
 void FSFloaterIMContainer::refreshForMeConversationFilter(const ForMeAllowedSessions& allowed_sessions)
 {
     if (!mTabContainer || (!mForMeFilterAvailable && mForMeTabVisibility.empty())) return;
-    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty());
+    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty()
+        || mForMeConversationKind != ForMeConversationKind::All);
     std::map<LLHandle<LLView>, bool> current;
     auto* active = mTabContainer->getCurrentPanel();
     for (S32 i = 0; i < mTabContainer->getTabCount(); ++i)
@@ -620,8 +636,9 @@ void FSFloaterIMContainer::refreshForMeConversationFilter(const ForMeAllowedSess
             // Missing or identity-restricted sessions must not contribute
             // unread state or a title to the filter.
             const auto allowed = allowed_sessions.find(conversation->getKey().asUUID());
-            visible = allowed != allowed_sessions.end() && allowed->second.first == panel &&
-                (!mForMeUnreadOnly || allowed->second.second);
+            visible = allowed != allowed_sessions.end() && allowed->second.panel == panel &&
+                (!mForMeUnreadOnly || allowed->second.unread) &&
+                (mForMeConversationKind == ForMeConversationKind::All || allowed->second.kind == mForMeConversationKind);
             if (visible && !mForMeConversationQuery.empty())
                 visible = utf8str_tolower(conversation->getTitle()).find(mForMeConversationQuery) != std::string::npos;
         }
@@ -639,7 +656,8 @@ void FSFloaterIMContainer::refreshForMeConversationFilter(const ForMeAllowedSess
 void FSFloaterIMContainer::draw()
 {
     getChildView("forme_conversation_empty")->setVisible(mTabContainer->getTabCount() == 0);
-    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty());
+    const bool filtering = mForMeFilterAvailable && (mForMeUnreadOnly || !mForMeConversationQuery.empty()
+        || mForMeConversationKind != ForMeConversationKind::All);
     ForMeAllowedSessions allowed_sessions;
 
     for (const auto& entry : mSessions)
@@ -649,7 +667,20 @@ void FSFloaterIMContainer::draw()
         const bool show_identity = session->mType != IM_NOTHING_SPECIAL
             || RlvActions::canShowName(RlvActions::SNC_DEFAULT, session->mOtherParticipantID);
         if (filtering && show_identity)
-            allowed_sessions.emplace(entry.first, std::make_pair(entry.second, mForMeUnreadOnly && session->mNumUnread > 0));
+        {
+            auto kind = ForMeConversationKind::Unknown;
+            if (mForMeConversationKind != ForMeConversationKind::All)
+            {
+                if (session->isP2PSessionType()) kind = ForMeConversationKind::Direct;
+                else if (session->isGroupSessionType()) kind = ForMeConversationKind::Group;
+                else if (session->isAdHocSessionType()) kind = ForMeConversationKind::AdHoc;
+            }
+            // P2P invitations use a distinct wire type but are also direct sessions.
+            // Do not expose their kind or unread state through the new filter when names are restricted.
+            if (kind != ForMeConversationKind::Direct || session->mType == IM_NOTHING_SPECIAL ||
+                RlvActions::canShowName(RlvActions::SNC_DEFAULT, session->mOtherParticipantID))
+                allowed_sessions.emplace(entry.first, ForMeAllowedSession{entry.second, mForMeUnreadOnly && session->mNumUnread > 0, kind});
+        }
         if (auto* avatar = mTabContainer->findChild<LLAvatarIconCtrl>("forme_conversation_avatar_" + entry.first.asString()))
             avatar->setVisible(show_identity);
         std::string preview, stamp;

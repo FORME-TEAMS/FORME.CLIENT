@@ -28,13 +28,21 @@ for skin in ('default','vintage'):
     en=ET.parse(VIEW/f'skins/{skin}/xui/en/floater_fs_im_container.xml').getroot()
     unread=en.find("./check_box[@name='forme_conversation_unread']")
     assert unread is not None and 'control_name' not in unread.attrib
+    combo=en.find("./combo_box[@name='forme_conversation_kind']")
+    assert combo is not None and 'control_name' not in combo.attrib
+    assert combo.get('allow_text_entry')=='false'
+    assert [(n.get('name'),n.get('value')) for n in combo]==[('kind_all','all'),('kind_direct','direct'),('kind_group','group'),('kind_adhoc','adhoc')]
+    assert [(n.get('name'),n.get('label')) for n in ru.find("./combo_box[@name='forme_conversation_kind']")]==[('kind_all','Все'),('kind_direct','Личные'),('kind_group','Группы'),('kind_adhoc','Врем.')]
     for w in range(int(en.get('min_width')),int(en.get('width'))+1):
-        for name in ('forme_conversation_search','forme_nearby_chat','forme_new_dialog'):
+        rectangles=[]
+        for name in ('forme_conversation_search','forme_nearby_chat','forme_conversation_unread','forme_conversation_kind','forme_new_dialog'):
             n=en.find(f"./*[@name='{name}']")
             x=int(n.get('left'))+(w-int(en.get('width')) if 'right' in n.get('follows') else 0)
             right=x+int(n.get('width'))
-            assert int(unread.get('left'))+int(unread.get('width'))<=x or int(unread.get('left'))>=right
-        assert int(unread.get('top'))+int(unread.get('height'))<=int(en.find('./tab_container').get('top'))
+            assert 0<=x<right<=w
+            assert int(n.get('top'))+int(n.get('height'))<=int(en.find('./tab_container').get('top'))
+            assert all(right<=l or x>=r for l,r in rectangles)
+            rectangles.append((x,right))
 
 fixture=r"""
 #include <cassert>
@@ -48,7 +56,7 @@ fixture=r"""
 using S32=int;
 std::string utf8str_tolower(std::string s){for(char& c:s)if(c>='A'&&c<='Z')c=static_cast<char>(c-'A'+'a');return s;}
 struct LLUUID{int id=0;bool operator<(const LLUUID& b)const{return id<b.id;}};
-struct LLSD{std::string text;LLUUID id;std::string asString()const{return text;}LLUUID asUUID()const{return id;}};
+struct LLSD{std::string text;LLUUID id;LLSD()=default;LLSD(std::string t,LLUUID u={}):text(std::move(t)),id(u){}std::string asString()const{return text;}LLUUID asUUID()const{return id;}};
 template<class T>struct LLHandle{
  std::weak_ptr<T*> token;
  bool operator<(const LLHandle& b)const{return token.owner_before(b.token);}
@@ -73,6 +81,7 @@ struct LLUICtrl{
  template<class F>void setCommitCallback(F f){callback=f;}
 };
 struct LLSearchEditor:LLUICtrl{};
+struct LLComboBox:LLUICtrl{void setValue(const LLSD& v){value=v;}};
 struct LLCheckBoxCtrl:LLUICtrl{bool checked=false;bool get(){return checked;}};
 struct LLTabContainer{
  std::vector<LLPanel*> tabs;LLPanel* active=nullptr;std::map<LLPanel*,bool> visibility;int writes=0,selection=0;
@@ -81,28 +90,32 @@ struct LLTabContainer{
  LLPanel* getPanelByIndex(int i){return tabs.at(i);}
  void setTabButtonVisible(LLPanel* p,bool v){visibility[p]=v;++writes;}
 };
-enum{IM_NOTHING_SPECIAL=1};
+enum{IM_NOTHING_SPECIAL=1,IM_SESSION_P2P_INVITE=2};
 struct RlvActions{enum{SNC_DEFAULT=0};static inline bool allowed=true;static bool canShowName(int,LLUUID){return allowed;}};
 struct Count{int n=0;mutable int reads=0;bool operator>(int x)const{++reads;return n>x;}};
-struct Session{int mType=IM_NOTHING_SPECIAL;LLUUID mOtherParticipantID;Count mNumUnread;};
+struct Session{int mType=IM_NOTHING_SPECIAL;LLUUID mOtherParticipantID;Count mNumUnread;int kind=1;bool isP2PSessionType()const{return kind==1;}bool isGroupSessionType()const{return kind==2;}bool isAdHocSessionType()const{return kind==3;}};
 struct FSFloaterIMContainer{
  LLTabContainer* mTabContainer;
- LLSearchEditor search;LLCheckBoxCtrl unread;
+ LLSearchEditor search;LLCheckBoxCtrl unread;LLComboBox type;
  std::string mForMeConversationQuery;bool mForMeUnreadOnly=false,mForMeFilterAvailable=false;
- bool hasSearch=true,hasUnread=true;
+ bool hasSearch=true,hasUnread=true,hasType=true;
  std::map<LLHandle<LLView>,bool> mForMeTabVisibility;
- using ForMeAllowedSessions=std::map<LLUUID,std::pair<const LLPanel*,bool>>;
+ enum class ForMeConversationKind { All, Direct, Group, AdHoc, Unknown };
+ ForMeConversationKind mForMeConversationKind = ForMeConversationKind::All;
+ struct ForMeAllowedSession {const LLPanel* panel;bool unread;ForMeConversationKind kind=ForMeConversationKind::Unknown;};
+ using ForMeAllowedSessions=std::map<LLUUID,ForMeAllowedSession>;
  explicit FSFloaterIMContainer(LLTabContainer* p):mTabContainer(p){}
  template<class T>T* findChild(const char*);
  void bind();
  void refreshForMeConversationFilter(const ForMeAllowedSessions&);
  void classify(ForMeAllowedSessions& allowed_sessions,const std::pair<LLUUID,LLPanel*>& entry,const Session* session){
-   const bool filtering=mForMeFilterAvailable&&(mForMeUnreadOnly||!mForMeConversationQuery.empty());
+   const bool filtering=mForMeFilterAvailable&&(mForMeUnreadOnly||!mForMeConversationQuery.empty()||mForMeConversationKind!=ForMeConversationKind::All);
 CLASSIFY
  }
 };
 template<> LLSearchEditor* FSFloaterIMContainer::findChild(const char*){return hasSearch?&search:nullptr;}
 template<> LLCheckBoxCtrl* FSFloaterIMContainer::findChild(const char*){return hasUnread?&unread:nullptr;}
+template<> LLComboBox* FSFloaterIMContainer::findChild(const char*){return hasType?&type:nullptr;}
 """
 scenario=r"""
 int main(){
@@ -121,6 +134,24 @@ int main(){
  auto visible=[&](LLPanel& p){return tabs.visibility.at(&p);};
  update();for(auto* p:tabs.tabs)assert(visible(*p));assert(r.mNumUnread.reads==0);
  auto writes=tabs.writes;update();assert(tabs.writes==writes);
+ s.kind=2;
+ b.type.value={"group",{}}; b.type.callback(&b.type,LLSD{}); update();
+ assert(visible(active)&&visible(utility)&&!visible(first)&&visible(second)&&!visible(restricted)&&!visible(missing));
+ assert(restricted.titleReads==0&&r.mNumUnread.reads==0);
+ b.unread.checked=true;b.unread.callback(&b.unread,LLSD{});update();assert(!visible(second));
+ s.mNumUnread.n=1;update();assert(visible(second));s.mNumUnread.n=0;
+ b.unread.checked=false;b.unread.callback(&b.unread,LLSD{});
+ b.search.value={"ALPHA",{}};b.search.callback(&b.search,LLSD{});update();assert(!visible(first)&&!visible(second));
+ b.search.value={"",{}};b.search.callback(&b.search,LLSD{});
+ r.mType=IM_SESSION_P2P_INVITE;
+ b.type.value={"direct",{}};b.type.callback(&b.type,LLSD{});update();assert(visible(first)&&!visible(second)&&!visible(restricted));
+ b.unread.checked=true;b.unread.callback(&b.unread,LLSD{});update();assert(!visible(restricted)&&r.mNumUnread.reads==0&&restricted.titleReads==0);
+ b.unread.checked=false;b.unread.callback(&b.unread,LLSD{});r.mType=IM_NOTHING_SPECIAL;
+ s.kind=3;b.type.value={"adhoc",{}};b.type.callback(&b.type,LLSD{});update();assert(!visible(first)&&visible(second));
+ s.kind=0;update();assert(!visible(second));s.kind=1;
+ b.type.enabled=false;b.type.value={"all",{}};b.type.callback(&b.type,LLSD{});assert(b.mForMeConversationKind==FSFloaterIMContainer::ForMeConversationKind::AdHoc);
+ b.type.enabled=true;b.type.callback(&b.type,LLSD{});update();for(auto* p:tabs.tabs)assert(visible(*p));
+ assert(tabs.selection==0&&tabs.active==&active&&restricted.titleReads==0&&r.mNumUnread.reads==0);
  b.unread.checked=true;b.unread.callback(&b.unread,LLSD{});update();
  assert(visible(active)&&visible(utility)&&visible(first)&&!visible(second)&&!visible(restricted)&&!visible(missing));
  assert(r.mNumUnread.reads==0&&restricted.titleReads==0&&missing.titleReads==0);
@@ -143,11 +174,12 @@ int main(){
  assert(restricted.titleReads==0&&r.mNumUnread.reads==0&&tabs.selection==0);
  // Custom skin without either filter must not override its native tab visibility.
  LLTabContainer custom;custom.tabs={&utility,&active};custom.active=&active;custom.visibility[&utility]=false;
- FSFloaterIMContainer fallback(&custom);fallback.hasSearch=fallback.hasUnread=false;fallback.bind();
+ FSFloaterIMContainer fallback(&custom);fallback.hasSearch=fallback.hasUnread=fallback.hasType=false;fallback.bind();
  fallback.refreshForMeConversationFilter({});assert(custom.writes==0&&!custom.visibility.at(&utility));
  // Search-only skin still supports its existing search without unread filtering.
  fallback.hasSearch=true;fallback.bind();assert(fallback.mForMeFilterAvailable&&!fallback.mForMeUnreadOnly);
- std::cout<<"Conversation filter: current/utility tabs, unread+search, RLV, missing/detached/rehost and unchanged writes passed\n";
+ fallback.hasSearch=false;fallback.hasType=true;fallback.bind();assert(fallback.mForMeFilterAvailable&&fallback.mForMeConversationKind==FSFloaterIMContainer::ForMeConversationKind::All);
+ std::cout<<"Conversation filter: current/utility tabs, type+unread+search, RLV, missing/detached/rehost and unchanged writes passed\n";
 }
 """
 with tempfile.TemporaryDirectory() as d:

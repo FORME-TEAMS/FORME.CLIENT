@@ -106,7 +106,15 @@ private:
     bool mForMeUnreadOnly = false;
     bool mForMeFilterAvailable = false;
     std::map<LLHandle<LLView>, bool> mForMeTabVisibility;
-    using ForMeAllowedSessions = std::map<LLUUID, std::pair<const LLPanel*, bool>>;
+    enum class ForMeConversationKind { All, Direct, Group, AdHoc, Unknown };
+    ForMeConversationKind mForMeConversationKind = ForMeConversationKind::All;
+    struct ForMeAllowedSession
+    {
+        const LLPanel* panel;
+        bool unread;
+        ForMeConversationKind kind = ForMeConversationKind::Unknown;
+    };
+    using ForMeAllowedSessions = std::map<LLUUID, ForMeAllowedSession>;
     void refreshForMeConversationFilter(const ForMeAllowedSessions& allowed_sessions);
 
     void checkFlashing();
