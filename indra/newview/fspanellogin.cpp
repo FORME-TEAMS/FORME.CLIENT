@@ -812,6 +812,17 @@ void FSPanelLogin::setFields(LLPointer<LLCredential> credential, bool from_start
         remember = gSavedSettings.getBOOL("RememberPassword");
     }
     sInstance->getChild<LLUICtrl>("remember_check")->setValue(remember);
+    if (sInstance->mNativeLoginScreen)
+    {
+        LLLineEditor* password_edit = sInstance->getChild<LLLineEditor>("password_edit");
+        const std::string nativePassword = sInstance->mPasswordModified
+            ? password_edit->getText() : std::string();
+        const bool hasSavedPassword = !password_edit->getText().empty() &&
+            !sInstance->mPasswordModified;
+        sInstance->mNativeLoginScreen->setCredentials(
+            username_combo->getValue().asString(), nativePassword,
+            hasSavedPassword, remember);
+    }
 }
 
 
@@ -1081,11 +1092,20 @@ bool FSPanelLogin::submitNativeCredentials(const std::string& username,
         return false;
 
     username_combo->setValue(LLSD(username));
-    password_edit->setText(password);
+    if (!password.empty())
+    {
+        password_edit->setText(password);
+        sInstance->mPasswordModified = true;
+    }
+    else if (sInstance->mPasswordModified)
+    {
+        // An explicitly edited native field was cleared: do not fall back to
+        // stale hidden XML text. A saved, untouched credential remains intact.
+        password_edit->clear();
+    }
     remember_check->setValue(remember);
-    sInstance->mPasswordModified = true;
     sInstance->mUsernameLength = username.size();
-    sInstance->mPasswordLength = password.size();
+    sInstance->mPasswordLength = password_edit->getText().length();
     sInstance->updateLoginButtons();
 
     // Reuse the normal validation, credential formatting, and startup callback.
