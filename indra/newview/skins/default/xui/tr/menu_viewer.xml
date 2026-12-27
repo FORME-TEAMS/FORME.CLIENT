@@ -68,16 +68,7 @@
 			<menu_item_check label="Parsel Özellikleri" name="Parcel Properties"/>
 			<menu_item_check label="Gelişmiş Menü" name="Show Advanced Menu"/>
 		</menu>
-		<menu label="Ortam" name="Environment">
-			<menu_item_check label="Gün doğumu" name="Sunrise"/>
-			<menu_item_check label="Öğle" name="Noon"/>
-			<menu_item_check label="Gün batımı" name="Sunset"/>
-			<menu_item_check label="Gece yarısı" name="Midnight"/>
-			<menu_item_check label="Ortak Ortam Kullan" name="Use Shared Environment"/>
-			<menu_item_call label="Ortamlarım..." name="my_environs"/>
-			<menu_item_call label="Kişisel Aydınlatma..." name="adjustment_tool"/>
-			<menu_item_check label="Bulutları Duraklat" name="pause_clouds"/>
-		</menu>
+
 	</menu>
 	<menu label="İnşa Et" name="BuildTools" forme_creator_only="true">
 		<menu_item_check label="İnşa Et" name="Show Build Tools" forme_creator_only="true"/>
