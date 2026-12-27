@@ -2218,12 +2218,6 @@ void LLEnvironment::clearExperienceEnvironment(LLUUID experience_id, LLSettingsB
 
 }
 
-void LLEnvironment::setSharedEnvironment()
-{
-    clearEnvironment(LLEnvironment::ENV_LOCAL);
-    setSelectedEnvironment(LLEnvironment::ENV_LOCAL);
-}
-
 void LLEnvironment::setExperienceEnvironment(LLUUID experience_id, LLUUID asset_id, F32 transition_time)
 {
     LLSettingsVOBase::getSettingsAsset(asset_id,
