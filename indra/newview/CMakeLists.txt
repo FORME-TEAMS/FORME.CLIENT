@@ -494,6 +494,7 @@ set(viewer_SOURCE_FILES
     fsmarketbrowser.cpp
     fsformeinventory.cpp
     formeworldpackagejson.cpp
+    formeworldpackageintegrity.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -1178,6 +1179,7 @@ set(viewer_HEADER_FILES
     formeworldcoordinates.h
     formeworldpackageindex.h
     formeworldpackagejson.h
+    formeworldpackageintegrity.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
@@ -2479,6 +2481,7 @@ target_link_libraries(${VIEWER_BINARY_NAME}
         llmath
         llcorehttp
         llcommon
+        ll::openssl
         llmeshoptimizer
         lllogin
         llprimitive
