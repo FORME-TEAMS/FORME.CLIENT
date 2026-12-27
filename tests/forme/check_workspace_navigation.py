@@ -64,9 +64,39 @@ assert 'workspace_home_page' not in viewer
 registry = (ROOT / "indra/newview/llviewerfloaterreg.cpp").read_text()
 assert 'LLFloaterReg::add("forme_home"' not in registry
 
-menu = (XUI / "menu_viewer.xml").read_text()
-assert 'label="Environment"' not in menu
-assert 'function="World.EnvSettings"' not in menu
+# Manual time-of-day, sky, cloud and environment editor routes are removed in every locale.
+locale_root = ROOT / "indra/newview/skins/default/xui"
+for menu_path in locale_root.glob("*/menu_viewer.xml"):
+    menu_xml = ET.parse(menu_path).getroot()
+    forbidden = {"Environment", "Environment Settings", "Environment Editor", "Sunrise",
+                 "Noon", "legacy noon", "Sunset", "Midnight", "Use Shared Environment",
+                 "my_environs", "adjustment_tool", "pause_clouds"}
+    assert not any(node.get("name") in forbidden for node in menu_xml.iter()), menu_path
+
+for obsolete in (
+    "floater_adjust_environment.xml", "floater_edit_ext_day_cycle.xml",
+    "floater_fixedenvironment.xml", "floater_fs_fixedenvironment.xml",
+    "floater_my_environments.xml", "panel_region_environment.xml",
+    "panel_settings_sky_atmos.xml", "panel_settings_sky_clouds.xml",
+    "panel_settings_sky_density.xml", "panel_settings_sky_sunmoon.xml",
+    "panel_settings_water.xml",
+):
+    assert not list(locale_root.glob("*/" + obsolete)), obsolete
+
+registry = (ROOT / "indra/newview/llviewerfloaterreg.cpp").read_text()
+assert "env_adjust_snapshot" not in registry
+assert "env_edit_extdaycycle" not in registry
+assert "my_environments" not in registry
+assert "env_fixed_environmentent" not in registry
+assert "LLPanelRegionEnvironment" not in (ROOT / "indra/newview/llfloaterregioninfo.cpp").read_text()
+cmake = (ROOT / "indra/newview/CMakeLists.txt").read_text()
+for obsolete_source in ("llfloatereditenvironmentbase.cpp", "llfloatereditextdaycycle.cpp",
+                        "llfloaterenvironmentadjust.cpp", "llfloaterfixedenvironment.cpp",
+                        "llfloatermyenvironment.cpp", "llpanelenvironment.cpp"):
+    assert obsolete_source not in cmake
+# Keep the server environment receiver and renderer; remove only local editing.
+assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
+assert (ROOT / "indra/newview/llenvironment.h").is_file()
 
 textures = ET.parse(ROOT / "indra/newview/skins/default/textures/textures.xml").getroot()
 for name in ("Forme_Approved_Login_Backdrop", "Forme_Approved_Login_Portrait", "Forme_Approved_Logo"):
