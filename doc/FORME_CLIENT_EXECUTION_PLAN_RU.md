@@ -145,3 +145,17 @@ FORME.CLIENT должен стать нативным игровым клиен�
 ## 7. Definition of Done
 
 Каждый этап требует кода, сборки, automated regression, live visual acceptance, измерений и точных SHA клиента/сервера. Скриншоты концептов не являются доказательством runtime. Отчёт должен отдельно указывать подтверждённые платформы и неподтверждённые проверки.
+
+
+## 8. Полный технический аудит — обязательные P0 блокеры
+
+Актуальный аудит: [FORME_CLIENT_FULL_TECHNICAL_AUDIT_RU.md](FORME_CLIENT_FULL_TECHNICAL_AUDIT_RU.md). Межрепозиторный контракт: [FORME_WORLD_RUNTIME_CROSS_REPO_CONTRACT_RU.md](FORME_WORLD_RUNTIME_CROSS_REPO_CONTRACT_RU.md).
+
+До закрытия open-world milestone необходимо:
+- подключить global coordinates and render-origin rebasing к фактической камере, renderer, scene objects и physics proxies;
+- заменить region-bound replica/request context версионированным world/subscription protocol;
+- реализовать production World Package manifest, подпись, trust policy, installer, activation, rollback and resource resolver;
+- реализовать Windows и macOS одинаковую безопасную проверку package directory;
+- подключить tile streaming, LOD/HLOD, collision prefetch и memory budget к реальному renderer;
+- выполнить long-drive + two-client acceptance.
+Текущие typed metadata validators и standalone tests не закрывают эти пункты.
