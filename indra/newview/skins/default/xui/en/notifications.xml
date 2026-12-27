@@ -1372,37 +1372,6 @@ You must agree to the Terms and Conditions, Privacy Policy, and Terms of Service
 
   <notification
    icon="alertmodal.tga"
-   name="CouldNotBuyCurrency"
-   type="alertmodal">
-[TITLE]
-[MESSAGE]
-   <tag>fail</tag>
-   <usetemplate
-     name="okbutton"
-     yestext="OK"/>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CouldNotBuyCurrencyOS"
-   type="alertmodal">
-[TITLE]
-[MESSAGE]
-    <tag>confirm</tag>
-    <url
-	option="0"
-	name="url"
-	target = "_external">
-		[LINK]
-    </url>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="No"
-     yestext="OK"/>
-  </notification>
-  
-  <notification
-   icon="alertmodal.tga"
    name="CouldNotPutOnOutfit"
    type="alertmodal">
 Could not put on outfit.
@@ -2179,24 +2148,6 @@ Please move all objects to be acquired onto the same region.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="PromptGoToCurrencyPage"
-   type="alertmodal">
-[EXTRA]
-
-Go to [_URL] for information on purchasing L$?
-    <tag>confirm</tag>
-    <url option="0" name="url">
-
-
-    </url>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
-  
   <notification
    icon="alertmodal.tga"
    name="MuteLimitReached"
@@ -9268,19 +9219,6 @@ You just paid L$[AMOUNT].
 Your L$ balance is shown in the upper-right.
   </notification>
 -->
-
-  <notification
-   icon="notify.tga"
-   name="BuyLindenDollarSuccess"
-   persist="true"
-   type="notify">
-    <tag>funds</tag>
-Thank you for your payment!
-
-Your L$ balance will be updated when processing completes. If processing takes more than 20 mins, your transaction may be canceled. In that case, the purchase amount will be credited to your US$ balance.
-
-The status of your payment can be checked on your Transaction History page on your Dashboard
-  </notification>
 
   <notification
    icon="notify.tga"
