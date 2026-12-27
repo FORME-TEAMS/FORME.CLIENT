@@ -15,7 +15,7 @@
 	<panel.string name="timeTooltip">
 		[year, datetime, slt]年[month, datetime, slt]月[day, datetime, slt]日（[weekday, datetime, slt]）
 	</panel.string>
-	<panel.string name="buycurrencylabel">
+	<panel.string name="balance_label">
 		L$ [AMT]
 	</panel.string>
 	<panel name="menu_search_panel">
@@ -23,7 +23,6 @@
 	</panel>
 	<panel name="balance_bg">
     <text name="balance" tool_tip="クリックしてL$残高を更新します。" />
-    <button label="L$を購入" name="buyL" tool_tip="クリックしてL$を購入します。" />
 	</panel>
 	<panel name="time_and_media_bg">
     <icon name="dd_icon" tool_tip="描画距離：" />
