@@ -34,7 +34,6 @@
 			<menu_item_call label="全部卸下" name="Detach All" />
 		</menu>
 		<menu_item_call label="移除選定的附件" name="Remove Selected Attachments" />
-		<menu_item_call label="化身入門禮包" name="Avatar Welcome Pack"/>
 		<menu_item_call label="懸浮高度" name="HoverHeight" />
 		<menu label="動作" name="Movement">
 			<menu_item_call label="坐下" name="Sit Down Here" />
@@ -113,7 +112,6 @@
 		<menu_item_check label="雷達" name="Radar" />
 		<menu_item_call label="瞬間傳送歷史" name="Teleport History" />
 		<menu_item_check label="地點" name="Places" />
-		<menu_item_call label="目的地…" name="Destinations" />
 		<menu_item_call label="活動" name="Events" />
 		<menu_item_check label="小地圖" name="Mini-Map" />
 		<menu_item_check label="世界地圖" name="World Map" />
