@@ -515,6 +515,9 @@ void Manager::setPointerDown(bool down)
 
     Element* clicked = (released && released == mPressed) ? mPressed : nullptr;
     mPointerDown = false;
+    if (mPressed)
+        mPressed->setState(mPressed == mFocused
+            ? ElementState::Focused : ElementState::Normal);
     mPressed = nullptr;
 
     if (mHovered && mHovered != mFocused)
@@ -602,6 +605,43 @@ bool Manager::activateFocused()
         return false;
 
     mFocused->invokeClick();
+    return true;
+}
+
+bool Manager::focusNext(bool reverse)
+{
+    std::vector<Element*> focusable;
+    std::function<void(Element&)> collect = [&](Element& element)
+    {
+        if (!element.visible() || !element.enabled())
+            return;
+        if (element.kind() == ElementKind::TextInput ||
+            (element.kind() == ElementKind::Button && element.clickable()))
+            focusable.push_back(&element);
+        for (const auto& child : element.children())
+            collect(*child);
+    };
+    collect(*mRoot);
+    if (focusable.empty())
+        return false;
+
+    auto current = std::find(focusable.begin(), focusable.end(), mFocused);
+    std::size_t index = current == focusable.end()
+        ? (reverse ? 0 : focusable.size() - 1)
+        : static_cast<std::size_t>(std::distance(focusable.begin(), current));
+    index = reverse
+        ? (index + focusable.size() - 1) % focusable.size()
+        : (index + 1) % focusable.size();
+    setFocus(focusable[index]);
+    return true;
+}
+
+bool Manager::clearFocusedText()
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    mFocused->setValue(std::string());
     return true;
 }
 } // namespace FORMEUI
