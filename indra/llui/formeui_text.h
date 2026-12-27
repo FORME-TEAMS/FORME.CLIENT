@@ -87,6 +87,8 @@ inline std::size_t characterCount(std::string_view value)
     return count;
 }
 
+inline std::size_t clampBoundary(std::string_view value, std::size_t position);
+
 inline bool isWordCharacter(std::string_view value, std::size_t position)
 {
     if (position >= value.size())
