@@ -98,6 +98,7 @@ public:
     bool eraseBackward();
     bool eraseForward();
     bool moveCaret(int direction, bool extendSelection = false);
+    bool moveCaretByWord(int direction, bool extendSelection = false);
     bool moveCaretToBoundary(bool end, bool extendSelection = false);
     Element* parent() const { return mParent; }
     const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
