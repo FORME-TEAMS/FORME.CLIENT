@@ -34,8 +34,7 @@
 		<panel label="Luoghi" name="panel_ls_places" />
 		<panel label="Vendita Terreni" name="panel_ls_land" />
 		<panel label="Eventi" name="panel_ls_events" />
-		<panel label="Inserzioni" name="panel_ls_classifieds" />
-	</tab_container>
+</tab_container>
 	<panel name="panel_ls_details">
 		<text_editor name="title" value="Nome non definito" />
 		<text_editor name="aux1" value="Campo info aggiuntive 1" />
