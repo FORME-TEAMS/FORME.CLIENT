@@ -103,7 +103,7 @@ public:
     void setLayout(LayoutMode mode) { mLayout = mode; }
     LayoutMode layout() const { return mLayout; }
     // Linear-layout sizing constraints and flexible space distribution.
-    void setFlex(float grow, float shrink = 1.f)
+    void setFlex(float grow, float shrink = 0.f)
     {
         mFlexGrow = std::max(0.f, grow);
         mFlexShrink = std::max(0.f, shrink);
@@ -158,7 +158,7 @@ private:
     float mMaxWidth{std::numeric_limits<float>::max()};
     float mMaxHeight{std::numeric_limits<float>::max()};
     float mFlexGrow{0.f};
-    float mFlexShrink{1.f};
+    float mFlexShrink{0.f};
     ElementState mState{ElementState::Normal};
     bool mVisible{true};
     bool mEnabled{true};
