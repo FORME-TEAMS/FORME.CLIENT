@@ -493,6 +493,7 @@ set(viewer_SOURCE_FILES
     llmaniptranslate.cpp
     fsmarketbrowser.cpp
     fsformeinventory.cpp
+    formeworldpackagejson.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -1176,6 +1177,7 @@ set(viewer_HEADER_FILES
     formeinventoryfolder.h
     formeworldcoordinates.h
     formeworldpackageindex.h
+    formeworldpackagejson.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
