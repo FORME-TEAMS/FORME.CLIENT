@@ -110,7 +110,7 @@ int main(){
      LLPanel* page=&drawer;
      std::map<string,std::pair<int,int>> placed;
      auto place=[&](LLView*,const char* name,int x,int width){placed[name]={x,width};};
-     if(false){}
+if(false){}
 '''
 scenarios_end = r'''
 const auto bounds=placed.at("forme_hud_photo_snapshot");
