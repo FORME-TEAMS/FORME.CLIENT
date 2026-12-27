@@ -580,6 +580,15 @@ bool Manager::moveCaret(int direction)
     return mFocused->moveCaret(direction);
 }
 
+bool Manager::moveCaretToBoundary(bool end)
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    mFocused->setCaret(end ? mFocused->value().size() : 0);
+    return true;
+}
+
 bool Manager::activateFocused()
 {
     if (!mFocused || mFocused->kind() != ElementKind::Button ||
