@@ -7,6 +7,17 @@ import re
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 NEWVIEW = ROOT / 'indra/newview'
+# Legacy directory and classifieds sources/layouts are physically absent.
+for retired in ('llfloaterdirectory', 'llfloaterclassified', 'llclassifiedinfo',
+                'llpanelclassified', 'llpaneldirbrowser', 'llpaneldirclassified',
+                'llpaneldirevents', 'llpaneldirgroups', 'llpaneldirland',
+                'llpaneldirpeople', 'llpaneldirplaces', 'llpaneldirweb'):
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (retired + suffix)).exists(), retired
+for pattern in ('floater_directory.xml', 'floater_classified.xml',
+                'panel_dir_*.xml', 'panel_classified_info.xml',
+                'panel_profile_classified*.xml', 'panel_fs_search_legacy_classifieds.xml'):
+    assert not list((NEWVIEW / 'skins/default/xui').rglob(pattern)), pattern
 # Legacy classifieds are removed from the native profile tabs.
 profile = ET.parse(NEWVIEW / 'skins/default/xui/en/floater_profile.xml').getroot()
 assert not any(node.get('name') == 'panel_profile_classifieds' for node in profile.iter())
