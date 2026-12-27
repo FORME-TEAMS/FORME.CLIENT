@@ -114,9 +114,6 @@
          width="912" height="656" follows="all" mouse_opaque="true"
          background_visible="true" background_opaque="true"
          bg_opaque_image="Forme_Round_Window" visible="false">
-    <panel name="workspace_home_page" filename="panel_forme_home_page.xml"
-           layout="topleft" left="0" top="0" width="912" height="656"
-           follows="all" mouse_opaque="false" visible="false"/>
     <text name="workspace_page_status" layout="topleft" left="32" top="40"
           width="820" height="48" follows="left|top|right" wrap="true"
           font="SansSerifLarge" text_color="White" visible="false">
