@@ -185,10 +185,27 @@ void Renderer::drawElement(const Element& element)
 
     const Rect& bounds = element.bounds();
     const Style& style = element.style();
-    if (style.background.a > 0.f)
+    const float borderWidth = std::max(0.f, std::min(style.border_width,
+        std::min(bounds.width, bounds.height) * 0.5f));
+
+    if (borderWidth > 0.f && style.border.a > 0.f)
+    {
+        // Draw the border as a rounded outer shape with an inset rounded fill.
+        // This keeps the corners consistent instead of stacking square strips.
+        drawRoundedRect(bounds, style.border, style.radius);
+        if (style.background.a > 0.f)
+        {
+            const Rect inner{bounds.left + borderWidth, bounds.bottom + borderWidth,
+                std::max(0.f, bounds.width - 2.f * borderWidth),
+                std::max(0.f, bounds.height - 2.f * borderWidth)};
+            drawRoundedRect(inner, style.background,
+                std::max(0.f, style.radius - borderWidth));
+        }
+    }
+    else if (style.background.a > 0.f)
+    {
         drawRoundedRect(bounds, style.background, style.radius);
-    if (style.border_width > 0.f && style.border.a > 0.f)
-        drawBorder(bounds, style.border, style.border_width);
+    }
 
     // Children are drawn in insertion order; later children appear above earlier ones.
     for (const auto& child : element.children())
