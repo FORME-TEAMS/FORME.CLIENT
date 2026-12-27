@@ -32,9 +32,6 @@
 			<panel.string name="area_text">
 				Area
 			</panel.string>
-			<panel.string name="auction_id_text">
-				Asta n. [ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				Devi confermare l&apos;acquisto prima di poter modificare il terreno.
 			</panel.string>
@@ -139,7 +136,6 @@
 				Caricamento in corso...
 			</text>
 			<button label="Acquistare..." name="Buy Land..."/>
-			<button label="Vendita Linden" name="Linden Sale..." tool_tip="La terra deve essere di proprietà, con contenuto impostato, e non già messa all&apos;asta."/>
 			<button label="Info script" name="Scripts..."/>
 			<button label="Acquistare per il gruppo" name="Buy For Group..."/>
 			<button label="Comprare pass..." name="Buy Pass..." tool_tip="Un pass ti da un accesso temporaneo in questo territorio."/>
