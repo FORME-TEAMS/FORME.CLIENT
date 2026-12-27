@@ -743,15 +743,6 @@ Se les impedirá temporalmente moverse comunicarse por cat o interactuar con el 
 Por favor, mueve todos los objetos a adquirir a la
 misma región.
 	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-¿Ir a [_URL] para informarte sobre la compra de L$?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Cancelar" yestext="Aceptar"/>
-	</notification>
 	<notification name="MuteLimitReached">
 		No se puede añadir una entrada nueva a la lista de bloqueados porque has alcanzado el límite de [MUTE_LIMIT] entradas.
 	</notification>
@@ -3257,13 +3248,6 @@ Tu nuevo saldo se muestra en la esquina superior derecha.
 	<notification name="FirstBalanceDecrease">
 		Acabas de pagar [AMOUNT]L$.
 Tu nuevo saldo se muestra en la esquina superior derecha.
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		¡Gracias por tu pago!
-
-Tu saldo de L$ se actualizará cuando se complete el proceso. Si el proceso tarda más de 20 minutos se cancelará tu transacción, y la cantidad se abonada en tu saldo de US$.
-
-Puedes revisar el estado de tu pago en el Historial de transacciones de tu Panel de Control
 	</notification>
 	<notification name="FirstOverrideKeys">
 		A partir de ahora, tus teclas de movimiento las gestiona un objeto.
