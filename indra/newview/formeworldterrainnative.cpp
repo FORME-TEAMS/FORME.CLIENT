@@ -14,7 +14,7 @@ static_assert(std::is_same_v<U16,std::uint16_t>);
 Stage::Stage(Stage&& other) noexcept
     : mFrameBinding(std::move(other.mFrameBinding)),
       mUvProfile(other.mUvProfile),mNeighborUsed(other.mNeighborUsed),
-      mBatches(std::move(other.mBatches))
+      mBasisSource(other.mBasisSource),mBatches(std::move(other.mBatches))
 {
     other.mBatches.clear();
 }
@@ -31,16 +31,30 @@ std::optional<Stage> Stage::build(const Mesh& mesh,const Snapshot& frame,
     // existing selected-tile, topology, projection and attribute admission.
     auto source=ForMeWorldTerrainAttributes::build(mesh,frame,profile,neighbors);
     if (!source) return std::nullopt;
+    return fromAttributed(std::move(*source));
+}
+
+std::optional<Stage> Stage::buildRawLod(const Heightfield& field,std::size_t stride,
+    const Snapshot& frame,const UvProfile& profile,const RawLodNeighbors& neighbors)
+{
+    auto source=ForMeWorldTerrainAttributes::buildRawLod(field,stride,frame,profile,neighbors);
+    if (!source) return std::nullopt;
+    return fromAttributed(std::move(*source));
+}
+
+std::optional<Stage> Stage::fromAttributed(ForMeWorldTerrainAttributes::AttributedPacket&& source)
+{
     Stage result;
-    result.mUvProfile=source->uv_profile;
-    result.mNeighborUsed=source->neighbor_used;
-    result.mFrameBinding=std::move(source->projection);
+    result.mUvProfile=source.uv_profile;
+    result.mNeighborUsed=source.neighbor_used;
+    result.mBasisSource=source.basis_source;
+    result.mFrameBinding=std::move(source.projection);
     auto& projected=result.mFrameBinding.batches;
     result.mBatches.reserve(projected.size());
     for (std::size_t b=0;b<projected.size();++b)
     {
         auto& geometry=projected[b];
-        const auto& attrs=source->attributes[b];
+        const auto& attrs=source.attributes[b];
         Batch native;
         native.row_begin=geometry.row_begin; native.column_begin=geometry.column_begin;
         native.rows=geometry.rows; native.columns=geometry.columns;

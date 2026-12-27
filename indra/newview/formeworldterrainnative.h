@@ -14,6 +14,9 @@ using ForMeWorldTerrainAttributes::Mesh;
 using ForMeWorldTerrainAttributes::Snapshot;
 using ForMeWorldTerrainAttributes::UvProfile;
 using ForMeWorldTerrainAttributes::Neighbors;
+using ForMeWorldTerrainAttributes::RawLodNeighbors;
+using ForMeWorldTerrainAttributes::BasisSource;
+using ForMeWorldTerrain::Heightfield;
 
 // Native CPU input arrays, NOT a vertex buffer or a legacy terrain face.
 // World-repeat UV is reserved for a future dedicated world material layout.
@@ -36,19 +39,27 @@ public:
     static std::optional<Stage> build(const Mesh& mesh,const Snapshot& frame,
         const UvProfile& profile,const Neighbors& neighbors={});
 
+    // Opt-in source mode: selected nested LOD and original RAW32 basis.
+    static std::optional<Stage> buildRawLod(const Heightfield& field,std::size_t stride,
+        const Snapshot& frame,const UvProfile& profile,const RawLodNeighbors& neighbors={});
+
     bool matchesFrame(const Snapshot& frame) const;
     const std::vector<Batch>& batches() const { return mBatches; }
     const UvProfile& uvProfile() const { return mUvProfile; }
     const std::array<bool,4>& neighborUsed() const { return mNeighborUsed; }
+    BasisSource basisSource() const { return mBasisSource; }
     static constexpr bool runtimeReady() { return false; }
 
 private:
     Stage()=default;
+    // Only the two internal validated attribute builders may enter this conversion.
+    static std::optional<Stage> fromAttributed(ForMeWorldTerrainAttributes::AttributedPacket&& source);
     // Retains source identity, attachment, sequence, origin and tile bounds.
     // Its source CPU batch arrays are cleared after conversion.
     ForMeWorldTerrainProjection::Packet mFrameBinding;
     UvProfile mUvProfile{};
     std::array<bool,4> mNeighborUsed{};
+    BasisSource mBasisSource=BasisSource::MeshSlope;
     std::vector<Batch> mBatches;
 };
 }
