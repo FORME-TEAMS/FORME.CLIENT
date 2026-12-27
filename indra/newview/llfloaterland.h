@@ -173,7 +173,6 @@ public:
     static void callbackAvatarPick(const std::vector<std::string>& names, const uuid_vec_t& ids, void* data);
     static void finalizeAvatarPick(void* data);
     static void callbackHighlightTransferable(S32 option, void* userdata);
-    static void onClickStartAuction(void*);
     // sale change confirmed when "is for sale", "sale price", "sell to whom" fields are changed
     static void confirmSaleChange(S32 landSize, S32 salePrice, std::string authorizedName, void(*callback)(void*), void* userdata);
     static void callbackConfirmSaleChange(S32 option, void* userdata);
@@ -235,7 +234,6 @@ protected:
     LLButton*       mBtnReclaimLand;
 
     LLButton*       mBtnBuyPass;
-    LLButton* mBtnStartAuction;
 
     LLSafeHandle<LLParcelSelection>&    mParcel;
 
