@@ -77,6 +77,15 @@ void unit(const Normal& n)
 {
     assert(n[2]>0 && std::abs(std::hypot(static_cast<double>(n[0]),static_cast<double>(n[1]),static_cast<double>(n[2]))-1)<1e-6);
 }
+void basis(const Normal& n,const Tangent& t)
+{
+    unit(n);
+    assert(t[0]>0 && t[1]==0 && t[3]==1);
+    const double nx=n[0],ny=n[1],nz=n[2],tx=t[0],tz=t[2];
+    assert(std::abs(std::hypot(tx,tz)-1)<1e-6 && std::abs(nx*tx+nz*tz)<1e-6);
+    const double bx=ny*tz,by=nz*tx-nx*tz,bz=-ny*tx;
+    assert(by>0 && std::abs(std::hypot(bx,by,bz)-1)<2e-6);
+}
 void sharedEast(const AttributedPacket& west,const AttributedPacket& east,std::size_t side)
 {
     assert(west.attributes.size()==1 && east.attributes.size()==1);
@@ -84,8 +93,9 @@ void sharedEast(const AttributedPacket& west,const AttributedPacket& east,std::s
     {
         const auto a=row*side+side-1,b=row*side;
         assert(west.attributes[0].normals[a]==east.attributes[0].normals[b]);
+        assert(west.attributes[0].tangents[a]==east.attributes[0].tangents[b]);
         assert(west.attributes[0].world_uv[a]==east.attributes[0].world_uv[b]);
-        unit(west.attributes[0].normals[a]);
+        basis(west.attributes[0].normals[a],west.attributes[0].tangents[a]);
     }
 }
 int main(int argc,char**)
@@ -95,6 +105,15 @@ int main(int argc,char**)
     Inputs input{{512,512,50},{0,0},0,8192,8192,6,{}};
     assert(controller.update(*session,1,input)); const auto frame=controller.snapshot(); assert(frame);
     const UvProfile profile{{0,0},4};
+    const auto flat=Detail::eastTangent({0,0,1});
+    assert((flat && *flat==Tangent{1,0,0,1}));
+    const Normal steep{0.9999995f,0,.001f};
+    const auto steep_tangent=Detail::eastTangent(steep); assert(steep_tangent); basis(steep,*steep_tangent);
+    const Normal tilted{.6f,0,.8f};
+    const auto tilted_tangent=Detail::eastTangent(tilted); assert(tilted_tangent); basis(tilted,*tilted_tangent);
+    const float nan=std::numeric_limits<float>::quiet_NaN(),inf=std::numeric_limits<float>::infinity();
+    for (const Normal& invalid:std::array<Normal,6>{{{0,0,0},{0,0,-1},{0,0,2},{1,0,0},{nan,0,1},{0,inf,1}}})
+        assert(!Detail::eastTangent(invalid));
     const auto field=Heightfield::decode(index,"T0000",256,terrain(0,0));
     const auto east_field=Heightfield::decode(index,"T0001",256,terrain(1,0));
     const auto north_field=Heightfield::decode(index,"T0100",256,terrain(0,1));
@@ -114,14 +133,19 @@ int main(int argc,char**)
     const auto one_sided=build(*mesh,*frame,profile); assert(one_sided && !one_sided->neighbor_used[1]);
     assert(one_sided->attributes[0].normals[8*17+16]!=left->attributes[0].normals[8*17+16]);
     assert((left->attributes[0].world_uv.back()==WorldUv{256,256}));
-    for (const auto& n:left->attributes[0].normals) unit(n);
+    assert(left->attributes[0].normals.size()==left->attributes[0].tangents.size());
+    for (std::size_t n=0;n<left->attributes[0].normals.size();++n)
+        basis(left->attributes[0].normals[n],left->attributes[0].tangents[n]);
     const auto planar=Heightfield::decode(index,"T0000",256,terrain(0,0,true)); assert(planar);
     const auto plane_mesh=planar->mesh(16); assert(plane_mesh);
     const auto plane=build(*plane_mesh,*frame,profile); assert(plane);
     const double sx=.125/(1024.0/255),sy=.25/(1024.0/255),length=std::hypot(sx,sy,1.0);
-    for (const auto& n:plane->attributes[0].normals)
+    const double tangent_length=std::hypot(1.0,sx);
+    for (std::size_t i=0;i<plane->attributes[0].normals.size();++i)
     {
-        unit(n); assert(std::abs(n[0]+sx/length)<1e-6 && std::abs(n[1]+sy/length)<1e-6 && std::abs(n[2]-1/length)<1e-6);
+        const auto& n=plane->attributes[0].normals[i]; const auto& t=plane->attributes[0].tangents[i];
+        basis(n,t); assert(std::abs(n[0]+sx/length)<1e-6 && std::abs(n[1]+sy/length)<1e-6 && std::abs(n[2]-1/length)<1e-6);
+        assert(std::abs(t[0]-1/tangent_length)<1e-6 && std::abs(t[2]-sx/tangent_length)<1e-6);
     }
     auto invalid=neighbors; invalid[1]->neighbor_id="T0002"; assert(!build(*mesh,*frame,profile,invalid));
     invalid=neighbors; invalid[1]->stride=17; assert(!build(*mesh,*frame,profile,invalid));
@@ -139,12 +163,13 @@ int main(int argc,char**)
     for (std::size_t row=0;row<a.rows;++row)
     {
         assert(split->attributes[0].normals[row*a.columns+a.columns-1]==split->attributes[1].normals[row*b.columns]);
+        assert(split->attributes[0].tangents[row*a.columns+a.columns-1]==split->attributes[1].tangents[row*b.columns]);
         assert(split->attributes[0].world_uv[row*a.columns+a.columns-1]==split->attributes[1].world_uv[row*b.columns]);
     }
     input.camera={13000,512,50}; input.enter_radius=20000;input.exit_radius=20000;
     assert(controller.update(*session,2,input)); const auto rebased=controller.snapshot();
     const auto stable=build(*mesh,*rebased,profile,neighbors); assert(stable);
-    assert(stable->attributes[0].normals==left->attributes[0].normals && stable->attributes[0].world_uv==left->attributes[0].world_uv);
+    assert(stable->attributes[0].normals==left->attributes[0].normals && stable->attributes[0].tangents==left->attributes[0].tangents && stable->attributes[0].world_uv==left->attributes[0].world_uv);
     assert(!ForMeWorldTerrainProjection::matchesFrame(left->projection,*rebased));
     if (argc==2)
     {
@@ -159,9 +184,9 @@ int main(int argc,char**)
         Neighbors n1{},n2{}; n1[1]=e2.view();n2[0]=e1.view();
         const auto p1=build(*m1,*frame,profile,n1),p2=build(*m2,*frame,profile,n2); assert(p1&&p2);
         sharedEast(*p1,*p2,m1->source_axis.size());
-        std::cout << "Pinned generated T0102/T0103 seam normals and world UV PASS\n";
+        std::cout << "Pinned generated T0102/T0103 seam normals, tangents and world UV PASS\n";
     }
-    std::cout << "Terrain attributes: finite unit normals, explicit corner/seam, UV and chunk/rebase stability PASS\n";
+    std::cout << "Terrain attributes: finite unit normals/tangent basis, explicit corner/seam, UV and chunk/rebase stability PASS\n";
 }
 '''
 parser=argparse.ArgumentParser(description=__doc__)

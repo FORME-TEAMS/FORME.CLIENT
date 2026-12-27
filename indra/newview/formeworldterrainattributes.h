@@ -13,6 +13,7 @@ using ForMeWorldCoordinates::GlobalPosition;
 using ForMeWorldPackageIndex::Pair;
 using ForMeWorldPackageIndex::TileInfo;
 using Normal=std::array<float,3>;
+using Tangent=std::array<float,4>;
 using WorldUv=std::array<float,2>;
 enum class Edge : std::size_t { West, East, South, North };
 struct EdgeSamples
@@ -31,6 +32,7 @@ struct UvProfile
 struct BatchAttributes
 {
     std::vector<Normal> normals;
+    std::vector<Tangent> tangents;
     std::vector<WorldUv> world_uv;
 };
 struct AttributedPacket
@@ -105,6 +107,26 @@ inline std::optional<Normal> slopeNormal(const GlobalPosition& west,const Global
     if (!std::isfinite(unit) || std::abs(unit-1.0)>1e-6 || normal[2]<=0) return std::nullopt;
     return normal;
 }
+// Smooth heightfield basis for U east / V north and positive repeat scale.
+// This is not triangle-averaged legacy/Mikk tangent generation.
+inline std::optional<Tangent> eastTangent(const Normal& normal)
+{
+    const double nx=normal[0],ny=normal[1],nz=normal[2];
+    const double unit=std::hypot(nx,ny,nz);
+    if (!std::isfinite(unit) || std::abs(unit-1.0)>1e-6 || nz<=0) return std::nullopt;
+    const double length=std::hypot(nx,nz);
+    if (!std::isfinite(length) || length<=0) return std::nullopt;
+    const Tangent tangent{static_cast<float>(nz/length),0.f,static_cast<float>(-nx/length),1.f};
+    const double tx=tangent[0],tz=tangent[2];
+    const double tangent_unit=std::hypot(tx,tz),dot=nx*tx+nz*tz;
+    // B = +cross(N,T), pointing toward increasing V (north).
+    const double bx=ny*tz,by=nz*tx-nx*tz,bz=-ny*tx;
+    const double bitangent_unit=std::hypot(bx,by,bz);
+    if (!std::isfinite(tangent_unit) || !std::isfinite(dot) || !std::isfinite(bitangent_unit) ||
+        std::abs(tangent_unit-1.0)>1e-6 || std::abs(dot)>1e-6 ||
+        std::abs(bitangent_unit-1.0)>2e-6 || tx<=0 || by<=0) return std::nullopt;
+    return tangent;
+}
 inline std::optional<WorldUv> worldUv(const GlobalPosition& vertex,const UvProfile& profile)
 {
     if (!std::isfinite(profile.metres_per_repeat) || profile.metres_per_repeat<=0) return std::nullopt;
@@ -121,7 +143,7 @@ inline std::optional<WorldUv> worldUv(const GlobalPosition& vertex,const UvProfi
 }
 
 // CPU attributes for a future runtime-owned drawable. world_uv is NOT legacy
-// ownership/composition tex0/tex1; tangents, materials and GL are absent.
+// ownership/composition tex0/tex1; material binding and GL are absent.
 inline std::optional<AttributedPacket> build(const Mesh& mesh,const Snapshot& frame,
     const UvProfile& profile,const Neighbors& neighbors={})
 {
@@ -137,8 +159,9 @@ inline std::optional<AttributedPacket> build(const Mesh& mesh,const Snapshot& fr
         used[edge]=true;
     }
     std::vector<Normal> normals;
+    std::vector<Tangent> tangents;
     std::vector<WorldUv> uvs;
-    normals.reserve(mesh.vertices.size()); uvs.reserve(mesh.vertices.size());
+    normals.reserve(mesh.vertices.size()); tangents.reserve(mesh.vertices.size()); uvs.reserve(mesh.vertices.size());
     for (std::size_t r=0;r<side;++r)
         for (std::size_t c=0;c<side;++c)
         {
@@ -148,22 +171,23 @@ inline std::optional<AttributedPacket> build(const Mesh& mesh,const Snapshot& fr
             const auto& south=r ? mesh.vertices[(r-1)*side+c] : neighbors[2] ? neighbors[2]->inward[c] : center;
             const auto& north=r+1<side ? mesh.vertices[(r+1)*side+c] : neighbors[3] ? neighbors[3]->inward[c] : center;
             const auto normal=Detail::slopeNormal(west,east,south,north);
+            const auto tangent=normal ? Detail::eastTangent(*normal) : std::nullopt;
             const auto uv=Detail::worldUv(center,profile);
-            if (!normal || !uv || (c && (*uv)[0]<=uvs.back()[0]) ||
+            if (!normal || !tangent || !uv || (c && (*uv)[0]<=uvs.back()[0]) ||
                 (r && (*uv)[1]<=uvs[(r-1)*side+c][1])) return std::nullopt;
-            normals.push_back(*normal); uvs.push_back(*uv);
+            normals.push_back(*normal); tangents.push_back(*tangent); uvs.push_back(*uv);
         }
     AttributedPacket result{std::move(*projected),profile,used,{}};
     result.attributes.reserve(result.projection.batches.size());
     for (const auto& batch:result.projection.batches)
     {
         BatchAttributes attributes;
-        attributes.normals.reserve(batch.positions.size()); attributes.world_uv.reserve(batch.positions.size());
+        attributes.normals.reserve(batch.positions.size()); attributes.tangents.reserve(batch.positions.size()); attributes.world_uv.reserve(batch.positions.size());
         for (std::size_t r=0;r<batch.rows;++r)
             for (std::size_t c=0;c<batch.columns;++c)
             {
                 const auto n=(batch.row_begin+r)*side+batch.column_begin+c;
-                attributes.normals.push_back(normals[n]); attributes.world_uv.push_back(uvs[n]);
+                attributes.normals.push_back(normals[n]); attributes.tangents.push_back(tangents[n]); attributes.world_uv.push_back(uvs[n]);
             }
         result.attributes.push_back(std::move(attributes));
     }
