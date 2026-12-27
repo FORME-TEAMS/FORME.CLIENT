@@ -158,6 +158,12 @@ void Renderer::draw(const Element& root)
 
 Manager::Manager() : mRoot(std::make_unique<Element>("forme-ui-root"))
 {
+    // The root is a transparent canvas; only explicitly styled child elements draw.
+    Style rootStyle;
+    rootStyle.background.a = 0.f;
+    rootStyle.border.a = 0.f;
+    rootStyle.border_width = 0.f;
+    mRoot->setStyle(rootStyle);
 }
 
 void Manager::setViewport(float width, float height)
