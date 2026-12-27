@@ -37,7 +37,7 @@
   <panel.string name="timeTooltip">
         [weekday, datetime, slt], [day, datetime, slt] [month, datetime, slt] [year, datetime, slt]
     </panel.string>
-  <panel.string name="buycurrencylabel">
+  <panel.string name="balance_label">
         L$ [AMT]
     </panel.string>
   <panel class="panel_omnifilter_controls" height="18" left="-722" width="190" top="0" follows="right|top" name="omnifilter_controls_panel" visibility_control="OmnifilterControls" background_opaque="true" background_visible="true" bg_opaque_color="MouseGray">
@@ -54,8 +54,7 @@
 		</search_editor>
 </panel>
   <panel height="18" left="-393" width="77" top="0" follows="right|top" name="balance_bg" visibility_control="FSShowCurrencyBalanceInStatusbar" background_opaque="true" background_visible="true" bg_opaque_color="MouseGray">
-    <text halign="center" font="SansSerifSmall" follows="all" height="18" left="0" right="30" name="balance" text_color="CurrencyColor" text_readonly_color="CurrencyColor" tool_tip="Click to refresh your L$ balance" top="3" wrap="false" value="L$??" width="35" />
-    <button auto_resize="true" halign="center" font="SansSerifSmall" follows="right|top|bottom" image_hover_unselected="buy_over" image_unselected="buy_off" image_pressed="buy_press" height="17" label="BUY L$" label_color="White" left_pad="2" label_shadow="true" name="buyL" pad_right="2" tool_tip="Click to buy more L$" top="2" width="40" />
+    <text halign="center" font="SansSerifSmall" follows="all" height="18" left="0" right="-1" name="balance" text_color="CurrencyColor" text_readonly_color="CurrencyColor" tool_tip="Click to refresh your L$ balance" top="3" wrap="false" value="L$??" width="75" />
 </panel>
   <panel height="18" left_pad="4" width="247" top="0" follows="right|top" name="time_and_media_bg" background_opaque="true" background_visible="true" bg_opaque_color="MouseGray">
     <text type="string" font="Tabnum" text_color="TimeTextColor" follows="right|top" halign="center" height="16" h_pad="2" top="3" layout="topleft" left="2" name="TimeText" tool_tip="Current time (Pacific)" width="96">
