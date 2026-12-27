@@ -496,6 +496,7 @@ set(viewer_SOURCE_FILES
     formeworldpackagejson.cpp
     formeworldpackageintegrity.cpp
     formeworldpackagedirectory.cpp
+    formeworldterrainnative.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -1188,6 +1189,7 @@ set(viewer_HEADER_FILES
     formeworldterrain.h
     formeworldterrainprojection.h
     formeworldterrainattributes.h
+    formeworldterrainnative.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
@@ -2962,6 +2964,11 @@ if (LL_TESTS)
           llprimitive
           lllogin
           )
+
+  LL_ADD_INTEGRATION_TEST(formeworldterrainnative
+    formeworldterrainnative.cpp
+    "llmath;llcommon"
+    )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures
     ""
