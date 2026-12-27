@@ -485,11 +485,6 @@ L$が不足しているので、このグループに参加することができ
 	<notification name="MustAgreeToLogIn">
 		[CURRENT_GRID]へのログインを続けるには、利用規約、プライバシーポリシー、およびサービス規約に同意する必要があります。
 	</notification>
-	<notification name="CouldNotBuyCurrency">
-		[TITLE]
-[MESSAGE]
-		<usetemplate name="okbutton" yestext="ＯＫ"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		アウトフィットを装着できません。
 アウトフィットフォルダに衣装、身体部位、装着物がありません。
@@ -800,13 +795,6 @@ L$が不足しているので、このグループに参加することができ
 	<notification name="AcquireErrorObjectSpan">
 		取得エラー：オブジェクトが複数のリージョンにまたがって存在しています。
 すべて同じリージョン内に移動させてから取得してください。
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-[_URL] に移動してリンデンドル購入に関する情報を確認しますか？
-		<url name="url"></url>
-		<usetemplate name="okcancelbuttons" notext="キャンセル" yestext="ＯＫ"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		[MUTE_LIMIT]エントリの制限に達したため、ブロックリストに新しいエントリを追加できません。
@@ -3483,11 +3471,6 @@ Webページにリンクすると、他人がこの場所に簡単にアクセ�
 			<button name="Client_Side_Mute" text="ブロック"/>
 			<button name="Client_Side_Ignore" text="無視"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		お支払いただき、ありがとうございます。
-
-あなたのL$残高は、処理が完了するとアップデートされます。処理に２０分以上かかった場合、お取り引きがキャンセルされることがあります。その場合は、購入金額はあなたの US$残高に追加されます。 マイアカウントの取引履歴ページで、支払状況を確認できます。
 	</notification>
 	<notification name="FirstOverrideKeys">
 		あなたの移動キーをオブジェクトが操作しています。
