@@ -869,71 +869,6 @@ LLEnvironment::LLEnvironment():
     mShowMoonBeacon(false)
 {
 }
-// <FS:Beq> OpenSim legacy Windlight setting support
-#ifdef OPENSIM
-void LLEnvironment::loadLegacyPresets()
-{
-    std::string path_name;
-    std::vector<decltype(LL_PATH_APP_SETTINGS)> folders = { LL_PATH_APP_SETTINGS, LL_PATH_USER_SETTINGS };
-    for (auto & settings_path : folders)
-    {
-        path_name = gDirUtilp->getExpandedFilename(settings_path , "windlight", "skies", "");
-        bool found = true;
-
-        while (found)
-        {
-            std::string name;
-            found = gDirUtilp->getNextFileInDir(path_name, "*.xml", name);
-            if (found)
-            {
-                name = name.erase(name.length() - 4);
-                mLegacySkies.push_back(FSCommon::unescape_name(name));
-                LL_DEBUGS("WindlightCaps") << "Added Legacy Sky: " << FSCommon::unescape_name(name) << LL_ENDL;
-            }
-        }
-
-        path_name = gDirUtilp->getExpandedFilename(settings_path, "windlight", "water", "");
-        found = true;
-
-        while (found)
-        {
-            std::string name;
-            found = gDirUtilp->getNextFileInDir(path_name, "*.xml", name);
-            if (found)
-            {
-                name = name.erase(name.length() - 4);
-                mLegacyWater.push_back(FSCommon::unescape_name(name));
-                LL_DEBUGS("WindlightCaps") << "Added Legacy Water: " << FSCommon::unescape_name(name) << LL_ENDL;
-            }
-        }
-
-        path_name = gDirUtilp->getExpandedFilename(settings_path, "windlight", "days", "");
-        found = true;
-
-        while (found)
-        {
-            std::string name;
-            found = gDirUtilp->getNextFileInDir(path_name, "*.xml", name);
-            if (found)
-            {
-                name = name.erase(name.length() - 4);
-                mLegacyDayCycles.push_back(FSCommon::unescape_name(name));
-                LL_DEBUGS("WindlightCaps") << "Added Legacy Day Cycle: " << FSCommon::unescape_name(name) << LL_ENDL;
-            }
-        }
-    }
-}
-
-void LLEnvironment::loadUserPrefs()
-{
-    // operate on members directly to avoid side effects
-    mWaterPresetName    = gSavedSettings.getString("WaterPresetName");
-    mSkyPresetName      = gSavedSettings.getString("SkyPresetName");
-    mDayCycleName       = gSavedSettings.getString("DayCycleName");
-}
-#endif //opensim
-//</FS:Beq>
-
 void LLEnvironment::initSingleton()
 {
     LLSettingsSky::ptr_t p_default_sky = LLSettingsVOSky::buildDefaultSky();
@@ -944,16 +879,6 @@ void LLEnvironment::initSingleton()
     mCurrentEnvironment->setWater(p_default_water);
 
     mEnvironments[ENV_DEFAULT] = mCurrentEnvironment;
-
-    // <FS:Beq> OpenSim legacy Windlight setting support
-#ifdef OPENSIM
-    if (LLGridManager::instance().isInOpenSim())
-    {
-        loadLegacyPresets();
-        loadUserPrefs();
-    }
-#endif
-    // </FS:Beq>
 
     requestRegion();
 
@@ -2483,91 +2408,6 @@ LLEnvironment::EnvironmentInfo::ptr_t LLEnvironment::EnvironmentInfo::extractLeg
 }
 
 //=========================================================================
-LLSettingsWater::ptr_t LLEnvironment::createWaterFromLegacyPreset(const std::string filename, LLSD &messages)
-{
-    std::string name(gDirUtilp->getBaseFileName(filename, true));
-    std::string path(gDirUtilp->getDirName(filename));
-
-    LLSettingsWater::ptr_t water = LLSettingsVOWater::buildFromLegacyPresetFile(name, path, messages);
-
-    if (!water)
-    {
-        messages["NAME"] = name;
-        messages["FILE"] = filename;
-    }
-    return water;
-}
-
-LLSettingsSky::ptr_t LLEnvironment::createSkyFromLegacyPreset(const std::string filename, LLSD &messages)
-{
-    std::string name(gDirUtilp->getBaseFileName(filename, true));
-    std::string path(gDirUtilp->getDirName(filename));
-
-    LLSettingsSky::ptr_t sky = LLSettingsVOSky::buildFromLegacyPresetFile(name, path, messages);
-    if (!sky)
-    {
-        messages["NAME"] = name;
-        messages["FILE"] = filename;
-    }
-    return sky;
-}
-
-LLSettingsDay::ptr_t LLEnvironment::createDayCycleFromLegacyPreset(const std::string filename, LLSD &messages)
-{
-    std::string name(gDirUtilp->getBaseFileName(filename, true));
-    std::string path(gDirUtilp->getDirName(filename));
-
-    LLSettingsDay::ptr_t day = LLSettingsVODay::buildFromLegacyPresetFile(name, path, messages);
-    if (!day)
-    {
-        messages["NAME"] = name;
-        messages["FILE"] = filename;
-    }
-    return day;
-}
-
-LLSettingsDay::ptr_t LLEnvironment::createDayCycleFromEnvironment(EnvSelection_t env, LLSettingsBase::ptr_t settings)
-{
-    std::string type(settings->getSettingsType());
-
-    if (type == "daycycle")
-        return std::static_pointer_cast<LLSettingsDay>(settings);
-
-    if ((env != ENV_PARCEL) && (env != ENV_REGION))
-    {
-        LL_WARNS("ENVIRONMENT") << "May only create from parcel or region environment." << LL_ENDL;
-        return LLSettingsDay::ptr_t();
-    }
-
-    LLSettingsDay::ptr_t day = this->getEnvironmentDay(env);
-    if (!day && (env == ENV_PARCEL))
-    {
-        day = this->getEnvironmentDay(ENV_REGION);
-    }
-
-    if (!day)
-    {
-        LL_WARNS("ENVIRONMENT") << "Could not retrieve existing day settings." << LL_ENDL;
-        return LLSettingsDay::ptr_t();
-    }
-
-    day = day->buildClone();
-
-    if (type == "sky")
-    {
-        for (U32 idx = 1; idx < LLSettingsDay::TRACK_MAX; ++idx)
-            day->clearCycleTrack(idx);
-        day->setSettingsAtKeyframe(settings, 0.0f, 1);
-    }
-    else if (type == "water")
-    {
-        day->clearCycleTrack(LLSettingsDay::TRACK_WATER);
-        day->setSettingsAtKeyframe(settings, 0.0f, LLSettingsDay::TRACK_WATER);
-    }
-
-    return day;
-}
-
 void LLEnvironment::onAgentPositionHasChanged(const LLVector3 &localpos)
 {
     S32 trackno = calculateSkyTrackForAltitude(localpos.mV[VZ]);
