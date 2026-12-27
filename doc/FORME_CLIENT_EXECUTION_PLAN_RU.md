@@ -104,6 +104,8 @@ FORME.CLIENT должен стать нативным игровым клиен�
 - Стабильные тени, освещение и материалы при смене LOD.
 - Визуальная приёмка на длинном маршруте.
 
+**CPU terrain projection (C4):** отдельный адаптер принимает complete source Mesh и Frame snapshot с выбранным тайлом, проверяет exact grid/топологию/XY-границы, проецирует global binary64 positions в origin-relative F32 и отклоняет collapse/overflow. Делит сетку до 1024×1024 на блоки максимум 255×255 вершин с U16 indices и общими границами (до 25 блоков, 1 056 784 позиций после дублирования, суммарные треугольники неизменны). Пакет связывает identity, opaque owner attachment, frame sequence, origin generation и tile bounds; соответствие текущему кадру проверяется `matchesFrame`. Типы соответствуют CPU позициям/индексам LLVertexBuffer, но это не drawable, не вызовы LLVOSurfacePatch/LLDrawPoolTerrain, не GL upload, normals/materials/collision или actual renderer integration. Проверка: `python3 -B tests/forme/check_world_terrain_projection.py`.
+
 ### C5 — транспорт и дорожная сцена
 - Управление автомобилем, камера, посадка/высадка.
 - Vehicle interpolation и prediction согласно серверному контракту.
