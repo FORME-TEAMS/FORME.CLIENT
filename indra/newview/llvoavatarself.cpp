@@ -68,11 +68,6 @@
 #include "piemenu.h"
 #include "pieslice.h"
 #include "pieseparator.h"
-// [RLVa:KB] - Checked: RLVa-2.0.2
-#include "rlvhandler.h"
-#include "rlvhelper.h"
-#include "rlvlocks.h"
-// [/RLVa:KB]
 
 
 // <FS:Ansariel> [Legacy Bake]
@@ -168,9 +163,6 @@ LLVOAvatarSelf::LLVOAvatarSelf(const LLUUID& id,
                                const LLPCode pcode,
                                LLViewerRegion* regionp) :
     LLVOAvatar(id, pcode, regionp),
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-    mAttachmentSignal(NULL),
-// [/RLVa:KB]
     mScreenp(NULL),
     mLastRegionHandle(0),
     mRegionCrossingCount(0),
@@ -253,9 +245,6 @@ void LLVOAvatarSelf::initInstance()
         mDebugBakedTextureTimes[i][1] = -1.0f;
     }
 
-// [RLVa:KB] - Checked: 2010-12-12 (RLVa-1.2.2c) | Added: RLVa-1.2.2c
-    RlvAttachPtLookup::initLookupTable();
-// [/RLVa:KB]
 
     status &= buildMenus();
     if (!status)
@@ -558,428 +547,7 @@ bool LLVOAvatarSelf::buildMenus()
                     item_params.name =(item_params.label );
                     item_params.on_click.function_name = "Object.AttachToAvatar";
                     item_params.on_click.parameter = iter->first;
-                    // [RLVa:KB] - No changes, but we do need the parameter to always be idxAttachPt for object_selected_and_point_valid()
-                    item_params.on_enable.function_name = "Object.EnableWear";
-                    item_params.on_enable.parameter = iter->first;
-                    LLMenuItemCallGL* item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-
-                    gAttachPieMenu->addChild(item);
-
-                    break;
-
-                }
-            }
-        }
-
-        if (gDetachBodyPartPieMenus[i])
-        {
-            gDetachPieMenu->appendContextSubMenu( gDetachBodyPartPieMenus[i] );
-            gDetachAttSelfMenu->appendContextSubMenu(gDetachBodyPartPieMenus[i]);
-            gDetachAvatarMenu->appendContextSubMenu(gDetachBodyPartPieMenus[i]);
-            // <FS:Ansariel> FIRE-7893: "Detach" sub-menu on inspect menu without function
-            gInspectSelfDetachMenu->appendContextSubMenu( gDetachBodyPartPieMenus[i] );
-        }
-        else
-        {
-            for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-                 iter != mAttachmentPoints.end();
-                 ++iter)
-            {
-                LLViewerJointAttachment* attachment = iter->second;
-                if (attachment && attachment->getGroup() == i)
-                {
-                    LLMenuItemCallGL::Params item_params;
-                    std::string sub_piemenu_name = attachment->getName();
-                    if (LLTrans::getString(sub_piemenu_name) != "")
-                    {
-                        item_params.label = LLTrans::getString(sub_piemenu_name);
                     }
-                    else
-                    {
-                        item_params.label = sub_piemenu_name;
-                    }
-                    item_params.name =(item_params.label );
-                    item_params.on_click.function_name = "Attachment.DetachFromPoint";
-                    item_params.on_click.parameter = iter->first;
-                    item_params.on_enable.function_name = "Attachment.PointFilled";
-                    item_params.on_enable.parameter = iter->first;
-                    LLMenuItemCallGL* item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-
-                    gDetachPieMenu->addChild(item);
-                    gDetachAttSelfMenu->addChild(LLUICtrlFactory::create<LLMenuItemCallGL>(item_params));
-                    gDetachAvatarMenu->addChild(LLUICtrlFactory::create<LLMenuItemCallGL>(item_params));
-                    // <FS:Ansariel> FIRE-7893: "Detach" sub-menu on inspect menu without function
-                    gInspectSelfDetachMenu->addChild(item);
-
-                    break;
-                }
-            }
-        }
-    }
-
-
-    // <FS:Zi> Pie menu
-    for (S32 i = 0; i < PIE_MAX_SLICES; i++)
-    {
-        // Skip former slices of left and right hand that have been moved into the
-        // corresponding Left/Right arm groups;
-        // 0 is Bento enhanced skeleton now, manually added in menu_pie_avatar_self.xml
-        // and menu_pie_object.xml
-        if (i == 0)
-        {
-            continue;
-        }
-        else if (i == 4)
-        {
-            PieSeparator::Params pie_sep_params;
-            pieParams.name("AttachSlot4Separator");
-            gPieAttachMenu->addChild(LLUICtrlFactory::create<PieSeparator>(pie_sep_params));
-            pieParams.name("DetachSlot4Separator");
-            gPieDetachMenu->addChild(LLUICtrlFactory::create<PieSeparator>(pie_sep_params));
-            continue;
-        }
-
-        if (gPieAttachBodyPartMenus[i])
-        {
-            gPieAttachMenu->appendContextSubMenu(gPieAttachBodyPartMenus[i]);
-        }
-        else
-        {
-            for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-                 iter != mAttachmentPoints.end();
-                 ++iter)
-            {
-                LLViewerJointAttachment* attachment = iter->second;
-                if (attachment && attachment->getGroup() == i)
-                {
-                    PieSlice::Params slice_params;
-
-                    std::string sub_piemenu_name = attachment->getName();
-                    if (LLTrans::getString(sub_piemenu_name) != "")
-                    {
-                        slice_params.label = LLTrans::getString(sub_piemenu_name);
-                    }
-                    else
-                    {
-                        slice_params.label = sub_piemenu_name;
-                    }
-
-                    slice_params.name = (slice_params.label);
-                    slice_params.on_click.function_name = "Object.AttachToAvatar";
-                    slice_params.on_click.parameter = iter->first;
-                    slice_params.on_enable.function_name = "Object.EnableWear";
-                    slice_params.on_enable.parameter = iter->first;
-                    PieSlice* slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-
-                    gPieAttachMenu->addChild(slice);
-
-                    break;
-                }
-            }
-        }
-
-        if (gPieDetachBodyPartMenus[i])
-        {
-            gPieDetachMenu->appendContextSubMenu(gPieDetachBodyPartMenus[i]);
-        }
-        else
-        {
-            for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-                 iter != mAttachmentPoints.end();
-                 ++iter)
-            {
-                LLViewerJointAttachment* attachment = iter->second;
-                if (attachment && attachment->getGroup() == i)
-                {
-                    PieSlice::Params slice_params;
-                    std::string sub_piemenu_name = attachment->getName();
-                    if (LLTrans::getString(sub_piemenu_name) != "")
-                    {
-                        slice_params.label = LLTrans::getString(sub_piemenu_name);
-                    }
-                    else
-                    {
-                        slice_params.label = sub_piemenu_name;
-                    }
-
-                    slice_params.name = (slice_params.label);
-                    slice_params.on_click.function_name = "Attachment.DetachFromPoint";
-                    slice_params.on_click.parameter = iter->first;
-                    slice_params.on_enable.function_name = "Attachment.PointFilled";
-                    slice_params.on_enable.parameter = iter->first;
-                    PieSlice* slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-
-                    gPieDetachMenu->addChild(slice);
-
-                    break;
-                }
-            }
-        }
-    }
-    // </FS:Zi> Pie menu
-
-    // add screen attachments
-    for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-         iter != mAttachmentPoints.end();
-         ++iter)
-    {
-        LLViewerJointAttachment* attachment = iter->second;
-        if (attachment && attachment->getGroup() == 9)
-        {
-            LLMenuItemCallGL::Params item_params;
-            PieSlice::Params slice_params;  // <FS:Zi> Pie menu
-            std::string sub_piemenu_name = attachment->getName();
-            if (LLTrans::getString(sub_piemenu_name) != "")
-            {
-                item_params.label = LLTrans::getString(sub_piemenu_name);
-                slice_params.label = LLTrans::getString(sub_piemenu_name);  // <FS:Zi> Pie menu
-            }
-            else
-            {
-                item_params.label = sub_piemenu_name;
-                slice_params.label = sub_piemenu_name;  // <FS:Zi> Pie menu
-            }
-            item_params.name =(item_params.label );
-            item_params.on_click.function_name = "Object.AttachToAvatar";
-            item_params.on_click.parameter = iter->first;
-            // [RLVa:KB] - No changes, but we do need the parameter to always be idxAttachPt for object_selected_and_point_valid()
-            item_params.on_enable.function_name = "Object.EnableWear";
-            item_params.on_enable.parameter = iter->first;
-            LLMenuItemCallGL* item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-            gAttachScreenPieMenu->addChild(item);
-
-            item_params.on_click.function_name = "Attachment.DetachFromPoint";
-            item_params.on_click.parameter = iter->first;
-            item_params.on_enable.function_name = "Attachment.PointFilled";
-            item_params.on_enable.parameter = iter->first;
-            item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-            gDetachScreenPieMenu->addChild(item);
-            gDetachHUDAttSelfMenu->addChild(LLUICtrlFactory::create<LLMenuItemCallGL>(item_params));
-            gDetachHUDAvatarMenu->addChild(LLUICtrlFactory::create<LLMenuItemCallGL>(item_params));
-            // <FS:Ansariel> FIRE-7893: "Detach" sub-menu on inspect menu without function
-            gInspectSelfDetachScreenMenu->addChild(LLUICtrlFactory::create<LLMenuItemCallGL>(item_params));
-
-            // <FS:Zi> Pie menu
-            slice_params.name =(slice_params.label );
-            slice_params.on_click.function_name = "Object.AttachToAvatar";
-            slice_params.on_click.parameter = iter->first;
-            slice_params.on_enable.function_name = "Object.EnableWear";
-            slice_params.on_enable.parameter = iter->first;
-            PieSlice* slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-            gPieAttachScreenMenu->addChild(slice);
-
-            slice_params.on_click.function_name = "Attachment.DetachFromPoint";
-            slice_params.on_click.parameter = iter->first;
-            slice_params.on_enable.function_name = "Attachment.PointFilled";
-            slice_params.on_enable.parameter = iter->first;
-            slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-            gPieDetachScreenMenu->addChild(slice);
-            // </FS:Zi> Pie menu
-        }
-    }
-
-    for (S32 pass = 0; pass < 2; pass++)
-    {
-        // *TODO: Skinning - gAttachSubMenu is an awful, awful hack
-        if (!gAttachSubMenu)
-        {
-            break;
-        }
-        for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-             iter != mAttachmentPoints.end();
-             ++iter)
-        {
-            LLViewerJointAttachment* attachment = iter->second;
-            if (attachment->getIsHUDAttachment() != (pass == 1))
-            {
-                continue;
-            }
-            LLMenuItemCallGL::Params item_params;
-            std::string sub_piemenu_name = attachment->getName();
-            if (LLTrans::getString(sub_piemenu_name) != "")
-            {
-                item_params.label = LLTrans::getString(sub_piemenu_name);
-            }
-            else
-            {
-                item_params.label = sub_piemenu_name;
-            }
-            item_params.name =(item_params.label );
-            item_params.on_click.function_name = "Object.AttachToAvatar";
-            item_params.on_click.parameter = iter->first;
-            // [RLVa:KB] - No changes, but we do need the parameter to always be idxAttachPt for object_selected_and_point_valid()
-            item_params.on_enable.function_name = "Object.EnableWear";
-            item_params.on_enable.parameter = iter->first;
-            //* TODO: Skinning:
-            //LLSD params;
-            //params["index"] = iter->first;
-            //params["label"] = attachment->getName();
-            //item->addEventHandler("on_enable", LLMenuItemCallGL::MenuCallback().function_name("Attachment.Label").parameter(params));
-
-            LLMenuItemCallGL* item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-            gAttachSubMenu->addChild(item);
-
-            item_params.on_click.function_name = "Attachment.DetachFromPoint";
-            item_params.on_click.parameter = iter->first;
-            item_params.on_enable.function_name = "Attachment.PointFilled";
-            item_params.on_enable.parameter = iter->first;
-            //* TODO: Skinning: item->addEventHandler("on_enable", LLMenuItemCallGL::MenuCallback().function_name("Attachment.Label").parameter(params));
-
-            item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-            gDetachSubMenu->addChild(item);
-        }
-        if (pass == 0)
-        {
-            // put separator between non-hud and hud attachments
-            gAttachSubMenu->addSeparator();
-            gDetachSubMenu->addSeparator();
-        }
-    }
-
-    for (S32 group = 0; group < 9; group++)
-    {
-        // skip over groups that don't have sub menus
-        if (!gAttachBodyPartPieMenus[group] || !gDetachBodyPartPieMenus[group])
-        {
-            continue;
-        }
-
-        std::multimap<S32, S32> attachment_pie_menu_map;
-
-        // gather up all attachment points assigned to this group, and throw into map sorted by pie slice number
-        for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-             iter != mAttachmentPoints.end();
-             ++iter)
-        {
-            LLViewerJointAttachment* attachment = iter->second;
-            if(attachment && attachment->getGroup() == group)
-            {
-                // use multimap to provide a partial order off of the pie slice key
-                S32 pie_index = attachment->getPieSlice();
-                attachment_pie_menu_map.insert(std::make_pair(pie_index, iter->first));
-            }
-        }
-
-        // add in requested order to pie menu, inserting separators as necessary
-        for (std::multimap<S32, S32>::iterator attach_it = attachment_pie_menu_map.begin();
-             attach_it != attachment_pie_menu_map.end(); ++attach_it)
-        {
-            S32 attach_index = attach_it->second;
-
-            // <FS:Ansariel> Skip bridge attachment spot
-            if (attach_index == 127)
-            {
-                continue;
-            }
-            // </FS:Ansariel>
-
-            LLViewerJointAttachment* attachment = get_if_there(mAttachmentPoints, attach_index, (LLViewerJointAttachment*)NULL);
-            if (attachment)
-            {
-                LLMenuItemCallGL::Params item_params;
-                item_params.name = attachment->getName();
-                item_params.label = LLTrans::getString(attachment->getName());
-                item_params.on_click.function_name = "Object.AttachToAvatar";
-                item_params.on_click.parameter = attach_index;
-                // [RLVa:KB] - No changes, but we do need the parameter to always be idxAttachPt for object_selected_and_point_valid()
-                item_params.on_enable.function_name = "Object.EnableWear";
-                item_params.on_enable.parameter = attach_index;
-
-                LLMenuItemCallGL* item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-                gAttachBodyPartPieMenus[group]->addChild(item);
-
-                item_params.on_click.function_name = "Attachment.DetachFromPoint";
-                item_params.on_click.parameter = attach_index;
-                item_params.on_enable.function_name = "Attachment.PointFilled";
-                item_params.on_enable.parameter = attach_index;
-                item = LLUICtrlFactory::create<LLMenuItemCallGL>(item_params);
-                gDetachBodyPartPieMenus[group]->addChild(item);
-            }
-        }
-    }
-
-    // <FS:Zi> Pie menu
-    for (S32 group = 0; group < PIE_MAX_SLICES; group++)
-    {
-        // skip over groups that don't have sub menus
-        if (!gPieAttachBodyPartMenus[group] || !gPieDetachBodyPartMenus[group])
-        {
-            continue;
-        }
-
-        std::multimap<S32, S32> attachment_pie_menu_map;
-
-        // gather up all attachment points assigned to this group, and throw into map sorted by pie slice number
-        for (attachment_map_t::iterator iter = mAttachmentPoints.begin();
-             iter != mAttachmentPoints.end();
-             ++iter)
-        {
-            LLViewerJointAttachment* attachment = iter->second;
-            if(attachment && attachment->getGroup() == group)
-            {
-                // use multimap to provide a partial order off of the pie slice key
-                S32 pie_index = attachment->getPieSlice();
-                attachment_pie_menu_map.insert(std::make_pair(pie_index, iter->first));
-            }
-        }
-
-        // add in requested order to pie menu, inserting separators as necessary
-        for (std::multimap<S32, S32>::iterator attach_it = attachment_pie_menu_map.begin();
-             attach_it != attachment_pie_menu_map.end(); ++attach_it)
-        {
-            S32 attach_index = attach_it->second;
-
-            // <FS:Ansariel> Skip bridge attachment spot
-            if (attach_index == 127)
-            {
-                continue;
-            }
-            // </FS:Ansariel>
-
-            LLViewerJointAttachment* attachment = get_if_there(mAttachmentPoints, attach_index, (LLViewerJointAttachment*)NULL);
-            if (attachment)
-            {
-                PieSlice::Params slice_params;
-                slice_params.name = attachment->getName();
-                slice_params.label = LLTrans::getString(attachment->getName());
-                slice_params.on_click.function_name = "Object.AttachToAvatar";
-                slice_params.on_click.parameter = attach_index;
-                slice_params.on_enable.function_name = "Object.EnableWear";
-                slice_params.on_enable.parameter = attach_index;
-
-                PieSlice* slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-                gPieAttachBodyPartMenus[group]->addChild(slice);
-
-                slice_params.on_click.function_name = "Attachment.DetachFromPoint";
-                slice_params.on_click.parameter = attach_index;
-                slice_params.on_enable.function_name = "Attachment.PointFilled";
-                slice_params.on_enable.parameter = attach_index;
-                slice = LLUICtrlFactory::create<PieSlice>(slice_params);
-                gPieDetachBodyPartMenus[group]->addChild(slice);
-            }
-        }
-    }
-    // </FS:Zi> Pie menu
-
-    return true;
-}
-
-void LLVOAvatarSelf::cleanup()
-{
-    markDead();
-    delete mScreenp;
-    mScreenp = NULL;
-    mRegionp = NULL;
-}
-
-LLVOAvatarSelf::~LLVOAvatarSelf()
-{
-    cleanup();
-
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-    delete mAttachmentSignal;
-// [/RLVa:KB]
-}
 
 /**
  **
@@ -1463,24 +1031,12 @@ void LLVOAvatarSelf::updateAttachmentVisibility(U32 camera_mode)
         }
         else
         {
-// [RLVa:KB] - Checked: RLVa-2.0.2
-            bool fRlvCanShowAttachment = true;
-            if (rlv_handler_t::isEnabled())
-            {
-                fRlvCanShowAttachment =
-                    (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWSELF)) &&
-                    ( (!gRlvHandler.hasBehaviour(RLV_BHVR_SHOWSELFHEAD)) || (RLV_ATTACHGROUP_HEAD != rlvAttachGroupFromIndex(attachment->getGroup())) );
-            }
-// [/RLVa:KB]
 
             switch (camera_mode)
             {
                 case CAMERA_MODE_MOUSELOOK:
                     if ((LLVOAvatar::sVisibleInFirstPerson && attachment->getVisibleInFirstPerson()) || gPipeline.mHeroProbeManager.isMirrorPass())
                     {
-// [RLVa:KB] - Checked: RLVa-2.0.2
-                        attachment->setAttachmentVisibility(fRlvCanShowAttachment);
-// [/RLVa:KB]
 //                      attachment->setAttachmentVisibility(true);
                     }
                     else
@@ -1489,9 +1045,6 @@ void LLVOAvatarSelf::updateAttachmentVisibility(U32 camera_mode)
                     }
                     break;
                 default:
-// [RLVa:KB] - Checked: RLVa-2.0.2
-                    attachment->setAttachmentVisibility(fRlvCanShowAttachment);
-// [/RLVa:KB]
 //                  attachment->setAttachmentVisibility(true);
                     break;
             }
@@ -1586,27 +1139,6 @@ LLViewerObject* LLVOAvatarSelf::getWornAttachment(const LLUUID& inv_item_id)
     return NULL;
 }
 
-// [RLVa:KB] - Checked: 2012-07-28 (RLVa-1.4.7)
-boost::signals2::connection LLVOAvatarSelf::setAttachmentCallback(const attachment_signal_t::slot_type& cb)
-{
-    if (!mAttachmentSignal)
-        mAttachmentSignal = new attachment_signal_t();
-    return mAttachmentSignal->connect(cb);
-}
-// [/RLVa:KB]
-// [RLVa:KB] - Checked: 2010-03-14 (RLVa-1.2.0a) | Modified: RLVa-1.2.0a
-LLViewerJointAttachment* LLVOAvatarSelf::getWornAttachmentPoint(const LLUUID& idItem) const
-{
-    const LLUUID& idItemBase = gInventory.getLinkedItemID(idItem);
-    for (attachment_map_t::const_iterator itAttachPt = mAttachmentPoints.begin(); itAttachPt != mAttachmentPoints.end(); ++itAttachPt)
-    {
-        LLViewerJointAttachment* pAttachPt = itAttachPt->second;
-        if (pAttachPt->getAttachedObject(idItemBase))
-            return pAttachPt;
-    }
-    return NULL;
-}
-// [/RLVa:KB]
 
 bool LLVOAvatarSelf::getAttachedPointName(const LLUUID& inv_item_id, std::string& name) const
 {
@@ -1672,21 +1204,6 @@ const LLViewerJointAttachment *LLVOAvatarSelf::attachObject(LLViewerObject *view
         // </FS:TT>
         updateLODRiggedAttachments();
 
-// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a) | Modified: RLVa-1.2.1a
-        // NOTE: RLVa event handlers should be invoked *after* LLVOAvatar::attachObject() calls LLViewerJointAttachment::addObject()
-        if (mAttachmentSignal)
-        {
-            (*mAttachmentSignal)(viewer_object, attachment, ACTION_ATTACH);
-        }
-        if (rlv_handler_t::isEnabled())
-        {
-            RlvAttachmentLockWatchdog::instance().onAttach(viewer_object, attachment);
-            gRlvHandler.onAttach(viewer_object, attachment);
-
-            if ( (attachment->getIsHUDAttachment()) && (!gRlvAttachmentLocks.hasLockedHUD()) )
-                gRlvAttachmentLocks.updateLockedHUD();
-        }
-// [/RLVa:KB]
     }
 
     return attachment;
@@ -1697,47 +1214,6 @@ bool LLVOAvatarSelf::detachObject(LLViewerObject *viewer_object)
 {
     const LLUUID attachment_id = viewer_object->getAttachmentItemID();
 
-// [RLVa:KB] - Checked: 2010-03-05 (RLVa-1.2.0a) | Added: RLVa-1.2.0a
-    // NOTE: RLVa event handlers should be invoked *before* LLVOAvatar::detachObject() calls LLViewerJointAttachment::removeObject()
-    //if (rlv_handler_t::isEnabled())
-    //{
-    //  for (attachment_map_t::const_iterator itAttachPt = mAttachmentPoints.begin(); itAttachPt != mAttachmentPoints.end(); ++itAttachPt)
-    //  {
-    //      const LLViewerJointAttachment* pAttachPt = itAttachPt->second;
-    //      if (pAttachPt->isObjectAttached(viewer_object))
-    //      {
-    // <FS:TT> Client LSL Bridge - moving the rlv check to get the pAttachPt for the bridge
-    const LLViewerJointAttachment* pAttachPt = NULL;
-    for (attachment_map_t::const_iterator itAttachPt = mAttachmentPoints.begin(); itAttachPt != mAttachmentPoints.end(); ++itAttachPt)
-    {
-        pAttachPt = itAttachPt->second;
-        if (pAttachPt->isObjectAttached(viewer_object))
-        {
-            if (rlv_handler_t::isEnabled())
-            {
-    // </FS:TT>
-                RlvAttachmentLockWatchdog::instance().onDetach(viewer_object, pAttachPt);
-                gRlvHandler.onDetach(viewer_object, pAttachPt);
-            }
-            if (mAttachmentSignal)
-            {
-                (*mAttachmentSignal)(viewer_object, pAttachPt, ACTION_DETACH);
-            }
-
-            // <FS:TT> Client LSL Bridge
-            if (pAttachPt->getName() == FS_BRIDGE_ATTACHMENT_POINT_NAME)
-            {
-                LLViewerInventoryItem* inv_object = gInventory.getItem(viewer_object->getAttachmentItemID());
-                if (inv_object && inv_object->getName() == FSLSLBridge::instance().currentFullName())
-                {
-                    FSLSLBridge::instance().processDetach(viewer_object, pAttachPt);
-                }
-            }
-            // </FS:TT>
-            break;
-        }
-    }
-// [/RLVa:KB]
 
     if ( LLVOAvatar::detachObject(viewer_object) )
     {
@@ -1771,10 +1247,6 @@ bool LLVOAvatarSelf::detachObject(LLViewerObject *viewer_object)
             LLAppearanceMgr::instance().unregisterAttachment(attachment_id);
         }
 
-// [RLVa:KB] - Checked: 2010-08-22 (RLVa-1.2.1a) | Added: RLVa-1.2.1a
-        if ( (rlv_handler_t::isEnabled()) && (viewer_object->isHUDAttachment()) && (gRlvAttachmentLocks.hasLockedHUD()) )
-            gRlvAttachmentLocks.updateLockedHUD();
-// [/RLVa:KB]
 
         return true;
     }
@@ -1807,10 +1279,6 @@ bool LLVOAvatarSelf::detachAttachmentIntoInventory(const LLUUID &item_id)
 {
     LLInventoryItem* item = gInventory.getItem(item_id);
 //  if (item)
-// [RLVa:KB] - Checked: 2010-09-04 (RLVa-1.2.1c) | Added: RLVa-1.2.1c
-    if ( (item) && (((!rlv_handler_t::isEnabled()) || (gRlvAttachmentLocks.canDetach(item))) ||
-        FSLSLBridge::instance().canDetach(item->getUUID())) )
-// [/RLVa:KB]
     {
         gMessageSystem->newMessageFast(_PREHASH_DetachAttachmentIntoInv);
         gMessageSystem->nextBlockFast(_PREHASH_ObjectData);
@@ -3531,18 +2999,6 @@ void LLVOAvatarSelf::dumpWearableInfo(LLAPRFile& outfile)
     apr_file_printf( file, "\n</wearable_info>\n" );
 }
 
-// [RLVa:KB] - Checked: 2013-03-03 (RLVa-1.4.8)
-F32 LLVOAvatarSelf::getAvatarOffset() /*const*/
-{
-#ifdef OPENSIM
-    if (!LLGridManager::getInstance()->isInSecondLife())
-    {
-        return (isUsingServerBakes()) ? LLAvatarAppearance::getAvatarOffset() : gSavedPerAccountSettings.getF32("AvatarHoverOffsetZ");
-    }
-#endif
-    return LLAvatarAppearance::getAvatarOffset();
-}
-// [/RLVa:KB]
 
 // <FS:Ansariel> [Legacy Bake]
 //-----------------------------------------------------------------------------
