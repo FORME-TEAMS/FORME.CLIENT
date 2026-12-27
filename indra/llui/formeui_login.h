@@ -27,6 +27,7 @@ public:
     Manager& manager() { return mManager; }
     const Manager& manager() const { return mManager; }
     void reshape(float width, float height);
+    void draw();
     bool handleCharacter(const std::string& utf8);
     bool handleBackspace();
     bool handleDelete();
@@ -42,6 +43,7 @@ public:
 private:
     void build();
     Manager mManager;
+    Renderer mRenderer;
     LoginActions mActions;
     Element* mCard{nullptr};
     Element* mUsername{nullptr};
