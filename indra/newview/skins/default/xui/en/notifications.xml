@@ -1487,18 +1487,7 @@ You need to enter either the Username or both the First and Last name of your av
 Your start location did not specify a valid grid.
   </notification>
   
-  <notification
-   icon="alertmodal.tga"
-   name="DeleteClassified"
-   type="alertmodal">
-Delete classified &apos;[NAME]&apos;?
-There is no reimbursement for fees paid.
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
+  
 
 
 <notification
@@ -1515,41 +1504,11 @@ Are you sure you want to continue?
      yestext="Yes"/>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="ClassifiedSave"
-   type="alertmodal">
-Save changes to classified [NAME]?
-    <tag>confirm</tag>
-    <usetemplate
-     canceltext="Cancel"
-     name="yesnocancelbuttons"
-     notext="Don&apos;t Save"
-     yestext="Save"/>
-  </notification>
+  
 
-  <notification
-   icon="alertmodal.tga"
-   name="ClassifiedInsufficientFunds"
-   type="alertmodal">
-Insufficient funds to create classified.
-    <tag>fail</tag>
-    <usetemplate
-     name="okbutton"
-     yestext="OK"/>
-  </notification>
+  
 
-  <notification
-   icon="alertmodal.tga"
-   name="ProfileDeleteClassified"
-   type="alertmodal">
-Delete classified &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;?
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
@@ -1563,17 +1522,7 @@ Delete pick &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
      yestext="OK"/>
   </notification>
 
-  <notification
-   icon="alert.tga"
-   name="ProfileUnpublishedClassified"
-   type="alertmodal">
-    You have unpublished classifieds. They will be lost if you close the window.
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
+  
 
   <notification
    icon="alert.tga"
@@ -3666,23 +3615,9 @@ on ALL LAND in this region?
      yestext="OK"/>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="BlankClassifiedName"
-   type="alertmodal">
-You must specify a name for your classified.
-  <tag>fail</tag>
-  </notification>
+  
 
-  <notification
-   icon="alertmodal.tga"
-   name="MinClassifiedPrice"
-   type="alertmodal">
-Price to pay for listing must be at least L$[MIN_PRICE].
-
-Please enter a higher price.
-  <tag>fail</tag>
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
@@ -4547,12 +4482,7 @@ You have unsaved changes.
      yestext="Discard"/>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="ClassifiedMustBeAlphanumeric"
-   type="alertmodal">
-The name of your classified must start with a letter from A to Z or a number.  No punctuation is allowed.
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
@@ -5364,18 +5294,7 @@ Are you sure you want to teleport to &lt;nolink&gt;[LOCATION]&lt;/nolink&gt;?
      yestext="Teleport"/>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="TeleportToClassified"
-   type="alertmodal">
-    Teleport to [CLASSIFIED]?
-    <tag>confirm</tag>
-    <usetemplate
-     ignoretext="Confirm that I want to teleport to a location in Classifieds"
-     name="okcancelignore"
-     notext="Cancel"
-     yestext="Teleport"/>
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
@@ -6237,33 +6156,9 @@ Asset ID for notecard is missing from database.
      yestext="OK"/>
   </notification>
 
-  <notification
-   icon="alert.tga"
-   name="PublishClassified"
-   type="alert">
-Remember: Classified ad fees are non-refundable.
+  
 
-Publish this classified now for L$[AMOUNT]?
-    <tag>confirm</tag>
-  <tag>funds</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="SetClassifiedMature"
-   type="alertmodal">
-Does this classified contain Moderate content?
-    <tag>confirm</tag>
-    <usetemplate
-     canceltext="Cancel"
-     name="yesnocancelbuttons"
-     notext="No"
-     yestext="Yes"/>
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
@@ -10327,20 +10222,7 @@ Change mode and quit?
    notext="Cancel"/>
     </notification>
 
-  <notification
-
- name="NoClassifieds"
- label=""
- type="alertmodal">
-    <unique/>
-    <tag>fail</tag>
-    <tag>confirm</tag>
-    Creation and editing of Classifieds is only available in Advanced mode. Would you like to quit and change modes? The mode selector can be found on the login screen.
-    <usetemplate
-   name="okcancelbuttons"
-   yestext="Quit"
-   notext="Don't Quit"/>
-    </notification>
+  
 
   <notification
  name="NoGroupInfo"
@@ -12819,13 +12701,7 @@ Land has been divided.
 You purchased a pass.
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="RegionDisallowsClassifieds"
-   type="notify">
-   <tag>fail</tag>
-Region does not allow classified advertisements.
-  </notification>
+  
 
   <notification
    icon="alertmodal.tga"
