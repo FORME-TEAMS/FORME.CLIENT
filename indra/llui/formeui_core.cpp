@@ -271,9 +271,12 @@ void Renderer::drawElement(const Element& element)
                 style.foreground.b, style.foreground.a);
             const F32 textX = bounds.left + std::max(8.f, style.padding);
             const F32 textY = bounds.bottom + bounds.height * 0.5f;
-            LLFontGL::getFontSansSerif()->renderUTF8(shown, 0,
-                textX, textY, textColor, LLFontGL::LEFT, LLFontGL::VCENTER,
-                LLFontGL::NORMAL, LLFontGL::NO_SHADOW);
+            LLFontGL* font = style.large
+                ? LLFontGL::getFontSansSerifBig()
+                : LLFontGL::getFontSansSerif();
+            const U8 fontStyle = style.bold ? LLFontGL::BOLD : LLFontGL::NORMAL;
+            font->renderUTF8(shown, 0, textX, textY, textColor,
+                LLFontGL::LEFT, LLFontGL::VCENTER, fontStyle, LLFontGL::NO_SHADOW);
         }
     }
 
