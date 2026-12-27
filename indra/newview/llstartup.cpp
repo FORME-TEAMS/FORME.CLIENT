@@ -5161,14 +5161,6 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
         LL_DEBUGS("OS_SETTINGS") << "no avatar_picker_url in login response" << LL_ENDL;
     }
 
-    if(response.has("destination_guide_url"))
-    {
-        LL_DEBUGS("OS_SETTINGS") << "destination_guide_url " << response["destination_guide_url"] << LL_ENDL;
-    }
-    else if (LLGridManager::getInstance()->isInOpenSim())
-    {
-        LL_DEBUGS("OS_SETTINGS") << "no destination_guide_url in login response" << LL_ENDL;
-    }
 // </FS:AW  opensim destinations and avatar picker>
 
 // <FS:CR> Legacy search killswitch!
