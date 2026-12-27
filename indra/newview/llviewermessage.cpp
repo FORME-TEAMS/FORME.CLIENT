@@ -57,7 +57,6 @@
 #include "llagentbenefits.h"
 #include "llagentcamera.h"
 #include "llcallingcard.h"
-#include "llbuycurrencyhtml.h"
 #include "llcontrolavatar.h"
 #include "llfirstuse.h"
 #include "llfloaterbump.h"
@@ -488,9 +487,10 @@ void give_money(const LLUUID& uuid, LLViewerRegion* region, S32 amount, bool is_
     }
     else
     {
-        LLStringUtil::format_map_t args;
-        args["AMOUNT"] = llformat("%d", amount);
-        LLBuyCurrencyHTML::openCurrencyFloater( LLTrans::getString("giving", args), amount );
+        LLSD args;
+        args["NAME"] = "Payment";
+        args["PRICE"] = amount;
+        LLNotificationsUtil::add("NotEnoughCurrency", args);
     }
 }
 
@@ -7073,8 +7073,6 @@ void process_economy_data(LLMessageSystem *msg, void** /*user_data*/)
     }
 // <FS:AW opensim currency support>
 
-    // update L$ substitution for "Buy and Sell L$", it was set before we knew the currency
-    gMenuHolder->getChild<LLUICtrl>("Buy and Sell L$")->setLabelArg("L$", LLStringExplicit("L$"));
 }
 
 void notify_cautioned_script_question(const LLSD& notification, const LLSD& response, S32 orig_questions, bool granted)
