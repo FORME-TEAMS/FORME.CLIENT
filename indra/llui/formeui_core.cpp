@@ -878,8 +878,9 @@ bool Manager::selectAll()
     return true;
 }
 
-bool Manager::copyFocusedSelection(std::string& text) const
+bool Manager::copyFocusedSelection(std::string& text)
 {
+    pruneReferences();
     text.clear();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible() ||
