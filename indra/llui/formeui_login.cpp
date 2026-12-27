@@ -159,9 +159,10 @@ void LoginScreen::build()
     Style rememberStyle = quietActionStyle();
     rememberStyle.centered = false;
     rememberStyle.padding = 4.f;
-    rememberStyle.background = {0.f, 0.f, 0.f, 0.f};
-    rememberStyle.border = {0.f, 0.f, 0.f, 0.f};
-    rememberStyle.border_width = 0.f;
+    rememberStyle.background = {0.105f, 0.085f, 0.15f, 0.62f};
+    rememberStyle.border = {0.30f, 0.25f, 0.41f, 0.72f};
+    rememberStyle.border_width = 0.8f;
+    rememberStyle.radius = 7.f;
     remember->setStyle(rememberStyle);
     mRemember = remember.get();
     remember->setOnClick([this]()
