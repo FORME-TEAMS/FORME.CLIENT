@@ -64,7 +64,6 @@
 #include "llconsole.h"
 #include "lldebugview.h"
 #include "lldiskcache.h"
-#include "llenvironment.h"
 #include "llfilepicker.h"
 #include "llfirstuse.h"
 #include "llfloaterabout.h"
