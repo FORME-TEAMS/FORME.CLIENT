@@ -121,6 +121,7 @@ void world_city_native_object_t::test<1>()
     const auto reference=Mesh::build(source.mass,source.details,source.materials,DIGEST,DIGEST,*frame);
     auto stage=Stage::build(source.mass,source.details,source.materials,DIGEST,DIGEST,*frame);
     ensure("portable and native",reference.has_value() && stage.has_value() && stage->matchesFrame(*frame) && !stage->runtimeReady());
+    ensure("typed stage has no source byte pins",!stage->sourcePins());
     ensure("5 groups",stage->groups().size()==5 && stage->groups().size()==reference->groups.size());
     std::size_t corners=0,indices=0,faces=0;
     for (std::size_t g=0;g<stage->groups().size();++g)

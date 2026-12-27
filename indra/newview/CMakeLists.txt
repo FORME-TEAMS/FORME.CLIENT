@@ -499,6 +499,7 @@ set(viewer_SOURCE_FILES
     formeworldterrainnative.cpp
     formeworldroadnative.cpp
     formeworldcitynative.cpp
+    formeworldcitysource.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp

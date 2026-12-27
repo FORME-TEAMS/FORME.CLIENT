@@ -875,4 +875,72 @@ std::optional<DetailsDocument> decodeDetails(std::string_view text,const MassDoc
     }
     catch (const strict::Invalid&) { return std::nullopt; }
 }
+
+std::optional<MaterialsDocument> decodeMaterials(std::string_view text,const MassDocument& mass,const DetailsDocument& details,
+    std::string_view expected_sha256,const Snapshot& frame)
+{
+    const auto mass_pin=mass.verifiedSourceSha256(),details_pin=details.verifiedSourceSha256();
+    if (!mass_pin || !details_pin || !bytesMatch(text,expected_sha256,MAX_MATERIAL_BYTES,"city-materials.json")) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","world_id","tile_id","coordinate_system",
+            "provenance","uv_units","material_count","solid_count","face_count","triangle_count","face_corner_count",
+            "source_mass_sha256","source_details_sha256","source_palette_sha256","terrain_sha256","source_inventory_sha256","materials","solids"});
+        MaterialsDocument result;auto& storage=*result.mStorage;auto& meta=storage.metadata;
+        const auto owned=[&](const json::value& value){return storage.own(strict::string(value));};
+        meta.schema_version=static_cast<int>(strict::integer(root.at("schema_version"),1));
+        meta.classification=owned(root.at("classification"));meta.world_id=owned(root.at("world_id"));
+        meta.tile_id=owned(root.at("tile_id"));meta.coordinate_system=owned(root.at("coordinate_system"));
+        meta.provenance=owned(root.at("provenance"));meta.uv_units=owned(root.at("uv_units"));
+        meta.material_count=static_cast<std::size_t>(strict::integer(root.at("material_count"),Materials::MATERIAL_COUNT));
+        meta.solid_count=static_cast<std::size_t>(strict::integer(root.at("solid_count"),Materials::MAX_SOLIDS));
+        meta.face_count=static_cast<std::size_t>(strict::integer(root.at("face_count"),6*Materials::MAX_SOLIDS));
+        meta.triangle_count=static_cast<std::size_t>(strict::integer(root.at("triangle_count"),12*Materials::MAX_SOLIDS));
+        meta.face_corner_count=static_cast<std::size_t>(strict::integer(root.at("face_corner_count"),24*Materials::MAX_SOLIDS));
+        meta.source_mass_sha256=owned(root.at("source_mass_sha256"));meta.source_details_sha256=owned(root.at("source_details_sha256"));
+        require(meta.source_mass_sha256==*mass_pin && meta.source_details_sha256==*details_pin && details.view().source_parent_sha256==*mass_pin);
+        meta.source_palette_sha256=owned(root.at("source_palette_sha256"));meta.terrain_sha256=owned(root.at("terrain_sha256"));
+        meta.source_inventory_sha256=owned(root.at("source_inventory_sha256"));
+        require(meta.material_count==Materials::MATERIAL_COUNT && meta.solid_count>0 &&
+            meta.solid_count==mass.view().building_count+details.view().component_count &&
+            meta.face_count==6*meta.solid_count && meta.triangle_count==12*meta.solid_count && meta.face_corner_count==24*meta.solid_count);
+        const auto& palette=strict::object(root.at("materials"),{Materials::IDS[0],Materials::IDS[1],Materials::IDS[2],Materials::IDS[3],
+            Materials::IDS[4],Materials::IDS[5],Materials::IDS[6],Materials::IDS[7],Materials::IDS[8],Materials::IDS[9],
+            Materials::IDS[10],Materials::IDS[11],Materials::IDS[12]});
+        storage.palette.reserve(Materials::MATERIAL_COUNT);
+        for (auto id:Materials::IDS)
+        {
+            const auto& row=strict::object(palette.at(json::string_view(id.data(),id.size())),{"base_color_linear_rgb","roughness","metallic"});
+            storage.palette.push_back({storage.own(std::string(id)),numbers<3>(row.at("base_color_linear_rgb")),
+                strict::number(row.at("roughness")),strict::number(row.at("metallic"))});
+        }
+        const auto& solids=strict::array(root.at("solids"),Materials::MAX_SOLIDS);require(solids.size()==meta.solid_count);
+        storage.solids.reserve(solids.size());
+        for (const auto& value:solids)
+        {
+            const auto& row=strict::object(value,{"source_solid_id","parent_instance_id","kind","faces"});
+            Materials::Solid solid{};
+            solid.source_solid_id=owned(row.at("source_solid_id"));solid.parent_instance_id=owned(row.at("parent_instance_id"));
+            solid.kind=owned(row.at("kind"));
+            const auto& faces=strict::array(row.at("faces"),6);require(faces.size()==6);
+            for (std::size_t i=0;i<faces.size();++i)
+            {
+                const auto& item=strict::object(faces[i],{"face","material_id","triangle_indices","vertex_indices","uv_m"});
+                auto& face=solid.faces[i];face.face=owned(item.at("face"));face.material_id=owned(item.at("material_id"));
+                const auto& triangles=strict::array(item.at("triangle_indices"),2);require(triangles.size()==2);
+                for (std::size_t j=0;j<2;++j) face.triangle_indices[j]=static_cast<std::uint32_t>(strict::integer(triangles[j],11));
+                const auto& vertices=strict::array(item.at("vertex_indices"),4);require(vertices.size()==4);
+                for (std::size_t j=0;j<4;++j) face.vertex_indices[j]=static_cast<std::uint32_t>(strict::integer(vertices[j],7));
+                const auto& uvs=strict::array(item.at("uv_m"),4);require(uvs.size()==4);
+                for (std::size_t j=0;j<4;++j) face.uv_m[j]=numbers<2>(uvs[j]);
+            }
+            storage.solids.push_back(solid);
+        }
+        require(Materials::project(mass.view(),details.view(),result.view(),*mass_pin,*details_pin,frame).has_value());
+        storage.verified_sha=expected_sha256;
+        return std::optional<MaterialsDocument>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
+}
 }

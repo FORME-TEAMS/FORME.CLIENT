@@ -11,9 +11,9 @@ static_assert(sizeof(LLVector4a)==4*sizeof(float) && alignof(LLVector4a)>=16);
 static_assert(sizeof(LLVector2)==2*sizeof(float));
 static_assert(std::is_same_v<U16,std::uint16_t>);
 Stage::Stage(Stage&& other) noexcept : mFrameBinding(std::move(other.mFrameBinding)),
-    mMaterials(std::move(other.mMaterials)),mGroups(std::move(other.mGroups))
+    mMaterials(std::move(other.mMaterials)),mGroups(std::move(other.mGroups)),mSourcePins(std::move(other.mSourcePins))
 {
-    other.mGroups.clear();
+    other.mGroups.clear();other.mSourcePins.reset();
 }
 bool Stage::matchesFrame(const Snapshot& frame) const
 {

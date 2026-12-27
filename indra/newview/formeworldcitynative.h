@@ -16,6 +16,8 @@ namespace Details=ForMeWorldCityDetails;
 namespace Materials=ForMeWorldCityMaterials;
 using Mass::Snapshot;
 // Native CPU material batches, not LLVertexBuffer, drawable or GL resources.
+struct SuppliedSource { std::string_view bytes,sha256; };
+struct SourcePins { std::string mass_sha256,details_sha256,materials_sha256; };
 struct Batch
 {
     std::uint8_t material_index=0;
@@ -41,6 +43,13 @@ public:
     // Only the original typed source inputs; no external packet admission.
     static std::optional<Stage> build(const Mass::City& mass,const Details::Source& details,const Materials::Source& materials,
         std::string_view expected_mass_digest,std::string_view expected_details_digest,const Snapshot& frame);
+    // Explicit supplied-byte transaction; all three caller pins required.
+    // These are exact byte comparisons, not package trust or activation.
+    static constexpr std::size_t MAX_SOURCE_BYTES=6u*1024u*1024u;
+    static std::optional<Stage> buildSource(const SuppliedSource& mass,const SuppliedSource& details,
+        const SuppliedSource& materials,const Snapshot& frame);
+    const std::optional<SourcePins>& sourcePins() const & { return mSourcePins; }
+    const std::optional<SourcePins>& sourcePins() const &&=delete;
     bool matchesFrame(const Snapshot& frame) const;
     const std::vector<Group>& groups() const & { return mGroups; }
     const std::vector<Group>& groups() const &&=delete;
@@ -52,5 +61,6 @@ private:
     Mass::Packet mFrameBinding;
     std::array<Materials::MaterialPacket,Materials::MATERIAL_COUNT> mMaterials{};
     std::vector<Group> mGroups;
+    std::optional<SourcePins> mSourcePins;
 };
 }
