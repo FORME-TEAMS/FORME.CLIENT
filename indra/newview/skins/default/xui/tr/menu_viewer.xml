@@ -46,7 +46,6 @@
 	</menu>
 	<menu label="Dünya" name="World">
 		<menu_item_call label="Bu Yeri Yer İmlerine Ekle" name="Create Landmark Here"/>
-		<menu_item_call label="Hedef Konumlar..." name="Destinations"/>
 		<menu_item_check label="Dünya haritası" name="World Map"/>
 		<menu_item_check label="Mini-harita" name="Mini-Map"/>
 		<menu_item_call label="Etkinlikler" name="Events"/>
