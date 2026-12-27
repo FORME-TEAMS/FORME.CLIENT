@@ -149,7 +149,6 @@ set(viewer_SOURCE_FILES
     fslslpreprocviewer.cpp
     fsmaniprotatejoint.cpp
     fsmaniptranslatejoint.cpp
-    fsmoneytracker.cpp
     fsnamelistavatarmenu.cpp
     fsnearbychatbarlistener.cpp
     fsnearbychatcontrol.cpp
@@ -983,7 +982,6 @@ set(viewer_HEADER_FILES
     fslslbridgerequest.h
     fslslpreproc.h
     fslslpreprocviewer.h
-    fsmoneytracker.h
     fsmaniprotatejoint.h
     fsmaniptranslatejoint.h
     fsnamelistavatarmenu.h
