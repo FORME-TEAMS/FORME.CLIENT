@@ -1082,36 +1082,7 @@ Please select an individual to sell to if selling for L$0.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="ConfirmLandSaleChange"
-   priority="high"
-   type="alertmodal">
-The selected [LAND_SIZE] m² land is being set for sale.
-Your selling price will be L$[SALE_PRICE] and will be authorized for sale to [NAME].
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="ConfirmLandSaleToAnyoneChange"
-   type="alertmodal">
-ATTENTION: Clicking &apos;Sell to anyone&apos; makes your land available to the entire [CURRENT_GRID] community, even those not in this region.
-
-The selected [LAND_SIZE] m² land is being set for sale.
-Your selling price will be L$[SALE_PRICE] and will be authorized for sale to [NAME].
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
-
-  <notification
+      <notification
    icon="alertmodal.tga"
    name="ReturnObjectsDeededToGroup"
    type="alertmodal">
@@ -2718,51 +2689,7 @@ No region selected.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandNothingSelected"
-   type="alertmodal">
-Unable to abandon land:
-No parcel selected.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandNoRegion"
-   type="alertmodal">
-Unable to abandon land:
-Cannot find region.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotBuyLandNothingSelected"
-   type="alertmodal">
-Unable to buy land:
-No parcel selected.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotBuyLandNoRegion"
-   type="alertmodal">
-Unable to buy land:
-Cannot find the region this land is in.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotCloseFloaterBuyLand"
-   type="alertmodal">
-You cannot close the Buy Land window until [APP_NAME] estimates the price of this transaction.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
+            <notification
    icon="alertmodal.tga"
    name="CannotDeedLandNothingSelected"
    type="alertmodal">
@@ -2846,83 +2773,7 @@ The region [REGION] does not allow transfer of land.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandWatingForServer"
-   type="alertmodal">
-Unable to abandon land:
-Waiting for server to update parcel information.
-
-Try again in a few seconds.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandSelected"
-   type="alertmodal">
-Unable to abandon land:
-You do not own all the parcels selected.
-
-Please select a single parcel.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandDontOwn"
-   type="alertmodal">
-Unable to abandon land:
-You do not have permission to release this parcel.
-Parcels you own appear in green.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandRegionNotFound"
-   type="alertmodal">
-Unable to abandon land:
-Cannot find the region this land is in.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandNoTransfer"
-   type="alertmodal">
-Unable to abandon land:
-The region [REGION] does not allow transfer of land.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotReleaseLandPartialSelection"
-   type="alertmodal">
-Unable to abandon land:
-You must select an entire parcel to release it.
-
-Select an entire parcel, or divide your parcel first.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="ReleaseLandWarning"
-   type="alertmodal">
-You are about to release [AREA] m² of land.
-Releasing this parcel will remove it from your land holdings, but will not grant any L$.
-
-Release this land?
-    <tag>confirm</tag>
-    <usetemplate
-     name="okcancelbuttons"
-     notext="Cancel"
-     yestext="OK"/>
-  </notification>
-
-  <notification
+                <notification
    icon="alertmodal.tga"
    name="CannotDivideLandNothingSelected"
    type="alertmodal">
@@ -3116,17 +2967,7 @@ There was a problem loading your inventory. First, try logging out and logging i
     <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="OnlyOfficerCanBuyLand"
-   type="alertmodal">
-Unable to buy land for the group:
-You do not have permission to buy land for your active group.
-    <tag>group</tag>
-  <tag>fail</tag>
-  </notification>
-
-  <notification
+    <notification
    icon="alertmodal.tga"
    label="Add Friend"
    name="AddFriendWithMessage"
@@ -3680,17 +3521,7 @@ Are you sure you want to take these items?
      yestext="OK"/>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="CantBuyLandAcrossMultipleRegions"
-   type="alertmodal">
-Unable to buy land because selection spans multiple regions.
-
-Please select a smaller area and try again.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
+    <notification
    icon="alertmodal.tga"
    name="DeedLandToGroup"
    type="alertmodal">
@@ -9532,35 +9363,9 @@ Deed to group failed.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="notifytip.tga"
-   name="ReleaseLandThrottled"
-   type="notifytip">
-The parcel [PARCEL_NAME] can not be abandoned at this time.
-   <tag>fail</tag>
-  </notification>
-	
-  <notification
-   icon="notifytip.tga"
-   name="ReleasedLandWithReclaim"
-   type="notifytip">
-The [AREA] m² parcel &apos;[PARCEL_NAME]&apos; has been released.
-
-You will have [RECLAIM_PERIOD] hours to reclaim for L$0 before it is set for sale to anyone.
-   <tag>fail</tag>
-  </notification>
-	
-  <notification
-   icon="notifytip.tga"
-   name="ReleasedLandNoReclaim"
-   type="notifytip">
-The [AREA] m² parcel &apos;[PARCEL_NAME]&apos; has been released.
-
-It is now available for purchase by anyone.
-   <tag>fail</tag>
-  </notification>
-
-  <notification
+  	
+  	
+    <notification
    icon="notifytip.tga"
    name="AvatarRezNotification"
    type="notifytip">
