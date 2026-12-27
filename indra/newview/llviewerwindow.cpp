@@ -2302,6 +2302,7 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             }
             else if (page->getName() == "forme_hud_page_emotes")
             {
+                place(page, "forme_hud_gesture_manager", 0, pageWidth);
                 place(page, "forme_hud_gesture_list", 0, pageWidth - 112);
                 place(page, "forme_hud_gesture_play", pageWidth - 104, 104);
                 place(page, "forme_hud_gesture_refresh", pageWidth - 104, 104);
@@ -3335,6 +3336,21 @@ void LLViewerWindow::initBase()
         "ForMe.AnimationInventory", openForMeAnimationInventory);
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
         "ForMe.MapPreviewZoom", adjustForMeMapPreview);
+
+    LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
+        "ForMe.GestureManager",
+        [](LLUICtrl* ctrl, const LLSD& param)
+        {
+            if (!ctrl || param.asString() != "manager" || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+                gDisconnected || LLStartUp::getStartupState() != STATE_STARTED || !isAgentAvatarValid() ||
+                RlvActions::hasBehaviour(RLV_BHVR_SHOWINV) || !RlvActions::canPlayGestures()) return;
+            auto* root = ctrl->getParentByType<MainPanel>();
+            auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+            auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+            auto* page = drawer ? drawer->findChild<LLPanel>("forme_hud_page_emotes", false) : nullptr;
+            if (!page || !page->isInVisibleChain() || page->findChildView("forme_hud_gesture_manager", false) != ctrl) return;
+            LLFloaterReg::showInstance("gestures", LLSD(), true);
+        });
 
     // Native gesture controls inside the ForMe in-world HUD.
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(

@@ -111,8 +111,11 @@
     <panel name="forme_hud_page_emotes" layout="topleft" left="18" top="16" width="500" height="122" visible="false">
       <text name="forme_hud_page_title" layout="topleft" left="0" top="0" width="470" height="28"
             font="SansSerifLarge" font.style="BOLD" text_color="White">Эмоции и жесты</text>
-      <text name="forme_hud_page_description" layout="topleft" left="0" top="32" width="470" height="24"
-            font="SansSerif" text_color="0.82 0.78 0.88 1">Выберите активный жест из списка</text>
+      <button name="forme_hud_gesture_manager" layout="topleft" left="0" top="32" width="500" height="24"
+              label="Все жесты…" tool_tip="Открыть штатный менеджер жестов; в списке ниже — активные жесты"
+              image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+        <button.commit_callback function="ForMe.GestureManager" parameter="manager" />
+      </button>
       <scroll_list name="forme_hud_gesture_list" layout="topleft" left="0" top="58" width="330" height="58"
                    follows="left|right|top|bottom" multi_select="false">
         <scroll_list.columns label="Жест" name="name" width="245" />
