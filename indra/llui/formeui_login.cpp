@@ -155,6 +155,22 @@ void LoginScreen::setRememberMe(bool remember)
         mRemember->setState(remember ? ElementState::Selected : ElementState::Normal);
 }
 
+void LoginScreen::setCredentials(const std::string& username,
+                                 const std::string& password,
+                                 bool hasSavedPassword,
+                                 bool remember)
+{
+    if (mUsername) mUsername->setValue(username);
+    if (mPassword)
+    {
+        mPassword->setValue(password);
+        mPassword->setPlaceholder(hasSavedPassword
+            ? "Сохранённый пароль — оставьте пустым"
+            : "Введите пароль");
+    }
+    setRememberMe(remember);
+}
+
 bool LoginScreen::handleCharacter(const std::string& utf8)
 {
     return mManager.insertText(utf8);
