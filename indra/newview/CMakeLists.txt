@@ -359,6 +359,7 @@ set(viewer_SOURCE_FILES
     llfloaterland.cpp
     llfloaterlinkreplace.cpp
     llfloaterloadprefpreset.cpp
+    llfloatermarketplace.cpp
     llfloatermarketplacelistings.cpp
     llfloatermap.cpp
     llfloatermediasettings.cpp
@@ -1192,6 +1193,7 @@ set(viewer_HEADER_FILES
     fsmarketbrowser.h
     fsformeinventory.h
     fsforme_fittingroom.h
+    llfloatermarketplace.h
     llfloatermarketplacelistings.h
     llfloatermediasettings.h
     llfloatermemleak.h
