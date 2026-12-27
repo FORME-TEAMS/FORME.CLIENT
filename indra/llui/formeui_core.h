@@ -86,6 +86,7 @@ public:
     void setValue(std::string value);
     const std::string& value() const { return mValue; }
     std::size_t caret() const { return mCaret; }
+    std::size_t selectionAnchor() const { return mSelectionAnchor; }
     void setCaret(std::size_t caret);
     void setSelection(std::size_t anchor, std::size_t caret);
     void clearSelection();
