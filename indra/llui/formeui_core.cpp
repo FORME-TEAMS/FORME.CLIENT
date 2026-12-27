@@ -37,6 +37,7 @@ void Element::setValue(std::string value)
         return;
     mValue = std::move(value);
     mCaret = mValue.size();
+    mSelectionAnchor = mCaret;
     auto callback = mOnTextChanged;
     if (callback)
     {
@@ -47,19 +48,58 @@ void Element::setValue(std::string value)
 
 void Element::setCaret(std::size_t caret)
 {
-    mCaret = std::min(caret, mValue.size());
-    while (mCaret > 0 && mCaret < mValue.size() &&
-        (static_cast<unsigned char>(mValue[mCaret]) & 0xC0) == 0x80)
-        --mCaret;
+    mCaret = Text::clampBoundary(mValue, caret);
+    mSelectionAnchor = mCaret;
+}
+
+void Element::setSelection(std::size_t anchor, std::size_t caret)
+{
+    mSelectionAnchor = Text::clampBoundary(mValue, anchor);
+    mCaret = Text::clampBoundary(mValue, caret);
+}
+
+void Element::clearSelection()
+{
+    mSelectionAnchor = mCaret;
+}
+
+std::size_t Element::selectionStart() const
+{
+    return std::min(mSelectionAnchor, mCaret);
+}
+
+std::size_t Element::selectionEnd() const
+{
+    return std::max(mSelectionAnchor, mCaret);
+}
+
+bool Element::eraseSelection()
+{
+    if (!hasSelection())
+        return false;
+    const std::size_t start = selectionStart();
+    mValue.erase(start, selectionEnd() - start);
+    mCaret = start;
+    mSelectionAnchor = start;
+    auto callback = mOnTextChanged;
+    if (callback)
+    {
+        const std::string changedValue = mValue;
+        callback(changedValue);
+    }
+    return true;
 }
 
 bool Element::eraseBackward()
 {
+    if (eraseSelection())
+        return true;
     if (mCaret == 0 || mValue.empty())
         return false;
     const std::size_t start = Text::previousBoundary(mValue, mCaret);
     mValue.erase(start, mCaret - start);
     mCaret = start;
+    mSelectionAnchor = mCaret;
     auto callback = mOnTextChanged;
     if (callback)
     {
@@ -71,10 +111,13 @@ bool Element::eraseBackward()
 
 bool Element::eraseForward()
 {
+    if (eraseSelection())
+        return true;
     if (mCaret >= mValue.size())
         return false;
     const std::size_t end = Text::nextBoundary(mValue, mCaret);
     mValue.erase(mCaret, end - mCaret);
+    mSelectionAnchor = mCaret;
     auto callback = mOnTextChanged;
     if (callback)
     {
@@ -84,13 +127,20 @@ bool Element::eraseForward()
     return true;
 }
 
-bool Element::moveCaret(int direction)
+bool Element::moveCaret(int direction, bool extendSelection)
 {
+    if (!extendSelection && hasSelection())
+    {
+        setCaret(direction < 0 ? selectionStart() : selectionEnd());
+        return true;
+    }
     const std::size_t next = direction < 0
         ? Text::previousBoundary(mValue, mCaret)
         : Text::nextBoundary(mValue, mCaret);
     if (next == mCaret)
         return false;
+    if (!extendSelection)
+        mSelectionAnchor = next;
     mCaret = next;
     return true;
 }
@@ -654,8 +704,12 @@ bool Manager::insertText(const std::string& utf8)
         return false;
 
     Element* edited = mFocused;
-    const std::size_t caret = std::min(edited->caret(), edited->value().size());
+    const std::size_t caret = edited->hasSelection()
+        ? edited->selectionStart()
+        : std::min(edited->caret(), edited->value().size());
     std::string value = edited->value();
+    if (edited->hasSelection())
+        value.erase(caret, edited->selectionEnd() - caret);
     value.insert(caret, utf8);
     edited->setValue(std::move(value));
 
@@ -690,16 +744,20 @@ bool Manager::moveCaret(int direction)
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-    return mFocused->moveCaret(direction);
+    return mFocused->moveCaret(direction, extendSelection);
 }
 
-bool Manager::moveCaretToBoundary(bool end)
+bool Manager::moveCaretToBoundary(bool end, bool extendSelection)
 {
     pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-    mFocused->setCaret(end ? mFocused->value().size() : 0);
+    const std::size_t boundary = end ? mFocused->value().size() : 0;
+    if (extendSelection)
+        mFocused->setSelection(mFocused->selectionAnchor(), boundary);
+    else
+        mFocused->setCaret(boundary);
     return true;
 }
 
