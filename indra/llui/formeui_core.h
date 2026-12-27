@@ -53,6 +53,8 @@ struct Style
     float radius{12.f};
     float padding{12.f};
     float gap{8.f};
+    bool bold{false};
+    bool large{false};
 };
 
 class Element
