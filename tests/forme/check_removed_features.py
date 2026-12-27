@@ -7,6 +7,15 @@ import re
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 NEWVIEW = ROOT / 'indra/newview'
+# Retired payment/land-holdings windows are physically absent; core parcel editing remains.
+for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (retired + suffix)).exists(), retired
+    assert retired + '.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text(), retired
+assert 'AddPaymentMethod' not in (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_land_holdings.xml'))
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_add_payment_method.xml'))
+
 removed_modules = ('llviewerhelp', 'llviewerhelputil', 'llfloaterhelpbrowser', 'llfloaterhowto', 'llfloaterhud',
                    'llurlfloaterdispatchhandler')
 for name in removed_modules:
