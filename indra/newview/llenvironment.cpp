@@ -49,7 +49,6 @@
 #include "llviewerparcelmgr.h"
 
 #include "llsdserialize.h"
-#include "lldiriterator.h"
 
 #include "llsettingsvo.h"
 #include "llnotificationsutil.h"
@@ -67,7 +66,6 @@
 // [RLVa:KB] - Checked: RLVa-2.4 (@setenv)
 #include "rlvactions.h"
 // [/RLVa:KB]
-#include "fscommon.h"
 #include "llviewernetwork.h"
 
 //=========================================================================
