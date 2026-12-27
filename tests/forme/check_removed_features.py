@@ -68,7 +68,10 @@ for retired in ('llbuycurrencyhtml', 'llcurrencyuimanager',
 for pattern in ('floater_buy_currency.xml', 'floater_buy_currency_html.xml'):
     assert not list((NEWVIEW / 'skins/default/xui').rglob(pattern)), pattern
 assert 'QuickBuyCurrency' not in settings
-assert 'buyL' not in (NEWVIEW / 'skins/default/xui/en/panel_status_bar.xml').read_text()
+for path in (NEWVIEW / 'skins').rglob('panel_status_bar.xml'):
+    panel = path.read_text()
+    assert 'buyL' not in panel and 'buycurrencylabel' not in panel, path
+    assert 'balance_label' in panel, path
 assert 'Buy and Sell L' + chr(36) not in (NEWVIEW / 'skins/default/xui/en/menu_viewer.xml').read_text()
 for path in notification_files:
     notifications = path.read_text()
