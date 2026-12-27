@@ -323,7 +323,6 @@ set(viewer_SOURCE_FILES
     llfloaterbuycontents.cpp
     llfloaterbuycurrency.cpp
     llfloaterbuycurrencyhtml.cpp
-    llfloaterbuyland.cpp
     llfloatercamera.cpp
     llfloatercamerapresets.cpp
     llfloaterchangeitemthumbnail.cpp
@@ -410,7 +409,6 @@ set(viewer_SOURCE_FILES
     llfloaterscriptrecover.cpp
     llfloatersearch.cpp
     llfloatersearchreplace.cpp
-    llfloatersellland.cpp
     llfloatersettingscolor.cpp
     llfloatersettingsdebug.cpp
     llfloatersidepanelcontainer.cpp
@@ -1164,7 +1162,6 @@ set(viewer_HEADER_FILES
     llfloaterbuycontents.h
     llfloaterbuycurrency.h
     llfloaterbuycurrencyhtml.h
-    llfloaterbuyland.h
     llfloatercamerapresets.h
     llfloaterchangeitemthumbnail.h
     llfloaterchatmentionpicker.h
@@ -1263,7 +1260,6 @@ set(viewer_HEADER_FILES
     llfloaterscriptrecover.h
     llfloatersearch.h
     llfloatersearchreplace.h
-    llfloatersellland.h
     llfloatersettingscolor.h
     llfloatersettingsdebug.h
     llfloatersidepanelcontainer.h

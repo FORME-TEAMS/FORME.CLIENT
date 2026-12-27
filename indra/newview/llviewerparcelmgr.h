@@ -250,11 +250,7 @@ public:
     // If the point is outside the current hover parcel, request more data
     void    setHoverParcel(const LLVector3d& pos_global);
 
-    bool    canAgentBuyParcel(LLParcel*, bool forGroup) const;
-
 //  void    startClaimLand(bool is_for_group = false);
-    void    startBuyLand(bool is_for_group = false);
-    void    startSellLand();
     void    startReleaseLand();
     void    startDivideLand();
     void    startJoinLand();

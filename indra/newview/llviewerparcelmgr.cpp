@@ -48,10 +48,8 @@
 #include "llviewerwindow.h"
 #include "llviewercontrol.h"
 //#include "llfirstuse.h"
-#include "llfloaterbuyland.h"
 #include "llfloatergroups.h"
 #include "llpanelnearbymedia.h"
-#include "llfloatersellland.h"
 #include "llfloatertools.h"
 #include "llparcelselection.h"
 #include "llresmgr.h"
@@ -2424,78 +2422,6 @@ void LLViewerParcelMgr::startReleaseLand()
     LLSD args;
     args["AREA"] = llformat("%d",mCurrentParcel->getArea());
     LLNotificationsUtil::add("ReleaseLandWarning", args, LLSD(), releaseAlertCB);
-}
-
-bool LLViewerParcelMgr::canAgentBuyParcel(LLParcel* parcel, bool forGroup) const
-{
-    if (!parcel)
-    {
-        return false;
-    }
-
-    if (mSelected  &&  parcel == mCurrentParcel)
-    {
-        if (mRequestResult == PARCEL_RESULT_NO_DATA)
-        {
-            return false;
-        }
-    }
-
-    const LLUUID& parcelOwner = parcel->getOwnerID();
-    const LLUUID& authorizeBuyer = parcel->getAuthorizedBuyerID();
-
-    if (parcel->isPublic())
-    {
-        return true;    // change this if want to make it gods only
-    }
-
-    LLVector3 parcel_coord = parcel->getCenterpoint();
-    LLViewerRegion* regionp = LLWorld::getInstance()->getRegionFromPosAgent(parcel_coord);
-    if (regionp)
-    {
-        U8 sim_access = regionp->getSimAccess();
-        const LLAgentAccess& agent_access = gAgent.getAgentAccess();
-        // if the region is PG, we're happy already, so do nothing
-        // but if we're set to avoid either mature or adult, get us outta here
-        if ((sim_access == SIM_ACCESS_MATURE) &&
-            !agent_access.canAccessMature())
-        {
-            return false;
-        }
-        else if ((sim_access == SIM_ACCESS_ADULT) &&
-                 !agent_access.canAccessAdult())
-        {
-            return false;
-        }
-    }
-
-    bool isForSale = parcel->getForSale()
-            && ((parcel->getSalePrice() > 0) || (authorizeBuyer.notNull()));
-
-    bool isEmpowered
-        = forGroup ? gAgent.hasPowerInActiveGroup(GP_LAND_DEED) : true;
-
-    bool isOwner
-        = parcelOwner == (forGroup ? gAgent.getGroupID() : gAgent.getID());
-
-    bool isAuthorized
-            = (authorizeBuyer.isNull()
-                || (gAgent.getID() == authorizeBuyer)
-                || (gAgent.hasPowerInGroup(authorizeBuyer,GP_LAND_DEED)
-                    && gAgent.hasPowerInGroup(authorizeBuyer,GP_LAND_SET_SALE_INFO)));
-
-    return isForSale && !isOwner && isAuthorized  && isEmpowered;
-}
-
-
-void LLViewerParcelMgr::startBuyLand(bool is_for_group)
-{
-    LLFloaterBuyLand::buyLand(getSelectionRegion(), mCurrentParcelSelection, is_for_group);
-}
-
-void LLViewerParcelMgr::startSellLand()
-{
-    LLFloaterSellLand::sellLand(getSelectionRegion(), mCurrentParcelSelection);
 }
 
 void LLViewerParcelMgr::startDivideLand()

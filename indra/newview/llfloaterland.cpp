@@ -100,8 +100,6 @@ static std::string OWNER_GROUP      = "2";
 static std::string MATURITY         = "[MATURITY]";
 
 // constants used in callbacks below - syntactic sugar.
-static const bool BUY_GROUP_LAND = true;
-static const bool BUY_PERSONAL_LAND = false;
 LLPointer<LLParcelSelection> LLPanelLandGeneral::sSelectionForBuyPass = NULL;
 
 // Statics
@@ -454,7 +452,6 @@ void* LLFloaterLand::createPanelLandEnvironment(void* data)
 
 LLPanelLandGeneral::LLPanelLandGeneral(LLParcelSelectionHandle& parcel)
 :   LLPanel(),
-    mUncheckedSell(false),
     mParcel(parcel),
     mLastParcelLocalID(0)
 {
@@ -511,25 +508,6 @@ bool LLPanelLandGeneral::postBuild()
 
 
 
-    mSaleInfoNotForSale = getChild<LLTextBox>("Not for sale.");
-
-    mSaleInfoForSale1 = getChild<LLTextBox>("For Sale: Price L$[PRICE].");
-
-
-    mBtnSellLand = getChild<LLButton>("Sell Land...");
-    mBtnSellLand->setClickedCallback(onClickSellLand, this);
-
-    mSaleInfoForSale2 = getChild<LLTextBox>("For sale to");
-
-    mSaleInfoForSaleObjects = getChild<LLTextBox>("Sell with landowners objects in parcel.");
-
-    mSaleInfoForSaleNoObjects = getChild<LLTextBox>("Selling with no objects in parcel.");
-
-
-    mBtnStopSellLand = getChild<LLButton>("Cancel Land Sale");
-    mBtnStopSellLand->setClickedCallback(onClickStopSellLand, this);
-
-
     mTextClaimDateLabel = getChild<LLTextBox>("Claimed:");
     mTextClaimDate = getChild<LLTextBox>("DateClaimText");
 
@@ -539,14 +517,6 @@ bool LLPanelLandGeneral::postBuild()
 
 
     mTextDwell = getChild<LLTextBox>("DwellText");
-
-    mBtnBuyLand = getChild<LLButton>("Buy Land...");
-    mBtnBuyLand->setClickedCallback(onClickBuyLand, (void*)&BUY_PERSONAL_LAND);
-
-
-    mBtnBuyGroupLand = getChild<LLButton>("Buy For Group...");
-    mBtnBuyGroupLand->setClickedCallback(onClickBuyLand, (void*)&BUY_GROUP_LAND);
-
 
     mBtnBuyPass = getChild<LLButton>("Buy Pass...");
     mBtnBuyPass->setClickedCallback(onClickBuyPass, this);
@@ -626,20 +596,10 @@ void LLPanelLandGeneral::refresh()
     mTextGroup->setText(LLStringUtil::null);
     mTextPrice->setText(LLStringUtil::null);
 
-    mSaleInfoForSale1->setVisible(false);
-    mSaleInfoForSale2->setVisible(false);
-    mSaleInfoForSaleObjects->setVisible(false);
-    mSaleInfoForSaleNoObjects->setVisible(false);
-    mSaleInfoNotForSale->setVisible(false);
-    mBtnSellLand->setVisible(false);
-    mBtnStopSellLand->setVisible(false);
-
     mTextPriceLabel->setText(LLStringUtil::null);
     mTextDwell->setText(LLStringUtil::null);
 
-    mBtnBuyLand->setEnabled(false);
     mBtnScriptLimits->setEnabled(false);
-    mBtnBuyGroupLand->setEnabled(false);
     mBtnReleaseLand->setEnabled(false);
     mBtnReclaimLand->setEnabled(false);
     mBtnBuyPass->setEnabled(false);
@@ -667,29 +627,11 @@ void LLPanelLandGeneral::refresh()
     {
         // something selected, hooray!
         bool is_leased = (LLParcel::OS_LEASED == parcel->getOwnershipStatus());
-        bool region_xfer = false;
-        if(regionp
-           && !(regionp->getRegionFlag(REGION_FLAGS_BLOCK_LAND_RESELL)))
-        {
-            region_xfer = true;
-        }
-
         if (regionp)
         {
             insert_maturity_into_textbox(mContentRating, gFloaterView->getParentFloater(this), MATURITY);
             mLandType->setText(regionp->getLocalizedSimProductName());
         }
-
-        // estate owner/manager cannot edit other parts of the parcel
-        bool estate_manager_sellable = !parcel->getAuctionID()
-                                        && gAgent.canManageEstate()
-                                        // estate manager/owner can only sell parcels owned by estate owner
-                                        && regionp
-                                        && (parcel->getOwnerID() == regionp->getOwner());
-        bool owner_sellable = region_xfer && !parcel->getAuctionID()
-                            && LLViewerParcelMgr::isParcelModifiableByAgent(
-                                        parcel, GP_LAND_SET_SALE_INFO);
-        bool can_be_sold = owner_sellable || estate_manager_sellable;
 
         const LLUUID &owner_id = parcel->getOwnerID();
         bool is_public = parcel->isPublic();
@@ -794,11 +736,6 @@ void LLPanelLandGeneral::refresh()
         mEditDesc->setText( parcel->getDesc() );
         mEditUUID->setText(LLStringUtil::null);
 
-        bool for_sale = parcel->getForSale();
-
-        mBtnSellLand->setVisible(false);
-        mBtnStopSellLand->setVisible(false);
-
         // show pricing information
         S32 area;
         S32 claim_price;
@@ -824,57 +761,9 @@ void LLPanelLandGeneral::refresh()
             mTextDwell->setText(llformat("%.0f", dwell));
         }
 
-        if (for_sale)
-        {
-            mSaleInfoForSale1->setVisible(true);
-            mSaleInfoForSale2->setVisible(true);
-            if (parcel->getSellWithObjects())
-            {
-                mSaleInfoForSaleObjects->setVisible(true);
-                mSaleInfoForSaleNoObjects->setVisible(false);
-            }
-            else
-            {
-                mSaleInfoForSaleObjects->setVisible(false);
-                mSaleInfoForSaleNoObjects->setVisible(true);
-            }
-            mSaleInfoNotForSale->setVisible(false);
-
-            F32 cost_per_sqm = 0.0f;
-            if (area > 0)
-            {
-                cost_per_sqm = (F32)parcel->getSalePrice() / (F32)area;
-            }
-
-            S32 price = parcel->getSalePrice();
-            mSaleInfoForSale1->setTextArg("[PRICE]", LLResMgr::getInstance()->getMonetaryString(price));
-            mSaleInfoForSale1->setTextArg("[PRICE_PER_SQM]", llformat("%.1f", cost_per_sqm));
-            if (can_be_sold)
-            {
-                mBtnStopSellLand->setVisible(true);
-            }
-        }
-        else
-        {
-            mSaleInfoForSale1->setVisible(false);
-            mSaleInfoForSale2->setVisible(false);
-            mSaleInfoForSaleObjects->setVisible(false);
-            mSaleInfoForSaleNoObjects->setVisible(false);
-            mSaleInfoNotForSale->setVisible(true);
-            if (can_be_sold)
-            {
-                mBtnSellLand->setVisible(true);
-            }
-        }
-
         refreshNames();
 
-        mBtnBuyLand->setEnabled(
-            LLViewerParcelMgr::getInstance()->canAgentBuyParcel(parcel, false));
         mBtnScriptLimits->setEnabled(true);
-//          LLViewerParcelMgr::getInstance()->canAgentBuyParcel(parcel, false));
-        mBtnBuyGroupLand->setEnabled(
-            LLViewerParcelMgr::getInstance()->canAgentBuyParcel(parcel, true));
 
         if(region_owner)
         {
@@ -958,20 +847,6 @@ void LLPanelLandGeneral::refreshNames()
     }
     mTextGroup->setText(group);
 
-    if (parcel->getForSale())
-    {
-        const LLUUID& auth_buyer_id = parcel->getAuthorizedBuyerID();
-        if(auth_buyer_id.notNull())
-        {
-          std::string name;
-          name = LLSLURL("agent", auth_buyer_id, "inspect").getSLURLString();
-          mSaleInfoForSale2->setTextArg("[BUYER]", name);
-        }
-        else
-        {
-            mSaleInfoForSale2->setTextArg("[BUYER]", getString("anyone"));
-        }
-    }
 }
 
 
@@ -1033,13 +908,6 @@ void LLPanelLandGeneral::setGroup(const LLUUID& group_id)
 
     // Update UI
     refresh();
-}
-
-// static
-void LLPanelLandGeneral::onClickBuyLand(void* data)
-{
-    bool* for_group = (bool*)data;
-    LLViewerParcelMgr::getInstance()->startBuyLand(*for_group);
 }
 
 // static
@@ -1158,27 +1026,6 @@ void LLPanelLandGeneral::onCommitAny(LLUICtrl *ctrl, void *userdata)
 
     // Might have changed properties, so let's redraw!
     panelp->refresh();
-}
-
-// static
-void LLPanelLandGeneral::onClickSellLand(void* data)
-{
-    LLViewerParcelMgr::getInstance()->startSellLand();
-    LLPanelLandGeneral *panelp = (LLPanelLandGeneral *)data;
-    panelp->refresh();
-}
-
-// static
-void LLPanelLandGeneral::onClickStopSellLand(void* data)
-{
-    LLPanelLandGeneral* panelp = (LLPanelLandGeneral*)data;
-    LLParcel* parcel = panelp->mParcel->getParcel();
-
-    parcel->setParcelFlag(PF_FOR_SALE, false);
-    parcel->setSalePrice(0);
-    parcel->setAuthorizedBuyerID(LLUUID::null);
-
-    LLViewerParcelMgr::getInstance()->sendParcelPropertiesUpdate(parcel);
 }
 
 // <Ansariel> For retrieving the parcel UUID:

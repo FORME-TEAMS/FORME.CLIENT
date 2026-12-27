@@ -151,7 +151,6 @@ public:
     //void onClickProfile();
     void onClickSetGroup();
     static void onClickDeed(void*);
-    static void onClickBuyLand(void* data);
     static void onClickScriptLimits(void* data);
     static void onClickRelease(void*);
     static void onClickReclaim(void*);
@@ -159,28 +158,19 @@ public:
     static bool enableBuyPass(void*);
     static void onCommitAny(LLUICtrl* ctrl, void *userdata);
     static void finalizeCommit(void * userdata);
-    static void onForSaleChange(LLUICtrl *ctrl, void * userdata);
-    static void finalizeSetSellChange(void * userdata);
-    static void onSalePriceChange(LLUICtrl *ctrl, void * userdata);
 
     static bool cbBuyPass(const LLSD& notification, const LLSD& response);
 
-    static void onClickSellLand(void* data);
-    static void onClickStopSellLand(void* data);
     static void onClickSet(void* data);
     static void onClickClear(void* data);
     static void onClickShow(void* data);
     static void callbackAvatarPick(const std::vector<std::string>& names, const uuid_vec_t& ids, void* data);
     static void finalizeAvatarPick(void* data);
     static void callbackHighlightTransferable(S32 option, void* userdata);
-    // sale change confirmed when "is for sale", "sale price", "sell to whom" fields are changed
-    static void confirmSaleChange(S32 landSize, S32 salePrice, std::string authorizedName, void(*callback)(void*), void* userdata);
-    static void callbackConfirmSaleChange(S32 option, void* userdata);
 
     virtual bool postBuild();
 
 protected:
-    bool            mUncheckedSell; // True only when verifying land information when land is for sale on sale info change
 
     LLTextBox*      mLabelName;
     LLLineEditor*   mEditName;
@@ -212,19 +202,10 @@ protected:
     LLCheckBoxCtrl* mCheckDeedToGroup;
     LLCheckBoxCtrl* mCheckContributeWithDeed;
 
-    LLTextBox*      mSaleInfoForSale1;
-    LLTextBox*      mSaleInfoForSale2;
-    LLTextBox*      mSaleInfoForSaleObjects;
-    LLTextBox*      mSaleInfoForSaleNoObjects;
-    LLTextBox*      mSaleInfoNotForSale;
-    LLButton*       mBtnSellLand;
-    LLButton*       mBtnStopSellLand;
 
     LLTextBox*      mTextDwell;
 
-    LLButton*       mBtnBuyLand;
     LLButton*       mBtnScriptLimits;
-    LLButton*       mBtnBuyGroupLand;
 
     // these buttons share the same location, but
     // reclaim is in exactly the same visual place,

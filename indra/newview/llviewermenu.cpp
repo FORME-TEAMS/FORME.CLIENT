@@ -381,8 +381,6 @@ void handle_dump_followcam();
 void handle_viewer_enable_message_log();
 void handle_viewer_disable_message_log();
 
-bool enable_buy_land();
-
 // Help menu
 
 void handle_test_male();
@@ -9037,35 +9035,6 @@ class LLMuteParticle : public view_listener_t
     }
 };
 
-class LLWorldEnableBuyLand : public view_listener_t
-{
-    bool handleEvent(const LLSD& userdata)
-    {
-        bool new_value = LLViewerParcelMgr::getInstance()->canAgentBuyParcel(
-                                LLViewerParcelMgr::getInstance()->selectionEmpty()
-                                    ? LLViewerParcelMgr::getInstance()->getAgentParcel()
-                                    : LLViewerParcelMgr::getInstance()->getParcelSelection()->getParcel(),
-                                false);
-        return new_value;
-    }
-};
-
-bool enable_buy_land()
-{
-    return LLViewerParcelMgr::getInstance()->canAgentBuyParcel(
-                LLViewerParcelMgr::getInstance()->getParcelSelection()->getParcel(), false);
-}
-
-void handle_buy_land()
-{
-    LLViewerParcelMgr* vpm = LLViewerParcelMgr::getInstance();
-    if (vpm->selectionEmpty())
-    {
-        vpm->selectParcelAt(gAgent.getPositionGlobal());
-    }
-    vpm->startBuyLand();
-}
-
 class LLObjectAttachToAvatar : public view_listener_t
 {
 public:
@@ -12487,7 +12456,6 @@ void initialize_menus()
 // [/RLVa:KB]
     view_listener_t::addMenu(new LLWorldEnableSetHomeLocation(), "World.EnableSetHomeLocation");
     view_listener_t::addMenu(new LLWorldEnableTeleportHome(), "World.EnableTeleportHome");
-    view_listener_t::addMenu(new LLWorldEnableBuyLand(), "World.EnableBuyLand");
 
     view_listener_t::addMenu(new LLWorldCheckAlwaysRun(), "World.CheckAlwaysRun");
 
@@ -12942,7 +12910,6 @@ void initialize_menus()
     view_listener_t::addMenu(new LLMuteParticle(), "Particle.Mute");
 
     view_listener_t::addMenu(new LLLandEnableBuyPass(), "Land.EnableBuyPass");
-    commit.add("Land.Buy", boost::bind(&handle_buy_land));
 
     // Generic actions
     commit.add("ReportAbuse", boost::bind(&handle_report_abuse));
