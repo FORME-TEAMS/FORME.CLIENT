@@ -493,36 +493,13 @@ Avatarınız üçün istifadəçi adı daxil etməlisiniz.
 	<notification name="InvalidLocationSLURL">
 		Başlanğıc nöqtəsində düzgün şəbəkə göstərilməyib.
 	</notification>
-	<notification name="DeleteClassified">
-		&quot;[NAME]&quot; elanı silinsin?
-Ödəniş haqqı geri qaytarılmayacaq.
-		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
-	</notification>
 	<notification name="DeleteMedia">
 		Bu üzlə əlaqəli medianı silmək üzrəsiniz.
 Davam edilsin?
 		<usetemplate ignoretext="Medianı obyektdən silməzdən əvvəl təsdiqləyin" name="okcancelignore" notext="Xeyr" yestext="Bəli"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		[NAME] elanında dəyişikliklər yadda saxlanılsın?
-		<usetemplate canceltext="Ləğv et" name="yesnocancelbuttons" notext="Yadda saxlama" yestext="Yadda saxla"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Elan yaratmaq üçün kifayət qədər pul yoxdur.
-	</notification>
-
-	<notification name="ProfileDeleteClassified">
-		&lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt; elanı silinsin?
-		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
-	</notification>
-
 	<notification name="ProfileDeletePick">
 		&lt;nolink&gt;[PICK]&lt;/nolink&gt; yeri silinsin?
-		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
-	</notification>
-
-	<notification name="ProfileUnpublishedClassified">
-		Dərc olunmamış elanlarınız var. Pəncərəni bağlasanız, onlar itəcəklər.
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
 
@@ -1307,14 +1284,6 @@ bu regionda BÜTÜN TORPAQDA silmək istədiyinizə əminsiniz?
 bu regionda BÜTÜN TORPAQDA silmək istədiyinizə əminsiniz?
 		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		Elanınız üçün ad daxil etməlisiniz.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Elanın dərc etmək qiyməti ən azı L$[MIN_PRICE] olmalıdır.
-
-Daha yüksək qiymət daxil edin.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Ən azı bir elementin ona işarə edən keçidləri var. Bu elementi silsəniz, onun keçidləri daha işləməyəcək. Əvvəlcə keçidləri silməyiniz tövsiyə olunur.
 
@@ -1651,9 +1620,6 @@ Zəhmət olmasa, bir obyekt seçin və yenidən cəhd edin.
 	<notification name="CanNotChangeAppearanceUntilLoaded">
 		Geyim və fiqur yüklənərkən görünüş dəyişdirilə bilməz.
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		Elanınızın başlığı A - Z hərfi və ya rəqəmlə başlamalıdır. Durğu işarələrinə icazə verilmir.
-	</notification>
 	<notification name="CantSetBuyObject">
 		Obyekt satılmadığı üçün &apos;Obyekt al&apos; təyin etmək mümkün deyil.
 Obyekti satmaq seçimini təyin edin və yenidən cəhd edin.
@@ -1965,10 +1931,6 @@ Onu silmək istərdinizmi?
 		[PICK] yerinə teleport etmək istədiyinizə əminsiniz?
 		<usetemplate ignoretext="Bir yerə teleportasiyanı təsdiqləyin" name="okcancelignore" notext="Ləğv et" yestext="Teleport ol"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		[CLASSIFIED] yerinə teleport etmək istədiyinizə əminsiniz?
-		<usetemplate ignoretext="Elanda bir yerə teleportasiyanı təsdiqləyin" name="okcancelignore" notext="Ləğv et" yestext="Teleport ol"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		[HISTORY_ENTRY] yerinə teleport etmək istədiyinizə əminsiniz?
 		<usetemplate ignoretext="Tarixçədə bir yerə teleportasiyanı təsdiqləyin" name="okcancelignore" notext="Ləğv et" yestext="Teleport ol"/>
@@ -2249,16 +2211,6 @@ Yetkinlik reytinqləri haqqında tam məlumatı burada tapa bilərsiniz.
 	</notification>
 	<notification name="MissingNotecardAssetID">
 		Qeyd üçün aktiv ID məlumat bazasında yoxdur.
-	</notification>
-	<notification name="PublishClassified">
-		Nəzərə alın ki, elan ödənişləri geri qaytarılmır.
-
-Bu elanı indi L$[AMOUNT] ödəməklə dərc etmək istəyirsiniz?
-		<usetemplate name="okcancelbuttons" notext="Ləğv et" yestext="Bəli"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		Bu reklamda orta səviyyəli məzmun var?
-		<usetemplate canceltext="Ləğv et" name="yesnocancelbuttons" notext="Xeyr" yestext="Bəli"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Bu qrupda orta səviyyəli məzmun var?
@@ -3727,10 +3679,6 @@ Görünüş sahəsini fırlatmaq üçün dünyanın istənilən yerinə basın v
 		Rejimlərin dəyişdirilməsi sizdən çıxmağı və yenidən başlamağı tələb edir.
 		<usetemplate name="okcancelbuttons" yestext="Çıx" notext="Çıxma"/>
 	</notification>
-	<notification label="" name="NoClassifieds">
-		Elanların yaradılması və redaktə edilməsi yalnız Qabaqcıl rejimdə mümkündür. Çıxmaq və rejimləri dəyişmək istərdinizmi? Rejim seçicisi giriş ekranında tapıla bilər.
-		<usetemplate name="okcancelbuttons" notext="Çıxma" yestext="Çıx"/>
-	</notification>
 	<notification label="" name="NoGroupInfo">
 		Qrupların yaradılması və redaktə edilməsi yalnız Qabaqcıl rejimdə mümkündür. Çıxmaq və rejimləri dəyişmək istərdinizmi? Rejim seçicisi giriş ekranında tapıla bilər.
 		<usetemplate name="okcancelbuttons" notext="Çıxma" yestext="Çıx"/>
@@ -4644,9 +4592,6 @@ Daha kiçik bir sahə seçməyə çalışın.
 	</notification>
 	<notification name="PassPurchased">
 		Siz icazənamə aldınız.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Regionda reklamlara icazə verilmir.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Bu torpağa icazənamənin müddəti tezliklə bitəcək
