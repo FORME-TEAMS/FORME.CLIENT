@@ -5,7 +5,7 @@
 
 | Концепт | Файл |
 | --- | --- |
-| Авторизованная главная панель | [01-authenticated-home.jpg](01-authenticated-home.jpg) |
+| Авторизованная главная панель | `01-authenticated-home.jpg` — архив, не используется; Home/Dashboard удалён из клиента |
 | Вход | [02-login.jpg](02-login.jpg) |
 | Игровой интерфейс | [03-inworld-hud.jpg](03-inworld-hud.jpg) |
 | Мир | [04-world-browser.jpg](04-world-browser.jpg) |
@@ -28,7 +28,7 @@
   инструменты остаются доступными через существующие маршруты.
 - Графика запуска состоит из отдельных ресурсов
   `approved_login_backdrop.jpg`, `approved_login_portrait.png`,
-  `approved_logo.png`. Home получает новый панорамный `home_hero.jpg`.
+  `approved_logo.png`. Отдельного Home и его ресурсов в клиенте нет.
   Кнопки, формы, карта, чат, миниатюры настоящих предметов и 3D-персонаж
   остаются нативными. Изображения концептов не являются интерфейсом.
 - Общие 9-slice текстуры `forme_round`, HUD и формы входа обновлены;
