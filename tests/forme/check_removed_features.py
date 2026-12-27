@@ -168,4 +168,13 @@ assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_avatar_welcome_pa
 assert (NEWVIEW / 'llfloateravatarpicker.cpp').exists()
 assert 'avatar_picker' in (NEWVIEW / 'llviewerfloaterreg.cpp').read_text()
 
+
+for menu in (NEWVIEW / 'skins').rglob('menu_viewer.xml'):
+    content = menu.read_text()
+    assert 'name="Avatar Welcome Pack"' not in content, menu
+    assert 'name="Destinations"' not in content, menu
+    assert 'GridFeatureCheck' not in content, menu
+assert 'GridFeatureCheck' not in (NEWVIEW / 'llviewermenu.cpp').read_text()
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_avatar_welcome_pack.xml'))
+
 print('PASS removed feature sources/resources, fmw packaging and own badge capability wiring')
