@@ -140,6 +140,7 @@ class Index
     using Key = std::pair<int, int>;
     std::uint64_t mSize = 0;
     IndexIdentity mIdentity;
+    GlobalPosition mMinimum{},mMaximum{};
     std::map<Key, TileInfo> mTiles;
     Index() = default;
 
@@ -163,6 +164,7 @@ public:
     static constexpr bool integrityVerified() { return false; }
     std::size_t size() const { return mTiles.size(); }
     IndexIdentity identity() const { return mIdentity; }
+    std::pair<GlobalPosition,GlobalPosition> worldBounds() const { return {mMinimum,mMaximum}; }
     // Bounded value snapshot; no resource paths or mutable internal references.
     std::vector<TileInfo> tiles() const
     {
@@ -216,6 +218,8 @@ public:
         Index result;
         result.mSize = spatial.tile_size;
         result.mIdentity = {manifest.world_id,manifest.package_id,manifest.version,manifest.scope};
+        result.mMinimum = manifest.minimum;
+        result.mMaximum = manifest.maximum;
         for (const auto& tile : manifest.tiles)
         {
             if (!tileId(tile.id,tile.x,tile.y) || !statusName(tile.status) ||

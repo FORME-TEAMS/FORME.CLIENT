@@ -1185,6 +1185,7 @@ set(viewer_HEADER_FILES
     formeworldtileplan.h
     formeworldorigin.h
     formeworldframe.h
+    formeworldterrain.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
