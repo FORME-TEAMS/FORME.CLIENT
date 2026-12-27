@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "formeworldterrainprojection.h"
+#include "formeworldterrainlod.h"
 
 namespace ForMeWorldTerrainAttributes
 {
@@ -35,12 +36,14 @@ struct BatchAttributes
     std::vector<Tangent> tangents;
     std::vector<WorldUv> world_uv;
 };
+enum class BasisSource { MeshSlope, RawSampleSlope };
 struct AttributedPacket
 {
     Packet projection;
     UvProfile uv_profile;
     std::array<bool,4> neighbor_used{};
     std::vector<BatchAttributes> attributes;
+    BasisSource basis_source=BasisSource::MeshSlope;
     static constexpr bool runtimeReady() { return false; }
 };
 
@@ -142,6 +145,48 @@ inline std::optional<WorldUv> worldUv(const GlobalPosition& vertex,const UvProfi
 }
 }
 
+namespace Detail
+{
+// Shared batch preparation. The existing mesh-slope mode and opt-in
+// RAW32 sample-slope mode differ only by their normal provider.
+template<class NormalProvider>
+inline std::optional<AttributedPacket> buildGrid(const Mesh& mesh,Packet&& projected,
+    const UvProfile& profile,const std::array<bool,4>& used,BasisSource basis,NormalProvider normalAt)
+{
+    const std::size_t side=mesh.source_axis.size();
+    std::vector<Normal> normals;
+    std::vector<Tangent> tangents;
+    std::vector<WorldUv> uvs;
+    normals.reserve(mesh.vertices.size()); tangents.reserve(mesh.vertices.size()); uvs.reserve(mesh.vertices.size());
+    for (std::size_t r=0;r<side;++r)
+        for (std::size_t c=0;c<side;++c)
+        {
+            const auto& center=mesh.vertices[r*side+c];
+            const auto normal=normalAt(r,c);
+            const auto tangent=normal ? eastTangent(*normal) : std::nullopt;
+            const auto uv=worldUv(center,profile);
+            if (!normal || !tangent || !uv || (c && (*uv)[0]<=uvs.back()[0]) ||
+                (r && (*uv)[1]<=uvs[(r-1)*side+c][1])) return std::nullopt;
+            normals.push_back(*normal); tangents.push_back(*tangent); uvs.push_back(*uv);
+        }
+    AttributedPacket result{std::move(projected),profile,used,{},basis};
+    result.attributes.reserve(result.projection.batches.size());
+    for (const auto& batch:result.projection.batches)
+    {
+        BatchAttributes attributes;
+        attributes.normals.reserve(batch.positions.size()); attributes.tangents.reserve(batch.positions.size()); attributes.world_uv.reserve(batch.positions.size());
+        for (std::size_t r=0;r<batch.rows;++r)
+            for (std::size_t c=0;c<batch.columns;++c)
+            {
+                const auto n=(batch.row_begin+r)*side+batch.column_begin+c;
+                attributes.normals.push_back(normals[n]); attributes.tangents.push_back(tangents[n]); attributes.world_uv.push_back(uvs[n]);
+            }
+        result.attributes.push_back(std::move(attributes));
+    }
+    return result;
+}
+}
+
 // CPU attributes for a future runtime-owned drawable. world_uv is NOT legacy
 // ownership/composition tex0/tex1; material binding and GL are absent.
 inline std::optional<AttributedPacket> build(const Mesh& mesh,const Snapshot& frame,
@@ -158,39 +203,80 @@ inline std::optional<AttributedPacket> build(const Mesh& mesh,const Snapshot& fr
         if (!Detail::edgeValid(mesh,*selected,static_cast<Edge>(edge),*neighbors[edge])) return std::nullopt;
         used[edge]=true;
     }
-    std::vector<Normal> normals;
-    std::vector<Tangent> tangents;
-    std::vector<WorldUv> uvs;
-    normals.reserve(mesh.vertices.size()); tangents.reserve(mesh.vertices.size()); uvs.reserve(mesh.vertices.size());
-    for (std::size_t r=0;r<side;++r)
-        for (std::size_t c=0;c<side;++c)
+    return Detail::buildGrid(mesh,std::move(*projected),profile,used,BasisSource::MeshSlope,
+        [&](std::size_t r,std::size_t c)
         {
             const auto& center=mesh.vertices[r*side+c];
             const auto& west=c ? mesh.vertices[r*side+c-1] : neighbors[0] ? neighbors[0]->inward[r] : center;
             const auto& east=c+1<side ? mesh.vertices[r*side+c+1] : neighbors[1] ? neighbors[1]->inward[r] : center;
             const auto& south=r ? mesh.vertices[(r-1)*side+c] : neighbors[2] ? neighbors[2]->inward[c] : center;
             const auto& north=r+1<side ? mesh.vertices[(r+1)*side+c] : neighbors[3] ? neighbors[3]->inward[c] : center;
-            const auto normal=Detail::slopeNormal(west,east,south,north);
-            const auto tangent=normal ? Detail::eastTangent(*normal) : std::nullopt;
-            const auto uv=Detail::worldUv(center,profile);
-            if (!normal || !tangent || !uv || (c && (*uv)[0]<=uvs.back()[0]) ||
-                (r && (*uv)[1]<=uvs[(r-1)*side+c][1])) return std::nullopt;
-            normals.push_back(*normal); tangents.push_back(*tangent); uvs.push_back(*uv);
-        }
-    AttributedPacket result{std::move(*projected),profile,used,{}};
-    result.attributes.reserve(result.projection.batches.size());
-    for (const auto& batch:result.projection.batches)
+            return Detail::slopeNormal(west,east,south,north);
+        });
+}
+
+// Each neighbor's chosen stride may be finer, equal, or coarser than this
+// tile's. Borrowed source data only; no package trust or activation implied.
+struct RawLodNeighbor
+{
+    const ForMeWorldTerrain::Heightfield* field=nullptr;
+    std::size_t stride=0;
+};
+using RawLodNeighbors=std::array<std::optional<RawLodNeighbor>,4>;
+
+namespace Detail
+{
+inline std::optional<Normal> rawNormal(const ForMeWorldTerrain::Heightfield& field,
+    const RawLodNeighbors& neighbors,std::size_t row,std::size_t column)
+{
+    const std::size_t last=field.resolution()-1;
+    const auto center=field.sample(row,column);
+    if (!center) return std::nullopt;
+    const auto west=column ? field.sample(row,column-1) : neighbors[0] ? neighbors[0]->field->sample(row,last-1) : center;
+    const auto east=column<last ? field.sample(row,column+1) : neighbors[1] ? neighbors[1]->field->sample(row,1) : center;
+    const auto south=row ? field.sample(row-1,column) : neighbors[2] ? neighbors[2]->field->sample(last-1,column) : center;
+    const auto north=row<last ? field.sample(row+1,column) : neighbors[3] ? neighbors[3]->field->sample(1,column) : center;
+    if (!west || !east || !south || !north) return std::nullopt;
+    // The RAW32 lattice has fixed nominal spacing independent of selected
+    // mesh LOD and render origin. Use raw heights, not conformed edge Z.
+    const double step=ForMeWorldTerrain::TILE_METRES/static_cast<double>(last);
+    const double dx=step*((column>0 || neighbors[0] ? 1 : 0)+(column<last || neighbors[1] ? 1 : 0));
+    const double dy=step*((row>0 || neighbors[2] ? 1 : 0)+(row<last || neighbors[3] ? 1 : 0));
+    return slopeNormal({0,0,*west},{dx,0,*east},{0,0,*south},{0,dy,*north});
+}
+}
+
+// Opt-in source mode: conform geometry to any coarser selected neighbor,
+// but derive shading normals from the original RAW32 lattice. Reciprocal
+// neighbors give equal basis at shared coarse/fine anchors; between anchors,
+// T-junction topology and interpolated-normal continuity remain open.
+inline std::optional<AttributedPacket> buildRawLod(
+    const ForMeWorldTerrain::Heightfield& field,std::size_t stride,const Snapshot& frame,
+    const UvProfile& profile,const RawLodNeighbors& neighbors={})
+{
+    if (stride==0 || stride>=field.resolution()) return std::nullopt;
+    const auto last=field.resolution()-1;
+    ForMeWorldTerrainLod::Neighbors coarse{};
+    std::array<bool,4> used{};
+    for (std::size_t n=0;n<neighbors.size();++n)
     {
-        BatchAttributes attributes;
-        attributes.normals.reserve(batch.positions.size()); attributes.tangents.reserve(batch.positions.size()); attributes.world_uv.reserve(batch.positions.size());
-        for (std::size_t r=0;r<batch.rows;++r)
-            for (std::size_t c=0;c<batch.columns;++c)
-            {
-                const auto n=(batch.row_begin+r)*side+batch.column_begin+c;
-                attributes.normals.push_back(normals[n]); attributes.tangents.push_back(tangents[n]); attributes.world_uv.push_back(uvs[n]);
-            }
-        result.attributes.push_back(std::move(attributes));
+        if (!neighbors[n]) continue;
+        const auto& source=*neighbors[n];
+        if (!source.field || source.stride==0 || source.stride>last ||
+            std::max(stride,source.stride)%std::min(stride,source.stride) ||
+            !ForMeWorldTerrainLod::Detail::sharedBorder(field,*source.field,
+                static_cast<ForMeWorldTerrainLod::Edge>(n))) return std::nullopt;
+        if (source.stride>stride) coarse[n]=ForMeWorldTerrainLod::CoarseNeighbor{source.field,source.stride};
+        used[n]=true;
     }
-    return result;
+    const auto mesh=ForMeWorldTerrainLod::conform(field,stride,coarse);
+    if (!mesh) return std::nullopt;
+    auto projected=ForMeWorldTerrainProjection::project(*mesh,frame);
+    if (!projected) return std::nullopt;
+    return Detail::buildGrid(*mesh,std::move(*projected),profile,used,BasisSource::RawSampleSlope,
+        [&](std::size_t r,std::size_t c)
+        {
+            return Detail::rawNormal(field,neighbors,mesh->source_axis[r],mesh->source_axis[c]);
+        });
 }
 }

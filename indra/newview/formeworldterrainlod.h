@@ -59,6 +59,20 @@ inline std::optional<float> edgeSample(const Heightfield& field,Edge edge,
     return std::nullopt;
 }
 
+inline bool sharedBorder(const Heightfield& fine,const Heightfield& other,Edge edge)
+{
+    const auto resolution=fine.resolution();
+    if (resolution<ForMeWorldTerrain::MIN_RESOLUTION || other.resolution()!=resolution ||
+        !adjacent(fine.tile(),other.tile(),edge)) return false;
+    for (std::size_t i=0;i<resolution;++i)
+    {
+        const auto one=edgeSample(fine,edge,i,false);
+        const auto two=edgeSample(other,edge,i,true);
+        if (!one || !two || *one!=*two) return false;
+    }
+    return true;
+}
+
 inline std::size_t edgeVertex(std::size_t side,Edge edge,std::size_t n)
 {
     switch (edge)
@@ -80,8 +94,7 @@ inline std::optional<Mesh> conform(const Heightfield& fine,std::size_t stride,
     const Neighbors& neighbors)
 {
     if (stride==0 || stride>=fine.resolution()) return std::nullopt;
-    const auto resolution=fine.resolution(), last=resolution-1;
-    const auto fine_tile=fine.tile();
+    const auto last=fine.resolution()-1;
     // Require entire shared RAW32 border numerically equal, not merely
     // endpoints currently represented by either LOD.
     for (std::size_t n=0;n<neighbors.size();++n)
@@ -89,15 +102,8 @@ inline std::optional<Mesh> conform(const Heightfield& fine,std::size_t stride,
         if (!neighbors[n]) continue;
         const auto edge=static_cast<Edge>(n);
         const auto& source=*neighbors[n];
-        if (!source.field || source.field->resolution()!=resolution ||
-            source.stride<=stride || source.stride>last || source.stride%stride ||
-            !Detail::adjacent(fine_tile,source.field->tile(),edge)) return std::nullopt;
-        for (std::size_t i=0;i<resolution;++i)
-        {
-            const auto one=Detail::edgeSample(fine,edge,i,false);
-            const auto two=Detail::edgeSample(*source.field,edge,i,true);
-            if (!one || !two || *one!=*two) return std::nullopt;
-        }
+        if (!source.field || source.stride<=stride || source.stride>last || source.stride%stride ||
+            !Detail::sharedBorder(fine,*source.field,edge)) return std::nullopt;
     }
     auto mesh=fine.mesh(stride);
     if (!mesh) return std::nullopt;
