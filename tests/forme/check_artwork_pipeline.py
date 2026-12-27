@@ -31,9 +31,9 @@ def main():
     assert "forme_home/generated" not in client
 
     required = {
-        "Forme_Approved_Login_Backdrop": "forme_home/approved_login_backdrop.png",
-        "Forme_Approved_Login_Portrait": "forme_home/approved_login_portrait.png",
-        "Forme_Approved_Logo": "forme_home/approved_logo.png",
+        "Forme_Approved_Login_Backdrop": "forme_login/approved_login_backdrop.png",
+        "Forme_Approved_Login_Portrait": "forme_login/approved_login_portrait.png",
+        "Forme_Approved_Logo": "forme_login/approved_logo.png",
     }
     for name, filename in required.items():
         assert aliases.get(name) == filename, name
