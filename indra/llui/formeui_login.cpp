@@ -171,6 +171,16 @@ bool LoginScreen::handleArrowRight()
     return mManager.moveCaret(1);
 }
 
+bool LoginScreen::handleHome()
+{
+    return mManager.moveCaretToBoundary(false);
+}
+
+bool LoginScreen::handleEnd()
+{
+    return mManager.moveCaretToBoundary(true);
+}
+
 bool LoginScreen::handleTab(bool reverse)
 {
     return mManager.focusNext(reverse);
