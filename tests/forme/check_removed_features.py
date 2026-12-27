@@ -23,6 +23,21 @@ profile = ET.parse(NEWVIEW / 'skins/default/xui/en/floater_profile.xml').getroot
 assert not any(node.get('name') == 'panel_profile_classifieds' for node in profile.iter())
 assert not list((NEWVIEW / 'skins/default/xui').rglob('panel_profile_classifieds.xml'))
 
+# No active Classifieds client code, message handlers, payment copy or search tabs remain.
+for rel in ('fsfloatersearch.cpp', 'fsfloatersearch.h',
+            'llavatarpropertiesprocessor.cpp', 'llavatarpropertiesprocessor.h',
+            'llstartup.cpp', 'llviewermessage.cpp'):
+    source = (NEWVIEW / rel).read_text()
+    assert 'classified' not in source.lower(), f'residual Classifieds code in {rel}'
+for rel in ('llclassifiedflags.cpp', 'llclassifiedflags.h'):
+    assert not (ROOT / 'indra/llmessage' / rel).exists(), rel
+for path in (NEWVIEW / 'skins/default/xui').rglob('floater_fs_search.xml'):
+    root = ET.parse(path).getroot()
+    assert not any(node.get('name') == 'panel_ls_classifieds' for node in root.iter()), path
+contract = (ROOT / 'tests/forme/ui_functions_contract.json').read_text()
+assert 'classified' not in contract.lower(), 'removed Classifieds resources remain in the UI contract'
+
+
 # Retired payment/land-holdings windows are physically absent; core parcel editing remains.
 for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
     for suffix in ('.cpp', '.h'):
