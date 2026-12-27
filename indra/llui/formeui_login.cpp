@@ -247,6 +247,29 @@ bool LoginScreen::handleDelete()
     return mManager.deleteForward();
 }
 
+bool LoginScreen::handleSelectAll()
+{
+    return mManager.selectAll();
+}
+
+bool LoginScreen::selectedText(std::string& text) const
+{
+    return mManager.copyFocusedSelection(text);
+}
+
+bool LoginScreen::handleCut()
+{
+    std::string ignored;
+    if (!mManager.copyFocusedSelection(ignored))
+        return false;
+    return mManager.eraseFocusedSelection();
+}
+
+bool LoginScreen::handlePaste(const std::string& utf8)
+{
+    return mManager.insertText(utf8);
+}
+
 bool LoginScreen::handleArrowLeft(bool extendSelection)
 {
     return mManager.moveCaret(-1, extendSelection);
