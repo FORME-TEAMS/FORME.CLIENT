@@ -280,6 +280,16 @@ bool LoginScreen::handleArrowRight(bool extendSelection)
     return mManager.moveCaret(1, extendSelection);
 }
 
+bool LoginScreen::handleWordLeft(bool extendSelection)
+{
+    return mManager.moveCaretByWord(-1, extendSelection);
+}
+
+bool LoginScreen::handleWordRight(bool extendSelection)
+{
+    return mManager.moveCaretByWord(1, extendSelection);
+}
+
 bool LoginScreen::handleHome(bool extendSelection)
 {
     return mManager.moveCaretToBoundary(false, extendSelection);
