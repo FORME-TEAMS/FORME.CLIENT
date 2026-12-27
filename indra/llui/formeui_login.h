@@ -36,6 +36,7 @@ private:
     Element* mUsername{nullptr};
     Element* mPassword{nullptr};
     Element* mRemember{nullptr};
+    bool mRememberMe{false};
 };
 } // namespace FORMEUI
 #endif
