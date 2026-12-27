@@ -530,16 +530,6 @@ Para inserir mídia apenas em uma superfície, selecione "Selecionar superfície
 	<notification name="MustAgreeToLogIn">
 		Antes de fazer login em [CURRENT_GRID], você deve concordar com os Termos e Condições, a Política de Privacidade e os Termos de Serviço.
 	</notification>
-	<notification name="CouldNotBuyCurrency">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Não" yestext="OK"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		A roupa não pôde ser colocada.
 A pasta de roupas não contém roupas, partes do corpo ou acessórios.
@@ -807,15 +797,6 @@ O avatar ficará incapacitado e não poderá mais se mover, conversar ou interag
 	<notification name="AcquireErrorObjectSpan">
 		ERRO: Os objetos abrangem diversas regiões.
 Mova todos os objetos afetados para a mesma região.
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-Abrir [_URL] para obter informações sobre a compra de L$?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Cancelar" yestext="OK"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		Você não pode adicionar outra entrada à lista de bloqueio porque o número máximo ([MUTE_LIMIT] entradas) foi atingido.
@@ -3528,13 +3509,6 @@ Antes de permitir o acesso, você deve saber o que é o objeto, por que ele prec
 			<button name="Client_Side_Mute" text="Bloquear"/>
 			<button name="Client_Side_Ignore" text="Ignorar"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Obrigado pelo seu pagamento.
-
-Seu saldo em L$ será atualizado assim que o processamento for concluído. Se o processamento demorar mais de 20 minutos, é possível que sua transação seja cancelada. Neste caso, o valor da compra em US$ será creditado em sua conta.
-
-O status do pagamento pode ser verificado em seu Painel em Resumo da transação.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Suas teclas de movimento agora são controladas por um objeto.
