@@ -24,13 +24,92 @@ Element::Element(std::string id, ElementKind kind)
 {
 }
 
+namespace
+{
+std::size_t previousUtf8Boundary(const std::string& value, std::size_t position)
+{
+    position = std::min(position, value.size());
+    if (position == 0)
+        return 0;
+    --position;
+    while (position > 0 &&
+        (static_cast<unsigned char>(value[position]) & 0xC0) == 0x80)
+        --position;
+    return position;
+}
+
+std::size_t nextUtf8Boundary(const std::string& value, std::size_t position)
+{
+    position = std::min(position, value.size());
+    if (position >= value.size())
+        return value.size();
+    ++position;
+    while (position < value.size() &&
+        (static_cast<unsigned char>(value[position]) & 0xC0) == 0x80)
+        ++position;
+    return position;
+}
+
+std::size_t utf8CharacterCount(const std::string& value)
+{
+    std::size_t count = 0;
+    for (unsigned char ch : value)
+        if ((ch & 0xC0) != 0x80)
+            ++count;
+    return count;
+}
+}
+
 void Element::setValue(std::string value)
 {
     if (mValue == value)
         return;
     mValue = std::move(value);
+    mCaret = mValue.size();
     if (mOnTextChanged)
         mOnTextChanged(mValue);
+}
+
+void Element::setCaret(std::size_t caret)
+{
+    mCaret = std::min(caret, mValue.size());
+    while (mCaret > 0 && mCaret < mValue.size() &&
+        (static_cast<unsigned char>(mValue[mCaret]) & 0xC0) == 0x80)
+        --mCaret;
+}
+
+bool Element::eraseBackward()
+{
+    if (mCaret == 0 || mValue.empty())
+        return false;
+    const std::size_t start = previousUtf8Boundary(mValue, mCaret);
+    mValue.erase(start, mCaret - start);
+    mCaret = start;
+    if (mOnTextChanged)
+        mOnTextChanged(mValue);
+    return true;
+}
+
+bool Element::eraseForward()
+{
+    if (mCaret >= mValue.size())
+        return false;
+    const std::size_t end = nextUtf8Boundary(mValue, mCaret);
+    mValue.erase(mCaret, end - mCaret);
+    if (mOnTextChanged)
+        mOnTextChanged(mValue);
+    return true;
+}
+
+bool Element::moveCaret(int direction)
+{
+    const std::size_t next = direction < 0
+        ? previousUtf8Boundary(mValue, mCaret)
+        : nextUtf8Boundary(mValue, mCaret);
+    if (next == mCaret)
+        return false;
+    mCaret = next;
+    return true;
 }
 
 Element& Element::addChild(std::unique_ptr<Element> child)
@@ -413,7 +492,11 @@ bool Manager::insertText(const std::string& utf8)
         !mFocused->enabled() || !mFocused->visible() || utf8.empty())
         return false;
 
-    mFocused->setValue(mFocused->value() + utf8);
+    std::string value = mFocused->value();
+    const std::size_t caret = std::min(mFocused->caret(), value.size());
+    value.insert(caret, utf8);
+    mFocused->setValue(std::move(value));
+    mFocused->setCaret(caret + utf8.size());
     return true;
 }
 
@@ -422,62 +505,25 @@ bool Manager::backspace()
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-
-    std::string value = mFocused->value();
-    if (value.empty())
-        return true;
-
-    // Remove one UTF-8 code point, including its continuation bytes.
-    std::size_t start = value.size() - 1;
-    while (start > 0 &&
-        (static_cast<unsigned char>(value[start]) & 0xC0) == 0x80)
-        --start;
-    value.erase(start);
-    mFocused->setValue(std::move(value));
+    mFocused->eraseBackward();
     return true;
 }
 
-bool Manager::focusNext(bool reverse)
-{
-    std::vector<Element*> focusable;
-    const auto collect = [&focusable](auto&& self, Element& element) -> void
-    {
-        if (!element.visible() || !element.enabled())
-            return;
-        if (element.kind() == ElementKind::Button ||
-            element.kind() == ElementKind::TextInput)
-            focusable.push_back(&element);
-        for (const auto& child : element.children())
-            self(self, *child);
-    };
-    collect(collect, *mRoot);
-
-    if (focusable.empty())
-    {
-        clearFocus();
-        return false;
-    }
-
-    auto it = std::find(focusable.begin(), focusable.end(), mFocused);
-    std::size_t index = it == focusable.end()
-        ? (reverse ? 0 : focusable.size() - 1)
-        : static_cast<std::size_t>(std::distance(focusable.begin(), it));
-
-    index = reverse
-        ? (index == 0 ? focusable.size() - 1 : index - 1)
-        : (index + 1) % focusable.size();
-
-    setFocus(focusable[index]);
-    return true;
-}
-
-bool Manager::clearFocusedText()
+bool Manager::deleteForward()
 {
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-    mFocused->setValue(std::string());
+    mFocused->eraseForward();
     return true;
+}
+
+bool Manager::moveCaret(int direction)
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    return mFocused->moveCaret(direction);
 }
 
 bool Manager::activateFocused()
