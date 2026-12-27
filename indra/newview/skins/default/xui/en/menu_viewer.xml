@@ -338,18 +338,6 @@
          function="Attachment.EnableDetach" />
       </menu_item_call>
       <menu_item_separator/>
-      <menu_item_call
-        label="Avatar Welcome Pack..."
-        name="Avatar Welcome Pack">
-        <menu_item_call.on_click
-         function="Floater.Toggle"
-         parameter="avatar_welcome_pack" />
-        <menu_item_call.on_visible
-         function="GridFeatureCheck"
-         parameter="avatar_picker"/>
-      </menu_item_call>
-		
-        <menu_item_separator/>
 
       <menu_item_call
        label="Hover Height"
@@ -1053,16 +1041,6 @@
              function="Floater.Toggle"
              parameter="places" />
             </menu_item_check>
-        <menu_item_call
-         label="Destinations"
-         name="Destinations">
-            <menu_item_call.on_click
-             function="Floater.Toggle"
-             parameter="destinations" />
-            <menu_item_call.on_visible
-             function="GridFeatureCheck"
-             parameter="destination_guide"/>
-        </menu_item_call>
         <menu_item_call visible="false"
              label="Events"
              name="Events"
