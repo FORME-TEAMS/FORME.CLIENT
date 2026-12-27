@@ -38,6 +38,8 @@ public:
     bool handlePaste(const std::string& utf8);
     bool handleArrowLeft(bool extendSelection = false);
     bool handleArrowRight(bool extendSelection = false);
+    bool handleWordLeft(bool extendSelection = false);
+    bool handleWordRight(bool extendSelection = false);
     bool handleHome(bool extendSelection = false);
     bool handleEnd(bool extendSelection = false);
     bool handleTab(bool reverse = false);
