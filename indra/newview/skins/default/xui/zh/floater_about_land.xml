@@ -35,9 +35,6 @@
 			<panel.string name="area_size_text">
 				[AREA] 平方公尺
 			</panel.string>
-			<panel.string name="auction_id_text">
-				拍賣 ID：[ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				你必須批準購買才能修改這塊土地。
 			</panel.string>
@@ -148,7 +145,6 @@
 				載入中...
 			</text>
 			<button label="購買土地" name="Buy Land..." />
-			<button label="林登出售" name="Linden Sale..." tool_tip="土地必須有人擁有、已設有內容，並且不在拍賣中。" />
 			<button label="指令碼資訊" name="Scripts..." />
 			<button label="為群組購買" name="Buy For Group..." />
 			<button label="購買通行權" name="Buy Pass..." tool_tip="通行權允許你暫時可出入這塊土地。" />
