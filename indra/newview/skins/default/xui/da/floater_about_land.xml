@@ -35,9 +35,6 @@
 			<panel.string name="area_size_text">
 				[AREA] m²
 			</panel.string>
-			<panel.string name="auction_id_text">
-				Auktion nr: [ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				Du skal godkende dit køb for at kunne æmdre på dette land.
 			</panel.string>
@@ -144,7 +141,6 @@ Gå til &apos;Verden&apos; &gt; &apos;Om land&apos; eller vælg en anden parcel 
 			<button label="Køb adgang" name="Buy Pass..." tool_tip="Giver adgang til midlertidig adgang til dette område."/>
 			<button label="Efterlad land" name="Abandon Land..."/>
 			<button label="Kræv tilbage" name="Reclaim Land..."/>
-			<button label="Linden salg" name="Linden Sale..." tool_tip="Land skal være ejet, indholdsrating sat og ikke allerede på auktion."/>
 		</panel>
 		<panel label="REGLER" name="land_covenant_panel">
 			<panel.string name="can_resell">
