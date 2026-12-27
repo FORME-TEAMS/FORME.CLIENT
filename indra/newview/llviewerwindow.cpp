@@ -2809,9 +2809,6 @@ void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 
 void MainPanel::navigateTo(const std::string& route)
 {
-    // FORME opens directly into the 3D world; legacy Home links resolve to World.
-    if (route.empty() || route == "home") { navigateTo("world"); return; }
-
     // Only settings may open before the server has accepted the login.
     if (route == "settings") { LLFloaterReg::showInstance("preferences"); return; }
     if (LLStartUp::getStartupState() < STATE_WORLD_INIT) return;
