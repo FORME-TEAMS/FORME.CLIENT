@@ -3,7 +3,9 @@
  */
 #include "linden_common.h"
 #include "../formeworldroadjson.h"
+#include "../formeworldroadnative.h"
 #include "lltut.h"
+#include <limits>
 #include <type_traits>
 #include <utility>
 
@@ -191,5 +193,97 @@ void world_road_json_object_t::test<3>()
     const auto mip=ForMeWorldRoadPaint::buildMipChain(road->view(),moved.view(),pin,*frame,0,1,256,128);
     ensure("explicit procedural mask only",mip.has_value() && mip->chain.levels.size()==9 &&
         mip->chain.levels.front().rg.size()==65536 && !mip->runtimeReady());
+}
+
+template<> template<>
+void world_road_json_object_t::test<4>()
+{
+    using ForMeWorldRoadNative::Stage;
+    using ForMeWorldRoadNative::SuppliedSource;
+    using ForMeWorldRoadProjection::SurfaceKind;
+    const auto world=index();
+    ensure("source index",world.has_value());
+    ForMeWorldFrame::Controller controller,foreign_controller;
+    const auto owner=controller.attach("corridor-source",world->identity(),*world);
+    const auto foreign_owner=foreign_controller.attach("corridor-source",world->identity(),*world);
+    ensure("distinct frame owners",owner.has_value() && foreign_owner.has_value());
+    ForMeWorldFrame::Inputs input{{512,512,50},{0,0},0,8192,8192,1,{}};
+    ensure("frames",controller.update(*owner,1,input) && foreign_controller.update(*foreign_owner,1,input));
+    const auto frame=controller.snapshot(),foreign=foreign_controller.snapshot();
+    ensure("snapshots",frame.has_value() && foreign.has_value());
+
+    // All byte buffers and pins below are owned by this temporary closure.
+    // The returned native Stage must own geometry, images and digest text.
+    auto stage=[&]()
+    {
+        const std::string r(fixture),s(shoulder_fixture),p(paint_fixture);
+        const std::string rp(pin),sp(SHOULDER_PIN),pp(PAINT_PIN);
+        return Stage::buildSourcePaintMipCorridor({r,rp},{s,sp},{p,pp},*frame,0,1,256,128);
+    }();
+    ensure("atomic source corridor",stage.has_value() && !stage->runtimeReady() && stage->matchesFrame(*frame) &&
+        !stage->matchesFrame(*foreign) && stage->surfaces().size()==3 && !stage->paintMask() &&
+        stage->paintImages().has_value() && stage->paintImages()->levels()==9 &&
+        stage->sourcePins().has_value());
+    ensure("owned provenance",stage->sourcePins()->ribbon_sha256==pin &&
+        stage->sourcePins()->shoulders_sha256==SHOULDER_PIN && stage->sourcePins()->paint_sha256==PAINT_PIN);
+    const auto& surfaces=stage->surfaces();
+    ensure("three ordered attributed native surfaces",surfaces[0].kind()==SurfaceKind::Ribbon &&
+        surfaces[1].kind()==SurfaceKind::LeftShoulder && surfaces[2].kind()==SurfaceKind::RightShoulder &&
+        std::all_of(surfaces.begin(),surfaces.end(),[](const auto& surface)
+        {
+            return surface.firstSection()==0 && surface.sectionCount()==1 && surface.positions().size()==4 &&
+                surface.normals().size()==4 && surface.tangents().size()==4 && surface.indices().size()==6;
+        }));
+    ensure("exact linked native edges",surfaces[0].positions()[0]==surfaces[1].positions()[1] &&
+        surfaces[0].positions()[1]==surfaces[2].positions()[0]);
+
+    // Compare the integrated source factory with the existing explicit typed
+    // path; that older builder must still return no source pin metadata.
+    const auto road=decode(fixture,pin);
+    ensure("typed road",road.has_value());
+    const auto sh=decodeShoulders(shoulder_fixture,*road,SHOULDER_PIN);
+    const auto paint=decodePaint(paint_fixture,*road,PAINT_PIN);
+    ensure("typed dependencies",sh.has_value() && paint.has_value());
+    const auto typed=Stage::buildPaintMipCorridor(road->view(),sh->view(),paint->view(),pin,*frame,0,1,256,128);
+    ensure("typed output unchanged",typed.has_value() && !typed->sourcePins() &&
+        typed->paintImages().has_value() && typed->paintImages()->levels()==stage->paintImages()->levels());
+    for (std::size_t n=0;n<stage->paintImages()->levels();++n)
+    {
+        const auto* a=stage->paintImages()->level(n);const auto* b=typed->paintImages()->level(n);
+        LLImageDataSharedLock lock_a(a);LLImageDataSharedLock lock_b(b);
+        ensure("identical CPU mip pixels",a->getWidth()==b->getWidth() && a->getHeight()==b->getHeight() &&
+            a->getDataSize()==b->getDataSize() && std::equal(a->getData(),a->getData()+a->getDataSize(),b->getData()));
+    }
+
+    const SuppliedSource r{fixture,pin},s{shoulder_fixture,SHOULDER_PIN},p{paint_fixture,PAINT_PIN};
+    const auto build=[&](const SuppliedSource& a,const SuppliedSource& b,const SuppliedSource& c)
+    {
+        return Stage::buildSourcePaintMipCorridor(a,b,c,*frame,0,1,256,128);
+    };
+    ensure("all pins mandatory",!build({fixture,""},s,p) && !build(r,{shoulder_fixture,""},p) &&
+        !build(r,s,{paint_fixture,""}));
+    ensure("each exact byte pin",!build({std::string(fixture)+" ",pin},s,p) &&
+        !build(r,{std::string(shoulder_fixture)+" ",SHOULDER_PIN},p) &&
+        !build(r,s,{std::string(paint_fixture)+" ",PAINT_PIN}));
+    ensure("bad dimensions or source interval",!Stage::buildSourcePaintMipCorridor(r,s,p,*frame,0,1,255,128) &&
+        !Stage::buildSourcePaintMipCorridor(r,s,p,*frame,0,0,256,128) &&
+        !Stage::buildSourcePaintMipCorridor(r,s,p,*frame,1,1,256,128) &&
+        !Stage::buildSourcePaintMipCorridor(r,s,p,*frame,std::numeric_limits<std::size_t>::max(),1,256,128));
+    auto missing=*frame;missing.plan.selected.clear();
+    ensure("no missing-tile fallback",!Stage::buildSourcePaintMipCorridor(r,s,p,missing,0,1,256,128));
+    const std::string oversized(3*1024*1024,' ');
+    ensure("joint byte limit",!build({oversized,pin},{oversized,SHOULDER_PIN},{oversized,PAINT_PIN}));
+
+    Stage moved(std::move(*stage));
+    ensure("source stage move ownership",!stage->sourcePins() && !stage->paintImages() &&
+        stage->surfaces().empty() && moved.sourcePins().has_value() && moved.matchesFrame(*frame));
+    input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;
+    ensure("newer rebase",controller.update(*owner,2,input));
+    const auto now=controller.snapshot();
+    ensure("stale stage refused on current frame",now.has_value() && !moved.matchesFrame(*now));
+    const auto current=Stage::buildSourcePaintMipCorridor(r,s,p,*now,0,1,256,128);
+    ensure("fresh source stage",current.has_value() && current->matchesFrame(*now) && current->sourcePins().has_value());
+    // An explicit historical snapshot is not globally policed by this pure
+    // factory; callers must always supply the current controller snapshot.
 }
 }

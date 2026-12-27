@@ -13,9 +13,9 @@ static_assert(sizeof(LLVector2)==2*sizeof(float));
 static_assert(std::is_same_v<U16,std::uint16_t>);
 
 Stage::Stage(Stage&& other) noexcept : mSurfaces(std::move(other.mSurfaces)),mPaint(std::move(other.mPaint)),
-    mPaintImages(std::move(other.mPaintImages))
+    mPaintImages(std::move(other.mPaintImages)),mSourcePins(std::move(other.mSourcePins))
 {
-    other.mSurfaces.clear();other.mPaint.reset();other.mPaintImages.reset();
+    other.mSurfaces.clear();other.mPaint.reset();other.mPaintImages.reset();other.mSourcePins.reset();
 }
 
 bool Stage::matchesFrame(const Snapshot& frame) const

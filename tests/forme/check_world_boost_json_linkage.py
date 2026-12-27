@@ -67,12 +67,15 @@ def wiring(common,viewer,boost,top,helper,runtime,standalone):
     assert block(common,r'set\(\s*llcommon_SOURCE_FILES').count("llsdjson.cpp")==1
     assert re.search(r'add_library\s*\(\s*llcommon\s+\$\{llcommon_SOURCE_FILES\}\s*\)',common)
     assert "ll::boost" in block(common,r'target_link_libraries\(\s*llcommon')
-    assert block(viewer,r'set\(\s*viewer_SOURCE_FILES').count("formeworldpackagejson.cpp")==1
+    production_sources=block(viewer,r'set\(\s*viewer_SOURCE_FILES')
+    assert all(production_sources.count(p)==1 for p in ("formeworldpackagejson.cpp","formeworldroadnative.cpp","formeworldroadsource.cpp"))
     viewer_links=block(viewer,r'target_link_libraries\(\s*\$\{VIEWER_BINARY_NAME\}\s*\n\s*llaudio')
     assert "llcommon" in viewer_links and "ll::openssl" in viewer_links
     test=re.search(r'LL_ADD_INTEGRATION_TEST\(\s*formeworldroadjson\s+"([^"]+)"\s+"([^"]+)"\s*\)',viewer)
-    assert test and set(test.group(1).split(";"))=={"formeworldpackagejson.cpp","formeworldpackageintegrity.cpp"}
-    assert {"llcommon","ll::boost","ll::openssl"}<=set(test.group(2).split(";"))
+    assert test and set(test.group(1).split(";"))=={"formeworldpackagejson.cpp","formeworldpackageintegrity.cpp","formeworldroadsource.cpp","formeworldroadnative.cpp"}
+    assert {"llimage","llmath","llcommon","ll::boost","ll::openssl"}<=set(test.group(2).split(";"))
+    native_test=re.search(r'LL_ADD_INTEGRATION_TEST\(\s*formeworldroadnative\s+formeworldroadnative.cpp\s+"([^"]+)"\s*\)',viewer)
+    assert native_test and set(native_test.group(1).split(";"))=={"llimage","llmath","llcommon"}
     assert "add_executable(INTEGRATION_TEST_${testname} ${source_files})" in helper
     assert "target_link_libraries(INTEGRATION_TEST_${testname} ${libraries})" in helper
     assert "${additional_source_files}" in helper
@@ -127,11 +130,15 @@ wiring(common,viewer,boost,top,helper,runtime,standalone)
 # Negative controls isolated in memory, no source changes.
 expect_fail(lambda:ownership([],sorted(standalone_owners)))
 expect_fail(lambda:ownership([OWNER,"indra/newview/duplicate.cpp"],sorted(standalone_owners)))
-expect_fail(lambda:wiring(common,viewer.replace("llmath;llcommon;ll::boost;ll::openssl","llmath;ll::boost;ll::openssl"),
+expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boost;ll::openssl","llimage;llmath;ll::boost;ll::openssl"),
                           boost,top,helper,runtime,standalone))
 expect_fail(lambda:wiring(common,viewer,boost+"\nfind_library(BOOST_JSON_LIBRARY NAMES boost_json)\n",
                           top,helper,runtime,standalone))
 expect_fail(lambda:wiring(common,viewer,boost,top,helper,runtime,standalone.replace('"-lcrypto"','"-lcrypto","-lboost_json"')))
+expect_fail(lambda:wiring(common,viewer.replace("formeworldpackageintegrity.cpp;formeworldroadsource.cpp;formeworldroadnative.cpp",
+                          "formeworldpackageintegrity.cpp;formeworldroadnative.cpp"),boost,top,helper,runtime,standalone))
+expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boost;ll::openssl",
+                          "llmath;llcommon;ll::boost;ll::openssl"),boost,top,helper,runtime,standalone))
 scope="explicit source subset (not whole-checkout)" if args.explicit_source_export else "checkout/archive source tree"
-print(f"Boost.JSON source ownership/link wiring PASS: {scope}, {count} scanned source files, {len(consumers)} textual consumer files, pinned {version}, 5 negative controls.")
+print(f"Boost.JSON source ownership/link wiring PASS: {scope}, {count} scanned source files, {len(consumers)} textual consumer files, pinned {version}, 7 negative controls.")
 print(f"Production owner: {OWNER}; standalone isolated owner: {STANDALONE}. Native link/build NOT tested.")

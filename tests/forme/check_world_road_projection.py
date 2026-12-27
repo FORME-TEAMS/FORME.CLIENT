@@ -54,6 +54,26 @@ Strip strip(std::span<const Vertex> vertices,std::span<const Triangle> triangles
         "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",
         "U 0 left / 1 right; V horizontal chainage metres",vertices,triangles};
 }
+// Portable test-only equivalent of the actual native source factory's typed
+// composition. Does not execute Boost.JSON or allocate native LLImageRaw.
+struct CorridorProof
+{
+    ForMeWorldRoadPaint::PaintedMipRibbon ribbon;
+    ShoulderPackets shoulders;
+};
+std::optional<CorridorProof> typedCorridor(const Strip& road,const Shoulders& sides,
+    const ForMeWorldRoadPaint::Profile& paint,std::string_view pin,const ForMeWorldFrame::Snapshot& snapshot,
+    std::size_t first,std::size_t count,std::size_t width=256,std::size_t height=128)
+{
+    auto a=ForMeWorldRoadPaint::buildMipChain(road,paint,pin,snapshot,first,count,width,height);
+    if (!a) return std::nullopt;
+    auto b=projectAttributedShoulders(road,sides,pin,snapshot,first,count);
+    if (!b) return std::nullopt;
+    for (const auto* packet:{&a->ribbon,&b->left,&b->right})
+        if (!matchesFrame(*packet,snapshot) || packet->first_section!=first || packet->section_count!=count)
+            return std::nullopt;
+    return CorridorProof{std::move(*a),std::move(*b)};
+}
 // Independent whole-surface face accumulation verifies selected attributes,
 // rather than reusing the production per-vertex incident-section traversal.
 template<class V>
@@ -316,6 +336,16 @@ int main(int argc,char** argv)
     const Shoulders shoulders{1,"ROAD-COAST-01","draft-road-shoulder-source-geometry",
         "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",sha,3,20,1,3,{sl,triangles},{sr,triangles}};
     assert(validShoulders(source,shoulders,sha));
+    const auto combined=typedCorridor(source,shoulders,paint,sha,*frame,0,2);
+    assert(combined && combined->ribbon.ribbon.surface==SurfaceKind::Ribbon &&
+        combined->shoulders.left.surface==SurfaceKind::LeftShoulder &&
+        combined->shoulders.right.surface==SurfaceKind::RightShoulder &&
+        combined->ribbon.chain.levels.size()==9);
+    auto invalid_combined=shoulders;invalid_combined.source_strip_sha256="bad";
+    assert(!typedCorridor(source,invalid_combined,paint,sha,*frame,0,2) &&
+        !typedCorridor(source,shoulders,paint,"bad",*frame,0,2) &&
+        !typedCorridor(source,shoulders,paint,sha,*frame,0,0) &&
+        !typedCorridor(source,shoulders,paint,sha,*frame,0,2,255,128));
     const auto shoulders_full=projectShoulders(source,shoulders,sha,*frame,0,2);
     assert(shoulders_full && shoulders_full->left.surface==SurfaceKind::LeftShoulder &&
         shoulders_full->right.surface==SurfaceKind::RightShoulder && all->surface==SurfaceKind::Ribbon);
@@ -376,6 +406,8 @@ int main(int argc,char** argv)
     input.enter_radius=0;input.exit_radius=0;input.max_tiles=1;
     assert(controller.update(*owner,2,input));
     const auto narrow=controller.snapshot();assert(narrow && !matchesFrame(*all,*narrow));
+    assert(!typedCorridor(source,shoulders,paint,sha,*narrow,0,2));
+    assert(!matchesFrame(combined->ribbon.ribbon,*narrow));
     assert(!project(source,*narrow,0,1) && project(source,*narrow,1,1));
     assert(!projectShoulders(source,shoulders,sha,*narrow,0,1) && projectShoulders(source,shoulders,sha,*narrow,1,1)); // exact max edge coverage
     input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=64;
@@ -520,6 +552,24 @@ int main(int argc,char** argv)
     checkSlice(sides_basis->left,partial_basis->left);checkSlice(sides_basis->right,partial_basis->right);
     checkSlice(sides_basis->left,rebase_basis->left);checkSlice(sides_basis->right,rebase_basis->right);
     std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase + 3080 source bases PASS\n";
+#ifdef ACTUAL_MARKINGS
+    const auto exact_corridor=typedCorridor(generated,oar_shoulders,oar_paint,sha,*frame,0,769);
+    const auto part_corridor=typedCorridor(generated,oar_shoulders,oar_paint,sha,*frame,100,200);
+    const auto shift_corridor=typedCorridor(generated,oar_shoulders,oar_paint,sha,*rebased,0,769);
+    assert(exact_corridor && part_corridor && shift_corridor &&
+        exact_corridor->ribbon.ribbon.positions.size()==1540 &&
+        exact_corridor->shoulders.left.positions.size()==1540 && exact_corridor->shoulders.right.positions.size()==1540 &&
+        exact_corridor->ribbon.ribbon.positions==road_basis->positions &&
+        exact_corridor->shoulders.left.positions==sides_basis->left.positions &&
+        exact_corridor->shoulders.right.positions==sides_basis->right.positions);
+    checkSameMips(exact_corridor->ribbon.chain,part_corridor->ribbon.chain);
+    checkSameMips(exact_corridor->ribbon.chain,shift_corridor->ribbon.chain);
+    assert(!typedCorridor(generated,oar_shoulders,oar_paint,sha,missing_shoulder_only,0,769) &&
+        !typedCorridor(generated,oar_shoulders,oar_paint,sha,missing_conservative_corner,0,769) &&
+        !matchesFrame(exact_corridor->ribbon.ribbon,*rebased) &&
+        !matchesFrame(exact_corridor->shoulders.left,*rebased));
+    std::cout << "Exact three-source portable typed corridor composition + stale/missing-shoulder-only no-partial checks PASS (not native source factory)\n";
+#endif
 #endif
 #endif
     std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16, opt-in source basis, linear RG paint mask + analytic mip chain PASS\n";

@@ -498,6 +498,7 @@ set(viewer_SOURCE_FILES
     formeworldpackagedirectory.cpp
     formeworldterrainnative.cpp
     formeworldroadnative.cpp
+    formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
@@ -2983,8 +2984,8 @@ if (LL_TESTS)
     )
 
   LL_ADD_INTEGRATION_TEST(formeworldroadjson
-    "formeworldpackagejson.cpp;formeworldpackageintegrity.cpp"
-    "llmath;llcommon;ll::boost;ll::openssl"
+    "formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldroadsource.cpp;formeworldroadnative.cpp"
+    "llimage;llmath;llcommon;ll::boost;ll::openssl"
     )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures

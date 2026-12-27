@@ -17,6 +17,18 @@ using ForMeWorldRoadProjection::SurfaceKind;
 using ForMeWorldFrame::Snapshot;
 class Stage;
 
+// Explicit transient input; the caller owns these byte/digest views for the
+// duration of buildSourcePaintMipCorridor only.
+struct SuppliedSource
+{
+    std::string_view bytes,sha256;
+};
+// Owned provenance of exact caller byte comparisons only, not package trust.
+struct SourcePins
+{
+    std::string ribbon_sha256,shoulders_sha256,paint_sha256;
+};
+
 // Typed native CPU arrays only, not a vertex buffer or drawable. Ribbon UV
 // and derived shoulder UV keep their existing chainage conventions.
 class Surface final
@@ -116,6 +128,17 @@ public:
         const ForMeWorldRoadPaint::Profile& paint,std::string_view expected_strip_sha256,const Snapshot& frame,
         std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
 
+    // Explicit supplied-byte transaction: all three SHA pins are required;
+    // no partial ribbon/mask result, actual asset lookup or runtime activation.
+    // Caller supplies the current snapshot; this cannot know a newer frame
+    // exists. The returned stage must still pass matchesFrame before use.
+    static constexpr std::size_t MAX_SOURCE_BYTES=8u*1024u*1024u;
+    static std::optional<Stage> buildSourcePaintMipCorridor(const SuppliedSource& ribbon,
+        const SuppliedSource& shoulders,const SuppliedSource& paint,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count,std::size_t width,std::size_t height);
+    const std::optional<SourcePins>& sourcePins() const & { return mSourcePins; }
+    const std::optional<SourcePins>& sourcePins() const &&=delete;
+
     const std::optional<PaintImages>& paintImages() const { return mPaintImages; }
     const std::optional<ForMeWorldRoadPaint::Mask>& paintMask() const { return mPaint; }
     const std::vector<Surface>& surfaces() const { return mSurfaces; }
@@ -131,5 +154,6 @@ private:
     std::vector<Surface> mSurfaces;
     std::optional<ForMeWorldRoadPaint::Mask> mPaint;
     std::optional<PaintImages> mPaintImages;
+    std::optional<SourcePins> mSourcePins; // absent from all earlier typed builders
 };
 }
