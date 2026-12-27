@@ -37,7 +37,6 @@ LFSimFeatureHandler::LFSimFeatureHandler()
     mSayRange(20),
     mShoutRange(100),
     mWhisperRange(10),
-    mHasAvatarPicker(false),
     mSimulatorFPS(45.f),
     mSimulatorFPSFactor(1.f),
     mSimulatorFPSWarn(30.f),
@@ -179,23 +178,6 @@ void LFSimFeatureHandler::setSupportedFeatures()
                 mSearchURL = LLGridManager::getInstance()->isInSecondLife() ? gSavedSettings.getString("SearchURL") : gSavedSettings.getString("SearchURLOpenSim");
             }
 
-            if (extras.has("avatar-picker-url"))
-            {
-                mAvatarPickerURL = extras["avatar-picker-url"].asString();
-            }
-            else if (LLLoginInstance::getInstance()->hasResponse("avatar-picker-url"))
-            {
-                mAvatarPickerURL = LLLoginInstance::getInstance()->getResponse("avatar-picker-url").asString();
-            }
-            else if (LLGridManager::instance().isInSecondLife())
-            {
-                mAvatarPickerURL = gSavedSettings.getString("AvatarWelcomePack");
-            }
-            else
-            {
-                mAvatarPickerURL = LLStringUtil::null;
-            }
-
             // <COLOSI opensim multi-currency support>
             if (extras.has("currency-base-uri"))
             {
@@ -266,26 +248,12 @@ void LFSimFeatureHandler::setSupportedFeatures()
                 mSearchURL = in_sl ? gSavedSettings.getString("SearchURL") : gSavedSettings.getString("SearchURLOpenSim");
             }
 
-            if (LLLoginInstance::getInstance()->hasResponse("avatar-picker-url"))
-            {
-                mAvatarPickerURL = LLLoginInstance::getInstance()->getResponse("avatar-picker-url").asString();
-            }
-            else if (in_sl)
-            {
-                mAvatarPickerURL = gSavedSettings.getString("AvatarWelcomePack");
-            }
-            else
-            {
-                mAvatarPickerURL = LLStringUtil::null;
-            }
-
             // <COLOSI opensim multi-currency support>
             mHelperUriOverride = LLStringUtil::null;
             mCurrencySymbolOverride = LLStringUtil::null;
             // </COLOSI opensim multi-currency support>>
         }
 
-        mHasAvatarPicker = !avatarPickerURL().empty();
 
         // <COLOSI opensim multi-currency support>
         std::string prev_currency_symbol = Tea::getCurrency();
@@ -322,10 +290,5 @@ boost::signals2::connection LFSimFeatureHandler::setShoutRangeCallback(const Sig
 boost::signals2::connection LFSimFeatureHandler::setWhisperRangeCallback(const SignaledType<U32>::changed_signal_t& slot)
 {
     return mWhisperRange.connect(slot);
-}
-
-boost::signals2::connection LFSimFeatureHandler::setAvatarPickerCallback(const SignaledType<std::string>::changed_signal_t& slot)
-{
-    return mAvatarPickerURL.connect(slot);
 }
 
