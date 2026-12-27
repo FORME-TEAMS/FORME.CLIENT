@@ -530,16 +530,6 @@ Um Medien nur auf einer Fläche einzufügen, wählen Sie „Oberfläche auswähl
 	<notification name="MustAgreeToLogIn">
 		Bevor Sie sich in [CURRENT_GRID] anmelden können, müssen Sie den Allgemeinen Geschäftsbedingungen, Datenschutzbestimmungen und Servicebedingungen zustimmen.
 	</notification>
-	<notification name="CouldNotBuyCurrency">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Nein" yestext="OK"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		Outfit konnte nicht angezogen werden.
 Der Outfit-Ordner enthält keine Kleidung, Körperteile oder Anhänge.
@@ -807,15 +797,6 @@ Der Avatar wird außer Gefecht gesetzt und kann sich nicht mehr bewegen, chatten
 	<notification name="AcquireErrorObjectSpan">
 		FEHLER: Die Objekte überspannen mehrere Regionen.
 Verschieben Sie alle betreffenden Objekte in dieselbe Region.
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-[_URL] für Informationen zum Kauf von L$ öffnen?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		Sie können keinen weiteren Eintrag zur Blockierliste hinzufügen, weil der Höchstwert ([MUTE_LIMIT] Einträge) erreicht ist.
@@ -3532,13 +3513,6 @@ Erlauben Sie keinen Zugriff wenn Sie sich nicht vollständig sicher sind, warum 
 			<button name="Client_Side_Mute" text="Blockieren"/>
 			<button name="Client_Side_Ignore" text="Ignorieren"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Vielen Dank für Ihre Zahlung.
-
-Ihr L$-Kontostand wird aktualisiert, sobald die Bearbeitung abgeschlossen ist. Falls die Bearbeitung länger als 20 min dauert, ist es möglich, dass Ihre Transaktion abgebrochen wird. In diesem Fall wird der Kaufbetrag in US$ auf Ihrem Konto gutgeschrieben.
-
-Der Zahlungsstatus kann auf Ihrer Startseite unter Transaktionsübersicht überprüft werden.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Ihre Bewegungstasten werden jetzt von einem Objekt gesteuert.
