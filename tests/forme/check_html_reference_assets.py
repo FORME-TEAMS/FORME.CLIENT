@@ -11,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASSET_DIR = ROOT / "indra/newview/skins/default/textures/forme_home"
+ASSET_DIR = ROOT / "doc/ui-concepts/source-artwork"
 
 EXPECTED = {
     "source_city.webp": "94bbe7620b32eeeb7f7d85d63129dc1e68d0631b",
