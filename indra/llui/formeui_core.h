@@ -108,6 +108,7 @@ public:
 private:
     void drawElement(const Element& element);
     void drawSolidRect(const Rect& bounds, const Color& color);
+    void drawRoundedRect(const Rect& bounds, const Color& color, float radius);
     void drawBorder(const Rect& bounds, const Color& color, float thickness);
 };
 
