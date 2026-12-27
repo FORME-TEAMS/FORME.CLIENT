@@ -342,9 +342,6 @@ Prøv venligst om lidt igen.
 	<string name="TooltipEventUrl">
 		Klik for at se beskrivelse af denne event
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Klik for at se denne annonce
-	</string>
 	<string name="TooltipParcelUrl">
 		Klik for at se beskrivelse for denne parcel
 	</string>
@@ -1834,19 +1831,7 @@ Prøv venligst om lidt igen.
 	<string name="Public">
 		Offentlig
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Klik: [TELEPORT] teleport, [MAP] kort, [PROFILE] profil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(vil blive opdateret efter offentliggørelse)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Du har ikke oprettet nogen favoritter eller annoncer. Klik på plus knappen nedenfor for at oprette en favorit eller en annonce.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		Bruger har ingen favoritter eller annoncer
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Henter...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -3810,9 +3795,6 @@ Læs mere på ForMe.World
 	</string>
 	<string name="to upload">
 		for at uploade
-	</string>
-	<string name="to publish a classified ad">
-		til offentliggørelse af annonce
 	</string>
 	<string name="giving">
 		Giver L$ [AMOUNT]
