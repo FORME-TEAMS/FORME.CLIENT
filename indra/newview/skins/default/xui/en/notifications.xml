@@ -2700,24 +2700,7 @@ The inventory system is currently unavailable.
   <tag>fail</tag>
   </notification>
 
-  <notification
-   icon="alertmodal.tga"
-   name="CannotSetLandOwnerNothingSelected"
-   type="alertmodal">
-Unable to set land owner:
-No parcel selected.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
-   icon="alertmodal.tga"
-   name="CannotSetLandOwnerMultipleRegions"
-   type="alertmodal">
-Unable to force land ownership because selection spans multiple regions. Please select a smaller area and try again.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
+      <notification
    icon="alertmodal.tga"
    name="CannotContentifyNothingSelected"
    type="alertmodal">
@@ -8136,16 +8119,7 @@ This land has outside scripts disabled.
 No scripts will work here except those belonging to the land owner.
   </notification>
 
-  <notification
-   icon="notify.tga"
-   name="ClaimPublicLand"
-   persist="true"
-   type="notify">
-You can only claim public land that is in the same region as you.
-  <tag>fail</tag>
-  </notification>
-
-  <notification
+    <notification
    icon="alertmodal.tga"
    name="RegionTPAccessBlocked"
    type="alertmodal">
