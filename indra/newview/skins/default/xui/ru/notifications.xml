@@ -509,33 +509,13 @@
     <notification name="InvalidLocationSLURL">
 		В месте старта не указана правильная сетка.
 	</notification>
-    <notification name="DeleteClassified">
-		Удалить рекламу "[NAME]"?
-Плата за нее не будет возвращена.
-		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
-    </notification>
     <notification name="DeleteMedia">
 		Вы собираетесь удалить медиа, связанное с этой гранью.
 Продолжить?
 		<usetemplate ignoretext="Подтвердить перед удалением медиа из объекта" name="okcancelignore" notext="Нет" yestext="Да" />
     </notification>
-    <notification name="ClassifiedSave">
-		Сохранить изменения в рекламе [NAME]?
-		<usetemplate canceltext="Отмена" name="yesnocancelbuttons" notext="Не сохранять" yestext="Сохранить" />
-    </notification>
-    <notification name="ClassifiedInsufficientFunds">
-		Недостаточно денег для создания рекламы.
-	</notification>
-    <notification name="ProfileDeleteClassified">
-		Удалить рекламу &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
-    </notification>
     <notification name="ProfileDeletePick">
 		Удалить место &lt;nolink&gt;[PICK]&lt;/nolink&gt;?
-		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
-    </notification>
-    <notification name="ProfileUnpublishedClassified">
-		У вас есть неопубликованная реклама. Они будут потеряны, если вы закроете окно.
 		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
     </notification>
     <notification name="ProfileUnsavedChanges">
@@ -1343,14 +1323,6 @@
 на ВСЕЙ ЗЕМЛЕ в этом регионе?
 		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
     </notification>
-    <notification name="BlankClassifiedName">
-		Необходимо указать имя для вашей рекламы.
-	</notification>
-    <notification name="MinClassifiedPrice">
-		Стоимость размещения рекламы должна быть как минимум L$[MIN_PRICE].
-
-Введите более высокую цену.
-	</notification>
     <notification name="ConfirmItemDeleteHasLinks">
 		По крайней мере у одного предмета есть ссылки, указывающие на него.  Если удалить этот предмет, его ссылки перестанут работать.  Настоятельно рекомендуется сначала удалить ссылки.
 
@@ -1730,9 +1702,6 @@
 		У вас есть несохраненные изменения.
 		<usetemplate ignoretext="Подтвердить перед отказом от несохраненных изменений надетого" name="okcancelignore" notext="Продолжить редактировать" yestext="Отказаться" />
     </notification>
-    <notification name="ClassifiedMustBeAlphanumeric">
-		Название вашего объявления должно начинаться с буквы A - Z или цифры. Использовать знаки препинания не разрешено.
-	</notification>
     <notification name="CantSetBuyObject">
 		Невозможно задать 'Купить объект', потому что этот объект не для продажи.
 Задайте продажу объекта и повторите попытку.
@@ -2043,10 +2012,6 @@ URL: [UNTRUSTED_URL]
 		Телепортироваться в [PICK]?
 		<usetemplate ignoretext="Подтвердить телепортацию к месту" name="okcancelignore" notext="Отмена" yestext="Телепортация" />
     </notification>
-    <notification name="TeleportToClassified">
-		Телепортироваться в [CLASSIFIED]?
-		<usetemplate ignoretext="Подтвердить телепортацию на место в рекламном объявлении" name="okcancelignore" notext="Отмена" yestext="Телепортация" />
-    </notification>
     <notification name="TeleportToHistoryEntry">
 		Телепортироваться в [HISTORY_ENTRY]?
 		<usetemplate ignoretext="Подтвердить телепортацию на место в истории" name="okcancelignore" notext="Отмена" yestext="Телепортация" />
@@ -2328,16 +2293,6 @@ URL: [UNTRUSTED_URL]
     <notification name="MissingNotecardAssetID">
 		Идентификатор актива для заметки отсутствует в базе данных.
 	</notification>
-    <notification name="PublishClassified">
-		Помните, что плата за рекламу не возвращается.
-
-Опубликовать это рекламное объявление за L$[AMOUNT]?
-		<usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
-    </notification>
-    <notification name="SetClassifiedMature">
-		Содержит ли эта реклама умеренный контент?
-		<usetemplate canceltext="Отмена" name="yesnocancelbuttons" notext="Нет" yestext="Да" />
-    </notification>
     <notification name="SetGroupMature">
 		Содержит ли эта группа умеренный контент?
 		<usetemplate canceltext="Отмена" name="yesnocancelbuttons" notext="Нет" yestext="Да" />
@@ -3896,10 +3851,6 @@ URL: [AUDIOURL]
 		Для изменения режима требуется перезапуск
 		<usetemplate name="okcancelbuttons" yestext="Выйти" notext="Не выходить" />
     </notification>
-    <notification label="" name="NoClassifieds">
-		Создание и редактирование рекламы доступно только в расширенном режиме. Выйти из программы и сменить режим? Меню смены режима находится на экране входа.
-		<usetemplate name="okcancelbuttons" notext="Не выходить" yestext="Выйти" />
-    </notification>
     <notification label="" name="NoGroupInfo">
 		Создание и редактирование групп доступно только в расширенном режиме. Выйти из программы и сменить режим? Меню смены режима находится на экране входа.
 		<usetemplate name="okcancelbuttons" notext="Не выходить" yestext="Выйти" />
@@ -4817,9 +4768,6 @@ URL: [AUDIOURL]
 	</notification>
     <notification name="PassPurchased">
 		Вы приобрели пропуск.
-	</notification>
-    <notification name="RegionDisallowsClassifieds">
-		В регионе не разрешены рекламные объявления.
 	</notification>
     <notification name="LandPassExpireSoon">
 		Ваш пропуск на эту землю скоро закончится.
