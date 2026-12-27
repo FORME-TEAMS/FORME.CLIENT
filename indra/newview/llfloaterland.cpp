@@ -521,12 +521,6 @@ bool LLPanelLandGeneral::postBuild()
     mBtnBuyPass = getChild<LLButton>("Buy Pass...");
     mBtnBuyPass->setClickedCallback(onClickBuyPass, this);
 
-    mBtnReleaseLand = getChild<LLButton>("Abandon Land...");
-    mBtnReleaseLand->setClickedCallback(onClickRelease, NULL);
-
-    mBtnReclaimLand = getChild<LLButton>("Reclaim Land...");
-    mBtnReclaimLand->setClickedCallback(onClickReclaim, NULL);
-
 
     mBtnScriptLimits = getChild<LLButton>("Scripts...");
 
@@ -600,8 +594,6 @@ void LLPanelLandGeneral::refresh()
     mTextDwell->setText(LLStringUtil::null);
 
     mBtnScriptLimits->setEnabled(false);
-    mBtnReleaseLand->setEnabled(false);
-    mBtnReclaimLand->setEnabled(false);
     mBtnBuyPass->setEnabled(false);
 
     if(gDisconnected)
@@ -609,19 +601,6 @@ void LLPanelLandGeneral::refresh()
         return;
     }
 
-    bool region_owner = false;
-    LLViewerRegion* regionp = LLViewerParcelMgr::getInstance()->getSelectionRegion();
-    if(regionp && (regionp->getOwner() == gAgent.getID()))
-    {
-        region_owner = true;
-        mBtnReleaseLand->setVisible(false);
-        mBtnReclaimLand->setVisible(true);
-    }
-    else
-    {
-        mBtnReleaseLand->setVisible(true);
-        mBtnReclaimLand->setVisible(false);
-    }
     LLParcel *parcel = mParcel->getParcel();
     if (parcel)
     {
@@ -764,21 +743,6 @@ void LLPanelLandGeneral::refresh()
         refreshNames();
 
         mBtnScriptLimits->setEnabled(true);
-
-        if(region_owner)
-        {
-            mBtnReclaimLand->setEnabled(
-                !is_public && (parcel->getOwnerID() != gAgent.getID()));
-        }
-        else
-        {
-            bool is_owner_release = LLViewerParcelMgr::isParcelOwnedByAgent(parcel, GP_LAND_RELEASE);
-            bool is_manager_release = (gAgent.canManageEstate() &&
-                                    regionp &&
-                                    (parcel->getOwnerID() != regionp->getOwner()));
-            bool can_release = is_owner_release || is_manager_release;
-            mBtnReleaseLand->setEnabled( can_release );
-        }
 
         bool use_pass = parcel->getOwnerID()!= gAgent.getID() && parcel->getParcelFlag(PF_USE_PASS_LIST) && !LLViewerParcelMgr::getInstance()->isCollisionBanned();;
         mBtnBuyPass->setEnabled(use_pass);
@@ -929,19 +893,6 @@ void LLPanelLandGeneral::onClickDeed(void*)
     //{
     LLViewerParcelMgr::getInstance()->startDeedLandToGroup();
     //}
-}
-
-// static
-void LLPanelLandGeneral::onClickRelease(void*)
-{
-    LLViewerParcelMgr::getInstance()->startReleaseLand();
-}
-
-// static
-void LLPanelLandGeneral::onClickReclaim(void*)
-{
-    LL_DEBUGS() << "LLPanelLandGeneral::onClickReclaim()" << LL_ENDL;
-    LLViewerParcelMgr::getInstance()->reclaimParcel();
 }
 
 // static
@@ -3309,19 +3260,6 @@ void LLPanelLandCovenant::refresh()
     if (region_maturity)
     {
         insert_maturity_into_textbox(region_maturity, gFloaterView->getParentFloater(this), MATURITY);
-    }
-
-    LLTextBox* resellable_clause = getChild<LLTextBox>("resellable_clause");
-    if (resellable_clause)
-    {
-        if (region->getRegionFlag(REGION_FLAGS_BLOCK_LAND_RESELL))
-        {
-            resellable_clause->setText(getString("can_not_resell"));
-        }
-        else
-        {
-            resellable_clause->setText(getString("can_resell"));
-        }
     }
 
     LLTextBox* changeable_clause = getChild<LLTextBox>("changeable_clause");

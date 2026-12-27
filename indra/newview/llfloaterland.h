@@ -152,8 +152,6 @@ public:
     void onClickSetGroup();
     static void onClickDeed(void*);
     static void onClickScriptLimits(void* data);
-    static void onClickRelease(void*);
-    static void onClickReclaim(void*);
     static void onClickBuyPass(void* deselect_when_done);
     static bool enableBuyPass(void*);
     static void onCommitAny(LLUICtrl* ctrl, void *userdata);
@@ -211,9 +209,6 @@ protected:
     // reclaim is in exactly the same visual place,
     // ond is only shown for estate owners on their
     // estate since they cannot release land.
-    LLButton*       mBtnReleaseLand;
-    LLButton*       mBtnReclaimLand;
-
     LLButton*       mBtnBuyPass;
 
     LLSafeHandle<LLParcelSelection>&    mParcel;

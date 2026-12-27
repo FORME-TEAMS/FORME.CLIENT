@@ -47,7 +47,6 @@
 #include "lltabcontainer.h"
 #include "lltexteditor.h"
 #include "lltrans.h"
-#include "lltransactiontypes.h"
 #include "lltrans.h"
 #include "lluictrlfactory.h"
 
@@ -155,22 +154,6 @@ public:
 };
 
 
-class LLGroupMoneySalesTabEventHandler : public LLGroupMoneyTabEventHandler
-{
-public:
-    LLGroupMoneySalesTabEventHandler(LLButton* earlier_buttonp,
-                                     LLButton* later_buttonp,
-                                     LLTextEditor* text_editorp,
-                                     LLTabContainer* tab_containerp,
-                                     LLPanel* panelp,
-                                     const std::string& loading_text
-                                     );
-    virtual ~LLGroupMoneySalesTabEventHandler();
-
-    virtual void requestData(LLMessageSystem* msg);
-    virtual void processReply(LLMessageSystem* msg, void** data);
-};
-
 class LLGroupMoneyPlanningTabEventHandler : public LLGroupMoneyTabEventHandler
 {
 public:
@@ -220,7 +203,6 @@ public:
 
     LLGroupMoneyTabEventHandler* mMoneyDetailsTabEHp;
     LLGroupMoneyTabEventHandler* mMoneyPlanningTabEHp;
-    LLGroupMoneyTabEventHandler* mMoneySalesTabEHp;
 
     LLScrollListCtrl* mGroupParcelsp;
 
@@ -253,14 +235,12 @@ LLPanelGroupLandMoney::impl::impl(LLPanelGroupLandMoney& panel)
     mGroupOverLimitTextp = NULL;
     mGroupOverLimitIconp = NULL;
 
-    mMoneySalesTabEHp    = NULL;
     mMoneyPlanningTabEHp = NULL;
     mMoneyDetailsTabEHp  = NULL;
 }
 
 LLPanelGroupLandMoney::impl::~impl()
 {
-    if ( mMoneySalesTabEHp ) delete mMoneySalesTabEHp;
     if ( mMoneyDetailsTabEHp ) delete mMoneyDetailsTabEHp;
     if ( mMoneyPlanningTabEHp ) delete mMoneyPlanningTabEHp;
 }
@@ -803,27 +783,6 @@ bool LLPanelGroupLandMoney::postBuild()
                                                     loading_text);
     }
 
-    //pull out the widgets for the L$ sales tab
-    earlierp = getChild<LLButton>("earlier_sales_button", true);
-    laterp = getChild<LLButton>("later_sales_button", true);
-    textp = getChild<LLTextEditor>("group_money_sales_text", true);
-    panelp = getChild<LLPanel>("group_money_sales_tab", true);
-
-    if ( !can_view )
-    {
-        textp->setText(mImplementationp->mCantViewAccountsText);
-    }
-    else
-    {
-        mImplementationp->mMoneySalesTabEHp =
-            new LLGroupMoneySalesTabEventHandler(earlierp,
-                                                 laterp,
-                                                 textp,
-                                                 tabcp,
-                                                 panelp,
-                                                 loading_text);
-    }
-
     return LLPanelGroupTab::postBuild();
 }
 
@@ -1159,190 +1118,6 @@ void LLPanelGroupLandMoney::processGroupAccountDetailsReply(LLMessageSystem* msg
     selfp->processReply(msg, data);
 }
 
-//************************************************
-//** LLGroupMoneySalesTabEventHandler Functions **
-//************************************************
-
-LLGroupMoneySalesTabEventHandler::LLGroupMoneySalesTabEventHandler(LLButton* earlier_buttonp,
-                                                                   LLButton* later_buttonp,
-                                                                   LLTextEditor* text_editorp,
-                                                                   LLTabContainer* tab_containerp,
-                                                                   LLPanel* panelp,
-                                                                   const std::string& loading_text)
-    : LLGroupMoneyTabEventHandler(earlier_buttonp,
-                                  later_buttonp,
-                                  text_editorp,
-                                  tab_containerp,
-                                  panelp,
-                                  loading_text,
-                                  SUMMARY_INTERVAL,
-                                  SUMMARY_MAX)
-{
-}
-
-LLGroupMoneySalesTabEventHandler::~LLGroupMoneySalesTabEventHandler()
-{
-}
-
-void LLGroupMoneySalesTabEventHandler::requestData(LLMessageSystem* msg)
-{
-    msg->newMessageFast(_PREHASH_GroupAccountTransactionsRequest);
-    msg->nextBlockFast(_PREHASH_AgentData);
-    msg->addUUIDFast(_PREHASH_AgentID, gAgent.getID() );
-    msg->addUUIDFast(_PREHASH_SessionID, gAgent.getSessionID() );
-    msg->addUUIDFast(_PREHASH_GroupID, mImplementationp->getGroupID() );
-    msg->nextBlockFast(_PREHASH_MoneyData);
-    msg->addUUIDFast(_PREHASH_RequestID, mImplementationp->mPanelID );
-    msg->addS32Fast(_PREHASH_IntervalDays, mImplementationp->mIntervalLength );
-    msg->addS32Fast(_PREHASH_CurrentInterval, mImplementationp->mCurrentInterval);
-
-    gAgent.sendReliableMessage();
-
-    if ( mImplementationp->mTextEditorp )
-    {
-        mImplementationp->mTextEditorp->setText(mImplementationp->mLoadingText);
-    }
-
-    LLGroupMoneyTabEventHandler::requestData(msg);
-}
-
-void LLGroupMoneySalesTabEventHandler::processReply(LLMessageSystem* msg,
-                                                    void** data)
-{
-    LLUUID group_id;
-    msg->getUUIDFast(_PREHASH_AgentData, _PREHASH_GroupID, group_id );
-    if (mImplementationp->getGroupID() != group_id)
-    {
-        LL_WARNS() << "Group Account Transactions not for this group!" << LL_ENDL;
-        return;
-    }
-
-    std::string text = mImplementationp->mTextEditorp->getText();
-
-    std::string start_date;
-    S32 interval_days;
-    S32 current_interval;
-
-    msg->getS32Fast(_PREHASH_MoneyData, _PREHASH_IntervalDays, interval_days );
-    msg->getS32Fast(_PREHASH_MoneyData, _PREHASH_CurrentInterval, current_interval );
-    msg->getStringFast(_PREHASH_MoneyData, _PREHASH_StartDate, start_date);
-
-    if (interval_days != mImplementationp->mIntervalLength ||
-        current_interval != mImplementationp->mCurrentInterval)
-    {
-        LL_INFOS() << "Out of date details packet " << interval_days << " "
-            << current_interval << LL_ENDL;
-        return;
-    }
-
-    // If this is the first packet, clear the text, don't append.
-    // Start with the date.
-    if (text == mImplementationp->mLoadingText)
-    {
-        std::string time_str = LLTrans::getString("GroupMoneyStartDate");
-        LLSD substitution;
-
-        // We don't do time zone corrections of the calculated number of seconds
-        // because we don't have a full time stamp, only a date.
-        substitution["datetime"] = LLDateUtil::secondsSinceEpochFromString("%Y-%m-%d", start_date);
-        LLStringUtil::format (time_str, substitution);
-
-        text = time_str + "\n\n";
-    }
-
-    S32 transactions = msg->getNumberOfBlocksFast(_PREHASH_HistoryData);
-    if (transactions == 0)
-    {
-        text.append(LLTrans::getString("none_text"));
-    }
-    else
-    {
-        for(S32 i = 0; i < transactions; i++)
-        {
-            std::string time;
-            S32         type = 0;
-            S32         amount = 0;
-            std::string user;
-            std::string item;
-
-            msg->getStringFast(_PREHASH_HistoryData, _PREHASH_Time,     time, i);
-            msg->getStringFast(_PREHASH_HistoryData, _PREHASH_User,     user, i );
-            msg->getS32Fast(_PREHASH_HistoryData, _PREHASH_Type,        type, i);
-            msg->getStringFast(_PREHASH_HistoryData, _PREHASH_Item,     item, i );
-            msg->getS32Fast(_PREHASH_HistoryData, _PREHASH_Amount,      amount, i);
-
-            if (amount != 0)
-            {
-                std::string verb;
-
-                switch(type)
-                {
-                case TRANS_OBJECT_SALE:
-                    verb = LLTrans::getString("GroupMoneyBought").c_str();
-                    break;
-                case TRANS_GIFT:
-                    verb = LLTrans::getString("GroupMoneyPaidYou").c_str();
-                    break;
-                case TRANS_PAY_OBJECT:
-                    verb = LLTrans::getString("GroupMoneyPaidInto").c_str();
-                    break;
-                case TRANS_LAND_PASS_SALE:
-                    verb = LLTrans::getString("GroupMoneyBoughtPassTo").c_str();
-                    break;
-                case TRANS_EVENT_FEE:
-                    verb = LLTrans::getString("GroupMoneyPaidFeeForEvent").c_str();
-                    break;
-                case TRANS_EVENT_PRIZE:
-                    verb = LLTrans::getString("GroupMoneyPaidPrizeForEvent").c_str();
-                    break;
-                default:
-                    verb = "";
-                    break;
-                }
-
-                std::string line = llformat("%s %6d - %s %s %s\n", time.c_str(), amount, user.c_str(), verb.c_str(), item.c_str());
-                text.append(line);
-            }
-        }
-    }
-
-    if ( mImplementationp->mTextEditorp)
-    {
-        mImplementationp->mTextEditorp->setText(text);
-    }
-}
-
-//static
-void LLPanelGroupLandMoney::processGroupAccountTransactionsReply(LLMessageSystem* msg,
-                                                                 void** data)
-{
-    LLUUID agent_id;
-    msg->getUUIDFast(_PREHASH_AgentData, _PREHASH_AgentID, agent_id );
-    if (gAgent.getID() != agent_id)
-    {
-// <FS:AW opensim currency support>
-//      LL_WARNS() << "Got group L$ history reply for another agent!" << LL_ENDL;
-        LL_WARNS() << Tea::wrapCurrency("Got group L$ history reply for another agent!") << LL_ENDL;
-// </FS:AW opensim currency support>
-        return;
-    }
-
-    LLUUID request_id;
-    msg->getUUIDFast(_PREHASH_MoneyData, _PREHASH_RequestID, request_id );
-
-    LLGroupMoneyTabEventHandler* self;
-
-    self = get_ptr_in_map(LLGroupMoneyTabEventHandler::sInstanceIDs, request_id);
-    if (!self)
-    {
-        LL_WARNS() << "GroupAccountTransactions recieved for non-existent group panel." << LL_ENDL;
-        return;
-    }
-
-    self->processReply(msg, data);
-}
-
-//***************************************************
 //** LLGroupMoneyPlanningTabEventHandler Functions **
 //***************************************************
 
@@ -1641,24 +1416,6 @@ void LLPanelGroupLandMoney::setGroupID(const LLUUID& id)
         if(mImplementationp->mMoneyPlanningTabEHp == 0)
             mImplementationp->mMoneyPlanningTabEHp = new LLGroupMoneyPlanningTabEventHandler(textp,tabcp,panelp,loading_text);
         mImplementationp->mMoneyPlanningTabEHp->setGroupID(mGroupID);
-    }
-
-    //pull out the widgets for the L$ sales tab
-    textp = getChild<LLTextEditor>("group_money_sales_text", true);
-
-
-    if ( !can_view )
-    {
-        textp->setText(mImplementationp->mCantViewAccountsText);
-    }
-    else
-    {
-        earlierp = getChild<LLButton>("earlier_sales_button", true);
-        laterp = getChild<LLButton>("later_sales_button", true);
-        panelp = getChild<LLPanel>("group_money_sales_tab", true);
-        if(mImplementationp->mMoneySalesTabEHp == NULL)
-            mImplementationp->mMoneySalesTabEHp = new LLGroupMoneySalesTabEventHandler(earlierp,laterp,textp,tabcp,panelp,loading_text);
-        mImplementationp->mMoneySalesTabEHp->setGroupID(mGroupID);
     }
 
     mImplementationp->mBeenActivated = false;

@@ -51,7 +51,6 @@ public:
     static group_id_map_t sGroupIDs;
 
     static void processGroupAccountDetailsReply(LLMessageSystem* msg,  void** data);
-    static void processGroupAccountTransactionsReply(LLMessageSystem* msg, void** data);
     static void processGroupAccountSummaryReply(LLMessageSystem* msg, void** data);
 
     virtual void setGroupID(const LLUUID& id);

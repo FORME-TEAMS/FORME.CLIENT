@@ -1364,12 +1364,6 @@ The [[MARKETPLACE_CREATE_STORE_URL] Marketplace store] is returning errors.
 
 	<!-- group money -->
 	<string name="GroupMoneyTotal">Total</string>
-	<string name="GroupMoneyBought">bought</string>
-	<string name="GroupMoneyPaidYou">paid you</string>
-	<string name="GroupMoneyPaidInto">paid into</string>
-	<string name="GroupMoneyBoughtPassTo">bought pass to</string>
-	<string name="GroupMoneyPaidFeeForEvent">paid fee for event</string>
-	<string name="GroupMoneyPaidPrizeForEvent">paid prize for event</string>
 	<string name="GroupMoneyBalance">Balance</string>
 	<string name="GroupMoneyCredits">Credits</string>
 	<string name="GroupMoneyDebits">Debits</string>
