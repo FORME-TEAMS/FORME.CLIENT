@@ -35,6 +35,6 @@ int main()
     assert(!isValidUtf8(std::string("\xF0\x9F\x8C", 3)));      // truncated sequence
     assert(!isValidUtf8(std::string("\xE2\x28\xA1", 3)));     // invalid continuation
 
-    std::cout << "FORME UI UTF-8 validation and caret boundaries: 17 assertions passed\n";
+    std::cout << "FORME UI UTF-8 validation and caret boundaries: 19 assertions passed\n";
     return 0;
 }
