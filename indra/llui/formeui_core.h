@@ -34,6 +34,11 @@ enum class ElementState : std::uint8_t
     Normal, Hovered, Pressed, Focused, Selected, Disabled
 };
 
+enum class ElementKind : std::uint8_t
+{
+    Panel, Label, Button, TextInput, Image
+};
+
 enum class LayoutMode : std::uint8_t
 {
     Absolute, Vertical, Horizontal
@@ -53,7 +58,7 @@ struct Style
 class Element
 {
 public:
-    explicit Element(std::string id);
+    explicit Element(std::string id, ElementKind kind = ElementKind::Panel);
     virtual ~Element() = default;
 
     Element(const Element&) = delete;
@@ -65,6 +70,16 @@ public:
     const Element* find(const std::string& id) const;
 
     const std::string& id() const { return mId; }
+    ElementKind kind() const { return mKind; }
+    void setText(std::string text) { mText = std::move(text); }
+    const std::string& text() const { return mText; }
+    void setPlaceholder(std::string placeholder) { mPlaceholder = std::move(placeholder); }
+    const std::string& placeholder() const { return mPlaceholder; }
+    void setSecure(bool secure) { mSecure = secure; }
+    bool secure() const { return mSecure; }
+    void setTextChanged(std::function<void(const std::string&)> callback) { mOnTextChanged = std::move(callback); }
+    void setValue(std::string value);
+    const std::string& value() const { return mValue; }
     Element* parent() const { return mParent; }
     const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
 
@@ -88,6 +103,12 @@ public:
 
 private:
     std::string mId;
+    ElementKind mKind{ElementKind::Panel};
+    std::string mText;
+    std::string mValue;
+    std::string mPlaceholder;
+    bool mSecure{false};
+    std::function<void(const std::string&)> mOnTextChanged;
     Element* mParent{nullptr};
     std::vector<std::unique_ptr<Element>> mChildren;
     Rect mBounds;
