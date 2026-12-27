@@ -45,7 +45,6 @@
 #include "llcombobox.h"
 #include "llfloaterreg.h"
 #include "llfloateravatarpicker.h"
-#include "llfloaterauction.h"
 #include "llfloaterbanduration.h"
 #include "llfloatergroups.h"
 #include "llfloaterscriptlimits.h"
@@ -559,9 +558,6 @@ bool LLPanelLandGeneral::postBuild()
     mBtnReclaimLand = getChild<LLButton>("Reclaim Land...");
     mBtnReclaimLand->setClickedCallback(onClickReclaim, NULL);
 
-    mBtnStartAuction = getChild<LLButton>("Linden Sale...");
-    mBtnStartAuction->setClickedCallback(onClickStartAuction, this);
-    mBtnStartAuction->setEnabled(LLGridManager::instance().isInSecondLife()); // <FS:Ansariel> Restore land auction floater for OpenSim
 
     mBtnScriptLimits = getChild<LLButton>("Scripts...");
 
@@ -714,19 +710,12 @@ void LLPanelLandGeneral::refresh()
             mTextClaimDate->setEnabled(false);
             mTextGroup->setText(getString("none_text"));
             mTextGroup->setEnabled(false);
-            mBtnStartAuction->setEnabled(false);
         }
         else
         {
             if(!is_leased && (owner_id == gAgent.getID()))
             {
                 mTextSalePending->setText(getString("need_tier_to_modify"));
-                mTextSalePending->setEnabled(true);
-            }
-            else if(parcel->getAuctionID())
-            {
-                mTextSalePending->setText(getString("auction_id_text"));
-                mTextSalePending->setTextArg("[ID]", llformat("%u", parcel->getAuctionID()));
                 mTextSalePending->setEnabled(true);
             }
             else
@@ -771,10 +760,6 @@ void LLPanelLandGeneral::refresh()
             mTextClaimDate->setText(claim_date_str);
             mTextClaimDate->setEnabled(is_leased);
 
-            bool enable_auction = (gAgent.getGodLevel() >= GOD_LIAISON)
-                                  && (owner_id == GOVERNOR_LINDEN_ID)
-                                  && (parcel->getAuctionID() == 0);
-            mBtnStartAuction->setEnabled(enable_auction);
         }
 
         // Display options
@@ -1130,24 +1115,6 @@ void LLPanelLandGeneral::onClickBuyPass(void* data)
 }
 
 // static
-void LLPanelLandGeneral::onClickStartAuction(void* data)
-{
-    LLPanelLandGeneral* panelp = (LLPanelLandGeneral*)data;
-    LLParcel* parcelp = panelp->mParcel->getParcel();
-    if(parcelp)
-    {
-        if(parcelp->getForSale())
-        {
-            LLNotificationsUtil::add("CannotStartAuctionAlreadyForSale");
-        }
-        else
-        {
-            //LLFloaterAuction::showInstance();
-            LLFloaterReg::showInstance("auction");
-        }
-    }
-}
-
 // static
 bool LLPanelLandGeneral::cbBuyPass(const LLSD& notification, const LLSD& response)
 {
