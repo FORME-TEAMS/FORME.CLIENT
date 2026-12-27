@@ -12,7 +12,7 @@
 	<panel.string name="timeTooltip">
 		[weekday, datetime, slt], [day, datetime, slt] [month, datetime, slt] [year, datetime, slt]
 	</panel.string>
-	<panel.string name="buycurrencylabel">
+	<panel.string name="balance_label">
 		L$ [AMT]
 	</panel.string>
 	<panel name="menu_search_panel">
@@ -20,7 +20,6 @@
 	</panel>
   <panel name="balance_bg">
     <text name="balance" tool_tip="L$ bakiyenizi yenilemek iÃ§in buraya tÄ±klayÄ±n" value="L$??" />
-    <button label="L$ SatÄ±n Al" name="buyL" tool_tip="Daha fazla L$ satÄ±n almak iÃ§in tÄ±klayÄ±n" />
     <button label="AlÄ±ÅŸveriÅŸ yap" name="goShop" tool_tip="ForMe.World Pazaryeri AÃ§" />
 	</panel>
   <panel name="time_and_media_bg">
