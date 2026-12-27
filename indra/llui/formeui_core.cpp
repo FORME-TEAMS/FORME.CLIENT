@@ -134,15 +134,69 @@ void Manager::setPointerPosition(float x, float y)
 {
     mPointerX = x;
     mPointerY = y;
+
     Element* hit = hitTest(mPointerX, mPointerY);
-    if (hit && hit != mRoot.get())
-        hit->setState(mPointerDown ? ElementState::Pressed : ElementState::Hovered);
+    if (hit == mRoot.get())
+        hit = nullptr;
+
+    if (mHovered && mHovered != mPressed && mHovered != mFocused)
+        mHovered->setState(ElementState::Normal);
+
+    mHovered = hit;
+    if (mHovered && mHovered != mPressed && mHovered != mFocused)
+        mHovered->setState(ElementState::Hovered);
+
+    if (mPressed && mPointerDown)
+        mPressed->setState(ElementState::Pressed);
 }
 
 void Manager::setPointerDown(bool down)
 {
-    mPointerDown = down;
-    setPointerPosition(mPointerX, mPointerY);
+    if (down == mPointerDown)
+        return;
+
+    if (down)
+    {
+        mPointerDown = true;
+        mPressed = hitTest(mPointerX, mPointerY);
+        if (mPressed == mRoot.get())
+            mPressed = nullptr;
+        if (mPressed)
+        {
+            setFocus(mPressed);
+            mPressed->setState(ElementState::Pressed);
+        }
+        return;
+    }
+
+    Element* released = hitTest(mPointerX, mPointerY);
+    if (released == mRoot.get())
+        released = nullptr;
+
+    Element* clicked = (released && released == mPressed) ? mPressed : nullptr;
+    mPointerDown = false;
+    mPressed = nullptr;
+
+    if (mHovered && mHovered != mFocused)
+        mHovered->setState(ElementState::Hovered);
+
+    // Copy the callback before invoking it: handlers may change the UI tree.
+    if (clicked)
+        clicked->invokeClick();
+}
+
+void Manager::setFocus(Element* element)
+{
+    if (element && (!element->visible() || !element->enabled()))
+        return;
+    if (mFocused == element)
+        return;
+
+    if (mFocused)
+        mFocused->setState(ElementState::Normal);
+    mFocused = element;
+    if (mFocused)
+        mFocused->setState(ElementState::Focused);
 }
 
 void Manager::clearFocus()
