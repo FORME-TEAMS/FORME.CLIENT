@@ -8,17 +8,25 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 NEWVIEW = ROOT / 'indra/newview'
 # Retired classifieds copy, notifications and settings are physically absent.
-strings = (NEWVIEW / 'skins/default/xui/en/strings.xml').read_text()
-notifications = (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
-for retired in ('TooltipClassifiedUrl', 'ClassifiedClicksTxt', 'ClassifiedUpdateAfterPublish',
-                'NoPicksClassifiedsText', 'NoClassifiedsText', 'NoAvatarPicksClassifiedsText',
-                'NoAvatarClassifiedsText', 'PicksClassifiedsLoadingText', 'to publish a classified ad'):
-    assert retired not in strings, retired
-for retired in ('DeleteClassified', 'ClassifiedSave', 'ClassifiedInsufficientFunds',
-                'ProfileDeleteClassified', 'ProfileUnpublishedClassified', 'BlankClassifiedName',
-                'MinClassifiedPrice', 'ClassifiedMustBeAlphanumeric', 'TeleportToClassified',
-                'PublishClassified', 'SetClassifiedMature', 'NoClassifieds', 'RegionDisallowsClassifieds'):
-    assert f'name="{retired}"' not in notifications, retired
+string_files = list((NEWVIEW / 'skins/default/xui').rglob('strings.xml'))
+notification_files = list((NEWVIEW / 'skins/default/xui').rglob('notifications.xml'))
+retired_strings = ('TooltipClassifiedUrl', 'ClassifiedClicksTxt', 'ClassifiedUpdateAfterPublish',
+                   'NoPicksClassifiedsText', 'NoClassifiedsText', 'NoAvatarPicksClassifiedsText',
+                   'NoAvatarClassifiedsText', 'PicksClassifiedsLoadingText', 'to publish a classified ad')
+for path in string_files:
+    strings = path.read_text()
+    for retired in retired_strings:
+        assert retired not in strings, f'{path}: {retired}'
+    if path.parent.name != 'en':
+        assert 'PicksLoadingText' in strings, path
+retired_notifications = ('DeleteClassified', 'ClassifiedSave', 'ClassifiedInsufficientFunds',
+                         'ProfileDeleteClassified', 'ProfileUnpublishedClassified', 'BlankClassifiedName',
+                         'MinClassifiedPrice', 'ClassifiedMustBeAlphanumeric', 'TeleportToClassified',
+                         'PublishClassified', 'SetClassifiedMature', 'NoClassifieds', 'RegionDisallowsClassifieds')
+for path in notification_files:
+    notifications = path.read_text()
+    for retired in retired_notifications:
+        assert f'name="{retired}"' not in notifications, f'{path}: {retired}'
 settings = (NEWVIEW / 'app_settings/settings.xml').read_text()
 assert '<key>EnableClassifieds</key>' not in settings
 # Legacy directory and classifieds sources/layouts are physically absent.
