@@ -663,9 +663,6 @@ Se você acredita que isso é um erro, entre em contato com ForMe.World.
 	<string name="TooltipEventUrl">
 		Clique para ver a descrição deste evento
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Clique para ver este classificado
-	</string>
 	<string name="TooltipParcelUrl">
 		Clique para ver a descrição desta parcela
 	</string>
@@ -2761,23 +2758,9 @@ ForMe.World para obter ajuda com este problema.
 	<string name="EnvironmentTransparent">
 		Transparente
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Clics: [TELEPORT] teleportes, [MAP] mapa, [PROFILE] perfil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(será atualizado após a publicação)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		Você não criou destaques nem classificados. Clique no botão Novo para criar um.
-	</string>
 	<string name="NoPicksText">Você não criou nenhum destaque. Clique no botão Novo para criar um destaque.</string>
-	<string name="NoClassifiedsText">Você não criou nenhum classificado. Clique no botão '+' para criar um.</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		O residente não tem classificados nem destaques
-	</string>
 	<string name="NoAvatarPicksText">O residente não tem destaques</string>
-	<string name="NoAvatarClassifiedsText">O residente não tem classificados</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Carregando...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4819,9 +4802,6 @@ Se a mensagem não aparecer nos próximos minutos, ela pode ter sido descartada 
 	</string>
 	<string name="to upload">
 		para carregar
-	</string>
-	<string name="to publish a classified ad">
-		para publicar um anúncio
 	</string>
 	<string name="uploading_costs">
 		O upload custa L$ [AMOUNT]
