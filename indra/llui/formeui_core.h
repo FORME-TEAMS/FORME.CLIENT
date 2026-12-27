@@ -87,10 +87,16 @@ public:
     const std::string& value() const { return mValue; }
     std::size_t caret() const { return mCaret; }
     void setCaret(std::size_t caret);
+    void setSelection(std::size_t anchor, std::size_t caret);
+    void clearSelection();
+    bool hasSelection() const { return mSelectionAnchor != mCaret; }
+    std::size_t selectionStart() const;
+    std::size_t selectionEnd() const;
+    bool eraseSelection();
     bool eraseBackward();
     bool eraseForward();
-    bool moveCaret(int direction);
-    bool moveCaretToBoundary(bool end);
+    bool moveCaret(int direction, bool extendSelection = false);
+    bool moveCaretToBoundary(bool end, bool extendSelection = false);
     Element* parent() const { return mParent; }
     const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
 
@@ -145,6 +151,7 @@ private:
     std::string mText;
     std::string mValue;
     std::size_t mCaret{0};
+    std::size_t mSelectionAnchor{0};
     std::string mPlaceholder;
     bool mSecure{false};
     std::function<void(const std::string&)> mOnTextChanged;
@@ -195,7 +202,8 @@ public:
     bool insertText(const std::string& utf8);
     bool backspace();
     bool deleteForward();
-    bool moveCaret(int direction);
+    bool moveCaret(int direction, bool extendSelection = false);
+    bool moveCaretToBoundary(bool end, bool extendSelection = false);
     bool activateFocused();
     bool focusNext(bool reverse = false);
     bool clearFocusedText();
