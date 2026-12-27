@@ -126,6 +126,7 @@ set(llui_SOURCE_FILES
 set(llui_HEADER_FILES
     formeui_core.h
     formeui_layout.h
+    formeui_text.h
     formeui_login.h
     CMakeLists.txt
 
