@@ -158,9 +158,9 @@ def verify_forme_artwork_bundle(app):
     texture_root = app / 'Contents/Resources/skins/default/textures'
     required = (
         'forme_ui/ForMe_Lucide_Icons.png',
-        'forme_home/approved_login_backdrop.png',
-        'forme_home/approved_login_portrait.png',
-        'forme_home/approved_logo.png',
+        'forme_login/approved_login_backdrop.png',
+        'forme_login/approved_login_portrait.png',
+        'forme_login/approved_logo.png',
     )
     missing = [name for name in required if not (texture_root / name).is_file()]
     if missing:
