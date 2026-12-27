@@ -469,9 +469,17 @@ void Renderer::drawElement(const Element& element)
                     ? std::string(Text::characterCount(selected), '*') : selected;
                 const F32 selectionX = textX + font->getWidthF32(shownPrefix);
                 const F32 selectionWidth = font->getWidthF32(shownSelection);
-                if (selectionWidth > 0.f)
-                    drawRoundedRect({selectionX, bounds.bottom + bounds.height * 0.24f,
-                        selectionWidth, bounds.height * 0.52f},
+                const F32 innerRight = bounds.left + bounds.width -
+                    std::max(8.f, style.padding);
+                const F32 visibleSelectionLeft = std::max(textX,
+                    std::min(innerRight, selectionX));
+                const F32 visibleSelectionRight = std::max(visibleSelectionLeft,
+                    std::min(innerRight, selectionX + selectionWidth));
+                if (visibleSelectionRight > visibleSelectionLeft)
+                    drawRoundedRect({visibleSelectionLeft,
+                        bounds.bottom + bounds.height * 0.24f,
+                        visibleSelectionRight - visibleSelectionLeft,
+                        bounds.height * 0.52f},
                         {0.35f, 0.23f, 0.58f, 0.82f}, 3.f);
             }
 
