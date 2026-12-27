@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE_H = (ROOT / "indra/llui/formeui_core.h").read_text()
+LOGIN_CPP = (ROOT / "indra/llui/formeui_login.cpp").read_text()
+LOGIN_BRIDGE = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 CORE_CPP = (ROOT / "indra/llui/formeui_core.cpp").read_text()
 LOGIN_H = (ROOT / "indra/llui/formeui_login.h").read_text()
 LOGIN_CPP = (ROOT / "indra/llui/formeui_login.cpp").read_text()
@@ -33,5 +35,19 @@ for key in ("KEY_LEFT", "KEY_RIGHT", "KEY_HOME", "KEY_END"):
 
 for scenario in ("reverseSelection", "forwardSelection", "snappedSelection", "emptySelection"):
     assert scenario in TEXT_TEST, scenario
+
+for api in ("selectAll()", "copyFocusedSelection(", "eraseFocusedSelection()"):
+    assert api in CORE_H, api
+
+for behavior in ("bool Manager::selectAll()", "bool Manager::copyFocusedSelection(",
+                 "mFocused->secure()", "bool LoginScreen::handleCut()",
+                 "bool LoginScreen::handlePaste("):
+    assert behavior in CORE_CPP + LOGIN_CPP, behavior
+
+for shortcut in ("case 'A':", "case 'C':", "case 'X':", "case 'V':",
+                 "LLClipboard::instance().copyToClipboard",
+                 "LLClipboard::instance().pasteFromClipboard",
+                 "utf8str_to_wstring", "wstring_to_utf8str"):
+    assert shortcut in LOGIN_BRIDGE, shortcut
 
 print("PASS native text selection: Unicode ranges, replacement, rendering, mouse drag and Shift navigation")
