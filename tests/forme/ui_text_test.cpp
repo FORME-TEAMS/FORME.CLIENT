@@ -12,6 +12,8 @@ int main()
     using FORMEUI::Text::isValidUtf8;
     using FORMEUI::Text::nextBoundary;
     using FORMEUI::Text::previousBoundary;
+    using FORMEUI::Text::previousWordBoundary;
+    using FORMEUI::Text::nextWordBoundary;
     using FORMEUI::Text::selectionRange;
 
     const std::string mixed = "A\xC3\xA9\xE2\x82\xAC\xF0\x9F\x8C\x8D";
