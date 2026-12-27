@@ -32,8 +32,6 @@
 class LLTextBox;
 class LLCheckBoxCtrl;
 class LLButton;
-class LLSpinCtrl;
-class LLLineEditor;
 class LLPanelLandSelectObserver;
 
 class LLPanelLandInfo
