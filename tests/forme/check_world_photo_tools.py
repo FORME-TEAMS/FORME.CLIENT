@@ -113,10 +113,10 @@ int main(){
      if(false){}
 '''
 scenarios_end = r'''
-     const auto bounds=placed.at("forme_hud_photo_snapshot");
-     assert(bounds.first==0 && bounds.second==pageWidth);
- }
- std::cout<<"Photo snapshot route guards and 265 responsive widths PASS\n";
+const auto bounds=placed.at("forme_hud_photo_snapshot");
+assert(bounds.first==0 && bounds.second==pageWidth);
+}
+std::cout<<"Photo snapshot route guards and 265 responsive widths PASS\n";
 }
 '''
 with tempfile.TemporaryDirectory() as directory:
