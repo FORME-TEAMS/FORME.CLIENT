@@ -31,6 +31,7 @@
 #include "formehudlayout.h"
 #include "formeui_login.h"
 #include "llstring.h"
+#include "llclipboard.h"
 
 #include <algorithm>
 
@@ -1166,6 +1167,39 @@ bool FSPanelLogin::handleMouseUp(S32 x, S32 y, MASK)
 bool FSPanelLogin::handleKeyHere(KEY key, MASK mask)
 {
     if (!mNativeLoginScreen) return LLPanel::handleKeyHere(key, mask);
+
+    // Keep clipboard integration at the viewer boundary; the native FORME UI
+    // remains platform-independent and stores text internally as UTF-8.
+    if ((mask & MASK_CONTROL) != 0)
+    {
+        switch (key)
+        {
+            case 'A':
+                return mNativeLoginScreen->handleSelectAll();
+            case 'C':
+            case 'X':
+            {
+                std::string selected;
+                if (!mNativeLoginScreen->selectedText(selected))
+                    return false; // Secure fields never expose clipboard text.
+                const LLWString wide = utf8str_to_wstring(selected);
+                if (!LLClipboard::instance().copyToClipboard(
+                        wide, 0, static_cast<S32>(wide.size())))
+                    return false;
+                return key != 'X' || mNativeLoginScreen->handleCut();
+            }
+            case 'V':
+            {
+                LLWString pasted;
+                if (!LLClipboard::instance().pasteFromClipboard(pasted))
+                    return false;
+                return mNativeLoginScreen->handlePaste(wstring_to_utf8str(pasted));
+            }
+            default:
+                break;
+        }
+    }
+
     switch (key)
     {
         case KEY_BACKSPACE: return mNativeLoginScreen->handleBackspace();
