@@ -1,0 +1,101 @@
+/** Copyright (C) 2026, ForMe.World contributors.
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+#pragma once
+#include "formeworldorigin.h"
+#include "formeworldtileplan.h"
+
+namespace ForMeWorldFrame
+{
+using ForMeWorldPackageIndex::Index;
+using ForMeWorldPackageIndex::IndexIdentity;
+using ForMeWorldPackageIndex::Pair;
+using ForMeWorldOrigin::Attachment;
+using ForMeWorldOrigin::GlobalPosition;
+using ForMeWorldOrigin::ProxyInput;
+
+struct Inputs
+{
+    GlobalPosition camera{};
+    Pair velocity{}; // global XY metres/second
+    double prediction_seconds=0, enter_radius=0, exit_radius=0;
+    std::size_t max_tiles=0;
+    std::span<const ProxyInput> proxies;
+};
+struct Snapshot
+{
+    IndexIdentity identity;
+    ForMeWorldOrigin::Snapshot origin;
+    ForMeWorldTilePlan::Plan plan;
+    static constexpr bool runtimeReady() { return false; }
+};
+
+// Single owner/thread. Coordinates and IDs are supplied by the caller; this
+// controller has no file resolver, activation, geometry or authority access.
+class Controller
+{
+    struct FramePlan
+    {
+        std::uint64_t sequence=0;
+        ForMeWorldTilePlan::Plan plan;
+    };
+    ForMeWorldOrigin::Service mOrigin;
+    std::optional<Index> mIndex;
+    std::optional<FramePlan> mPlan;
+public:
+    Controller()=default;
+    Controller(const Controller&)=delete;
+    Controller& operator=(const Controller&)=delete;
+    Controller(Controller&&)=delete;
+    Controller& operator=(Controller&&)=delete;
+
+    std::optional<Attachment> attach(std::string_view context,const IndexIdentity& expected,const Index& index)
+    {
+        if (mIndex || index.size()==0 || expected.scope!="source-bootstrap" || index.identity()!=expected)
+            return std::nullopt;
+        Index staged=index; // copy before mutating origin ownership
+        auto attachment=mOrigin.attach(context);
+        if (!attachment) return std::nullopt;
+        static_assert(std::is_nothrow_move_constructible_v<Index>);
+        mIndex.emplace(std::move(staged));
+        return attachment;
+    }
+    bool detach(const Attachment& attachment)
+    {
+        if (!mIndex || !mOrigin.detach(attachment)) return false;
+        mPlan.reset();
+        mIndex.reset();
+        return true;
+    }
+    bool update(const Attachment& attachment,std::uint64_t sequence,const Inputs& inputs)
+    {
+        if (!mIndex || sequence==0 || (mPlan && sequence<=mPlan->sequence)) return false;
+        // Hysteresis comes only from this attachment's previously accepted plan.
+        std::vector<std::string_view> previous;
+        if (mPlan)
+        {
+            previous.reserve(mPlan->plan.selected.size());
+            for (const auto& candidate:mPlan->plan.selected) previous.push_back(candidate.tile.id);
+        }
+        const ForMeWorldTilePlan::Request request{{inputs.camera[0],inputs.camera[1]},inputs.velocity,
+            inputs.prediction_seconds,inputs.enter_radius,inputs.exit_radius,inputs.max_tiles,previous};
+        auto planned=ForMeWorldTilePlan::build(*mIndex,request);
+        if (!planned) return false;
+        FramePlan staged{sequence,std::move(*planned)};
+        // Origin service validates and stages its own complete value. A rejected
+        // frame leaves both old plans untouched. Following success, moving the
+        // staged plan cannot throw or expose a mixed frame to this single owner.
+        if (!mOrigin.update(attachment,sequence,inputs.camera,inputs.proxies)) return false;
+        static_assert(std::is_nothrow_move_constructible_v<FramePlan>);
+        mPlan.emplace(std::move(staged));
+        return true;
+    }
+    std::optional<Snapshot> snapshot() const
+    {
+        if (!mIndex || !mPlan) return std::nullopt;
+        auto origin=mOrigin.snapshot();
+        if (!origin || origin->frame_sequence!=mPlan->sequence) return std::nullopt;
+        return Snapshot{mIndex->identity(),std::move(*origin),mPlan->plan};
+    }
+};
+}

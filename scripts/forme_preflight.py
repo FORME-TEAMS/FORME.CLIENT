@@ -250,6 +250,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_package_index.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_tile_plan.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_origin.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_frame.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_local_snapshot_presets.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_inventory_detail_reset.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_inventory_animation_preview.py')])
