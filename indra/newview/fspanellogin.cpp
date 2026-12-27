@@ -29,6 +29,8 @@
 #include "llviewerprecompiledheaders.h"
 #include "formegridpolicy.h" // <FS:ForMe> Fixed-grid policy.
 #include "formehudlayout.h"
+#include "formeui_login.h"
+#include "llstring.h"
 
 #include <algorithm>
 
@@ -208,8 +210,20 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
 
     buildFromFile("panel_forme_login.xml");
 
-    // The sole unauthenticated screen is the native sign-in form.
-    getChildView("login_widgets")->setVisible(true);
+    // The native C++ composition owns the sign-in controls. The existing
+    // authentication implementation remains the sole credential authority.
+    FORMEUI::LoginActions nativeActions;
+    nativeActions.onLogin = [](const std::string& username, const std::string& password, bool remember)
+    {
+        FSPanelLogin::submitNativeCredentials(username, password, remember);
+    };
+    nativeActions.onRegister = []() { FSPanelLogin::openNativeRegistration(); };
+    nativeActions.onForgotPassword = []() { FSPanelLogin::openNativePasswordRecovery(); };
+    mNativeLoginScreen = std::make_unique<FORMEUI::LoginScreen>(std::move(nativeActions));
+    if (LLView* legacyWidgets = getChildView("login_widgets", false))
+        legacyWidgets->setVisible(false);
+
+    // Keep the approved scenic backdrop while replacing the XML controls.
     getChild<LLButton>("forme_login_settings")->setClickedCallback(
         [](void*) { LLFloaterReg::showInstance("preferences"); }, this);
     getChild<LLTextBox>("forme_login_forgot")->setClickedCallback(onClickForgotPassword, nullptr);
@@ -540,6 +554,7 @@ void FSPanelLogin::show(const LLRect &rect,
 void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
+    if (mNativeLoginScreen) mNativeLoginScreen->reshape(static_cast<float>(width), static_cast<float>(height));
 
     if (width <= 0 || height <= 0)
     {
@@ -1087,6 +1102,64 @@ void FSPanelLogin::openNativePasswordRecovery()
 {
     if (sInstance)
         onClickForgotPassword(nullptr);
+}
+
+void FSPanelLogin::draw()
+{
+    LLPanel::draw();
+    if (mNativeLoginScreen && getVisible())
+    {
+        const LLRect rect = getLocalRect();
+        mNativeLoginScreen->reshape(static_cast<float>(rect.getWidth()),
+                                    static_cast<float>(rect.getHeight()));
+        mNativeLoginScreen->draw();
+    }
+}
+
+bool FSPanelLogin::handleHover(S32 x, S32 y, MASK)
+{
+    if (!mNativeLoginScreen) return LLPanel::handleHover(x, y, MASK_NONE);
+    mNativeLoginScreen->handlePointerMove(static_cast<float>(x), static_cast<float>(y));
+    return true;
+}
+
+bool FSPanelLogin::handleMouseDown(S32 x, S32 y, MASK)
+{
+    if (!mNativeLoginScreen) return false;
+    mNativeLoginScreen->handlePointerDown(static_cast<float>(x), static_cast<float>(y));
+    return true;
+}
+
+bool FSPanelLogin::handleMouseUp(S32 x, S32 y, MASK)
+{
+    if (!mNativeLoginScreen) return false;
+    mNativeLoginScreen->handlePointerUp(static_cast<float>(x), static_cast<float>(y));
+    return true;
+}
+
+bool FSPanelLogin::handleKeyHere(KEY key, MASK mask)
+{
+    if (!mNativeLoginScreen) return LLPanel::handleKeyHere(key, mask);
+    switch (key)
+    {
+        case KEY_BACKSPACE: return mNativeLoginScreen->handleBackspace();
+        case KEY_DELETE: return mNativeLoginScreen->handleDelete();
+        case KEY_LEFT: return mNativeLoginScreen->handleArrowLeft();
+        case KEY_RIGHT: return mNativeLoginScreen->handleArrowRight();
+        case KEY_HOME: return mNativeLoginScreen->handleHome();
+        case KEY_END: return mNativeLoginScreen->handleEnd();
+        case KEY_TAB: return mNativeLoginScreen->handleTab((mask & MASK_SHIFT) != 0);
+        case KEY_RETURN: return mNativeLoginScreen->handleEnter();
+        default: return LLPanel::handleKeyHere(key, mask);
+    }
+}
+
+bool FSPanelLogin::handleUnicodeCharHere(llwchar uni_char)
+{
+    if (!mNativeLoginScreen) return LLPanel::handleUnicodeCharHere(uni_char);
+    if (uni_char < 32) return false;
+    LLWString wide(1, uni_char);
+    return mNativeLoginScreen->handleCharacter(wstring_to_utf8str(wide));
 }
 
 //---------------------------------------------------------------------------
