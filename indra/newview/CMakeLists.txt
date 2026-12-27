@@ -236,7 +236,6 @@ set(viewer_SOURCE_FILES
     llblocklist.cpp
     llbox.cpp
     llbrowsernotification.cpp
-    llbuycurrencyhtml.cpp
     llcallingcard.cpp
     llchannelmanager.cpp
     llchatbar.cpp
@@ -259,7 +258,6 @@ set(viewer_SOURCE_FILES
     llconversationloglistitem.cpp
     llconversationmodel.cpp
     llconversationview.cpp
-    llcurrencyuimanager.cpp
     llcylinder.cpp
     lldateutil.cpp
     lldebugmessagebox.cpp
@@ -317,8 +315,6 @@ set(viewer_SOURCE_FILES
     llfloaterbump.cpp
     llfloaterbuy.cpp
     llfloaterbuycontents.cpp
-    llfloaterbuycurrency.cpp
-    llfloaterbuycurrencyhtml.cpp
     llfloatercamera.cpp
     llfloatercamerapresets.cpp
     llfloaterchangeitemthumbnail.cpp
@@ -1057,7 +1053,6 @@ set(viewer_HEADER_FILES
     llblockedlistitem.h
     llblocklist.h
     llbox.h
-    llbuycurrencyhtml.h
     llcallingcard.h
     llcapabilityprovider.h
     llchannelmanager.h
@@ -1081,7 +1076,6 @@ set(viewer_HEADER_FILES
     llconversationloglistitem.h
     llconversationmodel.h
     llconversationview.h
-    llcurrencyuimanager.h
     llcylinder.h
     lldateutil.h
     lldebugmessagebox.h
@@ -1139,8 +1133,6 @@ set(viewer_HEADER_FILES
     llfloaterbump.h
     llfloaterbuy.h
     llfloaterbuycontents.h
-    llfloaterbuycurrency.h
-    llfloaterbuycurrencyhtml.h
     llfloatercamerapresets.h
     llfloaterchangeitemthumbnail.h
     llfloaterchatmentionpicker.h
