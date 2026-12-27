@@ -576,34 +576,13 @@ Sie benötigen ein Konto, um [CURRENT_GRID] betreten zu können. Möchten Sie je
 	<notification name="InvalidLocationSLURL">
 		Ihre Startposition gibt kein gültiges Grid an.
 	</notification>
-	<notification name="DeleteClassified">
-		Anzeige „[NAME]“ löschen?
-Gebühren werden nicht rückerstattet.
-		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
-	</notification>
 	<notification name="DeleteMedia">
 		Sie haben sich entschieden, die Medien auf dieser Seite zu löschen.
 Sind Sie sicher, dass Sie fortfahren wollen?
 		<usetemplate ignoretext="Bestätigen, bevor ich Medien von einem Objekt entferne." name="okcancelignore" notext="Nein" yestext="Ja"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		Änderung an Anzeige [NAME] speichern?
-		<usetemplate canceltext="Abbrechen" name="yesnocancelbuttons" notext="Nicht speichern" yestext="Speichern"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Sie haben nicht genügend Geld, um eine Anzeige zu erstellen.
-		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="ProfileDeleteClassified">
-		Anzeige &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt; löschen?
-		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
-	</notification>
 	<notification name="ProfileDeletePick">
 		Auswahl &lt;nolink&gt;[PICK]&lt;/nolink&gt; löschen?
-		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
-	</notification>
-	<notification name="ProfileUnpublishedClassified">
-		Sie haben unveröffentlichte Anzeigen. Diese gehen verloren, falls Sie das Fenster jetzt schließen.
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
 	<notification name="ProfileUnsavedChanges">
@@ -1428,14 +1407,6 @@ auf ALLEN LÄNDERN in diesem Sim LÖSCHEN?
 auf ALLEN LÄNDERN in diesem Sim LÖSCHEN?
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		Geben Sie einen Namen für die Anzeige ein.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Der Mindestbetrag für die Listung ist [MIN_PRICE] L$.
-
-Geben sie einen höheren Betrag ein.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Auf mindestens eines der Objekte wird über Verknüpfungen Bezug genommen. Wenn Sie dieses Objekt löschen, funktionieren die Verknüpfungen nicht mehr.  Wir empfehlen daher, diese Verknüpfungen zuerst zu löschen.
 
@@ -1821,9 +1792,6 @@ Ersetzen Sie Material [MATERIAL_NUM] mit einem Material mit alphaMode="OPAQUE" o
 		Es gibt noch ungespeicherte Änderungen.
 		<usetemplate ignoretext="Bestätigen bevor ungespeicherte Änderungen am Aussehen verworfen werden." name="okcancelignore" notext="Weiter bearbeiten" yestext="Verwerfen"/>
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		Der Name der Anzeige muss mit einem Buchstaben von A bis Z oder einer Ziffer beginnen.  Satzzeichen sind nicht erlaubt.
-	</notification>
 	<notification name="CantSetBuyObject">
 		„Objekt kaufen“ nicht möglich, da das Objekt nicht zum Verkauf freigegeben ist.
 Geben Sie das Objekt zum Verkauf frei und versuchen Sie es erneut.
@@ -2135,10 +2103,6 @@ womit Sie die Höchstgrenze von [LIMIT] überschreiten.
 		Nach [PICK] teleportieren?
 		<usetemplate ignoretext="Bestätigen, dass ich zu einer Position in Auswahl teleportieren möchte" name="okcancelignore" notext="Abbrechen" yestext="Teleportieren"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		Zu [CLASSIFIED] teleportieren?
-		<usetemplate ignoretext="Bestätigen, dass ich zu einer Position in Anzeigen teleportieren möchte." name="okcancelignore" notext="Abbrechen" yestext="Teleportieren"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		Nach [HISTORY_ENTRY] teleportieren?
 		<usetemplate ignoretext="Bestätigen, dass ich zu einem Standort aus der Teleportliste teleportieren möchte" name="okcancelignore" notext="Abbrechen" yestext="Teleportieren"/>
@@ -2437,16 +2401,6 @@ Vollständige Informationen zu Alterseinstufungen finden Sie hier.
 	<notification name="MissingNotecardAssetID">
 		Asset-ID für Notizkarte fehlt in Datenbank.
 		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="PublishClassified">
-		Hinweis: Anzeigengebühren werden nicht zurückerstattet.
-
-Anzeige für [AMOUNT] L$ veröffentlichen?
-		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		Enthält diese Anzeige moderate Inhalte?
-		<usetemplate canceltext="Abbrechen" name="yesnocancelbuttons" notext="Nein" yestext="Ja"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Beschäftigt sich diese Gruppe mit moderaten Inhalten?
@@ -3994,10 +3948,6 @@ Material-Datei kann nicht hochgeladen werden. Die Datei ist möglicherweise besc
 Modus ändern und beenden?
 		<usetemplate name="okcancelbuttons" notext="Abbrechen" yestext="OK"/>
 	</notification>
-	<notification label="" name="NoClassifieds">
-		Die Erstellung und Bearbeitung von Anzeigen ist nur im Modus „Erweitert“ möglich. Möchten Sie das Programm beenden und den Modus wechseln? Die Modusauswahl ist auf dem Anmeldebildschirm zu finden.
-		<usetemplate name="okcancelbuttons" notext="Nicht beenden" yestext="Beenden"/>
-	</notification>
 	<notification label="" name="NoGroupInfo">
 		Die Erstellung und Bearbeitung von Gruppen ist nur im Modus „Erweitert“ möglich. Möchten Sie das Programm beenden und den Modus wechseln? Die Modusauswahl ist auf dem Anmeldebildschirm zu finden.
 		<usetemplate name="okcancelbuttons" notext="Nicht beenden" yestext="Beenden"/>
@@ -4703,9 +4653,6 @@ Wählen Sie eine kleinere Landfläche aus.
 	</notification>
 	<notification name="PassPurchased">
 		Sie haben einen Pass gekauft.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Region lässt keine Werbung zu.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Ihr Pass für dieses Land läuft demnächst ab.
