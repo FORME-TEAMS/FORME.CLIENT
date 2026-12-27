@@ -447,10 +447,8 @@ assert 'LLFloaterReg::add("forme_fitting_room", "floater_forme_fitting_room.xml"
 assert "fsforme_fittingroom.cpp" in cmake and "fsforme_fittingroom.h" in cmake
 for locale in ("en", "ru"):
     sidebar = ET.parse(XUI / locale / "panel_forme_sidebar.xml").getroot()
-    home = ET.parse(XUI / locale / "panel_sidetray_home_tab.xml").getroot()
     assert child(sidebar, "forme_sidebar_fitting_room") is not None
-    assert child(home, "forme_home_open_fitting_room") is not None
+    assert sidebar.find(".//*[@name='forme_sidebar_home']") is None
 fitting_route = child(ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot(), "forme_sidebar_fitting_room").find("button.commit_callback")
 assert fitting_route.get("function") == "ForMe.Navigate" and fitting_route.get("parameter") == "style"
-assert child(ET.parse(XUI / "en/panel_sidetray_home_tab.xml").getroot(), "forme_home_open_fitting_room").find("button.commit_callback").get("parameter") == "forme_fitting_room"
 print("PASS independent ForMe fitting room: live COF observer, take-off, inventory handoff, outfit save, locales and navigation")
