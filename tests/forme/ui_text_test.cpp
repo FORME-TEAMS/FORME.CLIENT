@@ -34,6 +34,19 @@ int main()
     const auto emptySelection = selectionRange(mixed, 3, 3);
     assert(emptySelection.start == emptySelection.end);
 
+    const std::string words = "FORME client 3D";
+    assert(previousWordBoundary(words, 5) == 0);
+    assert(previousWordBoundary(words, 7) == 0);
+    assert(previousWordBoundary(words, 9) == 7);
+    assert(nextWordBoundary(words, 0) == 5);
+    assert(nextWordBoundary(words, 5) == 7);
+    assert(nextWordBoundary(words, 7) == 13);
+    assert(nextWordBoundary(words, 13) == words.size());
+    const std::string unicodeWords = "FORME \xD0\xBC\xD0\xB8\xD1\x80";
+    assert(nextWordBoundary(unicodeWords, 0) == 5);
+    assert(nextWordBoundary(unicodeWords, 6) == unicodeWords.size());
+    assert(previousWordBoundary(unicodeWords, unicodeWords.size()) == 6);
+
     assert(isValidUtf8(""));
     assert(isValidUtf8("plain ASCII"));
     assert(!isValidUtf8(std::string("\x80", 1)));                 // stray continuation
