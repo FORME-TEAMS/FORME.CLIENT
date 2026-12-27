@@ -99,27 +99,7 @@
             <check_box label="Torpağın qrupa verilməsinə icazə verin" name="check deed" tool_tip="Qrup məmuru bu torpağı mövcud töhfə şərti ilə qrupa verə bilər." />
             <button label="Müqavilə" name="Deed..." tool_tip="Siz yalnız seçilmiş qrupun rəsmisisinizsə, torpağı verə bilərsiniz."/>
             <check_box label="Sahib verdiyi zamanı töhfələr verir" name="check contrib" tool_tip="Torpaq bir qrupa verildikdə, keçmiş mülkiyyətçi torpağı saxlamaq üçün kifayət qədər töhfə verir."/>
-            <text name="For Sale:">
-                Satılır:
-            </text>
-            <text name="Not for sale.">
-                Satılmır
-            </text>
-            <text name="For Sale: Price L$[PRICE].">
-                Qiymət: L$[PRICE] (L$[PRICE_PER_SQM]/m²)
-            </text>
             <text name="SalePending"/>
-            <button label="Torpağı sat" name="Sell Land..."/>
-            <text name="For sale to">
-                Kimə satılır: [BUYER]
-            </text>
-            <text name="Sell with landowners objects in parcel.">
-                Obyektlər satışa daxildir
-            </text>
-            <text name="Selling with no objects in parcel.">
-                Obyektlər satışa daxil deyil
-            </text>
-            <button label="Satışı ləğv edin" label_selected="Satışı ləğv edin" name="Cancel Land Sale" />
             <text name="Claimed:">
                 Mülkiyyət:
             </text>
@@ -132,9 +112,7 @@
             <text name="DwellText">
                 Yüklənir...
             </text>
-            <button label="Torpağı al" name="Buy Land..."/>
             <button label="Skriptlər haqqında məlumat" name="Scripts..."/>
-            <button label="Qrup üçün alın" name="Buy For Group..." />
             <button label="İcazənamə alın" name="Buy Pass..." tool_tip="İcazənamə sizə bu əraziyə müvəqqəti giriş imkanı verir." />
             <button label="Torpaqdan imtina edin" name="Abandon Land..." />
             <button label="Torpağı geri alın" name="Reclaim Land..."/>

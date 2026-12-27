@@ -133,7 +133,6 @@
 		<menu_item_call label="Ortsprofil" name="Place Profile"/>
 		<menu_item_call label="Land-Info" name="About Land"/>
 		<menu_item_call label="Region/Grundbesitz" name="RegionEstate"/>
-		<menu_item_call label="Dieses Land kaufen" name="Buy Land"/>
 		<menu_item_call label="Mein Land" name="My Land"/>
 		<menu_item_call label="Mein Linden Home" name="Linden Home"/>
 		<menu label="Anzeigen" name="LandShow">

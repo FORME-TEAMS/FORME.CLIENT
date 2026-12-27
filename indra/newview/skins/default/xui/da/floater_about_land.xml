@@ -97,26 +97,6 @@ Gå til &apos;Verden&apos; &gt; &apos;Om land&apos; eller vælg en anden parcel 
 			<check_box label="Tillad dedikering til gruppe" name="check deed" tool_tip="En gruppe administrator kan dedikere denne jord til gruppen, så det vil blive støttet af gruppen&apos;s jord tildeling."/>
 			<button label="Dedikér" name="Deed..." tool_tip="Du kan kun dedikere jord, hvis du er en administrator i den valgte gruppe."/>
 			<check_box label="Ejer bidrager ved dedikering" name="check contrib" tool_tip="Når land dedikeres til gruppe, kan den tidligere bidrage med nok land til at dække krav."/>
-			<text name="For Sale:">
-				Til salg:
-			</text>
-			<text name="Not for sale.">
-				Ikke til salg.
-			</text>
-			<text name="For Sale: Price L$[PRICE].">
-				Pris: L$[PRICE] (L$[PRICE_PER_SQM]/m²).
-			</text>
-			<button label="Sælg land" name="Sell Land..."/>
-			<text name="For sale to">
-				Til salg til: [BUYER]
-			</text>
-			<text name="Sell with landowners objects in parcel.">
-				Objekter er inkluderet i salg.
-			</text>
-			<text name="Selling with no objects in parcel.">
-				Objekter er ikke inkluderet i salg.
-			</text>
-			<button label="Annullér salg af land" label_selected="Annullér salg af land" name="Cancel Land Sale"/>
 			<text name="Claimed:">
 				Købt:
 			</text>
@@ -135,9 +115,7 @@ Gå til &apos;Verden&apos; &gt; &apos;Om land&apos; eller vælg en anden parcel 
 			<text name="DwellText">
 				0
 			</text>
-			<button label="Køb land" name="Buy Land..."/>
 			<button label="Script Info" name="Scripts..."/>
-			<button label="Køb til gruppe" name="Buy For Group..."/>
 			<button label="Køb adgang" name="Buy Pass..." tool_tip="Giver adgang til midlertidig adgang til dette område."/>
 			<button label="Efterlad land" name="Abandon Land..."/>
 			<button label="Kræv tilbage" name="Reclaim Land..."/>

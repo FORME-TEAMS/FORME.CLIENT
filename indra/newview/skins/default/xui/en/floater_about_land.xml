@@ -119,27 +119,7 @@ Loading...
       <check_box enabled="false" height="14" label="Allow Deed to Group" layout="topleft" left="108" name="check deed" tool_tip="A group officer can deed this land to the group, so it will be supported by the group's land allocation." top_pad="3" width="146" />
       <button enabled="false" follows="left|top" height="23" label="Deed" layout="topleft" left_pad="2" right="-10" name="Deed..." tool_tip="You may only deed land if you are an officer in the selected group." top_delta="-2" width="90" />
       <check_box enabled="false" height="14" label="Owner Makes Contribution With Deed" layout="topleft" left="108" name="check contrib" tool_tip="When the land is deeded to the group, the former owner contributes enough land allocation to support it." width="199" top_pad="-2" />
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left="10" name="For Sale:" width="100">
-                For Sale:
-            </text>
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left_pad="2" name="Not for sale." width="186">
-                Not for sale
-            </text>
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left_delta="0" name="For Sale: Price L$[PRICE]." width="226">
-                Price: L$[PRICE] (L$[PRICE_PER_SQM]/m²)
-            </text>
       <text enabled="false" follows="left|top" height="14" layout="topleft" left_delta="0" name="SalePending" top_pad="5" width="324" />
-      <button follows="left|top" height="23" label="Sell Land" layout="topleft" left_pad="5" right="-10" name="Sell Land..." width="145" top_delta="-25" />
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left_delta="-199" name="For sale to" top_delta="22" use_ellipses="true" width="340">
-                For sale to: [BUYER]
-            </text>
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left_delta="0" name="Sell with landowners objects in parcel." top_pad="0" width="250">
-                Objects included in sale
-            </text>
-      <text type="string" length="1" follows="left|top" height="14" layout="topleft" left_delta="0" name="Selling with no objects in parcel." top_delta="5" width="250">
-                Objects not included in sale
-            </text>
-      <button follows="left|top" height="23" label="Cancel Land Sale" label_selected="Cancel Land Sale" layout="topleft" right="-10" name="Cancel Land Sale" left_pad="5" top_pad="5" width="180" />
       <text type="string" length="1" follows="left|top" height="14" layout="topleft" left="10" name="Claimed:" top="283" width="100">
                 Claimed:
             </text>
@@ -158,9 +138,7 @@ Loading...
       <text type="string" length="1" follows="left|top" height="16" layout="topleft" left_pad="2" name="DwellText" top_delta="0" width="186">
                 Loading...
             </text>
-      <button enabled="false" follows="left|top" height="23" label="Buy Land" layout="topleft" left_delta="52" top_pad="5" name="Buy Land..." width="130" />
       <button enabled="true" follows="left|top" height="23" label="Script Info" layout="topleft" left="10" name="Scripts..." top_pad="1" width="150" />
-      <button enabled="false" follows="left|top" height="23" label="Buy For Group" layout="topleft" right="-10" name="Buy For Group..." top_delta="0" width="180" />
       <button enabled="false" follows="left|top" height="23" label="Buy Pass" layout="topleft" left_delta="-135" name="Buy Pass..." tool_tip="A pass gives you temporary access to this land." top_delta="0" width="130" />
       <button follows="left|top" height="23" label="Abandon Land" layout="topleft" right="-10" name="Abandon Land..." top_pad="-47" width="180" />
       <button follows="left|top" height="23" label="Reclaim Land" layout="topleft" left_delta="0" name="Reclaim Land..." top_delta="-25" width="180" />

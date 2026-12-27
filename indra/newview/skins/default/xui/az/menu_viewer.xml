@@ -132,7 +132,6 @@
 		<menu_item_call label="Torpaq mülkiyyəti haqqında məlumat" name="About Land"/>
 		<menu_item_call label="Region əmlakı" name="RegionEstate"/>
 		<menu_item_call label="Ev kimi qeyd etmək" name="Set Home to Here"/>
-		<menu_item_call label="Bu torpağı almaq" name="Buy Land"/>
 		<menu_item_call label="Öz torpaqlarımı göstərmək" name="My Land"/>
 		<menu_item_call label="Mənim Linden Evim..." name="Linden Home"/>
 		<menu label="Daha çox göstərmək" name="LandShow">
