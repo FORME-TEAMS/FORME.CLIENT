@@ -55,6 +55,7 @@ struct Style
     float gap{8.f};
     bool bold{false};
     bool large{false};
+    bool centered{false};
 };
 
 class Element
