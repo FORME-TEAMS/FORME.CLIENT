@@ -35,14 +35,7 @@
 	</floater.string>
 	<floater.string name="string.partner">
 		Partner: [PARTNER]
-	</floater.string>
-	<floater.string name="string.listing_price">
-		Listing Price: [LISTING_PRICE]
-	</floater.string>
-	<floater.string name="string.slurl">
-		[SLURL]
-	</floater.string>
-	<floater.string name="string.duration">
+	</floater.string>	<floater.string name="string.duration">
 		Duration: [DURATION]
 	</floater.string>
 	<floater.string name="string.covercharge">
@@ -94,14 +87,7 @@
 			filename="panel_fs_search_legacy_events.xml"
 			label="Events"
 			layout="topleft"
-			name="panel_ls_events" />
-		<panel
-			class="panel_ls_classifieds"
-			filename="panel_fs_search_legacy_classifieds.xml"
-			label="Classifieds"
-			layout="topleft"
-			name="panel_ls_classifieds" />
-	</tab_container>
+			name="panel_ls_events" />	</tab_container>
 	<!-- Details/Action Panes -->
 	<panel
 		border="true"
