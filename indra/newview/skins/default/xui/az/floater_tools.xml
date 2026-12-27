@@ -494,23 +494,15 @@ Aşğ. ↔ Əaşğ.
 		<text name="label_parcel_info">
 			Sahə haqqında məlumat
 		</text>
-		<text name="label_area_price">
-			Qiymət: [AREA] m² üçün L$[PRICE]
-		</text>
 		<text name="label_area">
 			Sahə: [AREA] m²
 		</text>
     <button label="Torpaq haqqında" label_selected="Torpaq haqqında" name="button about land" />
-    <check_box label="Sahibləri göstər" name="checkbox show owners" tool_tip="Mülkiyyət növündən asılı olaraq sahə rəngi: &#10;&#10;Yaşıl = torpağınızdır &#10;Göy = qrupunuzun torpağı &#10;Qırmızı = yad torpaq &#10;Sarı = satış üçün &#10;Bənövşəyi = hərrac üçün &#10;Boz = ümumi" />
+    <check_box label="Sahibləri göstər" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Sahəni dəyişdir
 		</text>
     <button label="Ayır" label_selected="Ayır" name="button subdivide land" />
     <button label="Birləşdir" label_selected="Birləşdir" name="button join land" />
-		<text name="label_parcel_trans">
-			Torpaq ilə hərəkətlər
-		</text>
-    <button label="Torpağı al" label_selected="Torpağı al" name="button buy land" />
-    <button label="Torpaqdan imtina et" label_selected="Torpaqdan imtina et" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

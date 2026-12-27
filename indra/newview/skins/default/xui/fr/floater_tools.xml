@@ -520,23 +520,15 @@ Bas ↔ + bas
 		<text name="label_parcel_info">
 			Informations sur la parcelle
 		</text>
-		<text name="label_area_price">
-			Prix : [PRICE] L$ pour [AREA] m²
-		</text>
 		<text name="label_area">
 			Surface : [AREA] m²
 		</text>
     <button label="À propos du terrain" label_selected="À propos du terrain" name="button about land" />
-    <check_box label="Afficher les propriétaires" name="checkbox show owners" tool_tip="Colorier les parcelles en fonction du type de leur propriétaire :   Vert = votre terrain  Turquoise = le terrain de votre groupe  Rouge = appartenant à d'autres  Jaune = en vente  Mauve = aux enchères  Gris = public" />
+    <check_box label="Afficher les propriétaires" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Modifier la parcelle
 		</text>
     <button label="Sous-diviser" label_selected="Sous-diviser" name="button subdivide land" />
     <button label="Fusionner" label_selected="Fusionner" name="button join land" />
-		<text name="label_parcel_trans">
-			Transactions
-		</text>
-    <button label="Acheter du terrain" label_selected="Acheter du terrain" name="button buy land" />
-    <button label="Abandonner le terrain" label_selected="Abandonner le terrain" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

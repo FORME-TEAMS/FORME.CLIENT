@@ -509,23 +509,15 @@ Bas ↔ Min
 		<text name="label_parcel_info">
 			Informazioni sul terreno
 		</text>
-		<text name="label_area_price">
-			Prezzo: L$ [PRICE] per [AREA] m²
-		</text>
 		<text name="label_area">
 			Zona: [AREA] m²
 		</text>
     <button label="Info sui terreni" label_selected="Informazioni sui terreni" name="button about land" />
-    <check_box label="Mostra proprietari" name="checkbox show owners" tool_tip="Colora i terreni in base ai loro proprietari:   Verde = il tuo terreno  Acqua = la terra del tuo gruppo  Rosso = posseduta da altri  Giallo = in vendita  Viola = in asta  Grigia = pubblica" />
+    <check_box label="Mostra proprietari" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Modifica il terreno
 		</text>
     <button label="Suddividi" label_selected="Suddividi" name="button subdivide land" />
     <button label="Unisci" label_selected="Unisci" name="button join land" />
-		<text name="label_parcel_trans">
-			Transazioni terreno
-		</text>
-    <button label="Acquista terreno" label_selected="Acquista terreno" name="button buy land" />
-    <button label="Abbandona terreno" label_selected="Abbandona terreno" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

@@ -470,23 +470,15 @@
 		<text name="label_parcel_info">
 			Información de la parcela
 		</text>
-		<text name="label_area_price">
-			Precio: L$[PRICE] por [AREA] m²
-		</text>
 		<text name="label_area">
 			Área: [AREA] m²
 		</text>
     <button label="Acerca del terreno" label_selected="Acerca del terreno" name="button about land" />
-    <check_box label="Mostrar propietarios" name="checkbox show owners" tool_tip="Colorear las parcelas según su propietario: Verde = Su terreno / Agua = Terreno de sus grupos / Rojo = Propiedad de otros / Amarillo = En venta / Morado = Para subasta / Gris = Público" />
+    <check_box label="Mostrar propietarios" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Modificar parcela
 		</text>
     <button label="Segregar" label_selected="Segregar" name="button subdivide land" />
     <button label="Unir" label_selected="Unir" name="button join land" />
-		<text name="label_parcel_trans">
-			Transacciones de terreno
-		</text>
-    <button label="Comprar terreno" label_selected="Comprar terreno" name="button buy land" />
-    <button label="Abandonar terreno" label_selected="Abandonar terreno" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

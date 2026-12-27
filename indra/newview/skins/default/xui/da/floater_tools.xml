@@ -396,23 +396,15 @@
 		<text name="label_parcel_info">
 			Parcel information
 		</text>
-		<text name="label_area_price">
-			Pris: L$[PRICE] for [AREA] m²
-		</text>
 		<text name="label_area">
 			Areal: [AREA] m²
 		</text>
     <button label="Om land" label_selected="Om land" name="button about land" />
-    <check_box label="Vis ejere" name="checkbox show owners" tool_tip="Farver grunde afhængigt af ejerskab:   Grøn = Dit land  Turkis = Din gruppes land  Rød = Ejet af andre  Gul = Til salg  Lilla = På auktion  Grå = Offentligt ejet" />
+    <check_box label="Vis ejere" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Redigere grund
 		</text>
     <button label="Opdel" label_selected="Opdel" name="button subdivide land" />
     <button label="Saml" label_selected="Saml" name="button join land" />
-		<text name="label_parcel_trans">
-			Transaktioner - land
-		</text>
-    <button label="Køb land" label_selected="Køb land" name="button buy land" />
-    <button label="Efterlad land" label_selected="Efterlad land" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>
