@@ -1204,8 +1204,14 @@ bool FSPanelLogin::handleKeyHere(KEY key, MASK mask)
     {
         case KEY_BACKSPACE: return mNativeLoginScreen->handleBackspace();
         case KEY_DELETE: return mNativeLoginScreen->handleDelete();
-        case KEY_LEFT: return mNativeLoginScreen->handleArrowLeft((mask & MASK_SHIFT) != 0);
-        case KEY_RIGHT: return mNativeLoginScreen->handleArrowRight((mask & MASK_SHIFT) != 0);
+        case KEY_LEFT:
+            return (mask & MASK_CONTROL)
+                ? mNativeLoginScreen->handleWordLeft((mask & MASK_SHIFT) != 0)
+                : mNativeLoginScreen->handleArrowLeft((mask & MASK_SHIFT) != 0);
+        case KEY_RIGHT:
+            return (mask & MASK_CONTROL)
+                ? mNativeLoginScreen->handleWordRight((mask & MASK_SHIFT) != 0)
+                : mNativeLoginScreen->handleArrowRight((mask & MASK_SHIFT) != 0);
         case KEY_HOME: return mNativeLoginScreen->handleHome((mask & MASK_SHIFT) != 0);
         case KEY_END: return mNativeLoginScreen->handleEnd((mask & MASK_SHIFT) != 0);
         case KEY_TAB: return mNativeLoginScreen->handleTab((mask & MASK_SHIFT) != 0);
