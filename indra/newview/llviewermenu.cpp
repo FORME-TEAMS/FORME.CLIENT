@@ -10830,10 +10830,6 @@ bool isGridFeatureEnabled(const LLSD& userdata)
         {
             return LFSimFeatureHandler::instance().hasAvatarPicker();
         }
-        else if (feature == "destination_guide")
-        {
-            return LFSimFeatureHandler::instance().hasDestinationGuide();
-        }
         else
         {
             LL_WARNS("ViewerMenu") << "Unhandled or bad grid feature check parameter! (" << feature << ")" << LL_ENDL;
