@@ -1,4 +1,3 @@
-set(USE_DISCORD OFF CACHE BOOL "External Discord integration is disabled" FORCE)
 set(USE_BUGSPLAT OFF CACHE BOOL "External crash upload is disabled" FORCE)
 # -*- cmake -*-
 
@@ -2281,11 +2280,6 @@ if (WINDOWS)
     endif (NOT USE_KDU)
     # </FS:Ansariel>
 
-    if (TARGET ll::discord_sdk)
-        list(APPEND COPY_INPUT_DEPENDENCIES
-             ${SHARED_LIB_STAGING_DIR}/discord_partner_sdk.dll
-             )
-    endif ()
 
     if (TARGET ll::fmodstudio)
       list(APPEND COPY_INPUT_DEPENDENCIES
@@ -2542,10 +2536,6 @@ target_link_libraries(${VIEWER_BINARY_NAME}
         ll::openxr
         fs::glod # <FS:Beq/> restore GLOD dependencies
         )
-
-if (USE_DISCORD)
-   target_link_libraries(${VIEWER_BINARY_NAME} ll::discord_sdk )
-endif ()
 
 if (TARGET ll::velopack)
    target_link_libraries(${VIEWER_BINARY_NAME} ll::velopack )
