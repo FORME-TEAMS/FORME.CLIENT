@@ -100,7 +100,7 @@ for name in ("forme_launcher", "forme_login_back", "forme_welcome_hub"):
 assert login_art.find("./panel[@name='login_widgets'][@visible='true']") is not None
 login_cpp = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 assert "void FSPanelLogin::reshape(S32 width, S32 height, bool called_from_parent)" in login_cpp
-assert "const S32 card_height = std::min<S32>(608, std::max<S32>(1, height - outer_margin * 2));" in login_cpp
+assert "const S32 card_height = std::min<S32>(548, std::max<S32>(1, height - outer_margin * 2));" in login_cpp
 assert "ForMeHUD::loginArtwork(width, height, card_left," in login_cpp
 assert "login_widgets && login_widgets->getVisible()" in login_cpp
 assert "login_widgets && login_widgets->getVisible(), true);" in login_cpp
