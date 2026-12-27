@@ -278,7 +278,6 @@ public:
     bool postBuild() override;
 
     bool refreshFromRegion(LLViewerRegion* region) override;                // refresh local settings from region update from simulator
-    void setEnvControls(bool available);                                    // Whether environment settings are available for this region
 
     bool validateTextureSizes();
     bool validateMaterials();
