@@ -1,7 +1,7 @@
 name: ForMe.World — проверки
 on:
   push:
-    branches: [main]
+    branches: [main, fix/forme-ui-visual-acceptance]
   pull_request:
   workflow_dispatch:
 permissions:
