@@ -722,9 +722,6 @@ ForMe.World.
 	<string name="TooltipEventUrl">
 		點擊檢視活動描述
 	</string>
-	<string name="TooltipClassifiedUrl">
-		點擊檢視個人推薦內容
-	</string>
 	<string name="TooltipParcelUrl">
 		點擊檢視區域描述
 	</string>
@@ -2996,33 +2993,14 @@ ForMe.World.
 	<string name="EnvironmentTransparent">
 		透明度
 	</string>
-	<!-- panel classified -->
-	<string name="ClassifiedClicksTxt">
-		點擊量: [TELEPORT] 傳送, [MAP] 地圖, [PROFILE] 個人檔案
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(發布後將更新)
-	</string>
 	<!-- panel picks -->
-	<string name="NoPicksClassifiedsText">
-		你未建立任何精選地點或個人推薦。 點按下面的 + 按鈕建立精選地點或個人推薦。
-	</string>
 	<string name="NoPicksText">
 		你未建立任何精選地點，點擊建立按鈕建立精選地點。
-	</string>
-	<string name="NoClassifiedsText">
-		你未建立任何個人推薦，點擊建立按鈕建立個人推薦。
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		當前使用者沒有精選地點或個人推薦。
 	</string>
 	<string name="NoAvatarPicksText">
 		當前使用者沒有精選地點。
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		當前使用者沒有個人推薦。
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		載入中...
 	</string>
 	<!-- Multi Preview Floater -->
@@ -5180,9 +5158,6 @@ ForMe.World.
 	</string>
 	<string name="to upload">
 		已上傳
-	</string>
-	<string name="to publish a classified ad">
-		發布一則個人廣告
 	</string>
 	<string name="uploading_costs">
 		上傳花費 [AMOUNT] L$ 
