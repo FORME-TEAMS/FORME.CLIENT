@@ -65,10 +65,33 @@ int main()
     }
 
     {
+        // Multiple saturated items must not dilute the remaining flexible item.
+        const auto sizes = distributeFlexSizes({
+            {10.f, 0.f, 12.f, 1.f, 0.f},
+            {10.f, 0.f, 14.f, 1.f, 0.f},
+            {10.f, 0.f, 100.f, 1.f, 0.f}}, 60.f);
+        assert(near(sizes[0], 12.f));
+        assert(near(sizes[1], 14.f));
+        assert(near(sizes[2], 34.f));
+    }
+
+    {
+        // Several shrink limits are respected while the remaining item absorbs
+        // the rest of the reduction.
+        const auto sizes = distributeFlexSizes({
+            {30.f, 28.f, 100.f, 0.f, 1.f},
+            {30.f, 27.f, 100.f, 0.f, 1.f},
+            {40.f, 0.f, 100.f, 0.f, 1.f}}, 70.f);
+        assert(near(sizes[0], 28.f));
+        assert(near(sizes[1], 27.f));
+        assert(near(sizes[2], 15.f));
+    }
+
+    {
         const auto sizes = distributeFlexSizes({}, 100.f);
         assert(sizes.empty());
     }
 
-    std::cout << "FORME UI flex layout: 6 scenarios passed\n";
+    std::cout << "FORME UI flex layout: 8 scenarios passed\n";
     return 0;
 }
