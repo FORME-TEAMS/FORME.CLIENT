@@ -148,6 +148,13 @@ void LoginScreen::build()
     mManager.setFocus(mUsername);
 }
 
+void LoginScreen::setRememberMe(bool remember)
+{
+    mRememberMe = remember;
+    if (mRemember)
+        mRemember->setState(remember ? ElementState::Selected : ElementState::Normal);
+}
+
 bool LoginScreen::handleCharacter(const std::string& utf8)
 {
     return mManager.insertText(utf8);
