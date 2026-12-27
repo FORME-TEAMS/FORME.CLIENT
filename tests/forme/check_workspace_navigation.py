@@ -99,6 +99,9 @@ for obsolete_source in ("llfloatereditenvironmentbase.cpp", "llfloatereditextday
 # Keep the server environment receiver and renderer; remove only local editing.
 assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
 assert (ROOT / "indra/newview/llenvironment.h").is_file()
+assert "PushExpEnvironment" in environment_cpp
+assert "requestRegion(" in environment_cpp
+assert "requestParcel(" in environment_cpp
 assert not (XUI / "panel_forme_chat_header.xml").exists()
 environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
 environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
