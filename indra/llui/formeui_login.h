@@ -33,6 +33,8 @@ public:
     bool handleDelete();
     bool handleArrowLeft();
     bool handleArrowRight();
+    bool handleHome();
+    bool handleEnd();
     bool handleTab(bool reverse = false);
     bool handleEnter();
     void handlePointerMove(float x, float y);
