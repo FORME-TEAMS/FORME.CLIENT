@@ -59,6 +59,85 @@ for path in (NEWVIEW / 'skins/default/xui').rglob('floater_fs_search.xml'):
 contract = (ROOT / 'tests/forme/ui_functions_contract.json').read_text()
 assert 'classified' not in contract.lower(), 'removed Classifieds resources remain in the UI contract'
 
+# Legacy virtual-currency purchase windows and entry points are physically absent.
+for retired in ('llbuycurrencyhtml', 'llcurrencyuimanager',
+                'llfloaterbuycurrency', 'llfloaterbuycurrencyhtml'):
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (retired + suffix)).exists(), retired
+    assert retired + '.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text(), retired
+for pattern in ('floater_buy_currency.xml', 'floater_buy_currency_html.xml'):
+    assert not list((NEWVIEW / 'skins/default/xui').rglob(pattern)), pattern
+assert 'QuickBuyCurrency' not in settings
+assert 'buyL' not in (NEWVIEW / 'skins/default/xui/en/panel_status_bar.xml').read_text()
+assert 'Buy and Sell L
+
+# Retired payment/land-holdings windows are physically absent; core parcel editing remains.
+for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (retired + suffix)).exists(), retired
+    assert retired + '.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text(), retired
+assert 'AddPaymentMethod' not in (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_land_holdings.xml'))
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_add_payment_method.xml'))
+
+removed_modules = ('llviewerhelp', 'llviewerhelputil', 'llfloaterhelpbrowser', 'llfloaterhowto', 'llfloaterhud',
+                   'llurlfloaterdispatchhandler')
+for name in removed_modules:
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (name + suffix)).exists(), name
+    assert name + '.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text(), name
+removed_reference = re.compile(rb'\b(?:' + b'|'.join(name.encode('ascii') for name in removed_modules) + rb')\b', re.IGNORECASE)
+for path in (ROOT / 'indra').rglob('*'):
+    if path.is_file() and (path.suffix in ('.cpp', '.h', '.cmake') or path.name == 'CMakeLists.txt'):
+        assert not removed_reference.search(path.read_bytes()), f'Reference to removed feature: {path}'
+
+viewer_window = (NEWVIEW / 'llviewerwindow.cpp').read_text()
+world_ui = viewer_window.split('void LLViewerWindow::initWorldUI()', 1)[1].split('void LLViewerWindow::shutdownViews()', 1)[0]
+world_ui = re.sub(r'/\*[\s\S]*?\*/|//[^\n]*', '', world_ui)
+for floater in ('destinations', 'avatar_welcome_pack', 'search', 'legacy_search', 'marketplace'):
+    assert not re.search(rf'LLFloaterReg::getInstance\(\s*"{floater}"', world_ui), (
+        'World UI must not preload legacy browser floaters', floater)
+
+removed = {'panel_preferences_colors.xml', 'panel_preferences_custom_colors.xml', 'floater_help_browser.xml', 'floater_how_to.xml', 'floater_hud.xml'}
+for path in (NEWVIEW / 'skins').rglob('*.xml'):
+    assert path.name not in removed, path
+    tree = ET.parse(path)
+    for node in tree.iter():
+        if node.tag in ('menu', 'context_menu'):
+            assert node.get('name') not in ('Help', 'Content'), path
+        assert node.get('filename') not in removed, path
+        assert node.get('function') not in ('ShowHelp', 'ToggleHelp', 'Help.ToggleHowTo'), path
+        assert node.get('help_button') != 'true', path
+plist = plistlib.loads((NEWVIEW / 'Info-Firestorm.plist').read_bytes())
+assert [scheme for kind in plist['CFBundleURLTypes'] for scheme in kind['CFBundleURLSchemes']] == ['fmw']
+manifest = (NEWVIEW / 'viewer_manifest.py').read_text()
+for old in ('register_hopprotocol.sh', 'register_secondlifeprotocol.sh', 'handle_secondlifeprotocol.sh'):
+    assert old not in manifest, old
+assert 'register_fmwprotocol.sh' in manifest
+assert 'ForMeAvatarBadges::updateSelf()' in (NEWVIEW / 'llappviewer.cpp').read_text()
+assert 'ForMeAvatarBadge' in (NEWVIEW / 'llviewerregion.cpp').read_text()
+assert 'id == gAgent.getID()' in (NEWVIEW / 'fsavatarbadges.h').read_text()
+assert 'getCapability("ForMeAvatarBadge").empty()' in (NEWVIEW / 'fsavatarbadges.h').read_text()
+assert 'secondlife:/app/' not in (NEWVIEW / 'llappviewermacosx.cpp').read_text()
+print('PASS removed feature sources/resources, fmw packaging and own badge capability wiring')
+ not in (NEWVIEW / 'skins/default/xui/en/menu_viewer.xml').read_text()
+for path in notification_files:
+    notifications = path.read_text()
+    for retired in ('CouldNotBuyCurrency', 'CouldNotBuyCurrencyOS',
+                    'PromptGoToCurrencyPage', 'BuyLindenDollarSuccess'):
+        assert f'name="{retired}"' not in notifications, f'{path}: {retired}'
+payment_notifications = (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
+for retained in ('PaymentSent', 'PaymentReceived', 'PaymentFailure', 'NotEnoughCurrency'):
+    assert f'name="{retained}"' in payment_notifications, retained
+
+# Preserve the legacy Marketplace browser as well as Marketplace Listings.
+for path in ('llfloatermarketplace.cpp', 'llfloatermarketplace.h'):
+    assert (NEWVIEW / path).exists(), path
+assert 'llfloatermarketplace.cpp' in (NEWVIEW / 'CMakeLists.txt').read_text()
+for locale in ('de', 'en', 'fr', 'ja', 'pl', 'pt', 'zh'):
+    assert (NEWVIEW / f'skins/default/xui/{locale}/floater_marketplace.xml').exists(), locale
+
+
 
 # Retired payment/land-holdings windows are physically absent; core parcel editing remains.
 for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
