@@ -41,6 +41,7 @@ public:
     void handlePointerDown(float x, float y);
     void handlePointerUp(float x, float y);
     bool rememberMe() const { return mRememberMe; }
+    void setRememberMe(bool remember);
 
 private:
     void build();
