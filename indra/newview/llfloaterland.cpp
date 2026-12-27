@@ -91,7 +91,6 @@
 #include "llsdutil.h"
 #include "llviewernetwork.h"
 #include "fsnamelistavatarmenu.h"
-#include "llfloaterauction.h"
 
 const F64 COVENANT_REFRESH_TIME_SEC = 60.0f;
 
@@ -610,7 +609,6 @@ void LLPanelLandGeneral::refresh()
 
     mBtnDeedToGroup->setEnabled(false);
     mBtnSetGroup->setEnabled(false);
-    mBtnStartAuction->setEnabled(false);
 
     mCheckDeedToGroup   ->set(false);
     mCheckDeedToGroup   ->setEnabled(false);
@@ -651,7 +649,6 @@ void LLPanelLandGeneral::refresh()
         return;
     }
 
-    mBtnStartAuction->setVisible(gAgent.isGodlike());
     bool region_owner = false;
     LLViewerRegion* regionp = LLViewerParcelMgr::getInstance()->getSelectionRegion();
     if(regionp && (regionp->getOwner() == gAgent.getID()))
