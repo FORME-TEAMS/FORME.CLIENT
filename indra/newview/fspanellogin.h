@@ -31,6 +31,9 @@
 
 #include "llpanel.h"
 #include "llpointer.h"          // LLPointer<>
+#include <memory>
+
+namespace FORMEUI { class LoginScreen; }
 
 class LLLineEditor;
 class LLSLURL;
@@ -47,6 +50,12 @@ public:
     ~FSPanelLogin();
 
     void setFocus(bool b) override;
+    void draw() override;
+    bool handleHover(S32 x, S32 y, MASK mask) override;
+    bool handleMouseDown(S32 x, S32 y, MASK mask) override;
+    bool handleMouseUp(S32 x, S32 y, MASK mask) override;
+    bool handleKeyHere(KEY key, MASK mask) override;
+    bool handleUnicodeCharHere(llwchar uni_char) override;
 
     static void show(const LLRect &rect,
         void (*callback)(S32 option, void* user_data),
@@ -141,6 +150,7 @@ private:
     static std::string  sPassword;
 
     bool            mInitialized;
+    std::unique_ptr<FORMEUI::LoginScreen> mNativeLoginScreen;
 };
 
 #endif //FS_PANELLOGIN_H
