@@ -37,8 +37,6 @@
 #include "llavatarname.h"
 #include "llavatarnamecache.h"
 #include "llavatarpropertiesprocessor.h"
-#include "llclassifiedflags.h"
-#include "llclassifiedinfo.h"
 #include "llcombobox.h"
 #include "lldateutil.h"
 #include "lleventflags.h"
@@ -176,15 +174,6 @@ public:
             mParent->displayAvatarDetails(&avatar_data);
             LLAvatarPropertiesProcessor::getInstance()->removeObserver(avatar_data.avatar_id, this);
         }
-        if (APT_CLASSIFIED_INFO == type)
-        {
-            LLAvatarClassifiedInfo* c_info = static_cast<LLAvatarClassifiedInfo*>(data);
-            if (c_info)
-            {
-                mParent->displayClassifiedDetails(c_info);
-                LLAvatarPropertiesProcessor::getInstance()->removeObserver(c_info->classified_id, this);
-            }
-        }
     }
 private:
     std::set<LLUUID>    mAvatarIDs;
@@ -309,7 +298,6 @@ bool FSFloaterSearch::postBuild()
     mPanelPlaces        = findChild<FSPanelSearchPlaces>("panel_ls_places");
     mPanelEvents        = findChild<FSPanelSearchEvents>("panel_ls_events");
     mPanelLand          = findChild<FSPanelSearchLand>("panel_ls_land");
-    mPanelClassifieds   = findChild<FSPanelSearchClassifieds>("panel_ls_classifieds");
     mPanelWeb           = findChild<FSPanelSearchWeb>("panel_ls_web");
 
     mDetailsPanel =     getChild<LLPanel>("panel_ls_details");
@@ -359,7 +347,7 @@ void FSFloaterSearch::onTabChange()
         mDetailSnapshot->setVisible(true);
     }
     else if (active_panel == mPanelPlaces || active_panel == mPanelLand ||
-        active_panel == mPanelEvents || active_panel == mPanelClassifieds)
+        active_panel == mPanelEvents)
     {
         mDetailSnapshot->setVisible(false);
         mDetailSnapshotParcel->setVisible(true);
@@ -402,10 +390,6 @@ void FSFloaterSearch::onSelectedItem(const LLUUID& selected_item, ESearchCategor
                 break;
             case SC_PLACE:
                 mRemoteParcelObserver->setParcelID(selected_item);
-                break;
-            case SC_CLASSIFIED:
-                LLAvatarPropertiesProcessor::getInstance()->addObserver(selected_item, mAvatarPropertiesObserver);
-                LLAvatarPropertiesProcessor::getInstance()->sendClassifiedInfoRequest(selected_item);
                 break;
         }
         setLoadingProgress(true);
@@ -520,38 +504,6 @@ void FSFloaterSearch::displayGroupDetails(LLGroupMgrGroupData*& group_data)
         getChildView("group_join_btn")->setEnabled(join_btn_enabled);
         getChildView("group_message_btn")->setEnabled(is_member);
         gCacheName->getGroup(getSelectedID(), boost::bind(&FSFloaterSearch::groupNameUpdatedCallback, this, _1, _2, _3));
-    }
-}
-
-void FSFloaterSearch::displayClassifiedDetails(LLAvatarClassifiedInfo*& c_info)
-{
-    if (c_info)
-    {
-        if (c_info->flags & CLASSIFIED_FLAG_MATURE)
-        {
-            mDetailMaturity->setValue("Parcel_M_Dark");
-        }
-        else
-        {
-            mDetailMaturity->setValue("Parcel_PG_Dark");
-        }
-
-        LLStringUtil::format_map_t map;
-        map["LISTING_PRICE"] = llformat("L$%d", c_info->price_for_listing);
-        map["SLURL"] = LLSLURL("parcel", c_info->parcel_id, "about").getSLURLString();
-
-        mDetailsPanel->setVisible(mTabContainer->getCurrentPanel()->getName() == "panel_ls_classifieds");
-        mHasSelection = true;
-        mDetailMaturity->setVisible(true);
-        mParcelGlobal = c_info->pos_global;
-        mDetailTitle->setValue(c_info->name);
-        mDetailDesc->setValue(c_info->description);
-        mDetailSnapshotParcel->setValue(c_info->snapshot_id);
-        mDetailAux1->setValue(getString("string.listing_price", map));
-        mDetailLocation->setValue(getString("string.slurl", map));
-        childSetVisible("teleport_btn", true);
-        childSetVisible("map_btn", true);
-        setLoadingProgress(false);
     }
 }
 
@@ -2159,321 +2111,6 @@ void FSPanelSearchLand::processSearchReply(LLMessageSystem* msg, void**)
 }
 
 ////////////////////////////////////////
-//      Classifieds Search Panel      //
-////////////////////////////////////////
-
-static LLPanelInjector<FSPanelSearchClassifieds> t_panel_fs_search_classifieds("panel_ls_classifieds");
-
-FSPanelSearchClassifieds::FSPanelSearchClassifieds() : FSSearchPanelBase()
-, mQueryID(nullptr)
-, mStartSearch(0)
-, mResultsReceived(0)
-, mResultsContent()
-{
-    mCommitCallbackRegistrar.add("CommitSearch", boost::bind(&FSPanelSearchClassifieds::find, this));
-}
-
-FSPanelSearchClassifieds::~FSPanelSearchClassifieds()
-{
-}
-
-bool FSPanelSearchClassifieds::postBuild()
-{
-    mSearchComboBox = findChild<LLSearchComboBox>("classifieds_edit");
-    mSearchResults = getChild<LLScrollListCtrl>("search_results_classifieds");
-    if (mSearchComboBox)
-    {
-        mSearchComboBox->setCommitCallback(boost::bind(&FSPanelSearchClassifieds::onBtnFind, this));
-        fillSearchComboBox(mSearchComboBox);
-    }
-    if (mSearchResults)
-    {
-        mSearchResults->setCommitCallback(boost::bind(&FSPanelSearchClassifieds::onSelectItem, this));
-        mSearchResults->setEnabled(false);
-        mSearchResults->setCommentText(LLTrans::getString("no_results"));
-    }
-
-    mClassifiedsCategory = getChild<LLComboBox>("classifieds_category");
-    if (mClassifiedsCategory)
-    {
-        LLClassifiedInfo::cat_map::iterator iter;
-        mClassifiedsCategory->add(LLTrans::getString("all_categories"), LLSD(0));
-        mClassifiedsCategory->addSeparator();
-        for (iter = LLClassifiedInfo::sCategories.begin();
-             iter != LLClassifiedInfo::sCategories.end();
-             iter++)
-        {
-            mClassifiedsCategory->add(LLTrans::getString(iter->second), LLSD((S32)iter->first));
-        }
-    }
-    childSetAction("classifieds_next", boost::bind(&FSPanelSearchClassifieds::onBtnNext, this));
-    childSetAction("classifieds_back", boost::bind(&FSPanelSearchClassifieds::onBtnBack, this));
-
-    getChildView("classifieds_next")->setEnabled(false);
-    getChildView("classifieds_back")->setEnabled(false);
-
-    return true;
-}
-
-void FSPanelSearchClassifieds::focusDefaultElement()
-{
-    mSearchComboBox->focusTextEntry();
-}
-
-void FSPanelSearchClassifieds::find()
-{
-    std::string text = filterShortWords(mSearchComboBox->getSimple());
-    if (text.size() == 0)
-    {
-        mSearchResults->setCommentText(LLTrans::getString("search_short"));
-        return;
-    }
-
-    static LLUICachedControl<bool> inc_pg("ShowPGClassifieds", 1);
-    static LLUICachedControl<bool> inc_mature("ShowMatureClassifieds", 0);
-    static LLUICachedControl<bool> inc_adult("ShowAdultClassifieds", 0);
-    if (!(inc_pg || inc_mature || inc_adult))
-    {
-        LLNotificationsUtil::add("NoContentToSearch");
-        return;
-    }
-    U32 category = mClassifiedsCategory->getValue().asInteger();
-    bool auto_renew = false;
-    U32 flags = pack_classified_flags_request(auto_renew, inc_pg, inc_mature, inc_adult);
-
-    mResultsReceived = 0;
-    if (mQueryID.notNull())
-    {
-        mQueryID.setNull();
-    }
-    mQueryID.generate();
-
-    if (mStartSearch < 0)
-    {
-        mStartSearch = 0;
-    }
-
-    gMessageSystem->newMessageFast(_PREHASH_DirClassifiedQuery);
-    gMessageSystem->nextBlockFast(_PREHASH_AgentData);
-    gMessageSystem->addUUIDFast(_PREHASH_AgentID, gAgentID);
-    gMessageSystem->addUUIDFast(_PREHASH_SessionID, gAgentSessionID);
-    gMessageSystem->nextBlockFast(_PREHASH_QueryData);
-    gMessageSystem->addUUIDFast(_PREHASH_QueryID, getQueryID());
-    gMessageSystem->addStringFast(_PREHASH_QueryText, text);
-    gMessageSystem->addU32Fast(_PREHASH_QueryFlags, flags);
-    gMessageSystem->addU32Fast(_PREHASH_Category, category);
-    gMessageSystem->addS32Fast(_PREHASH_QueryStart, mStartSearch);
-    gAgent.sendReliableMessage();
-    LL_DEBUGS("Search") << "Firing off classified ad search request: " << getQueryID() << LL_ENDL;
-
-    mSearchResults->deleteAllItems();
-    mSearchResults->setCommentText(LLTrans::getString("searching"));
-    mNumResultsReturned = 0;
-}
-
-void FSPanelSearchClassifieds::onBtnFind()
-{
-    std::string text = mSearchComboBox->getSimple();
-    if (!text.empty())
-    {
-        LLSearchHistory::getInstance()->addEntry(text);
-    }
-
-    resetSearch();
-
-    find();
-}
-
-void FSPanelSearchClassifieds::onBtnNext()
-{
-    mStartSearch += RESULT_PAGE_SIZE;
-    getChildView("classifieds_back")->setEnabled(true);
-
-    find();
-}
-
-void FSPanelSearchClassifieds::onBtnBack()
-{
-    mStartSearch -= RESULT_PAGE_SIZE;
-    getChildView("classifieds_back")->setEnabled(mStartSearch > 0);
-
-    find();
-}
-
-void FSPanelSearchClassifieds::resetSearch()
-{
-    mStartSearch = 0;
-    getChildView("classifieds_back")->setEnabled(false);
-    getChildView("classifieds_next")->setEnabled(false);
-}
-
-S32 FSPanelSearchClassifieds::showNextButton(S32 rows)
-{
-    bool show_next_button = (mResultsReceived > RESULT_PAGE_SIZE);
-    getChildView("classifieds_next")->setEnabled(show_next_button);
-    if (show_next_button)
-    {
-        rows -= (mResultsReceived - RESULT_PAGE_SIZE);
-    }
-    return rows;
-}
-
-void FSPanelSearchClassifieds::onSelectItem()
-{
-    if (!mSearchResults)
-    {
-        return;
-    }
-    FSFloaterSearch* search_instance = LLFloaterReg::findTypedInstance<FSFloaterSearch>("search");
-    if (search_instance)
-    {
-        search_instance->FSFloaterSearch::onSelectedItem(mSearchResults->getSelectedValue(), FSFloaterSearch::SC_CLASSIFIED);
-    }
-}
-
-// static
-void FSPanelSearchClassifieds::processSearchReply(LLMessageSystem* msg, void**)
-{
-    LLUUID      agent_id;
-    LLUUID      query_id;
-    LLUUID      classified_id;
-    std::string name;
-    U32         creation_date;
-    U32         expiration_date;
-    S32         price_for_listing;
-
-    msg->getUUID("AgentData", "AgentID", agent_id);
-    msg->getUUID("QueryData", "QueryID", query_id);
-
-    // Not for us
-    if (agent_id != gAgentID)
-    {
-        return;
-    }
-    LL_DEBUGS("Search") << "received directory request - QueryID: " << query_id << " AgentID: " << agent_id << LL_ENDL;
-
-    FSPanelSearchClassifieds* self = FSFloaterSearch::getSearchPanel<FSPanelSearchClassifieds>("panel_ls_classifieds");
-
-    if (msg->getNumberOfBlocks("StatusData"))
-    {
-        U32 status;
-        msg->getU32("StatusData", "Status", status);
-        if (status & STATUS_SEARCH_CLASSIFIEDS_BANNEDWORD)
-        {
-            LLNotificationsUtil::add("SearchWordBanned");
-        }
-    }
-
-    // floater is closed or these are not results from our last request
-    if (!self || query_id != self->mQueryID)
-    {
-        return;
-    }
-
-    LLScrollListCtrl* search_results = self->getChild<LLScrollListCtrl>("search_results_classifieds");
-
-    // Clear "Searching" label on first results
-    if (self->mNumResultsReturned++ == 0)
-    {
-        search_results->deleteAllItems();
-    }
-
-    // Check for status messages
-    if (msg->getNumberOfBlocks("StatusData"))
-    {
-        U32 status;
-        msg->getU32("StatusData", "Status", status);
-        if (status & STATUS_SEARCH_PLACES_FOUNDNONE)
-        {
-            LLStringUtil::format_map_t map;
-            map["[TEXT]"] = self->getChild<LLUICtrl>("classifieds_edit")->getValue().asString();
-            search_results->setEnabled(false);
-            search_results->setCommentText(LLTrans::getString("not_found", map));
-            return;
-        }
-        else if(status & STATUS_SEARCH_PLACES_SHORTSTRING)
-        {
-            search_results->setEnabled(false);
-            search_results->setCommentText(LLTrans::getString("search_short"));
-            return;
-        }
-        else if (status & STATUS_SEARCH_CLASSIFIEDS_BANNEDWORD)
-        {
-            search_results->setEnabled(false);
-            search_results->setCommentText(LLTrans::getString("search_banned"));
-            return;
-        }
-        else if (status & STATUS_SEARCH_PLACES_SEARCHDISABLED)
-        {
-            search_results->setEnabled(false);
-            search_results->setCommentText(LLTrans::getString("search_disabled"));
-            return;
-        }
-    }
-
-    bool found_one = false;
-    S32 num_new_rows = msg->getNumberOfBlocks("QueryReplies");
-    if (num_new_rows == 0 && self->mResultsReceived == 0)
-    {
-        LLStringUtil::format_map_t map;
-        map["[TEXT]"] = self->getChild<LLUICtrl>("classifieds_edit")->getValue().asString();
-        search_results->setEnabled(false);
-        search_results->setCommentText(LLTrans::getString("not_found", map));
-    }
-    self->mResultsReceived += num_new_rows;
-    num_new_rows = self->showNextButton(num_new_rows);
-
-    for (S32 i = 0; i < num_new_rows; i++)
-    {
-        msg->getUUID(   "QueryReplies", "ClassifiedID",     classified_id,  i);
-        msg->getString( "QueryReplies", "Name",             name,           i);
-        msg->getU32(    "QueryReplies", "CreationDate",     creation_date,  i);
-        msg->getU32(    "QueryReplies", "ExpirationDate",   expiration_date,i);
-        msg->getS32(    "QueryReplies", "PriceForListing",  price_for_listing,i);
-        if (classified_id.isNull())
-        {
-            LL_DEBUGS("Search") << "Null result returned for QueryID: " << query_id << LL_ENDL;
-            LLStringUtil::format_map_t map;
-            map["[TEXT]"] = self->getChild<LLUICtrl>("classifieds_edit")->getValue().asString();
-            search_results->setEnabled(false);
-            search_results->setCommentText(LLTrans::getString("not_found", map));
-        }
-        else
-        {
-            LL_DEBUGS("Search") << "Got: " << name << " ClassifiedID: " << classified_id << LL_ENDL;
-            search_results->setEnabled(true);
-            found_one = true;
-
-            LLSD content;
-            LLSD element;
-
-            element["id"] = classified_id;
-
-            element["columns"][0]["column"] = "icon";
-            element["columns"][0]["type"]   = "icon";
-            element["columns"][0]["value"]  = "icon_top_pick.tga";
-
-            element["columns"][1]["column"] = "classified_name";
-            element["columns"][1]["value"]  = name;
-
-            element["columns"][2]["column"] = "price";
-            element["columns"][2]["value"]  = price_for_listing;
-
-            content["name"] = name;
-
-            search_results->addElement(element, ADD_BOTTOM);
-            self->mResultsContent[classified_id.asString()] = content;
-        }
-    }
-    if (found_one)
-    {
-        search_results->selectFirstItem();
-        search_results->setFocus(true);
-        self->onSelectItem();
-    }
-}
-
-////////////////////////////////////////
 //        Events Search Panel         //
 ////////////////////////////////////////
 
@@ -2932,8 +2569,6 @@ FSPanelSearchWeb::FSPanelSearchWeb() : FSSearchPanelBase()
         mCategoryPaths["events"]       = "collection_chosen=events";
         mCategoryPaths["groups"]       = "collection_chosen=groups";
         mCategoryPaths["destinations"] = "collection_chosen=destinations";
-
-        mCategoryPaths["classifieds"]  = "search_type=classified";
         mCategoryPaths["wiki"]         = "search/wiki";                     // not sure if this is still a thing in the new search
 
         mCategoryPaths["all"]          = mCategoryPaths["people"].asString() + "&" +
@@ -2954,7 +2589,6 @@ FSPanelSearchWeb::FSPanelSearchWeb() : FSSearchPanelBase()
         mCategoryPaths["groups"]       = "search/groups";
         mCategoryPaths["wiki"]         = "search/wiki";
         mCategoryPaths["destinations"] = "destinations";
-        mCategoryPaths["classifieds"]  = "classifieds";
     }
 }
 
