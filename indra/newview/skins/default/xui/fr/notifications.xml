@@ -578,23 +578,10 @@ Pour entrer dans [CURRENT_GRID], vous devez disposer d&apos;un compte. Voulez-vo
 	<notification name="InvalidLocationSLURL">
 		Grille non valide spécifiée au niveau du lieu de départ.
 	</notification>
-	<notification name="DeleteClassified">
-		Supprimer l&apos;annonce [NAME] ?
-Une fois payés, les frais ne sont pas remboursables.
-		<usetemplate name="okcancelbuttons" notext="Annuler" yestext="OK"/>
-	</notification>
 	<notification name="DeleteMedia">
 		Vous avez choisi de supprimer le média associé à cette face.
 Voulez-vous vraiment continuer ?
 		<usetemplate ignoretext="Confirmer avant de supprimer un média d&apos;un objet" name="okcancelignore" notext="Non" yestext="Oui"/>
-	</notification>
-	<notification name="ClassifiedSave">
-		Enregistrer les changements dans l&apos;annonce [NAME] ?
-		<usetemplate canceltext="Annuler" name="yesnocancelbuttons" notext="Ne pas enregistrer" yestext="Enregistrer"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		Fonds insuffisants pour créer la petite annonce.
-		<usetemplate name="okbutton" yestext="OK"/>
 	</notification>
 	<notification name="DeleteAvatarPick">
 		Supprimer la sélection &lt;nolink&gt;[PICK]&lt;/nolink&gt; ?
@@ -1420,14 +1407,6 @@ vers
 		Êtes-vous certain de vouloir supprimer tous les objets (scriptés ou pas) appartenant à ** [AVATAR_NAME] ** sur tous les terrains de cette région ?
 		<usetemplate name="okcancelbuttons" notext="Annuler" yestext="OK"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		Vous devez choisir un nom pour votre petite annonce.
-	</notification>
-	<notification name="MinClassifiedPrice">
-		Le coût de l&apos;annonce doit être de [MIN_PRICE] L$ minimum.
-
-Veuillez saisir un montant plus élevé.
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		Des liens pointent vers au moins un article sélectionné.  Les liens arrêteront définitivement de fonctionner si vous supprimez cet article.  Il est vivement conseillé de supprimer d&apos;abord ces liens.
 
@@ -1778,9 +1757,6 @@ Dépasse la limite fixée à [MAX_AGENTS] [LIST_TYPE] de [NUM_EXCESS].
 	<notification name="CanNotChangeAppearanceUntilLoaded">
 		Impossible de changer d&apos;apparence jusqu&apos;à ce que les habits et la silhouette soient chargés.
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		Le nom de votre petite annonce doit commencer par un chiffre ou une lettre (A à Z). La ponctuation n&apos;est pas autorisée.
-	</notification>
 	<notification name="CantSetBuyObject">
 		Cet objet n&apos;est pas à vendre.
 Veuillez choisir un objet à vendre et réessayer.
@@ -2092,10 +2068,6 @@ or ce nombre dépasse la limite autorisée fixée à [LIMIT].
 		Vous téléporter vers [PICK] ?
 		<usetemplate ignoretext="Confirmer que je veux me téléporter à un endroit dans mes Favoris" name="okcancelignore" notext="Annuler" yestext="Téléporter"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		Vous téléporter vers [CLASSIFIED] ?
-		<usetemplate ignoretext="Confirmer que je veux me téléporter à un endroit dans les Petites annonces" name="okcancelignore" notext="Annuler" yestext="Téléporter"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		Vous téléporter vers [HISTORY_ENTRY] ?
 		<usetemplate ignoretext="Confirmer que je veux me téléporter à un endroit de l&apos;historique" name="okcancelignore" notext="Annuler" yestext="Téléporter"/>
@@ -2384,16 +2356,6 @@ Souhaitez-vous continuer ?
 	<notification name="MissingNotecardAssetID">
 		Les références de la note ne se trouvent pas dans la base de données.
 		<usetemplate name="okbutton" yestext="OK"/>
-	</notification>
-	<notification name="PublishClassified">
-		Rappel : les frais pour passer des petites annonces ne sont pas remboursables.
-
-Publier cette petite annonce maintenant pour [AMOUNT] L$ ?
-		<usetemplate name="okcancelbuttons" notext="Annuler" yestext="OK"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		Cette petite annonce contient-elle du contenu Modéré ?
-		<usetemplate canceltext="Annuler" name="yesnocancelbuttons" notext="Non" yestext="Oui"/>
 	</notification>
 	<notification name="SetGroupMature">
 		Ce groupe contient-il du contenu Modéré ?
@@ -4003,10 +3965,6 @@ Cliquez sur un point dans le monde et faites glisser votre souris pour faire tou
 Changer de mode et quitter ?
 		<usetemplate name="okcancelbuttons" yestext="OK" notext="Cancel"/>
 	</notification>
-	<notification name="NoClassifieds">
-		Pour créer et modifier des petites annonces, vous devez utiliser le mode Avancé. Voulez-vous quitter l&apos;application afin de changer de mode ? Le sélecteur de mode se trouve sur l&apos;écran de connexion.
-		<usetemplate name="okcancelbuttons" notext="Ne pas quitter" yestext="Quitter"/>
-	</notification>
 	<notification name="NoGroupInfo">
 		Pour créer et modifier des groupes, vous devez utiliser le mode Avancé. Voulez-vous quitter l&apos;application afin de changer de mode ? Le sélecteur de mode se trouve sur l&apos;écran de connexion.
 		<usetemplate name="okcancelbuttons" notext="Ne pas quitter" yestext="Quitter"/>
@@ -4973,9 +4931,6 @@ Veuillez sélectionner un terrain plus petit.
 	</notification>
 	<notification name="PassPurchased">
 		Vous avez acheté un pass.
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		Cette région n&apos;autorise pas les petites annonces.
 	</notification>
 	<notification name="LandPassExpireSoon">
 		Votre pass pour ce terrain arrive à expiration.
