@@ -106,7 +106,16 @@ public:
     ElementState state() const { return mState; }
     void setOnClick(std::function<void()> callback) { mOnClick = std::move(callback); }
     bool clickable() const { return static_cast<bool>(mOnClick); }
-    void invokeClick() { if (mOnClick && mEnabled && mVisible) mOnClick(); }
+    void invokeClick()
+    {
+        if (!mOnClick || !mEnabled || !mVisible)
+            return;
+
+        // A click callback may mutate the element tree and destroy this element.
+        // Keep a local copy so the callable remains alive for the duration.
+        auto callback = mOnClick;
+        callback();
+    }
 
     virtual void measureAndArrange();
 

@@ -5,6 +5,7 @@
 #include "llviewerprecompiledheaders.h"
 #include "formeui_core.h"
 #include "llrender.h"
+#include "llgl.h"
 #include "llfontgl.h"
 #include "llcolor4.h"
 
@@ -405,10 +406,16 @@ void Renderer::draw(const Element& root)
 {
     // Flush queued geometry before switching to the FORME UI overlay pass.
     gGL.flush();
-    gGL.setSceneBlendType(LLRender::BT_ALPHA);
-    drawElement(root);
-    gGL.flush();
-    gGL.color4f(1.f, 1.f, 1.f, 1.f);
+
+    // Keep the viewer's depth, cull and blend-enable state isolated from the
+    // overlay pass. The guard restores the previous state when it leaves scope.
+    {
+        LLGLSUIDefault uiState;
+        gGL.setSceneBlendType(LLRender::BT_ALPHA);
+        drawElement(root);
+        gGL.flush();
+        gGL.color4f(1.f, 1.f, 1.f, 1.f);
+    }
 }
 
 Manager::Manager() : mRoot(std::make_unique<Element>("forme-ui-root"))
@@ -571,8 +578,7 @@ bool Manager::backspace()
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-    mFocused->eraseBackward();
-    return true;
+    return mFocused->eraseBackward();
 }
 
 bool Manager::deleteForward()
@@ -580,8 +586,7 @@ bool Manager::deleteForward()
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
-    mFocused->eraseForward();
-    return true;
+    return mFocused->eraseForward();
 }
 
 bool Manager::moveCaret(int direction)
