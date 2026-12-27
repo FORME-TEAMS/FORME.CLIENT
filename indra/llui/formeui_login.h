@@ -18,6 +18,7 @@ struct LoginActions
     std::function<void(const std::string&, const std::string&, bool)> onLogin;
     std::function<void()> onRegister;
     std::function<void()> onForgotPassword;
+    std::function<void()> onSettings;
 };
 
 class LoginScreen
