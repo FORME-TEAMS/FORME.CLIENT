@@ -14,6 +14,4 @@
   <button name="forme_sidebar_market" tool_tip="Маркетплейс"/>
   <text name="forme_sidebar_market_label">Маркет</text>
   <button name="forme_sidebar_preferences" tool_tip="Настройки"/>
-  <button name="forme_sidebar_home" tool_tip="Главная"/>
-  <text name="forme_sidebar_home_label">Главная</text>
 </panel>
