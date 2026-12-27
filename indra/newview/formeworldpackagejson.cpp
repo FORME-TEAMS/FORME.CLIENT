@@ -3,6 +3,7 @@
  */
 #include "formeworldpackagejson.h"
 #include "formeworldroadjson.h"
+#include "formeworldcityjson.h"
 #include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
@@ -721,6 +722,156 @@ std::optional<PaintProfile> decodePaint(std::string_view text,const Ribbon& road
             strict::integer(root.at("triangle_count"),MAX_MARK_FACES)==totals.faces);
         result.mVerifiedSha=std::string(expected_sha256);
         return std::optional<PaintProfile>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
+}
+}
+
+namespace ForMeWorldCityJson
+{
+namespace
+{
+namespace strict=ForMeWorldPackageJson;
+namespace json=boost::json;
+void require(bool condition)
+{
+    if (!condition) throw strict::Invalid{};
+}
+bool bytesMatch(std::string_view text,std::string_view digest,std::size_t limit,std::string_view name)
+{
+    if (text.empty() || text.size()>limit || !Mass::Detail::digest(digest)) return false;
+    using namespace ForMeWorldPackageIntegrity;
+    const std::array<DeclaredFile,1> declared{{{name,digest}}};
+    const std::array<SuppliedFile,1> supplied{{{name,std::as_bytes(std::span<const char>(text.data(),text.size()))}}};
+    return contentsMatch(declared,supplied);
+}
+template<std::size_t N>
+std::array<double,N> numbers(const json::value& value)
+{
+    const auto& a=strict::array(value,N);require(a.size()==N);
+    std::array<double,N> result{};
+    for (std::size_t i=0;i<N;++i) result[i]=strict::number(a[i]);
+    return result;
+}
+void geometry(const json::object& row,std::array<Mass::GlobalPosition,8>& vertices,
+    std::array<Mass::Triangle,12>& triangles)
+{
+    const auto& v=strict::array(row.at("vertices"),8);require(v.size()==8);
+    for (std::size_t i=0;i<v.size();++i) vertices[i]=numbers<3>(v[i]);
+    const auto& t=strict::array(row.at("triangles"),12);require(t.size()==12);
+    for (std::size_t i=0;i<t.size();++i)
+    {
+        const auto& triangle=strict::array(t[i],3);require(triangle.size()==3);
+        for (std::size_t k=0;k<3;++k) triangles[i][k]=static_cast<std::uint32_t>(strict::integer(triangle[k],7));
+    }
+}
+constexpr std::array<std::string_view,6> SOURCE_PATHS{"source-assets/buildings/central-city-T0403-blockout.json",
+    "world/region-index/planning-tiles.csv","world/roads-and-transport/road-network-draft.geojson",
+    "world/hydrology/river-network-draft.geojson","world/hydrology/inland-waterbodies-draft.geojson",
+    "source-assets/terrain/generate_world_tile.py"};
+}
+std::optional<MassDocument> decodeMass(std::string_view text,std::string_view expected_sha256)
+{
+    if (!bytesMatch(text,expected_sha256,MAX_MASS_BYTES,"city-mass.json")) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","world_id","tile_id","coordinate_system",
+            "provenance","building_count","vertex_count","triangle_count","source_sha256","source_inventory_sha256",
+            "terrain_sha256","terrain_samples_per_axis","authoring_exclusion_margin_m","buildings"});
+        MassDocument result;auto& storage=*result.mStorage;auto& meta=storage.metadata;
+        const auto owned=[&](const json::value& value){return storage.own(strict::string(value));};
+        meta.schema_version=static_cast<int>(strict::integer(root.at("schema_version"),1));
+        meta.classification=owned(root.at("classification"));meta.world_id=owned(root.at("world_id"));
+        meta.tile_id=owned(root.at("tile_id"));meta.coordinate_system=owned(root.at("coordinate_system"));meta.provenance=owned(root.at("provenance"));
+        meta.building_count=static_cast<std::size_t>(strict::integer(root.at("building_count"),Mass::MAX_BUILDINGS));
+        meta.vertex_count=static_cast<std::size_t>(strict::integer(root.at("vertex_count"),8*Mass::MAX_BUILDINGS));
+        meta.triangle_count=static_cast<std::size_t>(strict::integer(root.at("triangle_count"),12*Mass::MAX_BUILDINGS));
+        const auto& pins=strict::object(root.at("source_sha256"),{"source-assets/buildings/central-city-T0403-blockout.json",
+            "world/region-index/planning-tiles.csv","world/roads-and-transport/road-network-draft.geojson",
+            "world/hydrology/river-network-draft.geojson","world/hydrology/inland-waterbodies-draft.geojson",
+            "source-assets/terrain/generate_world_tile.py"});
+        for (std::size_t i=0;i<SOURCE_PATHS.size();++i)
+            meta.source_sha256[i]=owned(pins.at(json::string_view(SOURCE_PATHS[i].data(),SOURCE_PATHS[i].size())));
+        meta.source_inventory_sha256=owned(root.at("source_inventory_sha256"));meta.terrain_sha256=owned(root.at("terrain_sha256"));
+        meta.terrain_samples_per_axis=static_cast<std::size_t>(strict::integer(root.at("terrain_samples_per_axis"),1024));
+        meta.authoring_exclusion_margin_m=strict::number(root.at("authoring_exclusion_margin_m"));
+        const auto& rows=strict::array(root.at("buildings"),Mass::MAX_BUILDINGS);
+        require(rows.size()==meta.building_count && !rows.empty());
+        storage.buildings.reserve(rows.size());
+        for (const auto& value:rows)
+        {
+            const auto& row=strict::object(value,{"key","asset_id","instance_id","use","bounds_xy_m","authored_mass_height_m",
+                "terrain_min_m","terrain_max_m","terrain_grid_intersections","draft_exclusion_distance_m","base_z_m","roof_z_m","vertices","triangles"});
+            Mass::Building b{};
+            b.key=owned(row.at("key"));b.asset_id=owned(row.at("asset_id"));b.instance_id=owned(row.at("instance_id"));b.use=owned(row.at("use"));
+            b.bounds_xy_m=numbers<4>(row.at("bounds_xy_m"));b.authored_mass_height_m=strict::number(row.at("authored_mass_height_m"));
+            b.terrain_min_m=strict::number(row.at("terrain_min_m"));b.terrain_max_m=strict::number(row.at("terrain_max_m"));
+            b.terrain_grid_intersections=static_cast<std::size_t>(strict::integer(row.at("terrain_grid_intersections"),11000));
+            b.draft_exclusion_distance_m=strict::number(row.at("draft_exclusion_distance_m"));
+            b.base_z_m=strict::number(row.at("base_z_m"));b.roof_z_m=strict::number(row.at("roof_z_m"));
+            geometry(row,b.vertices,b.triangles);storage.buildings.push_back(b);
+        }
+        require(Mass::valid(result.view()));storage.verified_sha=expected_sha256;
+        return std::optional<MassDocument>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
+}
+std::optional<DetailsDocument> decodeDetails(std::string_view text,const MassDocument& mass,
+    std::string_view expected_sha256,const Snapshot& frame)
+{
+    const auto parent=mass.verifiedSourceSha256();
+    if (!parent || !bytesMatch(text,expected_sha256,MAX_DETAILS_BYTES,"city-details.json")) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","world_id","tile_id","coordinate_system",
+            "provenance","building_count","component_count","facade_panel_count","roof_crown_count","vertex_count","triangle_count",
+            "source_parent_sha256","source_style_sha256","terrain_sha256","source_inventory_sha256","buildings"});
+        DetailsDocument result;auto& storage=*result.mStorage;auto& meta=storage.metadata;
+        const auto owned=[&](const json::value& value){return storage.own(strict::string(value));};
+        meta.schema_version=static_cast<int>(strict::integer(root.at("schema_version"),1));
+        meta.classification=owned(root.at("classification"));meta.world_id=owned(root.at("world_id"));
+        meta.tile_id=owned(root.at("tile_id"));meta.coordinate_system=owned(root.at("coordinate_system"));meta.provenance=owned(root.at("provenance"));
+        meta.building_count=static_cast<std::size_t>(strict::integer(root.at("building_count"),Mass::MAX_BUILDINGS));
+        meta.component_count=static_cast<std::size_t>(strict::integer(root.at("component_count"),Details::MAX_COMPONENTS));
+        meta.facade_panel_count=static_cast<std::size_t>(strict::integer(root.at("facade_panel_count"),Details::MAX_COMPONENTS));
+        meta.roof_crown_count=static_cast<std::size_t>(strict::integer(root.at("roof_crown_count"),Mass::MAX_BUILDINGS));
+        meta.vertex_count=static_cast<std::size_t>(strict::integer(root.at("vertex_count"),8*Details::MAX_COMPONENTS));
+        meta.triangle_count=static_cast<std::size_t>(strict::integer(root.at("triangle_count"),12*Details::MAX_COMPONENTS));
+        meta.source_parent_sha256=owned(root.at("source_parent_sha256"));require(meta.source_parent_sha256==*parent);
+        meta.source_style_sha256=owned(root.at("source_style_sha256"));meta.terrain_sha256=owned(root.at("terrain_sha256"));
+        meta.source_inventory_sha256=owned(root.at("source_inventory_sha256"));
+        const auto& groups=strict::array(root.at("buildings"),Mass::MAX_BUILDINGS);
+        require(groups.size()==meta.building_count && groups.size()==mass.view().buildings.size() && !groups.empty());
+        storage.groups.reserve(groups.size());storage.components.resize(groups.size());
+        std::size_t total=0;
+        for (std::size_t i=0;i<groups.size();++i)
+        {
+            const auto& row=strict::object(groups[i],{"parent_asset_id","parent_instance_id","key","use","parent_bounds_m",
+                "expanded_bounds_xy_m","component_count","components"});
+            Details::Group group{};
+            group.parent_asset_id=owned(row.at("parent_asset_id"));group.parent_instance_id=owned(row.at("parent_instance_id"));
+            group.key=owned(row.at("key"));group.use=owned(row.at("use"));
+            group.parent_bounds=numbers<6>(row.at("parent_bounds_m"));group.expanded_bounds=numbers<4>(row.at("expanded_bounds_xy_m"));
+            group.component_count=static_cast<std::size_t>(strict::integer(row.at("component_count"),Details::MAX_PER_BUILDING));
+            const auto& components=strict::array(row.at("components"),Details::MAX_PER_BUILDING);
+            require(!components.empty() && components.size()==group.component_count && total<=meta.component_count &&
+                components.size()<=meta.component_count-total);
+            total+=components.size();auto& destination=storage.components[i];destination.reserve(components.size());
+            for (const auto& value:components)
+            {
+                const auto& item=strict::object(value,{"component_key","component_id","kind","anchor_face","material_id","bounds_m","vertices","triangles"});
+                Details::Component c{};
+                c.key=owned(item.at("component_key"));c.id=owned(item.at("component_id"));c.kind=owned(item.at("kind"));
+                c.anchor_face=owned(item.at("anchor_face"));c.material_id=owned(item.at("material_id"));c.bounds=numbers<6>(item.at("bounds_m"));
+                geometry(item,c.vertices,c.triangles);destination.push_back(c);
+            }
+            group.components=destination;storage.groups.push_back(group);
+        }
+        require(total==meta.component_count && Details::project(mass.view(),result.view(),*parent,frame).has_value());
+        storage.verified_sha=expected_sha256;
+        return std::optional<DetailsDocument>{std::move(result)};
     }
     catch (const strict::Invalid&) { return std::nullopt; }
 }

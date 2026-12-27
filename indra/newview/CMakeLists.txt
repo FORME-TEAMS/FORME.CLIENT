@@ -1199,6 +1199,7 @@ set(viewer_HEADER_FILES
     formeworldcitymaterials.h
     formeworldcitymesh.h
     formeworldcitynative.h
+    formeworldcityjson.h
     formeworldroadjson.h
     formeworldroadpaint.h
     formeworldterrainattributes.h
