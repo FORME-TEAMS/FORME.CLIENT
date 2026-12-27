@@ -152,6 +152,8 @@ public:
     bool insertText(const std::string& utf8);
     bool backspace();
     bool activateFocused();
+    bool focusNext(bool reverse = false);
+    bool clearFocusedText();
     Element* focused() const { return mFocused; }
 
 private:
