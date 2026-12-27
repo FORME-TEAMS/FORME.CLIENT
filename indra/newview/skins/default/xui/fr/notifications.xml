@@ -537,11 +537,6 @@ Pour ne placer le média que sur une seule face, choisissez Sélectionner une fa
 	<notification name="MustAgreeToLogIn">
 		Vous devez accepter lestermes et conditions; la Politique de confidentialité et les Conditions d&apos;utilisation de ForMe.World pour poursuivre votre connexion à [CURRENT_GRID].
 	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Non" yestext="OK"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		Impossible de mettre cet ensemble.
 Ce dossier ne contient pas d&apos;habits, de parties du corps ni de pièces jointes.
@@ -820,15 +815,6 @@ Ils seront temporairement incapables de se déplacer, de discuter ou d'interagir
 	<notification name="AcquireErrorObjectSpan">
 		Erreur d&apos;acquisition : les objets sont répartis dans plus d&apos;une région.
 Veuillez mettre tous les objets que vous souhaitez acquérir dans la même région.
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-Aller sur [_URL] pour obtenir des informations sur l&apos;achat de L$ ?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Annuler" yestext="OK"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		Impossible d’ajouter une nouvelle entrée à la liste des ignorés car vous avez atteint la limite de [MUTE_LIMIT] entrées.
@@ -3562,13 +3548,6 @@ N&apos;autorisez pas cet accès si vous ne comprenez pas entièrement pourquoi l
 			<button name="Client_Side_Mute" text="Bloquer"/>
 			<button name="Client_Side_Ignore" text="Ignorer"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Nous vous remercions de votre paiement.
-
-Votre solde en L$ sera mis à jour une fois le traitement terminé. Si le traitement prend plus de 20 minutes, il est possible que votre transaction soit annulée. Dans ce cas, le montant de l&apos;achat sera crédité sur votre solde en US$.
-
-Vous pouvez consulter le statut de votre paiement à la page Historique de mes transactions sur votre Page d&apos;accueil
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Vos mouvements sont maintenant pris en charge par un objet.
