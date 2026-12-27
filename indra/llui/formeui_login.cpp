@@ -1,0 +1,136 @@
+/**
+ * @file formeui_login.cpp
+ * @brief First native FORME.CLIENT login screen layout.
+ *
+ * The composition is based on doc/ui-concepts/02-login.jpg. This file builds
+ * native controls only; authentication remains owned by the existing client.
+ */
+#include "llviewerprecompiledheaders.h"
+#include "formeui_login.h"
+
+#include <algorithm>
+#include <memory>
+
+namespace FORMEUI
+{
+namespace
+{
+Style panelStyle()
+{
+    Style style;
+    style.background = {0.075f, 0.065f, 0.105f, 0.94f};
+    style.border = {0.38f, 0.27f, 0.52f, 0.92f};
+    style.border_width = 1.f;
+    style.radius = 18.f;
+    style.padding = 24.f;
+    style.gap = 12.f;
+    return style;
+}
+
+Style fieldStyle()
+{
+    Style style;
+    style.background = {0.12f, 0.105f, 0.16f, 0.98f};
+    style.border = {0.30f, 0.24f, 0.39f, 0.95f};
+    style.border_width = 1.f;
+    style.radius = 9.f;
+    style.padding = 12.f;
+    return style;
+}
+
+Style primaryButtonStyle()
+{
+    Style style;
+    style.background = {0.39f, 0.24f, 0.62f, 1.f};
+    style.border = {0.63f, 0.46f, 0.86f, 1.f};
+    style.border_width = 1.f;
+    style.radius = 10.f;
+    style.padding = 12.f;
+    return style;
+}
+}
+
+LoginScreen::LoginScreen(LoginActions actions)
+    : mActions(std::move(actions))
+{
+    build();
+}
+
+void LoginScreen::build()
+{
+    auto card = std::make_unique<Element>("login-card");
+    card->setStyle(panelStyle());
+    card->setLayout(LayoutMode::Vertical);
+
+    auto brand = std::make_unique<Element>("login-brand", ElementKind::Label);
+    brand->setText("FORME");
+    brand->setBounds({0.f, 0.f, 420.f, 54.f});
+    card->addChild(std::move(brand));
+
+    auto subtitle = std::make_unique<Element>("login-subtitle", ElementKind::Label);
+    subtitle->setText("Войдите в свой аккаунт");
+    subtitle->setBounds({0.f, 0.f, 420.f, 28.f});
+    card->addChild(std::move(subtitle));
+
+    auto username = std::make_unique<Element>("login-username", ElementKind::TextInput);
+    username->setText("Логин или электронная почта");
+    username->setPlaceholder("Введите логин или e-mail");
+    username->setBounds({0.f, 0.f, 420.f, 48.f});
+    username->setStyle(fieldStyle());
+    mUsername = username.get();
+    card->addChild(std::move(username));
+
+    auto password = std::make_unique<Element>("login-password", ElementKind::TextInput);
+    password->setText("Пароль");
+    password->setPlaceholder("Введите пароль");
+    password->setSecure(true);
+    password->setBounds({0.f, 0.f, 420.f, 48.f});
+    password->setStyle(fieldStyle());
+    mPassword = password.get();
+    card->addChild(std::move(password));
+
+    auto remember = std::make_unique<Element>("login-remember", ElementKind::Button);
+    remember->setText("Запомнить меня");
+    remember->setBounds({0.f, 0.f, 420.f, 28.f});
+    remember->setStyle(fieldStyle());
+    mRemember = remember.get();
+    card->addChild(std::move(remember));
+
+    auto submit = std::make_unique<Element>("login-submit", ElementKind::Button);
+    submit->setText("ВОЙТИ");
+    submit->setBounds({0.f, 0.f, 420.f, 50.f});
+    submit->setStyle(primaryButtonStyle());
+    submit->setOnClick([this]()
+    {
+        if (mActions.onLogin)
+            mActions.onLogin(mUsername->value(), mPassword->value(), mRemember->state() == ElementState::Selected);
+    });
+    card->addChild(std::move(submit));
+
+    auto registerButton = std::make_unique<Element>("login-register", ElementKind::Button);
+    registerButton->setText("Создать аккаунт");
+    registerButton->setBounds({0.f, 0.f, 420.f, 36.f});
+    registerButton->setOnClick([this]() { if (mActions.onRegister) mActions.onRegister(); });
+    card->addChild(std::move(registerButton));
+
+    auto forgot = std::make_unique<Element>("login-forgot", ElementKind::Button);
+    forgot->setText("Забыли пароль?");
+    forgot->setBounds({0.f, 0.f, 420.f, 28.f});
+    forgot->setOnClick([this]() { if (mActions.onForgotPassword) mActions.onForgotPassword(); });
+    card->addChild(std::move(forgot));
+
+    mCard = card.get();
+    mManager.root().addChild(std::move(card));
+}
+
+void LoginScreen::reshape(float width, float height)
+{
+    mManager.setViewport(width, height);
+
+    const float cardWidth = std::min(468.f, std::max(320.f, width - 40.f));
+    const float cardHeight = 390.f;
+    mCard->setBounds({(width - cardWidth) * 0.5f,
+        (height - cardHeight) * 0.5f, cardWidth, cardHeight});
+    mManager.layout();
+}
+} // namespace FORMEUI
