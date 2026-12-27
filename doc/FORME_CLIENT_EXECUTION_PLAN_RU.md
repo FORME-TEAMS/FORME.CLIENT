@@ -1,0 +1,137 @@
+# FORME.CLIENT — план перехода к социальному open-world клиенту
+
+**Целевая концепция:** FORME.3D Master Roadmap  
+**Рабочая ветка:** fix/forme-ui-visual-acceptance  
+**Статус:** план миграции; этапы не считаются выполненными без проверок.
+
+## 1. Роль клиента
+
+FORME.CLIENT должен стать нативным игровым клиентом с бесшовным открытым миром уровня современных roleplay-игр и социальной системой FORME с аватарами, редактором внешности, одеждой, инвентарём, друзьями, чатами, комнатами и взаимодействиями.
+
+## 2. Аудит существующей базы
+
+### Сохранить
+- Нативную C++ UI-систему и утверждённый визуальный язык FORME.
+- Авторизацию, login/session lifecycle и подключение к FORME.SERVER.
+- Рендеринг аватаров, скелет, appearance, attachments, анимации и жесты.
+- Inventory model, личный инвентарь, fitting room, outfit links и asset cache.
+- Друзей, профили, группы, диалоги, чат, уведомления.
+- Камеру, управление, world picking, медиа и необходимые creator-инструменты.
+- PBR/material/texture infrastructure, resource manager, audio и пригодные части текущего renderer.
+- FORME Shop/Marketplace и все текущие связанные компоненты — до отдельного решения владельца.
+
+### Адаптировать
+- Legacy region viewer → World Runtime adapter и единая глобальная система координат.
+- Region map → глобальная карта мира, маршруты и world index.
+- Region crossing → seamless spatial-cell transition.
+- Render pipeline → world streaming, LOD/HLOD, culling, asynchronous resource pipeline.
+- Текущие water/sky shaders → новая Environment Runtime после benchmark.
+- Avatar/network updates → устойчивые entity IDs, interpolation, interest management и reconnect.
+- Vehicle support → полноценный транспортный runtime, если существующая реализация не обеспечивает физику и мультиплеер.
+
+### Вывести после проверки зависимостей
+- Старые UI/окна/маршруты функций, ранее согласованных к удалению.
+- Land auction/sale/holdings и устаревшую parcel-commerce логику.
+- Неиспользуемые Firestorm/Viewer пользовательские функции, не нужные входу, аватарам, социальным сценариям, инвентарю, миру, creator tools и marketplace.
+- Дублирующие environment editor UI: ручное управление погодой/временем игроком не возвращать; визуализация серверной среды остаётся обязательной.
+- Демонстрационные Home/Dashboard элементы: после входа игрок попадает сразу в мир.
+
+Удаление выполняется по dependency graph, с поиском C++/XML/localization/assets/CMake/tests/runtime references. Нельзя удалять renderer, resource loaders или сетевые environment handlers только потому, что пользовательские настройки окружения уже удалены.
+
+## 3. Критический архитектурный gate: пригодность текущего viewer
+
+Текущая база содержит OpenGL/GLSL viewer renderer и существующие avatar/social/network systems. Нельзя заранее объявлять его достаточным для мира масштаба GTA-like open world.
+
+### C0 — воспроизводимый baseline
+- Полная сборка текущей ветки на поддерживаемых Windows/macOS targets.
+- Базовые сцены и GPU/CPU/VRAM/RAM/frame-time measurements.
+- Анализ threading, asset cache, texture upload, terrain/mesh pipeline, physics integration.
+- Список renderer limitations и поддерживаемых GPU capabilities.
+
+### C1 — open-world feasibility prototype
+- Тестовый локальный world package: terrain, highway, junction, city block, coast.
+- Глобальные координаты и floating origin/origin rebasing prototype.
+- Background IO/decode/upload; запрет blocking asset loads в render/game thread.
+- Terrain/mesh/texture LOD и HLOD.
+- Асинхронная подготовка road collision ahead of vehicle.
+- 30-minute continuous drive stress test.
+- Сравнение текущего viewer renderer/physics с альтернативной архитектурой.
+
+**Decision gate:** если текущий renderer/physics не проходит измеримые критерии, разработать отдельный FORME World Runtime/renderer и переносить пригодные avatar/social/inventory/network systems через адаптеры. Не начинать тотальную перепись без доказательства.
+
+## 4. Этапы
+
+### C2 — World Package Runtime
+- Signed/versioned manifest, world coordinate index, tile dependency graph.
+- Установка базового пакета мира вместе с клиентом или отдельным обязательным локальным пакетом.
+- Дополнительные world packs устанавливаются/обновляются до игры или фоново с запасом.
+- Во время обычной поездки не загружать базовую геометрию мира по сети.
+- Проверка checksum, rollback и несовместимых версий.
+
+### C3 — локальный World Streaming
+- Predictive prefetch по скорости, направлению и маршруту.
+- Terrain LOD, mesh LOD, HLOD, texture mip streaming.
+- Asynchronous IO/decode/upload и memory budget.
+- Road/bridge/tunnel geometry и collision имеют приоритет.
+- Graceful fallback при медленном накопителе или нехватке памяти.
+
+### C4 — бесшовный World Renderer
+- Global coordinates и floating origin.
+- Terrain stitching, seamless material/normal/height boundaries.
+- Occlusion/distance culling, impostors и дальние городские HLOD.
+- Стабильные тени, освещение и материалы при смене LOD.
+- Визуальная приёмка на длинном маршруте.
+
+### C5 — транспорт и дорожная сцена
+- Управление автомобилем, камера, посадка/высадка.
+- Vehicle interpolation и prediction согласно серверному контракту.
+- Road graph, junctions, bridges, tunnels, signs, street lighting.
+- Динамические объекты и трафик.
+- Никакой видимой загрузки коллайдера после появления дороги на экране.
+
+### C6 — Social/Avatar integration
+- Сохранить editor, appearance, wearables, attachments, animations, inventory, fitting room, saved looks.
+- Сохранить friends, groups, chat, notifications, profiles.
+- Синхронизировать seat/vehicle poses, animations, gestures и interaction events.
+- Сохранить creator permissions и FORME Shop/Marketplace.
+- UI после login сразу открывает world HUD.
+
+### C7 — Environment Engine
+- Атмосфера, sky, clouds, sun/moon.
+- Water/ocean, waves, foam, reflections/refraction, underwater.
+- Rain/snow/fog/storm/wind and surface response.
+- Server-authoritative clock/weather; client-side rendering.
+- Audio ambience.
+
+### C8 — качество, производительность и релиз
+- Low/Medium/High/Ultra/Custom.
+- Multi-platform graphics fallbacks.
+- Long-drive tests, multi-client tests, reconnect and asset package update.
+- Capture frame-time spikes, memory peaks, streaming misses and GPU upload stalls.
+- Windows/macOS build, launch and live world acceptance.
+
+## 5. Обязательные клиентские тесты
+
+- 30 минут движения по маршруту через город/шоссе/мост/лес/побережье.
+- 60/120/180 км/ч test profiles, если эти скорости поддерживаются физикой.
+- Стресс поворотов, развязок и смены направления.
+- Проверка disk IO, texture upload и shader compilation spikes.
+- Нет видимой дороги без готового collider.
+- Нет пропавших текстур/мешей и скачков LOD на стыках.
+- Два клиента видят согласованное движение автомобилей и аватаров.
+- Из машины можно выйти, открыть inventory, сменить outfit и продолжить игру.
+- Reconnect восстанавливает состояние без дублирования сущностей.
+
+## 6. Текущие ограничения и запреты
+
+- Не удалять Marketplace/FORМE Shop.
+- Не менять редактор аватара без отдельного утверждения.
+- Не возвращать старый Home/Dashboard после авторизации.
+- Не возвращать ручные пользовательские настройки времени/погоды.
+- Не считать существующие water shaders/legacy region renderer доказательством open-world readiness.
+- Не заменять renderer до feasibility comparison.
+- Не менять серверные wire contracts без совместных тестов.
+
+## 7. Definition of Done
+
+Каждый этап требует кода, сборки, automated regression, live visual acceptance, измерений и точных SHA клиента/сервера. Скриншоты концептов не являются доказательством runtime. Отчёт должен отдельно указывать подтверждённые платформы и неподтверждённые проверки.
