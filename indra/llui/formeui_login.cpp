@@ -94,6 +94,11 @@ void LoginScreen::build()
     remember->setBounds({0.f, 0.f, 420.f, 28.f});
     remember->setStyle(fieldStyle());
     mRemember = remember.get();
+    remember->setOnClick([this]()
+    {
+        mRemember->setState(mRemember->state() == ElementState::Selected
+            ? ElementState::Normal : ElementState::Selected);
+    });
     card->addChild(std::move(remember));
 
     auto submit = std::make_unique<Element>("login-submit", ElementKind::Button);
@@ -128,7 +133,7 @@ void LoginScreen::reshape(float width, float height)
     mManager.setViewport(width, height);
 
     const float cardWidth = std::min(468.f, std::max(320.f, width - 40.f));
-    const float cardHeight = 390.f;
+    const float cardHeight = 440.f;
     mCard->setBounds({(width - cardWidth) * 0.5f,
         (height - cardHeight) * 0.5f, cardWidth, cardHeight});
     mManager.layout();
