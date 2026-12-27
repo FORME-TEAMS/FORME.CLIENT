@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - codex/macos-build-fe5645c
+      - fix/forme-ui-visual-acceptance
   pull_request:
     branches:
       - fix/forme-no-voice-preflight-missing-asset
