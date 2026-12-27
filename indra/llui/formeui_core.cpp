@@ -174,47 +174,143 @@ const Element* Element::find(const std::string& id) const
 
 void Element::measureAndArrange()
 {
-    if (mChildren.empty())
-        return;
+    const auto clampWidth = [](const Element& element, float value)
+    {
+        return std::max(element.mMinWidth, std::min(element.mMaxWidth, value));
+    };
+    const auto clampHeight = [](const Element& element, float value)
+    {
+        return std::max(element.mMinHeight, std::min(element.mMaxHeight, value));
+    };
 
     if (mLayout == LayoutMode::Absolute)
     {
         for (auto& child : mChildren)
+        {
+            child->mBounds.width = clampWidth(*child, child->mBounds.width);
+            child->mBounds.height = clampHeight(*child, child->mBounds.height);
             child->measureAndArrange();
+        }
         return;
     }
 
-    const float innerWidth = std::max(0.f, mBounds.width - 2.f * mStyle.padding);
-    const float innerHeight = std::max(0.f, mBounds.height - 2.f * mStyle.padding);
-    float cursor = mLayout == LayoutMode::Vertical
-        ? mBounds.bottom + mBounds.height - mStyle.padding
-        : mBounds.left + mStyle.padding;
+    const float padding = std::max(0.f, mStyle.padding);
+    const float gap = std::max(0.f, mStyle.gap);
+    const float innerWidth = std::max(0.f, mBounds.width - 2.f * padding);
+    const float innerHeight = std::max(0.f, mBounds.height - 2.f * padding);
+    const bool vertical = mLayout == LayoutMode::Vertical;
+
+    std::vector<Element*> visibleChildren;
+    std::vector<float> mainSizes;
+    std::vector<float> preferredSizes;
+    visibleChildren.reserve(mChildren.size());
+    mainSizes.reserve(mChildren.size());
+    preferredSizes.reserve(mChildren.size());
 
     for (auto& child : mChildren)
     {
         if (!child->mVisible)
             continue;
-        Rect bounds = child->mBounds;
-        if (mLayout == LayoutMode::Vertical)
+        const float preferred = vertical
+            ? clampHeight(*child, child->mBounds.height)
+            : clampWidth(*child, child->mBounds.width);
+        visibleChildren.push_back(child.get());
+        preferredSizes.push_back(preferred);
+        mainSizes.push_back(preferred);
+    }
+
+    if (visibleChildren.empty())
+        return;
+
+    const float gapTotal = gap * static_cast<float>(visibleChildren.size() - 1);
+    const float availableMain = std::max(0.f,
+        (vertical ? innerHeight : innerWidth) - gapTotal);
+    float usedMain = 0.f;
+    for (float size : mainSizes)
+        usedMain += size;
+
+    float remaining = availableMain - usedMain;
+    // Iteratively redistribute free space as children reach their min/max bounds.
+    for (std::size_t pass = 0;
+         pass < visibleChildren.size() && std::fabs(remaining) > 0.01f;
+         ++pass)
+    {
+        float totalWeight = 0.f;
+        for (std::size_t i = 0; i < visibleChildren.size(); ++i)
         {
+            const Element& child = *visibleChildren[i];
+            if (remaining > 0.f)
+            {
+                const float maximum = vertical ? child.mMaxHeight : child.mMaxWidth;
+                if (mainSizes[i] + 0.01f < maximum)
+                    totalWeight += child.mFlexGrow;
+            }
+            else
+            {
+                const float minimum = vertical ? child.mMinHeight : child.mMinWidth;
+                if (mainSizes[i] - 0.01f > minimum)
+                    totalWeight += child.mFlexShrink * std::max(1.f, preferredSizes[i]);
+            }
+        }
+
+        if (totalWeight <= 0.f)
+            break;
+
+        const float before = remaining;
+        float consumed = 0.f;
+        for (std::size_t i = 0; i < visibleChildren.size(); ++i)
+        {
+            Element& child = *visibleChildren[i];
+            const float minimum = vertical ? child.mMinHeight : child.mMinWidth;
+            const float maximum = vertical ? child.mMaxHeight : child.mMaxWidth;
+            const float weight = remaining > 0.f
+                ? child.mFlexGrow
+                : child.mFlexShrink * std::max(1.f, preferredSizes[i]);
+            if (weight <= 0.f)
+                continue;
+
+            const float share = before * weight / totalWeight;
+            const float adjusted = std::max(minimum,
+                std::min(maximum, mainSizes[i] + share));
+            consumed += adjusted - mainSizes[i];
+            mainSizes[i] = adjusted;
+        }
+
+        if (std::fabs(consumed) < 0.01f)
+            break;
+        remaining -= consumed;
+    }
+
+    float cursor = vertical
+        ? mBounds.bottom + mBounds.height - padding
+        : mBounds.left + padding;
+
+    for (std::size_t i = 0; i < visibleChildren.size(); ++i)
+    {
+        Element& child = *visibleChildren[i];
+        Rect bounds = child.mBounds;
+        if (vertical)
+        {
+            bounds.height = mainSizes[i];
+            bounds.width = clampWidth(child, innerWidth);
             cursor -= bounds.height;
-            bounds.left = mBounds.left + mStyle.padding;
+            bounds.left = mBounds.left + padding;
             bounds.bottom = cursor;
-            bounds.width = innerWidth;
-            cursor -= mStyle.gap;
         }
         else
         {
+            bounds.width = mainSizes[i];
+            bounds.height = clampHeight(child, innerHeight);
             bounds.left = cursor;
-            bounds.bottom = mBounds.bottom + mStyle.padding;
-            bounds.height = innerHeight;
-            cursor += bounds.width + mStyle.gap;
+            bounds.bottom = mBounds.bottom + padding +
+                (innerHeight - bounds.height) * 0.5f;
         }
-        child->mBounds = bounds;
-        child->measureAndArrange();
+
+        child.mBounds = bounds;
+        child.measureAndArrange();
+        cursor += vertical ? -gap : (bounds.width + gap);
     }
 }
-
 
 void Renderer::drawSolidRect(const Rect& bounds, const Color& color)
 {
