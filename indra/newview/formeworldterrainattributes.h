@@ -279,4 +279,70 @@ inline std::optional<AttributedPacket> buildRawLod(
             return Detail::rawNormal(field,neighbors,mesh->source_axis[r],mesh->source_axis[c]);
         });
 }
+
+// Explicit generated-source pins and chosen LOD for this one synchronous
+// build. A supplied edge is required to resolve; omitted edges use the
+// existing one-sided boundary policy (not automatic neighbor discovery).
+struct CachedSource
+{
+    std::string_view tile_id,expected_digest;
+    std::size_t resolution=0,stride=0;
+};
+using CachedNeighbors=std::array<std::optional<CachedSource>,4>;
+
+inline std::optional<AttributedPacket> buildCachedRawLod(
+    const ForMeWorldFrame::Controller& controller,const ForMeWorldFrame::Attachment& attachment,
+    std::uint64_t sequence,const CachedSource& center,const UvProfile& profile,
+    const CachedNeighbors& neighbors={})
+{
+    // Capture only the controller's current accepted frame, never a caller's
+    // possibly stale or fabricated snapshot. Controller is single-owner.
+    const auto frame=controller.snapshot();
+    if (!frame || frame->origin.attachment!=attachment || frame->origin.frame_sequence!=sequence)
+        return std::nullopt;
+    const auto valid=[](const CachedSource& source)
+    {
+        return source.resolution>=ForMeWorldTerrain::MIN_RESOLUTION &&
+            source.resolution<=ForMeWorldTerrain::MAX_RESOLUTION && source.resolution%256==0 &&
+            source.stride>0 && source.stride<source.resolution;
+    };
+    if (!valid(center)) return std::nullopt;
+    const auto tile=ForMeWorldTerrainProjection::selectedTile(*frame,center.tile_id);
+    if (!tile) return std::nullopt;
+    // The four directions are distinct and never the center. Validate all
+    // requested sources before copying. At most five distinct cache fields
+    // means aggregate logical sample copies cannot exceed its 64 MiB budget.
+    for (std::size_t n=0;n<neighbors.size();++n)
+    {
+        if (!neighbors[n]) continue;
+        const auto& source=*neighbors[n];
+        if (!valid(source) || source.resolution!=center.resolution ||
+            std::max(center.stride,source.stride)%std::min(center.stride,source.stride))
+            return std::nullopt;
+        const auto other=ForMeWorldTerrainProjection::selectedTile(*frame,source.tile_id);
+        if (!other || !ForMeWorldTerrainLod::Detail::adjacent(*tile,*other,
+            static_cast<ForMeWorldTerrainLod::Edge>(n))) return std::nullopt;
+    }
+    const auto read=[&](const CachedSource& source)
+    {
+        return controller.copyTerrainSource(attachment,sequence,source.tile_id,
+            source.resolution,source.expected_digest);
+    };
+    const auto field=read(center);
+    if (!field) return std::nullopt;
+    std::array<std::optional<ForMeWorldTerrain::Heightfield>,4> fields;
+    RawLodNeighbors raw{};
+    for (std::size_t n=0;n<neighbors.size();++n)
+    {
+        if (!neighbors[n]) continue;
+        fields[n]=read(*neighbors[n]);
+        if (!fields[n]) return std::nullopt;
+        raw[n]=RawLodNeighbor{&*fields[n],neighbors[n]->stride};
+    }
+    // Local borrowed pointers never escape; returned packet owns the existing
+    // CPU projection/attribute arrays, not the source fields or cache entries.
+    // Projection/mesh allocations and snapshot/container overhead are separate
+    // from the bounded logical source-copy budget.
+    return buildRawLod(*field,center.stride,*frame,profile,raw);
+}
 }

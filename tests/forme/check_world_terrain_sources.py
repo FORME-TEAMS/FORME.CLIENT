@@ -83,25 +83,80 @@ int main()
         {{0,0},16},neighbors);
     assert(packet && packet->basis_source==ForMeWorldTerrainAttributes::BasisSource::RawSampleSlope);
 
+    using namespace ForMeWorldTerrainAttributes;
+    const CachedSource fine{"T0000",zero_hash,256,16},coarse{"T0001",zero_hash,256,64};
+    CachedNeighbors cache_neighbors{};
+    cache_neighbors[1]=coarse;
+    auto cached=buildCachedRawLod(controller,*session,1,fine,{{0,0},16},cache_neighbors);
+    assert(cached && cached->basis_source==packet->basis_source &&
+        cached->neighbor_used==packet->neighbor_used &&
+        ForMeWorldTerrainProjection::matchesFrame(cached->projection,*frame));
+    assert(cached->projection.batches.size()==packet->projection.batches.size());
+    for (std::size_t n=0;n<cached->projection.batches.size();++n)
+    {
+        const auto& a=cached->projection.batches[n]; const auto& b=packet->projection.batches[n];
+        assert(a.positions==b.positions && a.indices==b.indices);
+        assert(cached->attributes[n].normals==packet->attributes[n].normals &&
+            cached->attributes[n].tangents==packet->attributes[n].tangents &&
+            cached->attributes[n].world_uv==packet->attributes[n].world_uv);
+    }
+    CachedNeighbors reverse{}; reverse[0]=fine;
+    auto right=buildCachedRawLod(controller,*session,1,coarse,{{0,0},16},reverse);
+    assert(right && right->neighbor_used[0]);
+    const auto& left_batch=cached->projection.batches[0];
+    const auto& right_batch=right->projection.batches[0];
+    assert(left_batch.rows==17 && right_batch.rows==5);
+    for (std::size_t row=0;row<5;++row)
+    {
+        const auto l=(row*4)*17+16,r=row*5;
+        assert(left_batch.positions[l]==right_batch.positions[r] &&
+            cached->attributes[0].normals[l]==right->attributes[0].normals[r] &&
+            cached->attributes[0].tangents[l]==right->attributes[0].tangents[r] &&
+            cached->attributes[0].world_uv[l]==right->attributes[0].world_uv[r]);
+    }
+    auto omitted=buildCachedRawLod(controller,*session,1,fine,{{0,0},16});
+    assert(omitted && !omitted->neighbor_used[1]); // no implicit discovery
+    assert(!buildCachedRawLod(controller,*wrong,1,fine,{{0,0},16},cache_neighbors));
+    assert(!buildCachedRawLod(controller,*session,2,fine,{{0,0},16},cache_neighbors));
+    auto bad_source=fine; bad_source.expected_digest=one_hash;
+    assert(!buildCachedRawLod(controller,*session,1,bad_source,{{0,0},16},cache_neighbors));
+    bad_source=fine; bad_source.resolution=512;
+    assert(!buildCachedRawLod(controller,*session,1,bad_source,{{0,0},16},cache_neighbors));
+    auto bad_neighbors=cache_neighbors; bad_neighbors[1]->expected_digest=one_hash;
+    assert(!buildCachedRawLod(controller,*session,1,fine,{{0,0},16},bad_neighbors));
+    bad_neighbors=cache_neighbors; bad_neighbors[1]->stride=63;
+    assert(!buildCachedRawLod(controller,*session,1,fine,{{0,0},16},bad_neighbors));
+    bad_neighbors=cache_neighbors; bad_neighbors[0]=coarse;
+    assert(!buildCachedRawLod(controller,*session,1,fine,{{0,0},16},bad_neighbors)); // duplicate/wrong edge
+    assert(!buildCachedRawLod(controller,*session,1,fine,{{0,0},0},cache_neighbors));
+
     auto invalid=input; invalid.camera={13000,512,100}; invalid.max_tiles=0;
     assert(!controller.update(*session,2,invalid) && copy(1,"T0000"));
     const std::array<ProxyInput,1> bad_proxies{{{"bad",{1e100,0,0}}}};
     invalid=input; invalid.camera={13000,512,100}; invalid.proxies=bad_proxies;
     assert(!controller.update(*session,2,invalid) && copy(1,"T0001"));
     assert(!controller.detach(*wrong) && copy(1,"T0000"));
+    assert(buildCachedRawLod(controller,*session,1,fine,{{0,0},16},cache_neighbors));
     // Rebase but retain a selected field, then evict in a successful update.
     input={{13000,512,100},{0,0},0,15000,15000,20,{}};
     assert(controller.update(*session,2,input));
     assert(controller.snapshot()->origin.origin_generation==2);
     assert(copy(2,"T0000") && !copy(1,"T0000") && !retain(1,"T0000"));
+    assert(!ForMeWorldTerrainProjection::matchesFrame(cached->projection,*controller.snapshot()));
+    assert(!buildCachedRawLod(controller,*session,1,fine,{{0,0},16},cache_neighbors));
+    auto rebased=buildCachedRawLod(controller,*session,2,fine,{{0,0},16},cache_neighbors);
+    assert(rebased && ForMeWorldTerrainProjection::matchesFrame(rebased->projection,*controller.snapshot()));
     input.enter_radius=0; input.exit_radius=0; input.max_tiles=1;
     assert(controller.update(*session,3,input));
     assert(!copy(3,"T0000") && preserved->sample(0,0)==0);
     input.camera={512,512,100};
     assert(controller.update(*session,4,input));
     assert(!copy(4,"T0000")); // selected again, but actually evicted
+    assert(!buildCachedRawLod(controller,*session,4,fine,{{0,0},16}));
     assert(!controller.retainTerrainSource(*session,4,"T0000",256,one_hash,one));
     assert(retain(4,"T0000") && copy(4,"T0000"));
+    assert(buildCachedRawLod(controller,*session,4,fine,{{0,0},16}));
+    assert(!buildCachedRawLod(controller,*session,4,fine,{{0,0},16},cache_neighbors));
     assert(controller.detach(*session));
 
     auto new_version=grid("0.2.0");
@@ -117,6 +172,11 @@ int main()
         assert(controller.retainTerrainSource(*next,1,id,256,zero_hash,zero));
     }
     assert(!controller.retainTerrainSource(*next,1,"T0016",256,zero_hash,zero));
+    const CachedSource mismatched_center{"T0000",one_hash,256,16};
+    assert(!buildCachedRawLod(controller,*next,1,mismatched_center,{{0,0},16},cache_neighbors));
+    // Both pins are valid, but original shared border differs; no fallback.
+    assert(buildCachedRawLod(controller,*next,1,mismatched_center,{{0,0},16}));
+
     assert(controller.retainTerrainSource(*next,1,"T0001",256,zero_hash,zero));
     assert(controller.copyTerrainSource(*next,1,"T0000",256,one_hash)->sample(0,0)==1);
     input.camera={16800,512,100}; input.enter_radius=0; input.exit_radius=0; input.max_tiles=1;
@@ -131,12 +191,17 @@ int main()
     assert(controller.retainTerrainSource(*sized,1,"T0000",2816,large_hash,large));
     assert(controller.retainTerrainSource(*sized,1,"T0001",2816,large_hash,large));
     assert(!controller.retainTerrainSource(*sized,1,"T0002",2816,large_hash,large));
+    const CachedSource large_center{"T0001",large_hash,2816,256};
+    CachedNeighbors large_neighbors{}; large_neighbors[0]=CachedSource{"T0000",large_hash,2816,256};
+    assert(buildCachedRawLod(controller,*sized,1,large_center,{{0,0},16},large_neighbors));
+    large_neighbors[1]=CachedSource{"T0002",large_hash,2816,256}; // selected but not resident
+    assert(!buildCachedRawLod(controller,*sized,1,large_center,{{0,0},16},large_neighbors));
     // With only tile 2 selected, both large copies were released.
     input.camera={2560,512,100}; input.enter_radius=0; input.exit_radius=0; input.max_tiles=1;
     assert(controller.update(*sized,2,input));
     assert(controller.retainTerrainSource(*sized,2,"T0002",2816,large_hash,large));
     assert(controller.detach(*sized));
-    std::cout << "Controller generated RAW32: digest, selected/live owner+frame, immutable reload, both rollback paths, rebase/eviction, tile+byte budgets, C4 consumption PASS\n";
+    std::cout << "Controller generated RAW32: digest, selected/live owner+frame, immutable reload, both rollback paths, rebase/eviction, tile+byte budgets, C4 direct and cache-composed reciprocal attributes PASS\n";
 }
 '''
 for label,n,value in [("ZERO",256,0),("ONE",256,0x3F800000),("NAN",256,0x7FC00000),("LARGE",2816,0)]:
