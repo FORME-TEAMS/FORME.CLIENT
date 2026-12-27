@@ -79,7 +79,9 @@ for obsolete in (
     "floater_my_environments.xml", "panel_region_environment.xml",
     "panel_settings_sky_atmos.xml", "panel_settings_sky_clouds.xml",
     "panel_settings_sky_density.xml", "panel_settings_sky_sunmoon.xml",
-    "panel_settings_water.xml",
+    "panel_settings_water.xml", "panel_fs_settings_sky_atmos.xml",
+    "panel_fs_settings_sky_clouds.xml", "panel_fs_settings_sky_sunmoon.xml",
+    "panel_fs_settings_water.xml",
 ):
     assert not list(locale_root.glob("*/" + obsolete)), obsolete
 
@@ -99,12 +101,15 @@ assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
 assert (ROOT / "indra/newview/llenvironment.h").is_file()
 environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
 environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
-for obsolete_api in ("setManualEnvironment", "saveToSettings()", "loadFromSettings()", "loadSkyWaterFromSettings"):
+for obsolete_api in ("setManualEnvironment", "saveToSettings()", "loadFromSettings()", "loadSkyWaterFromSettings",
+                     "updateRegion(", "updateParcel(", "resetRegion(", "resetParcel(",
+                     "coroUpdateEnvironment", "coroResetEnvironment"):
     assert obsolete_api not in environment_cpp
     assert obsolete_api not in environment_h
 settings = (ROOT / "indra/newview/app_settings/settings.xml").read_text()
 for obsolete_setting in ("EnvironmentPersistAcrossLogin", "FSEnvironmentManualTransitionTime",
-                         "FSRepeatedEnvTogglesShared", "FSUseCompactEnvironmentFloaters"):
+                         "FSRepeatedEnvTogglesShared", "FSUseCompactEnvironmentFloaters",
+                         "WaterPresetName", "SkyPresetName", "DayCycleName"):
     assert obsolete_setting not in settings
 startup = (ROOT / "indra/newview/llstartup.cpp").read_text()
 shutdown = (ROOT / "indra/newview/llappviewer.cpp").read_text()
