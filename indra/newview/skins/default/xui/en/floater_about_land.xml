@@ -44,9 +44,6 @@
       <panel.string name="area_size_text">
                 [AREA] m²
             </panel.string>
-      <panel.string name="auction_id_text">
-                Auction ID: [ID]
-            </panel.string>
       <panel.string name="need_tier_to_modify">
                 You must approve your purchase to modify this land.
             </panel.string>
@@ -162,7 +159,6 @@ Loading...
                 Loading...
             </text>
       <button enabled="false" follows="left|top" height="23" label="Buy Land" layout="topleft" left_delta="52" top_pad="5" name="Buy Land..." width="130" />
-      <button enabled="false" follows="left|top" height="23" label="Linden Sale" layout="topleft" left="10" name="Linden Sale..." tool_tip="Land must be owned, set content, and not already for auction." top_pad="-23" width="150" />
       <button enabled="true" follows="left|top" height="23" label="Script Info" layout="topleft" left="10" name="Scripts..." top_pad="1" width="150" />
       <button enabled="false" follows="left|top" height="23" label="Buy For Group" layout="topleft" right="-10" name="Buy For Group..." top_delta="0" width="180" />
       <button enabled="false" follows="left|top" height="23" label="Buy Pass" layout="topleft" left_delta="-135" name="Buy Pass..." tool_tip="A pass gives you temporary access to this land." top_delta="0" width="130" />
