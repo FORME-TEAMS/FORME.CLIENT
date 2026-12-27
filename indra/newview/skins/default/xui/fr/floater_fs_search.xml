@@ -18,8 +18,7 @@
 		<panel label="Lieux" name="panel_ls_places"/>
 		<panel label="Ventes de terrain" name="panel_ls_land"/>
 		<panel label="Evènements" name="panel_ls_events"/>
-		<panel label="Petites annonces" name="panel_ls_classifieds"/>
-	</tab_container>
+</tab_container>
 	<panel name="panel_ls_details">
 		<button label="Ouvrir le profil" name="people_profile_btn"/>
 		<button label="Envoyer un message" name="people_message_btn"/>
