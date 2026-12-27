@@ -2913,8 +2913,8 @@ void MainPanel::navigateTo(const std::string& route)
     if (show_people && people_content) people_content->onOpen(LLSD());
     if (show_inventory && inventory_content) inventory_content->onOpen(LLSD());
 
-    // Destinations not yet migrated remain inside the workspace rather than
-    // opening legacy floaters. Failed lazy page creation also gets a visible fallback.
+    // Unfinished workspace sections stay inside the native page host.
+    // Failed lazy page creation also gets a visible fallback.
     if (content_host)
     {
         LLTextBox* status = content_host->getChild<LLTextBox>("workspace_page_status", false);
