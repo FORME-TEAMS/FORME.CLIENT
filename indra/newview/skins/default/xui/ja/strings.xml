@@ -597,9 +597,6 @@ ForMe.World
 	<string name="TooltipEventUrl">
 		クリックしてこのグループの説明文を閲覧します。
 	</string>
-	<string name="TooltipClassifiedUrl">
-		クリックしてこのクラシファイド広告を見ます。
-	</string>
 	<string name="TooltipParcelUrl">
 		クリックしてこの区画の説明文を見ます。
 	</string>
@@ -2835,33 +2832,14 @@ ForMe.World
 	<string name="EnvironmentTransparent">
 		透過
 	</string>
-	<!-- panel classified -->
-	<string name="ClassifiedClicksTxt">
-		クリック回数：[TELEPORT]テレポート、[MAP]マップ、[PROFILE]プロフィール
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		（掲載後に更新）
-	</string>
 	<!-- panel picks -->
-	<string name="NoPicksClassifiedsText">
-		ピックやクラシファイド広告を作成していません。作成するには、下にある「＋」ボタンをクリックします。
-	</string>
 	<string name="NoPicksText">
 		ピックを作成していません。「新規」ボタンをクリックしてピックを作成できます。
-	</string>
-	<string name="NoClassifiedsText">
-		クラシファイド広告を作成していません。「新規」ボタンをクリックしてクラシファイド広告を作成できます。
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		ピック、またはクラシファイド広告がありません
 	</string>
 	<string name="NoAvatarPicksText">
 		ピックがありません
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		クラシファイド広告がありません
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		読み込んでいます…
 	</string>
 	<!-- Multi Preview Floater -->
@@ -5018,9 +4996,6 @@ ForMe.World
 	</string>
 	<string name="to upload">
 		アップロード
-	</string>
-	<string name="to publish a classified ad">
-		クラシファイド広告掲載
 	</string>
 	<string name="uploading_costs">
 		アップロード費用はL$ [AMOUNT]です。
