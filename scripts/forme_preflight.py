@@ -256,6 +256,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain_lod_attributes.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain_projection.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_road_projection.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_city_projection.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_road_json_model.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_boost_json_linkage.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain_attributes.py')])
