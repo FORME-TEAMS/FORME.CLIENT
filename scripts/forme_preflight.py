@@ -253,6 +253,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_frame.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain_projection.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_terrain_attributes.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_local_snapshot_presets.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_inventory_detail_reset.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_inventory_animation_preview.py')])
