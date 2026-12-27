@@ -502,16 +502,6 @@
 	<notification name="MustAgreeToLogIn">
 		你必須同意服務條款才可繼續登入 [CURRENT_GRID]。
 	</notification>
-	<notification name="CouldNotBuyCurrency">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okbutton" yestext="確定"/>
-	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		無法穿上裝扮。
 裝扮檔案夾裡沒有任何衣物、身體部位或附件。
@@ -800,12 +790,6 @@
 	<notification name="AcquireErrorObjectSpan">
 		取得錯誤：物件跨越多個區域。
 請將所欲取得的物件移到同一區域。
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-前往 [_URL] 得知如何購買 L$？
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
 	</notification>
 	<notification name="MuteLimitReached">
 		封鎖清單名額無法增加，因為你已達[MUTE_LIMIT]名的上限。
@@ -3617,13 +3601,6 @@ URL：[AUDIOURL]
 			<button name="Client_Side_Mute" text="封鎖"/>
 			<button name="Client_Side_Ignore" text="忽視"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		感謝你付款！
-
-處理完成後，你的 L$ 餘額將會更新。 如果處理過程超過 20 分鐘，你的交易可能被取消。 在這狀況下，購買金額將退回給你的 US$ 餘額。
-
-你可以到你的塗鴉牆上的交易歷史記錄頁面，檢視付款狀態。
 	</notification>
 	<notification name="FirstOverrideKeys">
 		你的方向鍵現在被一個物件控制。
