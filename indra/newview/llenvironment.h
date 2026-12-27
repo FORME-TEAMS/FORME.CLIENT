@@ -152,7 +152,6 @@ public:
     void                        setEnvironment(EnvSelection_t env, const LLUUID &assetId, S32 env_version);
     void                        setEnvironment(EnvSelection_t env, const LLUUID &assetId, LLSettingsBase::Seconds transition = TRANSITION_DEFAULT, S32 env_version = NO_VERSION);
     // <FS:Beq> FIRE-29926 - Allow configurable transition times
-    void                        setManualEnvironment(EnvSelection_t env, const LLUUID &assetId, S32 env_version = NO_VERSION);
     void                        setSharedEnvironment();
     void                        clearEnvironment(EnvSelection_t env);
 
@@ -180,8 +179,6 @@ public:
     bool                        getIsSunUp() const;
     bool                        getIsMoonUp() const;
 
-    void                        saveToSettings();
-    bool                        loadFromSettings();
     void                        saveBeaconsState();
     void                        revertBeaconsState();
 
@@ -490,7 +487,6 @@ private:
     void                        onSetExperienceEnvAssetLoaded(LLUUID experience_id, LLSettingsBase::ptr_t setting, F32 transition_time, S32 status);
 
     void                        listenExperiencePump(const LLSD &message);
-    void                        loadSkyWaterFromSettings(const LLSD &env_data, bool &valid, bool &assets_present); // for use in loadFromSettings()
 
 };
 
