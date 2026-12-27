@@ -5131,7 +5131,6 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
     // </FS:Ansariel>
 
     // <COLOSI opensim multi-currency support>
-    std::string prev_currency_symbol = Tea::getCurrency();
     // </COLOSI opensim multi-currency support>
 
 // <FS:AW opensim currency support>
@@ -5143,25 +5142,7 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
     // <COLOSI  opensim multi-currency support>
     // Blank out the region currency which is set in in lfsimfeatureshandler
     Tea::setRegionCurrency(LLStringUtil::null);
-    std::string new_currency_symbol = Tea::getCurrency();
-    // If currency symbol has changed, update currency symbols where manually necessary.
-    if (new_currency_symbol != prev_currency_symbol)
-    {
-        LFSimFeatureHandler::updateCurrencySymbols();
-    }
     // </COLOSI opensim multi-currency support>
-
-// <FS:AW  opensim destinations and avatar picker>
-    if(response.has("avatar_picker_url"))
-    {
-        LL_DEBUGS("OS_SETTINGS") << "avatar_picker_url " << response["avatar_picker_url"] << LL_ENDL;
-    }
-    else if (LLGridManager::getInstance()->isInOpenSim())
-    {
-        LL_DEBUGS("OS_SETTINGS") << "no avatar_picker_url in login response" << LL_ENDL;
-    }
-
-// </FS:AW  opensim destinations and avatar picker>
 
 // <FS:CR> Legacy search killswitch!
     if (LLGridManager::getInstance()->isInOpenSim())
