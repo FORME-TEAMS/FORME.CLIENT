@@ -104,16 +104,8 @@
 			</text>
 			<button label="Skrypty" name="Scripts..."/>
 			<button label="Kup Przepustkę" name="Buy Pass..." tool_tip="Przepustka udostępnia tymczasowy wstęp na działkę."/>
-			<button label="Porzuć działkę" name="Abandon Land..."/>
-			<button label="Odzyskaj działkę" name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="Umowa" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				Działka zakupiona w tym Regionie może być odsprzedana.
-			</panel.string>
-			<panel.string name="can_not_resell">
-				Działka zakupiona w tym Regionie nie może być odsprzedana.
-			</panel.string>
 			<panel.string name="can_change">
 				Działka zakupiona w tym Regionie może być łączona/dzielona.
 			</panel.string>
@@ -147,12 +139,6 @@
 			</text>
 			<text name="region_maturity_lbl">
 				Rodzaj:
-			</text>
-			<text name="resellable_lbl">
-				Odsprzedaj:
-			</text>
-			<text name="resellable_clause">
-				Działka zakupiona w tym Regionie nie może być odsprzedana.
 			</text>
 			<text name="changeable_lbl">
 				Podziel:

@@ -120,16 +120,8 @@
             </text>
             <button label="Информация о скриптах" name="Scripts..."/>
             <button label="Купить пропуск" name="Buy Pass..." tool_tip="Пропуск дает вам временный доступ на эту землю." />
-            <button label="Отказаться от земли" name="Abandon Land..." />
-            <button label="Вернуть землю" name="Reclaim Land..."/>
-        </panel>
+            </panel>
         <panel label="Договор" name="land_covenant_panel">
-            <panel.string name="can_resell">
-                Земля этого региона может быть перепродана.
-            </panel.string>
-            <panel.string name="can_not_resell">
-                Земля этого региона не может быть перепродана.
-            </panel.string>
             <panel.string name="can_change">
                 Земля этого региона может быть объединена или разделена.
             </panel.string>
@@ -171,12 +163,6 @@
             </text>
             <text name="region_maturity_text">
                 Для взрослых
-            </text>
-            <text name="resellable_lbl">
-                Перепродажа:
-            </text>
-            <text name="resellable_clause">
-                Земля в этом регионе не может быть перепродана
             </text>
             <text name="changeable_lbl">
                 Разделение:

@@ -119,16 +119,8 @@
 			</text>
 			<button label="スクリプト情報…" name="Scripts..."/>
 			<button label="入場許可を購入" name="Buy Pass..." tool_tip="この土地への一時的なアクセスを許可します。"/>
-			<button label="土地の放棄" name="Abandon Land..."/>
-			<button label="土地を取り戻す" name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="約款" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				このリージョンで購入した土地は、再販することができます。
-			</panel.string>
-			<panel.string name="can_not_resell">
-				このリージョンで購入した土地は、再販することができないことがあります。
-			</panel.string>
 			<panel.string name="can_change">
 				このリージョンで購入した土地は、結合や再分割することができます。
 			</panel.string>
@@ -170,12 +162,6 @@
 			</text>
 			<text name="region_maturity_text">
 				Adult
-			</text>
-			<text name="resellable_lbl">
-				再販：
-			</text>
-			<text name="resellable_clause">
-				このリージョンにある土地は再販できません。
 			</text>
 			<text name="changeable_lbl">
 				再分割：

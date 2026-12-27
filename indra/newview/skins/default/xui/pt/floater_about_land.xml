@@ -135,16 +135,8 @@
 			</text>
 			<button label="Info de scripts" name="Scripts..."/>
 			<button label="Comprar passe" label_selected="Comprando passe..." name="Buy Pass..." tool_tip="Um passe dá acesso temporário a este terreno."/>
-			<button label="Abandonar terreno" label_selected="Abandonando terreno..." name="Abandon Land..."/>
-			<button label="Retomar terreno" label_selected="Retomando terreno..." name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="Pacto" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				O terreno comprado nesta região pode ser revendido.
-			</panel.string>
-			<panel.string name="can_not_resell">
-				O terreno comprado nesta região não pode ser revendido.
-			</panel.string>
 			<panel.string name="can_change">
 				O terreno comprado nesta região pode ser unido ou subdividido.
 			</panel.string>
@@ -186,12 +178,6 @@
 			</text>
 			<text name="region_maturity_text">
 				Adulto
-			</text>
-			<text name="resellable_lbl">
-				Revenda:
-			</text>
-			<text name="resellable_clause">
-				O terreno nesta região não pode ser revendido.
 			</text>
 			<text name="changeable_lbl">
 				Subdividir:

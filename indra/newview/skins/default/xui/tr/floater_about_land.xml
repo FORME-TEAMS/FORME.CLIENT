@@ -119,16 +119,8 @@
 			</text>
 			<button label="Komut Dosyası Bilgileri" name="Scripts..."/>
 			<button label="Geçiş Hakkı Satın Al" name="Buy Pass..." tool_tip="Geçiş hakkı bu araziye geçici erişiminizi sağlar."/>
-			<button label="Araziyi Terket" name="Abandon Land..."/>
-			<button label="Araziyi Geri Kazan" name="Reclaim Land..."/>
-		</panel>
+			</panel>
 		<panel label="SÖZLEŞME" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				Bu bölgede satın alınan arazi tekrar satılabilir.
-			</panel.string>
-			<panel.string name="can_not_resell">
-				Bu bölgede satın alınan arazi tekrar satılamayabilir.
-			</panel.string>
 			<panel.string name="can_change">
 				Bu bölgede satın alınan arazi birleştirilebilir veya bölünebilir.
 			</panel.string>
@@ -170,12 +162,6 @@
 			</text>
 			<text name="region_maturity_text">
 				Yetişkin
-			</text>
-			<text name="resellable_lbl">
-				Tekrar Satış:
-			</text>
-			<text name="resellable_clause">
-				Bu bölgedeki arazi tekrar satılamayabilir.
 			</text>
 			<text name="changeable_lbl">
 				Böl:

@@ -126,16 +126,8 @@
 			</text>
 			<button label="指令碼資訊" name="Scripts..." />
 			<button label="購買通行權" name="Buy Pass..." tool_tip="通行權允許你暫時可出入這塊土地。" />
-			<button label="放棄土地" name="Abandon Land..." />
-			<button label="收回土地" name="Reclaim Land..." />
-		</panel>
+			</panel>
 		<panel label="契約" name="land_covenant_panel">
-			<panel.string name="can_resell">
-				購買這區域的土地允許轉售。
-			</panel.string>
-			<panel.string name="can_not_resell">
-				購買這區域的土地不允許轉售。
-			</panel.string>
 			<panel.string name="can_change">
 				購買這區域的土地允許進行合併或分割。
 			</panel.string>
@@ -177,12 +169,6 @@
 			</text>
 			<text name="region_maturity_text">
 				完全成人
-			</text>
-			<text name="resellable_lbl">
-				轉售：
-			</text>
-			<text name="resellable_clause">
-				這區域的土地不能轉售。
 			</text>
 			<text name="changeable_lbl">
 				分割：
