@@ -59,8 +59,15 @@ const Element* Element::find(const std::string& id) const
 
 void Element::measureAndArrange()
 {
-    if (mChildren.empty() || mLayout == LayoutMode::Absolute)
+    if (mChildren.empty())
         return;
+
+    if (mLayout == LayoutMode::Absolute)
+    {
+        for (auto& child : mChildren)
+            child->measureAndArrange();
+        return;
+    }
 
     const float innerWidth = std::max(0.f, mBounds.width - 2.f * mStyle.padding);
     const float innerHeight = std::max(0.f, mBounds.height - 2.f * mStyle.padding);
