@@ -247,24 +247,24 @@ bool LoginScreen::handleDelete()
     return mManager.deleteForward();
 }
 
-bool LoginScreen::handleArrowLeft()
+bool LoginScreen::handleArrowLeft(bool extendSelection)
 {
-    return mManager.moveCaret(-1);
+    return mManager.moveCaret(-1, extendSelection);
 }
 
-bool LoginScreen::handleArrowRight()
+bool LoginScreen::handleArrowRight(bool extendSelection)
 {
-    return mManager.moveCaret(1);
+    return mManager.moveCaret(1, extendSelection);
 }
 
-bool LoginScreen::handleHome()
+bool LoginScreen::handleHome(bool extendSelection)
 {
-    return mManager.moveCaretToBoundary(false);
+    return mManager.moveCaretToBoundary(false, extendSelection);
 }
 
-bool LoginScreen::handleEnd()
+bool LoginScreen::handleEnd(bool extendSelection)
 {
-    return mManager.moveCaretToBoundary(true);
+    return mManager.moveCaretToBoundary(true, extendSelection);
 }
 
 bool LoginScreen::handleTab(bool reverse)
