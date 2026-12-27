@@ -717,14 +717,8 @@ void LLPanelLandGeneral::refresh()
 
         // show pricing information
         S32 area;
-        S32 claim_price;
-        S32 rent_price;
         F32 dwell = DWELL_NAN;
-        LLViewerParcelMgr::getInstance()->getDisplayInfo(&area,
-                                 &claim_price,
-                                 &rent_price,
-                                 &for_sale,
-                                 &dwell);
+        LLViewerParcelMgr::getInstance()->getDisplayInfo(&area, &dwell);
         // Area
         LLUIString price = getString("area_size_text");
         price.setArg("[AREA]", llformat("%d",area));

@@ -174,7 +174,6 @@ void LLParcel::init(const LLUUID &owner_id,
     //mExpireAction = STEA_REVERT;
     //mRecordTransaction = false;
 
-    mAuctionID = 0;
     mInEscrow = false;
 
     mParcelFlags = PF_DEFAULT;
@@ -998,7 +997,6 @@ void LLParcel::startSale(const LLUUID& buyer_id, bool is_buyer_group)
     mSaleTimerExpires.setTimerExpirySec(U64Microseconds(DEFAULT_USEC_SALE_TIMEOUT));
     mStatus = OS_LEASE_PENDING;
     mClaimDate = time(NULL);
-    setAuctionID(0);
     // clear the autoreturn whenever land changes hands
     setCleanOtherTime(0);
 }
@@ -1039,7 +1037,6 @@ void LLParcel::completeSale(
     // Purchased parcels are assumed to no longer be for sale.
     // Otherwise someone can snipe the sale.
     setForSale(false);
-    setAuctionID(0);
 
     // Turn off show directory, since it's a recurring fee that
     // the buyer may not want.
@@ -1064,7 +1061,6 @@ void LLParcel::clearSale()
     }
     mAuthBuyerID.setNull();
     setForSale(false);
-    setAuctionID(0);
     setPreviousOwnerID(LLUUID::null);
     setPreviouslyGroupOwned(false);
     setSellWithObjects(false);
@@ -1109,7 +1105,6 @@ void LLParcel::clearParcel()
     setUserLocation(LLVector3::zero);
     setUserLookAt(LLVector3::x_axis);
     setLandingType(L_LANDING_POINT);
-    setAuctionID(0);
     setGroupID(LLUUID::null);
     setPassPrice(0);
     setPassHours(0.f);

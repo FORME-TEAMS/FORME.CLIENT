@@ -47,8 +47,6 @@ public:
     static void refreshAll();
 
 protected:
-    void onClickClaim();
-    void onClickRelease();
     void onClickDivide();
     void onClickJoin();
     void onClickAbout();
@@ -60,13 +58,10 @@ protected:
     static LLPanelLandInfo* sInstance;
 private:
     LLCheckBoxCtrl  *mCheckShowOwners = nullptr;
-    LLButton* mButtonBuyLand = nullptr;
-    LLButton* mButtonAbandonLand = nullptr;
     LLButton* mButtonSubdivLand = nullptr;
     LLButton* mButtonJoinLand = nullptr;
     LLButton* mButtonAboutLand = nullptr;
     LLTextBox* mTextArea = nullptr;
-    LLTextBox* mTextAreaPrice = nullptr;
 };
 
 #endif

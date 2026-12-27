@@ -97,7 +97,7 @@ public:
     LLViewerRegion* getSelectionRegion();
     F32     getDwelling() const { return mSelectedDwell;}
 
-    void    getDisplayInfo(S32* area, S32* claim, S32* rent, bool* for_sale, F32* dwell);
+    void    getDisplayInfo(S32* area, F32* dwell);
 
     // Returns selected area
     S32 getSelectedArea() const;
@@ -225,7 +225,6 @@ public:
     static S32 PARCEL_BAN_LINES_ON_PROXIMITY;
     void    resetCollisionTimer(); // Ban lines visibility timer
 
-    void    sendParcelGodForceOwner(const LLUUID& owner_id);
 
     // make the selected parcel a content parcel.
     void sendParcelGodForceToContent();
@@ -251,11 +250,9 @@ public:
     void    setHoverParcel(const LLVector3d& pos_global);
 
 //  void    startClaimLand(bool is_for_group = false);
-    void    startReleaseLand();
     void    startDivideLand();
     void    startJoinLand();
     void    startDeedLandToGroup();
-    void reclaimParcel();
 
     void    buyPass();
 
@@ -263,7 +260,6 @@ public:
     void sendParcelDeed(const LLUUID& group_id);
 
     // Send the ParcelRelease message
-    void sendParcelRelease();
 
     // accessors for mAgentParcel
     const std::string& getAgentParcelName() const;
@@ -302,7 +298,6 @@ public:
 private:
     static void sendParcelAccessListUpdate(U32 flags, const std::map<LLUUID, class LLAccessEntry>& entries, LLViewerRegion* region, S32 parcel_local_id);
     static void sendParcelExperienceUpdate( const U32 flags, uuid_vec_t experience_ids, LLViewerRegion* region, S32 parcel_local_id );
-    static bool releaseAlertCB(const LLSD& notification, const LLSD& response);
 
     // If the user is claiming land and the current selection
     // borders a piece of land the user already owns, ask if he

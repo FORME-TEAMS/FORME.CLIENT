@@ -95,7 +95,6 @@ void callback_prepare_video(S32 option, void* data);
 void prepare_video(const LLParcel *parcelp);
 void start_video(const LLParcel *parcelp);
 void stop_video();
-bool callback_god_force_owner(const LLSD&, const LLSD&);
 
 struct LLGodForceOwnerData
 {
@@ -261,51 +260,6 @@ LLViewerRegion* LLViewerParcelMgr::getSelectionRegion()
     return LLWorld::getInstance()->getRegionFromPosGlobal( mWestSouth );
 }
 
-
-void LLViewerParcelMgr::getDisplayInfo(S32* area_out, S32* claim_out,
-                                       S32* rent_out,
-                                       bool* for_sale_out,
-                                       F32* dwell_out)
-{
-    S32 area = 0;
-    S32 price = 0;
-    S32 rent = 0;
-    bool for_sale = false;
-    F32 dwell = DWELL_NAN;
-
-    if (mSelected)
-    {
-        if (mCurrentParcelSelection->mSelectedMultipleOwners)
-        {
-            area = mCurrentParcelSelection->getClaimableArea();
-        }
-        else
-        {
-            area = getSelectedArea();
-        }
-
-        if (mCurrentParcel->getForSale())
-        {
-            price = mCurrentParcel->getSalePrice();
-            for_sale = true;
-        }
-        else
-        {
-            price = area * mCurrentParcel->getClaimPricePerMeter();
-            for_sale = false;
-        }
-
-        rent = mCurrentParcel->getTotalRent();
-
-        dwell = mSelectedDwell;
-    }
-
-    *area_out = area;
-    *claim_out = price;
-    *rent_out = rent;
-    *for_sale_out = for_sale;
-    *dwell_out = dwell;
-}
 
 S32 LLViewerParcelMgr::getSelectedArea() const
 {
@@ -1046,74 +1000,6 @@ void LLViewerParcelMgr::sendParcelDwellRequest()
 }
 
 
-void LLViewerParcelMgr::sendParcelGodForceOwner(const LLUUID& owner_id)
-{
-    if (!mSelected)
-    {
-        LLNotificationsUtil::add("CannotSetLandOwnerNothingSelected");
-        return;
-    }
-
-    LL_INFOS("ParcelMgr") << "Claiming " << mWestSouth << " to " << mEastNorth << LL_ENDL;
-
-    // BUG: Only works for the region containing mWestSouthBottom
-    LLVector3d east_north_region_check( mEastNorth );
-    east_north_region_check.mdV[VX] -= 0.5;
-    east_north_region_check.mdV[VY] -= 0.5;
-
-    LLViewerRegion *region = LLWorld::getInstance()->getRegionFromPosGlobal( mWestSouth );
-    if (!region)
-    {
-        // TODO: Add a force owner version of this alert.
-        LLNotificationsUtil::add("CannotContentifyNoRegion");
-        return;
-    }
-
-    // BUG: Make work for cross-region selections
-    LLViewerRegion *region2 = LLWorld::getInstance()->getRegionFromPosGlobal( east_north_region_check );
-    if (region != region2)
-    {
-        LLNotificationsUtil::add("CannotSetLandOwnerMultipleRegions");
-        return;
-    }
-
-    LL_INFOS("ParcelMgr") << "Region " << region->getOriginGlobal() << LL_ENDL;
-
-    LLSD payload;
-    payload["owner_id"] = owner_id;
-    payload["parcel_local_id"] = mCurrentParcel->getLocalID();
-    payload["region_host"] = region->getHost().getIPandPort();
-    LLNotification::Params params("ForceOwnerAuctionWarning");
-    params.payload(payload).functor.function(callback_god_force_owner);
-
-    if(mCurrentParcel->getAuctionID())
-    {
-        LLNotifications::instance().add(params);
-    }
-    else
-    {
-        LLNotifications::instance().forceResponse(params, 0);
-    }
-}
-
-bool callback_god_force_owner(const LLSD& notification, const LLSD& response)
-{
-    S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
-    if(0 == option)
-    {
-        LLMessageSystem* msg = gMessageSystem;
-        msg->newMessage("ParcelGodForceOwner");
-        msg->nextBlock("AgentData");
-        msg->addUUID("AgentID", gAgent.getID());
-        msg->addUUID("SessionID", gAgent.getSessionID());
-        msg->nextBlock("Data");
-        msg->addUUID("OwnerID", notification["payload"]["owner_id"].asUUID());
-        msg->addS32( "LocalID", notification["payload"]["parcel_local_id"].asInteger());
-        msg->sendReliable(LLHost(notification["payload"]["region_host"].asString()));
-    }
-    return false;
-}
-
 void LLViewerParcelMgr::sendParcelGodForceToContent()
 {
     if (!mSelected)
@@ -1136,39 +1022,6 @@ void LLViewerParcelMgr::sendParcelGodForceToContent()
     msg->nextBlock("ParcelData");
     msg->addS32("LocalID", mCurrentParcel->getLocalID());
     msg->sendReliable(region->getHost());
-}
-
-void LLViewerParcelMgr::sendParcelRelease()
-{
-    if (!mSelected)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandNothingSelected");
-        return;
-    }
-
-    LLViewerRegion *region = LLWorld::getInstance()->getRegionFromPosGlobal( mWestSouth );
-    if (!region)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandNoRegion");
-        return;
-    }
-
-    //U32 flags = PR_NONE;
-    //if (god_force) flags |= PR_GOD_FORCE;
-
-    LLMessageSystem* msg = gMessageSystem;
-    msg->newMessage("ParcelRelease");
-    msg->nextBlock("AgentData");
-    msg->addUUID("AgentID", gAgent.getID() );
-    msg->addUUID("SessionID", gAgent.getSessionID() );
-    msg->nextBlock("Data");
-    msg->addS32("LocalID", mCurrentParcel->getLocalID() );
-    //msg->addU32("Flags", flags);
-    msg->sendReliable( region->getHost() );
-
-    // Blitz selection, since the parcel might be non-rectangular, and
-    // we won't have appropriate parcel information.
-    deselectLand();
 }
 
 void LLViewerParcelMgr::sendParcelDeed(const LLUUID& group_id)
@@ -1468,7 +1321,6 @@ void LLViewerParcelMgr::processParcelProperties(LLMessageSystem *msg, void **use
     S32     local_id;
     LLUUID  owner_id;
     bool    is_group_owned;
-    U32 auction_id = 0;
     S32     claim_price_per_meter = 0;
     S32     rent_price_per_meter = 0;
     S32     claim_date = 0;
@@ -1569,7 +1421,6 @@ void LLViewerParcelMgr::processParcelProperties(LLMessageSystem *msg, void **use
     msg->getS32Fast(_PREHASH_ParcelData, _PREHASH_LocalID, local_id);
     msg->getUUIDFast(_PREHASH_ParcelData, _PREHASH_OwnerID, owner_id);
     msg->getBOOLFast(_PREHASH_ParcelData, _PREHASH_IsGroupOwned, is_group_owned);
-    msg->getU32Fast(_PREHASH_ParcelData, _PREHASH_AuctionID, auction_id);
     msg->getS32Fast(_PREHASH_ParcelData, _PREHASH_ClaimDate, claim_date);
     msg->getS32Fast(_PREHASH_ParcelData, _PREHASH_ClaimPrice, claim_price_per_meter);
     msg->getS32Fast(_PREHASH_ParcelData, _PREHASH_RentPrice, rent_price_per_meter);
@@ -1649,7 +1500,6 @@ void LLViewerParcelMgr::processParcelProperties(LLMessageSystem *msg, void **use
         parcel->setAABBMin(aabb_min);
         parcel->setAABBMax(aabb_max);
 
-        parcel->setAuctionID(auction_id);
         parcel->setOwnershipStatus((LLParcel::EOwnershipStatus)status);
 
         parcel->setSimWideMaxPrimCapacity(sw_max_prims);
@@ -2231,63 +2081,6 @@ bool LLViewerParcelMgr::deedAlertCB(const LLSD& notification, const LLSD& respon
 }
 
 
-void LLViewerParcelMgr::startReleaseLand()
-{
-    if (!mSelected)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandNothingSelected");
-        return;
-    }
-
-    if (mRequestResult == PARCEL_RESULT_NO_DATA)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandWatingForServer");
-        return;
-    }
-
-    if (mRequestResult == PARCEL_RESULT_MULTIPLE)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandSelected");
-        return;
-    }
-
-    if (!isParcelOwnedByAgent(mCurrentParcel, GP_LAND_RELEASE)
-        && !(gAgent.canManageEstate()))
-    {
-        LLNotificationsUtil::add("CannotReleaseLandDontOwn");
-        return;
-    }
-
-    LLVector3d parcel_center = (mWestSouth + mEastNorth) / 2.0;
-    LLViewerRegion* region = LLWorld::getInstance()->getRegionFromPosGlobal(parcel_center);
-    if (!region)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandRegionNotFound");
-        return;
-    }
-/*
-    if (region->getRegionFlag(REGION_FLAGS_BLOCK_LAND_RESELL)
-        && !gAgent.isGodlike())
-    {
-        LLSD args;
-        args["REGION"] = region->getName();
-        LLNotificationsUtil::add("CannotReleaseLandNoTransfer", args);
-        return;
-    }
-*/
-
-    if (!mCurrentParcelSelection->mWholeParcelSelected)
-    {
-        LLNotificationsUtil::add("CannotReleaseLandPartialSelection");
-        return;
-    }
-
-    // Compute claim price
-    LLSD args;
-    args["AREA"] = llformat("%d",mCurrentParcel->getArea());
-    LLNotificationsUtil::add("ReleaseLandWarning", args, LLSD(), releaseAlertCB);
-}
-
 void LLViewerParcelMgr::startDivideLand()
 {
     if (!mSelected)
@@ -2452,37 +2245,6 @@ void LLViewerParcelMgr::startDeedLandToGroup()
 
     deedLandToGroup();
 }
-void LLViewerParcelMgr::reclaimParcel()
-{
-    LLParcel* parcel = LLViewerParcelMgr::getInstance()->getParcelSelection()->getParcel();
-    LLViewerRegion* regionp = LLViewerParcelMgr::getInstance()->getSelectionRegion();
-    if(parcel && parcel->getOwnerID().notNull()
-       && (parcel->getOwnerID() != gAgent.getID())
-       && regionp && (regionp->getOwner() == gAgent.getID()))
-    {
-        LLMessageSystem* msg = gMessageSystem;
-        msg->newMessage("ParcelReclaim");
-        msg->nextBlock("AgentData");
-        msg->addUUID("AgentID", gAgent.getID());
-        msg->addUUID("SessionID", gAgent.getSessionID());
-        msg->nextBlock("Data");
-        msg->addS32("LocalID", parcel->getLocalID());
-        msg->sendReliable(regionp->getHost());
-    }
-}
-
-// static
-bool LLViewerParcelMgr::releaseAlertCB(const LLSD& notification, const LLSD& response)
-{
-    S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
-    if (option == 0)
-    {
-        // Send the release message, not a force
-        LLViewerParcelMgr::getInstance()->sendParcelRelease();
-    }
-    return false;
-}
-
 void LLViewerParcelMgr::buyPass()
 {
     LLParcel* parcel = getParcelSelection()->getParcel();

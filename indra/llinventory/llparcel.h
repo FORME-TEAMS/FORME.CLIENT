@@ -282,7 +282,6 @@ public:
     void setSeeAVs(bool see_avs)    { mSeeAVs = see_avs;    }
     void setHaveNewParcelLimitData(bool have_new_parcel_data)       { mHaveNewParcelLimitData = have_new_parcel_data;       }       // Remove this once hidden AV feature is fully available grid-wide
 
-    void setAuctionID(U32 auction_id) { mAuctionID = auction_id;}
 
     void    setAllParcelFlags(U32 flags);
     void    setParcelFlag(U32 flag, bool b);
@@ -376,7 +375,6 @@ public:
     F32             getPassHours() const        { return mPassHours; }
     bool            getIsGroupOwned() const     { return mGroupOwned; }
 
-    U32 getAuctionID() const    { return mAuctionID; }
     bool isInEscrow() const     { return mInEscrow; }
 
     bool isPublic() const;
@@ -591,7 +589,6 @@ protected:
 
     // This value is non-zero if there is an auction associated with
     // the parcel.
-    U32 mAuctionID;
 
     // value used to temporarily lock attempts to purchase the parcel.
     bool mInEscrow;
