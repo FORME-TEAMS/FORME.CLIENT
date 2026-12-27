@@ -4,6 +4,7 @@
  */
 #include "llviewerprecompiledheaders.h"
 #include "formeui_core.h"
+#include "llrender.h"
 
 #include <algorithm>
 #include <utility>
@@ -98,6 +99,61 @@ void Element::measureAndArrange()
         child->mBounds = bounds;
         child->measureAndArrange();
     }
+}
+
+
+void Renderer::drawSolidRect(const Rect& bounds, const Color& color)
+{
+    if (bounds.width <= 0.f || bounds.height <= 0.f || color.a <= 0.f)
+        return;
+
+    gGL.color4f(color.r, color.g, color.b, color.a);
+    gGL.begin(LLRender::QUADS);
+    gGL.vertex2f(bounds.left, bounds.bottom);
+    gGL.vertex2f(bounds.left + bounds.width, bounds.bottom);
+    gGL.vertex2f(bounds.left + bounds.width, bounds.bottom + bounds.height);
+    gGL.vertex2f(bounds.left, bounds.bottom + bounds.height);
+    gGL.end();
+}
+
+void Renderer::drawBorder(const Rect& bounds, const Color& color, float thickness)
+{
+    if (bounds.width <= 0.f || bounds.height <= 0.f || thickness <= 0.f || color.a <= 0.f)
+        return;
+
+    const float t = std::min(thickness, std::min(bounds.width, bounds.height) * 0.5f);
+    drawSolidRect({bounds.left, bounds.bottom, bounds.width, t}, color);
+    drawSolidRect({bounds.left, bounds.bottom + bounds.height - t, bounds.width, t}, color);
+    drawSolidRect({bounds.left, bounds.bottom + t, t, std::max(0.f, bounds.height - 2.f * t)}, color);
+    drawSolidRect({bounds.left + bounds.width - t, bounds.bottom + t, t,
+        std::max(0.f, bounds.height - 2.f * t)}, color);
+}
+
+void Renderer::drawElement(const Element& element)
+{
+    if (!element.visible())
+        return;
+
+    const Rect& bounds = element.bounds();
+    const Style& style = element.style();
+    if (style.background.a > 0.f)
+        drawSolidRect(bounds, style.background);
+    if (style.border_width > 0.f && style.border.a > 0.f)
+        drawBorder(bounds, style.border, style.border_width);
+
+    // Children are drawn in insertion order; later children appear above earlier ones.
+    for (const auto& child : element.children())
+        drawElement(*child);
+}
+
+void Renderer::draw(const Element& root)
+{
+    // Flush queued geometry before switching to the FORME UI overlay pass.
+    gGL.flush();
+    gGL.setSceneBlendType(LLRender::BT_ALPHA);
+    drawElement(root);
+    gGL.flush();
+    gGL.color4f(1.f, 1.f, 1.f, 1.f);
 }
 
 Manager::Manager() : mRoot(std::make_unique<Element>("forme-ui-root"))
