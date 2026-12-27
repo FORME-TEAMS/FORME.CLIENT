@@ -17,6 +17,17 @@ for name, expected in contract['resources'].items():
     # structure and action bindings are covered by check_login_dashboard.py.
     if name == 'panel_sidetray_home_tab.xml':
         continue
+    if name == 'floater_about_land.xml':
+        names = {node.get('name') for node in root.iter() if node.get('name')}
+        # Land management remains; commercial parcel sale/purchase controls are gone.
+        required = {'landtab', 'land_general_panel', 'Deed...', 'Buy Pass...',
+                    'Scripts...', 'Abandon Land...', 'Reclaim Land...',
+                    'land_objects_panel', 'land_options_panel', 'land_access_panel'}
+        assert required <= names
+        forbidden = {'Buy Land...', 'Buy For Group...', 'Sell Land...',
+                     'Cancel Land Sale', 'mBtnBuyLand', 'mBtnSellLand'}
+        assert not (forbidden & names)
+        continue
     def semantic_nodes(node):
         if node.tag == 'notification' and node.get('name') in {'ForMeMarketConfirm', 'ForMeMarketRecover'}:
             assert node.find("./form/button[@name='Cancel']").get('default') == 'true'
