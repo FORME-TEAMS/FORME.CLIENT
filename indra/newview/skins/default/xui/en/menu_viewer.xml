@@ -5319,14 +5319,6 @@
                  function="IsGodCustomerService" />
             </menu_item_call>
             <menu_item_call
-             label="Force Owner To Me"
-             name="Force Owner To Me" forme_creator_only="true">
-                <menu_item_call.on_click
-                 function="Admin.HandleObjectOwnerSelf" />
-                <menu_item_call.on_enable
-                 function="IsGodCustomerService" />
-            </menu_item_call>
-            <menu_item_call
              label="Force Owner Permissive"
              name="Force Owner Permissive" forme_creator_only="true">
                 <menu_item_call.on_click
@@ -5380,15 +5372,7 @@
                 <menu_item_call.on_enable
                  function="IsGodCustomerService" />
             </menu_item_call>
-            <menu_item_call
-             label="Claim Public Land"
-             name="Claim Public Land">
-                <menu_item_call.on_click
-                 function="Admin.HandleClaimPublicLand" />
-                <menu_item_call.on_enable
-                 function="IsGodCustomerService" />
-            </menu_item_call>
-        </menu>
+            </menu>
         <menu
          create_jump_keys="true"
          label="Region"
