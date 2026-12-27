@@ -32,6 +32,8 @@ public:
     bool handleCharacter(const std::string& utf8);
     bool handleBackspace();
     bool handleDelete();
+    bool handleWordBackspace();
+    bool handleWordDelete();
     bool handleSelectAll();
     bool selectedText(std::string& text) const;
     bool handleCut();
