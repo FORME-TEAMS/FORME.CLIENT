@@ -122,7 +122,6 @@
 		<menu_item_check label="Radar" name="Radar"/>
 		<menu_item_call label="Teleportasiya tarixi" name="Teleport History"/>
 		<menu_item_check label="Yerlər" name="Places"/>
-		<menu_item_call label="Destinasiyalar" name="Destinations"/>
 		<menu_item_call label="Hadisələr" name="Events"/>
 		<menu_item_check label="Mini Xəritə" name="Mini-Map"/>
 		<menu_item_check label="Dünya xəritəsi" name="World Map"/>
