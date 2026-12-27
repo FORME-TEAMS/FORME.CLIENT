@@ -40,8 +40,7 @@
 		<panel label="Lugares" name="panel_ls_places"/>
 		<panel label="Venta terreno" name="panel_ls_land"/>
 		<panel label="Eventos" name="panel_ls_events"/>
-		<panel label="Clasificados" name="panel_ls_classifieds"/>
-	</tab_container>
+</tab_container>
 	<panel name="panel_ls_details">
 		<button label="Abrir perfil" name="people_profile_btn"/>
 		<button label="Enviar mensaje" name="people_message_btn"/>
