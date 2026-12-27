@@ -27,6 +27,14 @@ public:
     Manager& manager() { return mManager; }
     const Manager& manager() const { return mManager; }
     void reshape(float width, float height);
+    bool handleCharacter(const std::string& utf8);
+    bool handleBackspace();
+    bool handleTab(bool reverse = false);
+    bool handleEnter();
+    void handlePointerMove(float x, float y);
+    void handlePointerDown(float x, float y);
+    void handlePointerUp(float x, float y);
+    bool rememberMe() const { return mRememberMe; }
 
 private:
     void build();
