@@ -17,7 +17,6 @@ for locale in ('en', 'ru'):
             'password_text', 'connect_btn'} <= login_names
     # The client enters the 3D world after authentication; there is no Home floater.
     assert not (VIEW / f'skins/default/xui/{locale}/floater_forme_home.xml').exists()
-    assert home.find(".//button[@name='home_nav_map']/button.commit_callback").get('parameter') == 'world_map'
 for plugin in ('libvlc', 'gstreamer10'):
     source = ROOT / f'indra/media_plugins/{plugin}/media_plugin_{plugin}.cpp'
     assert 'ForMeStream::allowedURL(' in source.read_text()
