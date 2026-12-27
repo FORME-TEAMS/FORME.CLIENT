@@ -42,6 +42,8 @@ public:
     void handlePointerUp(float x, float y);
     bool rememberMe() const { return mRememberMe; }
     void setRememberMe(bool remember);
+    void setCredentials(const std::string& username, const std::string& password,
+                        bool hasSavedPassword, bool remember);
 
 private:
     void build();
