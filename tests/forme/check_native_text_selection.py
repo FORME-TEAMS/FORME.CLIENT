@@ -12,6 +12,7 @@ LOGIN_H = (ROOT / "indra/llui/formeui_login.h").read_text()
 LOGIN_CPP = (ROOT / "indra/llui/formeui_login.cpp").read_text()
 LOGIN_BRIDGE = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
 TEXT_TEST = (ROOT / "tests/forme/ui_text_test.cpp").read_text()
+TEXT_H = (ROOT / "indra/llui/formeui_text.h").read_text()
 
 for api in ("setSelection(", "selectionStart()", "selectionEnd()",
             "hasSelection()", "eraseSelection()"):
@@ -56,4 +57,11 @@ for scroll_behavior in ("std::size_t displayStart = 0",
                         "mPressed->setSelection(mPressed->selectionAnchor(), caret)"):
     assert scroll_behavior in CORE_CPP, scroll_behavior
 
-print("PASS native text editing: Unicode selection, clipboard shortcuts, secure fields, horizontal scroll and pointer selection")
+for word_navigation in ("previousWordBoundary", "nextWordBoundary",
+                        "bool Element::moveCaretByWord",
+                        "bool Manager::moveCaretByWord",
+                        "case KEY_LEFT:", "case KEY_RIGHT:",
+                        "handleWordLeft", "handleWordRight"):
+    assert word_navigation in CORE_CPP + CORE_H + LOGIN_CPP + LOGIN_BRIDGE + TEXT_H, word_navigation
+
+print("PASS native text editing: Unicode selection, clipboard, secure fields, horizontal scroll, pointer selection and word navigation")
