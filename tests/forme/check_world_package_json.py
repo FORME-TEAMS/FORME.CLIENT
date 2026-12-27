@@ -98,5 +98,6 @@ with tempfile.TemporaryDirectory() as d:
     command=["c++","-std=c++20","-Wall","-Wextra","-Werror","-I",str(VIEW)]
     if os.environ.get("BOOST_INCLUDE_DIR"):
         command.extend(["-isystem",os.environ["BOOST_INCLUDE_DIR"]])
-    subprocess.run(command+[str(cpp),str(VIEW/"formeworldpackagejson.cpp"),"-o",str(binary)],check=True)
+    subprocess.run(command+[str(cpp),str(VIEW/"formeworldpackagejson.cpp"),
+                            str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto","-o",str(binary)],check=True)
     subprocess.run([str(binary)],check=True)

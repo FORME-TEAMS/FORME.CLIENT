@@ -1192,6 +1192,7 @@ set(viewer_HEADER_FILES
     formeworldterrainlod.h
     formeworldterrainprojection.h
     formeworldroadprojection.h
+    formeworldroadjson.h
     formeworldroadpaint.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
@@ -2979,6 +2980,11 @@ if (LL_TESTS)
   LL_ADD_INTEGRATION_TEST(formeworldroadnative
     formeworldroadnative.cpp
     "llimage;llmath;llcommon"
+    )
+
+  LL_ADD_INTEGRATION_TEST(formeworldroadjson
+    "formeworldpackagejson.cpp;formeworldpackageintegrity.cpp"
+    "llmath;llcommon;ll::boost;ll::openssl"
     )
 
   LL_ADD_INTEGRATION_TEST(cppfeatures

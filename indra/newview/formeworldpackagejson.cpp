@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "formeworldpackagejson.h"
+#include "formeworldroadjson.h"
+#include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
 #include <initializer_list>
@@ -269,5 +271,197 @@ std::optional<ForMeWorldPackageIndex::Index> decode(std::string_view manifest, s
         return Index::build(m,s);
     }
     catch (const Invalid&) { return std::nullopt; }
+}
+}
+
+namespace ForMeWorldRoadJson
+{
+namespace
+{
+// Reuse the same TU's existing strict duplicate guard and typed DOM readers.
+// The source-bootstrap decoder above is unchanged.
+namespace strict=ForMeWorldPackageJson;
+namespace json=boost::json;
+using ForMeWorldRoadProjection::GlobalPosition;
+using ForMeWorldRoadProjection::Vertex;
+using ForMeWorldRoadProjection::Triangle;
+constexpr std::size_t MAX_STATIONS=2048,MAX_SOURCE_VERTICES=4096;
+constexpr double WORLD_METRES=8192,MAX_HEIGHT=1200;
+constexpr double WIDTH=26,MITER_LIMIT=2,GRADE_LIMIT=8,OFFSET_LIMIT=20;
+void require(bool condition)
+{
+    if (!condition) throw strict::Invalid{};
+}
+template<std::size_t N>
+std::array<double,N> numericArray(const json::value& value)
+{
+    const auto& a=strict::array(value,N);
+    require(a.size()==N);
+    std::array<double,N> result{};
+    for (std::size_t i=0;i<N;++i) result[i]=strict::number(a[i]);
+    return result;
+}
+bool withinDraft(const GlobalPosition& p)
+{
+    return 0<=p[0] && p[0]<=WORLD_METRES && 0<=p[1] && p[1]<=WORLD_METRES &&
+        0<=p[2] && p[2]<=MAX_HEIGHT;
+}
+bool close(double a,double b)
+{
+    return std::abs(a-b)<=std::max(1e-9,std::abs(b)*1e-12);
+}
+bool closeArea(double a,double b)
+{
+    return std::abs(a-b)<=std::max(1e-6,std::abs(b)*1e-10);
+}
+bool bytesMatch(std::string_view text,std::string_view digest)
+{
+    // Fixed logical name only for the existing supplied-byte hash contract,
+    // not an actual path, manifest lookup or file operation.
+    using namespace ForMeWorldPackageIntegrity;
+    constexpr std::string_view name="coast-strip.json";
+    const std::array<DeclaredFile,1> declared{{{name,digest}}};
+    const std::array<SuppliedFile,1> supplied{{{name,std::as_bytes(std::span<const char>(text.data(),text.size()))}}};
+    return contentsMatch(declared,supplied);
+}
+void validateStations(const json::array& stations,const std::vector<GlobalPosition>& source_vertices,
+    const std::vector<Vertex>& vertices,double horizontal_length)
+{
+    std::size_t next_source=0;
+    GlobalPosition prior{};
+    double previous_chainage=0,previous_terrain=0;
+    for (std::size_t i=0;i<stations.size();++i)
+    {
+        const auto& s=strict::object(stations[i],{"x_m","y_m","source_z_m","terrain_z_m","chainage_m",
+            "terrain_grade_percent","source_vertex_index","design_z_m","design_grade_percent","design_offset_m",
+            "earthwork","terrain_grade_exceeds_design_limit","needs_authored_resolution"});
+        const GlobalPosition centre{strict::number(s.at("x_m")),strict::number(s.at("y_m")),
+            strict::number(s.at("design_z_m"))};
+        const double source_z=strict::number(s.at("source_z_m"));
+        const double terrain_z=strict::number(s.at("terrain_z_m")),chainage=strict::number(s.at("chainage_m"));
+        const double offset=strict::number(s.at("design_offset_m"));
+        require(withinDraft(centre) && 0<=source_z && source_z<=MAX_HEIGHT &&
+            0<=terrain_z && terrain_z<=MAX_HEIGHT && 0<=chainage && chainage<=20000 &&
+            offset==centre[2]-terrain_z && std::abs(offset)<=OFFSET_LIMIT &&
+            !strict::boolean(s.at("needs_authored_resolution")) &&
+            strict::string(s.at("earthwork"))==(offset>0 ? "fill" : offset<0 ? "cut" : "none"));
+        const auto& left=vertices[2*i];const auto& right=vertices[2*i+1];
+        const auto width=std::hypot(right.position[0]-left.position[0],right.position[1]-left.position[1]);
+        require(left.uv[1]==chainage && right.uv[1]==chainage && left.position[2]==centre[2] &&
+            right.position[2]==centre[2] && close((left.position[0]+right.position[0])/2,centre[0]) &&
+            close((left.position[1]+right.position[1])/2,centre[1]) &&
+            width>=WIDTH-1e-9 && width<=WIDTH*MITER_LIMIT+1e-9);
+        if (!s.at("source_vertex_index").is_null())
+        {
+            const auto source_index=strict::integer(s.at("source_vertex_index"),source_vertices.size()-1);
+            require(source_index==next_source && source_vertices[source_index]==GlobalPosition{centre[0],centre[1],source_z});
+            ++next_source;
+        }
+        else require(i!=0 && i+1!=stations.size());
+        const auto& terrain_grade=s.at("terrain_grade_percent");const auto& design_grade=s.at("design_grade_percent");
+        const bool exceeds=strict::boolean(s.at("terrain_grade_exceeds_design_limit"));
+        if (i==0)
+            require(chainage==0 && terrain_grade.is_null() && design_grade.is_null() && !exceeds);
+        else
+        {
+            const double run=std::hypot(centre[0]-prior[0],centre[1]-prior[1]);
+            require(run>0 && chainage>previous_chainage && chainage-previous_chainage<=128 &&
+                close(chainage-previous_chainage,run));
+            const double tg=strict::number(terrain_grade),dg=strict::number(design_grade);
+            require(close(tg,100*(terrain_z-previous_terrain)/run) && close(dg,100*(centre[2]-prior[2])/run) &&
+                std::abs(dg)<=GRADE_LIMIT+1e-9 && exceeds==(std::abs(tg)>GRADE_LIMIT));
+        }
+        prior=centre;previous_chainage=chainage;previous_terrain=terrain_z;
+    }
+    require(next_source==source_vertices.size() && close(horizontal_length,previous_chainage));
+}
+}
+Ribbon::Ribbon(Ribbon&& other) noexcept :
+    mVertices(std::move(other.mVertices)),mTriangles(std::move(other.mTriangles)),mVerifiedSha(std::move(other.mVerifiedSha))
+{
+    other.mVertices.clear();other.mTriangles.clear();other.mVerifiedSha.reset();
+}
+
+std::optional<Ribbon> decode(std::string_view text,std::optional<std::string_view> expected_sha256)
+{
+    if (text.empty() || text.size()>MAX_RIBBON_BYTES ||
+        (expected_sha256 && !bytesMatch(text,*expected_sha256))) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(text);
+        const auto& root=strict::object(document,{"schema_version","classification","coordinate_system","road_id",
+            "corridor_width_m","miter_limit","uv_convention","source_vertices","stations","source_profile_sha256",
+            "source_axis_sha256","source_sha256","terrain_generator_sha256","authoring_max_grade_percent",
+            "authoring_max_offset_m","vertices","triangles","projected_area_m2","horizontal_length_m","section_count"});
+        require(strict::integer(root.at("schema_version"),1)==1 &&
+            strict::string(root.at("classification"))==CLASSIFICATION &&
+            strict::string(root.at("coordinate_system"))==COORDINATES &&
+            strict::string(root.at("road_id"))==ROAD_ID &&
+            strict::string(root.at("uv_convention"))==UV_CONVENTION &&
+            strict::number(root.at("corridor_width_m"))==WIDTH &&
+            strict::number(root.at("miter_limit"))==MITER_LIMIT &&
+            strict::number(root.at("authoring_max_grade_percent"))==GRADE_LIMIT &&
+            strict::number(root.at("authoring_max_offset_m"))==OFFSET_LIMIT);
+        for (const auto* key:{"source_profile_sha256","source_axis_sha256","source_sha256","terrain_generator_sha256"})
+            require(strict::hashText(strict::string(root.at(key)))); // declared text only
+
+        const auto& sources=strict::array(root.at("source_vertices"),MAX_SOURCE_VERTICES);
+        const auto& stations=strict::array(root.at("stations"),MAX_STATIONS);
+        const auto& vertices=strict::array(root.at("vertices"),2*MAX_STATIONS);
+        const auto& triangles=strict::array(root.at("triangles"),2*MAX_STATIONS-2);
+        require(sources.size()>=2 && stations.size()>=2 && sources.size()<=stations.size() &&
+            vertices.size()==2*stations.size() && triangles.size()==vertices.size()-2 &&
+            strict::integer(root.at("section_count"),MAX_STATIONS-1)==stations.size()-1);
+        std::vector<GlobalPosition> source_vertices;
+        source_vertices.reserve(sources.size());
+        for (const auto& v:sources)
+        {
+            const auto p=numericArray<3>(v);require(withinDraft(p));source_vertices.push_back(p);
+        }
+        Ribbon result;
+        result.mVertices.reserve(vertices.size());result.mTriangles.reserve(triangles.size());
+        for (const auto& value:vertices)
+        {
+            const auto& v=strict::object(value,{"position_m","uv"});
+            const auto p=numericArray<3>(v.at("position_m"));
+            require(withinDraft(p));
+            result.mVertices.push_back({p,numericArray<2>(v.at("uv"))});
+        }
+        for (const auto& value:triangles)
+        {
+            const auto& face=strict::array(value,3);require(face.size()==3);
+            Triangle tri{};
+            for (std::size_t k=0;k<3;++k)
+                tri[k]=static_cast<std::uint32_t>(strict::integer(face[k],vertices.size()-1));
+            result.mTriangles.push_back(tri);
+        }
+        // Existing typed projection admission is the authoritative geometry
+        // profile, with additional producer-specific metadata consistency.
+        require(ForMeWorldRoadProjection::valid(result.view()));
+        const double horizontal=strict::number(root.at("horizontal_length_m"));
+        const double area=strict::number(root.at("projected_area_m2"));
+        require(horizontal>0 && horizontal<=20000 && area>0);
+        validateStations(stations,source_vertices,result.mVertices,horizontal);
+        using ForMeWorldRoadProjection::Detail::crossXY;
+        long double sum=0;
+        for (std::size_t i=0;i<stations.size()-1;++i)
+        {
+            const auto n=2*i;
+            const std::array<GlobalPosition,4> corners{result.mVertices[n].position,result.mVertices[n+1].position,
+                result.mVertices[n+3].position,result.mVertices[n+2].position};
+            for (std::size_t k=0;k<4;++k)
+                require(crossXY(corners[k],corners[(k+1)%4],corners[(k+2)%4])>1e-7);
+        }
+        for (const auto& face:result.mTriangles)
+        {
+            const auto a=crossXY(result.mVertices[face[0]].position,result.mVertices[face[1]].position,
+                result.mVertices[face[2]].position)/2;
+            require(a>1e-7);sum+=a;
+        }
+        require(closeArea(area,static_cast<double>(sum)) && closeArea(area,WIDTH*horizontal));
+        if (expected_sha256) result.mVerifiedSha=std::string(*expected_sha256);
+        return std::optional<Ribbon>{std::move(result)};
+    }
+    catch (const strict::Invalid&) { return std::nullopt; }
 }
 }
