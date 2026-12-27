@@ -10,9 +10,13 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
 for locale in ('en', 'ru'):
-    home = ET.parse(VIEW / f'skins/default/xui/{locale}/floater_forme_home.xml')
-    for name in ('home_nav_play', 'home_nav_world', 'home_start_game', 'home_quick_play'):
-        assert home.find(f".//button[@name='{name}']/button.commit_callback").get('function') == 'ForMe.EnterWorld'
+    login_path = VIEW / f'skins/default/xui/{locale}/panel_forme_login.xml'
+    login = ET.parse(login_path).getroot()
+    login_names = {node.get('name') for node in login.iter() if node.get('name')}
+    assert {'forme_login_brand', 'forme_login_title', 'username_text',
+            'password_text', 'connect_btn'} <= login_names
+    # The client enters the 3D world after authentication; there is no Home floater.
+    assert not (VIEW / f'skins/default/xui/{locale}/floater_forme_home.xml').exists()
     assert home.find(".//button[@name='home_nav_map']/button.commit_callback").get('parameter') == 'world_map'
 for plugin in ('libvlc', 'gstreamer10'):
     source = ROOT / f'indra/media_plugins/{plugin}/media_plugin_{plugin}.cpp'
@@ -89,21 +93,14 @@ def check_bounds(panel):
 
 
 for locale in ('en','ru'):
-    for screen in ('home','inventory'):
-        root = ET.parse(VIEW / 'skins/default/xui' / locale / f'floater_forme_{screen}.xml')
-        viewport = root.find('.//scroll_container[@name="workspace_viewport"]')
-        desktop = viewport.find('./panel[@name="workspace_desktop"]')
-        check_bounds(viewport)
-        for dimension in ('width', 'height'):
-            assert int(desktop.get(dimension)) <= int(viewport.get(dimension))
-        if screen == 'home':
-            main = bounds(desktop.find('./panel[@name="home_main_content"]'))
-            news = bounds(desktop.find('.//panel[@name="home_news_panel"]'))
-            quick = bounds(desktop.find('./panel[@name="home_quick_panel"]'))
-            assert main[0] + news[2] < quick[0] and main[1] + news[1] == quick[1]
-        else:
-            canvas = bounds(desktop.find('.//*[@name="avatar_preview_canvas"]'))
-            camera = bounds(desktop.find('.//*[@name="avatar_camera_controls"]'))
-            assert canvas[3] <= camera[1]
-            assert len(desktop.findall('.//panel[@name="items_grid"]/panel')) == 20
-print('PASS home and inventory geometry in both locales')
+    root = ET.parse(VIEW / 'skins/default/xui' / locale / 'floater_forme_inventory.xml')
+    viewport = root.find('.//scroll_container[@name="workspace_viewport"]')
+    desktop = viewport.find('./panel[@name="workspace_desktop"]')
+    check_bounds(viewport)
+    for dimension in ('width', 'height'):
+        assert int(desktop.get(dimension)) <= int(viewport.get(dimension))
+    canvas = bounds(desktop.find('.//*[@name="avatar_preview_canvas"]'))
+    camera = bounds(desktop.find('.//*[@name="avatar_camera_controls"]'))
+    assert canvas[3] <= camera[1]
+    assert len(desktop.findall('.//panel[@name="items_grid"]/panel')) == 20
+print('PASS inventory geometry in both locales; Home floater intentionally absent')
