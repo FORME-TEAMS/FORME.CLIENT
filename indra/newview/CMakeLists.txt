@@ -245,7 +245,6 @@ set(viewer_SOURCE_FILES
     llchatmsgbox.cpp
     llchiclet.cpp
     llchicletbar.cpp
-    llclassifiedinfo.cpp
     llcofwearables.cpp
     llcolorswatch.cpp
     llcommanddispatcherlistener.cpp
@@ -330,7 +329,6 @@ set(viewer_SOURCE_FILES
     llfloatercreatelandmark.cpp
     llfloaterdeleteprefpreset.cpp
     llfloaterdestinations.cpp
-    llfloaterdirectory.cpp
     llfloaterdisplayname.cpp
     llfloateremojipicker.cpp
     llfloaterevent.cpp
@@ -542,13 +540,6 @@ set(viewer_SOURCE_FILES
     llpanelavatartag.cpp
     llpanelblockedlist.cpp
     llpanelcontents.cpp
-    llpaneldirbrowser.cpp
-    llpaneldirevents.cpp
-    llpaneldirgroups.cpp
-    llpaneldirland.cpp
-    llpaneldirpeople.cpp
-    llpaneldirplaces.cpp
-    llpaneldirweb.cpp
     llpaneleditsky.cpp
     llpaneleditwater.cpp
     llpaneleditwearable.cpp
@@ -1075,7 +1066,6 @@ set(viewer_HEADER_FILES
     llchatmsgbox.h
     llchiclet.h
     llchicletbar.h
-    llclassifiedinfo.h
     llcofwearables.h
     llcolorswatch.h
     llcommanddispatcherlistener.h
@@ -1160,7 +1150,6 @@ set(viewer_HEADER_FILES
     llfloatercreatelandmark.h
     llfloaterdeleteprefpreset.h
     llfloaterdestinations.h
-    llfloaterdirectory.h
     llfloaterdisplayname.h
     llfloateremojipicker.h
     llfloaterevent.h
@@ -1369,13 +1358,6 @@ set(viewer_HEADER_FILES
     llpanelavatartag.h
     llpanelblockedlist.h
     llpanelcontents.h
-    llpaneldirbrowser.h
-    llpaneldirevents.h
-    llpaneldirgroups.h
-    llpaneldirland.h
-    llpaneldirpeople.h
-    llpaneldirplaces.h
-    llpaneldirweb.h
     llpaneleditsky.h
     llpaneleditwater.h
     llpaneleditwearable.h
