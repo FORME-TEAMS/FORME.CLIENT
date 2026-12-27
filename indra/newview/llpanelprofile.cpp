@@ -68,7 +68,6 @@
 #include "llmutelist.h"
 #include "llnotificationsutil.h"
 #include "llpanelblockedlist.h"
-#include "llpanelprofileclassifieds.h"
 #include "llpanelprofilepicks.h"
 #include "llthumbnailctrl.h"
 #include "lltrans.h"
@@ -93,7 +92,6 @@ static LLPanelInjector<LLPanelProfile>          t_panel_profile("panel_profile")
 static const std::string PANEL_SECONDLIFE   = "panel_profile_secondlife";
 static const std::string PANEL_WEB          = "panel_profile_web";
 static const std::string PANEL_PICKS        = "panel_profile_picks";
-static const std::string PANEL_CLASSIFIEDS  = "panel_profile_classifieds";
 static const std::string PANEL_FIRSTLIFE    = "panel_profile_firstlife";
 static const std::string PANEL_NOTES        = "panel_profile_notes";
 static const std::string PANEL_PROFILE_VIEW = "panel_profile_view";
@@ -2738,7 +2736,7 @@ bool LLPanelProfile::postBuild()
             LLFloaterReg::showInstance("profile_details", key);
         });
         auto* tabs = getChild<LLTabContainer>("panel_profile_tabs");
-        for (const auto& name : {PANEL_WEB, PANEL_CLASSIFIEDS, PANEL_FIRSTLIFE, PANEL_NOTES})
+        for (const auto& name : {PANEL_WEB, PANEL_FIRSTLIFE, PANEL_NOTES})
             tabs->setTabVisibility(getChild<LLPanel>(name), false);
     }
     return true;
@@ -2789,14 +2787,12 @@ void LLPanelProfile::onOpen(const LLSD& key)
     mPanelSecondlife    = findChild<LLPanelProfileSecondLife>(PANEL_SECONDLIFE);
     mPanelWeb           = findChild<LLPanelProfileWeb>(PANEL_WEB);
     mPanelPicks         = findChild<LLPanelProfilePicks>(PANEL_PICKS);
-    mPanelClassifieds   = findChild<LLPanelProfileClassifieds>(PANEL_CLASSIFIEDS);
     mPanelFirstlife     = findChild<LLPanelProfileFirstLife>(PANEL_FIRSTLIFE);
     mPanelNotes         = findChild<LLPanelProfileNotes>(PANEL_NOTES);
 
     mPanelSecondlife->onOpen(avatar_id);
     mPanelWeb->onOpen(avatar_id);
     mPanelPicks->onOpen(avatar_id);
-    mPanelClassifieds->onOpen(avatar_id);
     mPanelFirstlife->onOpen(avatar_id);
     mPanelNotes->onOpen(avatar_id);
 
@@ -2879,21 +2875,14 @@ bool LLPanelProfile::hasUnsavedChanges()
 {
     return mPanelSecondlife->hasUnsavedChanges()
         || mPanelPicks->hasUnsavedChanges()
-        || mPanelClassifieds->hasUnsavedChanges()
         || mPanelFirstlife->hasUnsavedChanges()
         || mPanelNotes->hasUnsavedChanges();
-}
-
-bool LLPanelProfile::hasUnpublishedClassifieds()
-{
-    return mPanelClassifieds->hasNewClassifieds();
 }
 
 void LLPanelProfile::commitUnsavedChanges()
 {
     mPanelSecondlife->commitUnsavedChanges();
     mPanelPicks->commitUnsavedChanges();
-    mPanelClassifieds->commitUnsavedChanges();
     mPanelFirstlife->commitUnsavedChanges();
     mPanelNotes->commitUnsavedChanges();
     // <FS:Beq> restore UDP - this is effectvely the apply() method from the previous incarnation
@@ -2916,21 +2905,6 @@ void LLPanelProfile::commitUnsavedChanges()
 #endif
     // </FS:Beq>
 }
-void LLPanelProfile::showClassified(const LLUUID& classified_id, bool edit)
-{
-    if (classified_id.notNull())
-    {
-        mPanelClassifieds->selectClassified(classified_id, edit);
-    }
-    mTabContainer->selectTabPanel(mPanelClassifieds);
-}
-
-void LLPanelProfile::createClassified()
-{
-    mPanelClassifieds->createClassified();
-    mTabContainer->selectTabPanel(mPanelClassifieds);
-}
-
 // <FS:Zi> FIRE-32184: Online/Offline status not working for non-friends
 FSPanelPropertiesObserver::FSPanelPropertiesObserver() : LLAvatarPropertiesObserver(),
     mPanelProfile(nullptr)

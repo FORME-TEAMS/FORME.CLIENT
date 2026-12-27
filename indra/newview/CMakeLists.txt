@@ -503,6 +503,7 @@ set(viewer_SOURCE_FILES
     fsmarketbrowser.cpp
     fsformeinventory.cpp
     fsforme_fittingroom.cpp
+    llfloatermarketplace.cpp
     llmarketplacefunctions.cpp
     llmarketplacenotifications.cpp
     llmaterialeditor.cpp
@@ -604,7 +605,6 @@ set(viewer_SOURCE_FILES
     llpanelpresetspulldown.cpp
     llpanelprimmediacontrols.cpp
     llpanelprofile.cpp
-    llpanelprofileclassifieds.cpp
     llpanelprofilepicks.cpp
     llpanelsnapshot.cpp
     llpanelsnapshotinventory.cpp
@@ -927,7 +927,6 @@ set(viewer_HEADER_FILES
     fschathistory.h
     fschatoptionsmenu.h
     fschatparticipants.h
-    fsdispatchclassifiedclickthrough.h
     fscommon.h
     fsconsoleutils.h
     fscontactsfriendsmenu.h
@@ -1209,6 +1208,7 @@ set(viewer_HEADER_FILES
     fsmarketbrowser.h
     fsformeinventory.h
     fsforme_fittingroom.h
+    llfloatermarketplace.h
     llfloatermarketplacelistings.h
     llfloatermediasettings.h
     llfloatermemleak.h
@@ -1437,7 +1437,6 @@ set(viewer_HEADER_FILES
     llpanelpresetspulldown.h
     llpanelprimmediacontrols.h
     llpanelprofile.h
-    llpanelprofileclassifieds.h
     llpanelprofilepicks.h
     llpanelsnapshot.h
     llpanelteleporthistory.h

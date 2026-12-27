@@ -70,18 +70,17 @@ void LLFloaterProfile::onClickCloseBtn(bool app_quitting)
 {
     if (!app_quitting)
     {
-        const bool unpublished = mPanelProfile->hasUnpublishedClassifieds();
-        if (unpublished || mPanelProfile->hasUnsavedChanges())
+        if (mPanelProfile->hasUnsavedChanges())
         {
             const auto handle = getDerivedHandle<LLFloaterProfile>();
             const LLUUID session_id = gAgent.getSessionID();
-            LLNotificationsUtil::add(unpublished ? "ProfileUnpublishedClassified" : "ProfileUnsavedChanges", LLSD(), LLSD(),
-                [handle, session_id, unpublished](const LLSD& notification, const LLSD& response)
+            LLNotificationsUtil::add("ProfileUnsavedChanges", LLSD(), LLSD(),
+                [handle, session_id](const LLSD& notification, const LLSD& response)
                 {
                     if (auto* floater = handle.get(); floater && !floater->isDead() && floater->getVisible()
                         && session_id == gAgent.getSessionID())
                     {
-                        floater->onUnsavedChangesCallback(notification, response, !unpublished);
+                        floater->onUnsavedChangesCallback(notification, response);
                     }
                 });
             return;
@@ -90,35 +89,18 @@ void LLFloaterProfile::onClickCloseBtn(bool app_quitting)
     closeFloater();
 }
 
-void LLFloaterProfile::onUnsavedChangesCallback(const LLSD& notification, const LLSD& response, bool can_save)
+void LLFloaterProfile::onUnsavedChangesCallback(const LLSD& notification, const LLSD& response)
 {
-    S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
-    if (can_save)
+    const S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
+    if (option == 0)
     {
-        // savable content
-
-        if (option == 0) // Save
-        {
-            mPanelProfile->commitUnsavedChanges();
-            closeFloater();
-        }
-        if (option == 1) // Discard
-        {
-            closeFloater();
-        }
-        // else cancel
+        mPanelProfile->commitUnsavedChanges();
+        closeFloater();
     }
-    else
+    else if (option == 1)
     {
-        // classifieds
-
-        if (option == 0) // Ok
-        {
-            closeFloater();
-        }
-        // else cancel
+        closeFloater();
     }
-
 }
 
 void LLFloaterProfile::createPick(const LLPickData &data)
@@ -148,16 +130,6 @@ void LLFloaterProfile::refreshName()
     {
         panel->refreshName();
     }
-}
-
-void LLFloaterProfile::showClassified(const LLUUID& classified_id, bool edit)
-{
-    mPanelProfile->showClassified(classified_id, edit);
-}
-
-void LLFloaterProfile::createClassified()
-{
-    mPanelProfile->createClassified();
 }
 
 void LLFloaterProfile::onAvatarNameCache(const LLUUID& agent_id, const LLAvatarName& av_name)

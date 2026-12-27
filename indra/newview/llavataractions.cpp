@@ -474,42 +474,6 @@ bool LLAvatarActions::isPickTabSelected(const LLUUID& avatar_id)
     return false;
 }
 
-// static
-void LLAvatarActions::showClassifieds(const LLUUID& avatar_id)
-{
-    if (avatar_id.notNull())
-    {
-        LLFloaterProfile* profilefloater = dynamic_cast<LLFloaterProfile*>(LLFloaterReg::showInstance("profile", LLSD().with("id", avatar_id)));
-        if (profilefloater)
-        {
-            profilefloater->showClassified();
-        }
-    }
-}
-
-// static
-void LLAvatarActions::showClassified(const LLUUID& avatar_id, const LLUUID& classified_id, bool edit)
-{
-    if (avatar_id.notNull())
-    {
-        LLFloaterProfile* profilefloater = dynamic_cast<LLFloaterProfile*>(LLFloaterReg::showInstance("profile", LLSD().with("id", avatar_id)));
-        if (profilefloater)
-        {
-            profilefloater->showClassified(classified_id, edit);
-        }
-    }
-}
-
-// static
-void LLAvatarActions::createClassified()
-{
-    LLFloaterProfile* profilefloater = dynamic_cast<LLFloaterProfile*>(LLFloaterReg::showInstance("profile", LLSD().with("id", gAgent.getID())));
-    if (profilefloater)
-    {
-        profilefloater->createClassified();
-    }
-}
-
 //static
 bool LLAvatarActions::profileVisible(const LLUUID& avatar_id)
 {

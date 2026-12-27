@@ -44,15 +44,12 @@ public:
 
     void onOpen(const LLSD& key) override;
     void onClickCloseBtn(bool app_quitting = false) override;
-    void onUnsavedChangesCallback(const LLSD& notification, const LLSD& response, bool can_save);
+    void onUnsavedChangesCallback(const LLSD& notification, const LLSD& response);
 
     void createPick(const LLPickData &data);
     void showPick(const LLUUID& pick_id = LLUUID::null);
     bool isPickTabSelected();
     void refreshName();
-
-    void showClassified(const LLUUID& classified_id = LLUUID::null, bool edit = false);
-    void createClassified();
 
 private:
     LLAvatarNameCache::callback_connection_t mNameCallbackConnection;

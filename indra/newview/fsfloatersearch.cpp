@@ -30,7 +30,6 @@
 #include "fsfloatersearch.h"
 
 #include "fsavatarsearchmenu.h"
-#include "fsdispatchclassifiedclickthrough.h"
 #include "fsscrolllistctrl.h"
 #include "lfsimfeaturehandler.h"
 #include "llagent.h"
@@ -52,7 +51,6 @@
 #include "lllogininstance.h"
 #include "llnotificationsutil.h"
 #include "llpanelprofile.h"
-#include "llpanelprofileclassifieds.h"
 #include "llparcel.h"
 #include "llproductinforequest.h"
 #include "llqueryflags.h"
@@ -185,14 +183,6 @@ public:
             {
                 mParent->displayClassifiedDetails(c_info);
                 LLAvatarPropertiesProcessor::getInstance()->removeObserver(c_info->classified_id, this);
-                std::string url = gAgent.getRegionCapability("SearchStatRequest");
-                if (!url.empty())
-                {
-                    LL_INFOS("Search") << "Classified stat request via capability" << LL_ENDL;
-                    LLSD body;
-                    body["classified_id"] = c_info->classified_id;
-                    LLCoreHttpUtil::HttpCoroutineAdapter::callbackHttpPost(url, body, boost::bind(&LLPanelProfileClassified::handleSearchStatResponse, c_info->classified_id, _1));
-                }
             }
         }
     }
@@ -239,7 +229,6 @@ private:
 };
 
 ///// Silly Classified Clickthrough Class /////
-static FSDispatchClassifiedClickThrough sClassifiedClickThrough;
 
 SearchQuery::SearchQuery()
 : category("category", "")
@@ -263,7 +252,6 @@ FSFloaterSearch::~FSFloaterSearch()
     delete mRemoteParcelObserver;
     delete mRemoteParcelEventLocationObserver;
     delete mAvatarPropertiesObserver;
-    gGenericDispatcher.addHandler("classifiedclickthrough", nullptr);
 }
 
 // virtual
@@ -418,7 +406,6 @@ void FSFloaterSearch::onSelectedItem(const LLUUID& selected_item, ESearchCategor
             case SC_CLASSIFIED:
                 LLAvatarPropertiesProcessor::getInstance()->addObserver(selected_item, mAvatarPropertiesObserver);
                 LLAvatarPropertiesProcessor::getInstance()->sendClassifiedInfoRequest(selected_item);
-                gGenericDispatcher.addHandler("classifiedclickthrough", &sClassifiedClickThrough);
                 break;
         }
         setLoadingProgress(true);

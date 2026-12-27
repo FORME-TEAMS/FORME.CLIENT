@@ -61,7 +61,6 @@ class LLMenuButton;
 class LLLineEditor;
 class LLTextEditor;
 class LLThumbnailCtrl;
-class LLPanelProfileClassifieds;
 class LLPanelProfilePicks;
 class LLViewerFetchedTexture;
 
@@ -452,11 +451,7 @@ public:
     bool isPickTabSelected();
     bool isNotesTabSelected();
     bool hasUnsavedChanges() override;
-    bool hasUnpublishedClassifieds();
     void commitUnsavedChanges() override;
-
-    void showClassified(const LLUUID& classified_id = LLUUID::null, bool edit = false);
-    void createClassified();
 
     LLAvatarData getAvatarData() { return mAvatarData; };
     void setAvatarData(const LLAvatarData* avatar_data){ mAvatarData = *avatar_data; };
@@ -467,7 +462,6 @@ private:
     LLPanelProfileSecondLife*   mPanelSecondlife;
     LLPanelProfileWeb*          mPanelWeb;
     LLPanelProfilePicks*        mPanelPicks;
-    LLPanelProfileClassifieds*  mPanelClassifieds;
     LLPanelProfileFirstLife*    mPanelFirstlife;
     LLPanelProfileNotes*        mPanelNotes;
     LLTabContainer*             mTabContainer;
