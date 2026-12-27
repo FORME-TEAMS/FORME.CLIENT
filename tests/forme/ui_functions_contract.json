@@ -639,7 +639,8 @@
     "sidepanel_item_info.xml": "706aa29364b806dac9c11e746e7a3b551f106f18d9c41e873342bf8435f8f0c4",
     "sidepanel_task_info.xml": "8ebccfcda0805b485bb60946a8418d691c276e7617615fa2cc5eb2d84defafd3",
     "teleport_strings.xml": "31dbf50011f2b19f5531bdbee4c16ffc0dd175f8564a53d5ce48228cba043a52",
-    "xui_version.xml": "43c5cd6b82a0e097eb7220a3794622d1f73753e0aa0e2cc155e4417b7c3b12b7"
+    "xui_version.xml": "43c5cd6b82a0e097eb7220a3794622d1f73753e0aa0e2cc155e4417b7c3b12b7",
+    "floater_marketplace.xml": "3675bb6e088fd7b5e1b4032242580dcea8d044fe426ef3f2bea5b52e10fec062"
   },
   "ordering": "semantic-multiset",
   "new_visual_prefix": "forme_"
