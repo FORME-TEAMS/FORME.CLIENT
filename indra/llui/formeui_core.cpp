@@ -460,37 +460,78 @@ void Renderer::drawElement(const Element& element)
             const U8 fontStyle = style.bold ? LLFontGL::BOLD : LLFontGL::NORMAL;
             const S32 availableTextWidth = std::max(0,
                 ll_round(bounds.width - 2.f * std::max(8.f, style.padding)));
-
-            // Draw the selected range behind glyphs. Secure inputs reveal only
-            // the selected character count, never the underlying password text.
-            if (element.kind() == ElementKind::TextInput &&
-                element.state() == ElementState::Focused && element.hasSelection())
+            std::size_t displayStart = 0;
+            std::size_t caretOffset = 0;
+            std::size_t selectionStartOffset = 0;
+            std::size_t selectionEndOffset = 0;
+            const bool textInput = element.kind() == ElementKind::TextInput;
+            const bool secureInput = textInput && element.secure() &&
+                !element.value().empty();
+            if (textInput && !placeholder && element.state() == ElementState::Focused)
             {
-                const std::size_t start = element.selectionStart();
-                const std::size_t end = element.selectionEnd();
-                const std::string prefix = element.value().substr(0, start);
-                const std::string selected = element.value().substr(start, end - start);
-                const std::string shownPrefix = element.secure()
-                    ? std::string(Text::characterCount(prefix), '*') : prefix;
-                const std::string shownSelection = element.secure()
-                    ? std::string(Text::characterCount(selected), '*') : selected;
-                const F32 selectionX = textX + font->getWidthF32(shownPrefix);
-                const F32 selectionWidth = font->getWidthF32(shownSelection);
-                const F32 innerRight = bounds.left + bounds.width -
-                    std::max(8.f, style.padding);
-                const F32 visibleSelectionLeft = std::max(textX,
-                    std::min(innerRight, selectionX));
-                const F32 visibleSelectionRight = std::max(visibleSelectionLeft,
-                    std::min(innerRight, selectionX + selectionWidth));
-                if (visibleSelectionRight > visibleSelectionLeft)
-                    drawRoundedRect({visibleSelectionLeft,
-                        bounds.bottom + bounds.height * 0.24f,
-                        visibleSelectionRight - visibleSelectionLeft,
-                        bounds.height * 0.52f},
-                        {0.35f, 0.23f, 0.58f, 0.82f}, 3.f);
+                // Keep the caret visible by scrolling the rendered UTF-8 suffix.
+                // Secure fields use one display glyph per character without
+                // ever constructing a substring of the underlying password.
+                caretOffset = secureInput
+                    ? Text::characterCount(element.value().substr(0, element.caret()))
+                    : element.caret();
+                caretOffset = std::min(caretOffset, shown.size());
+                displayStart = caretOffset;
+                const F32 scrollWidth = std::max(0.f,
+                    static_cast<F32>(availableTextWidth) - 12.f);
+                while (displayStart > 0)
+                {
+                    const std::size_t previous = Text::previousBoundary(shown, displayStart);
+                    if (font->getWidthF32(shown.substr(previous,
+                            caretOffset - previous)) > scrollWidth)
+                        break;
+                    displayStart = previous;
+                }
+                if (element.hasSelection())
+                {
+                    selectionStartOffset = secureInput
+                        ? Text::characterCount(element.value().substr(0,
+                            element.selectionStart()))
+                        : element.selectionStart();
+                    selectionEndOffset = secureInput
+                        ? Text::characterCount(element.value().substr(0,
+                            element.selectionEnd()))
+                        : element.selectionEnd();
+                }
+            }
+            const std::string visibleText = shown.substr(displayStart);
+
+            // Draw the selected range behind glyphs, clipped to the visible
+            // suffix and field width. Password fields only measure mask glyphs.
+            if (textInput && element.state() == ElementState::Focused &&
+                element.hasSelection() && selectionEndOffset > displayStart)
+            {
+                const std::size_t visibleStart = std::max(selectionStartOffset, displayStart);
+                const std::size_t visibleEnd = std::min(selectionEndOffset, shown.size());
+                if (visibleEnd > visibleStart)
+                {
+                    const std::string prefix = visibleText.substr(0,
+                        visibleStart - displayStart);
+                    const std::string selected = visibleText.substr(
+                        visibleStart - displayStart, visibleEnd - visibleStart);
+                    const F32 selectionX = textX + font->getWidthF32(prefix);
+                    const F32 selectionWidth = font->getWidthF32(selected);
+                    const F32 innerRight = bounds.left + bounds.width -
+                        std::max(8.f, style.padding);
+                    const F32 visibleSelectionLeft = std::max(textX,
+                        std::min(innerRight, selectionX));
+                    const F32 visibleSelectionRight = std::max(visibleSelectionLeft,
+                        std::min(innerRight, selectionX + selectionWidth));
+                    if (visibleSelectionRight > visibleSelectionLeft)
+                        drawRoundedRect({visibleSelectionLeft,
+                            bounds.bottom + bounds.height * 0.24f,
+                            visibleSelectionRight - visibleSelectionLeft,
+                            bounds.height * 0.52f},
+                            {0.35f, 0.23f, 0.58f, 0.82f}, 3.f);
+                }
             }
 
-            font->renderUTF8(shown, 0, textX, textY, textColor,
+            font->renderUTF8(visibleText, 0, textX, textY, textColor,
                 style.centered ? LLFontGL::HCENTER : LLFontGL::LEFT,
                 LLFontGL::VCENTER, fontStyle,
                 LLFontGL::NO_SHADOW, S32_MAX, availableTextWidth);
@@ -503,13 +544,17 @@ void Renderer::drawElement(const Element& element)
                         std::min(element.caret(), element.value().size()))), '*')
                     : element.value().substr(0,
                         std::min(element.caret(), element.value().size()));
+                const std::size_t visibleCaretOffset = caretOffset >= displayStart
+                    ? caretOffset - displayStart : 0;
+                const std::string visiblePrefix = visibleText.substr(0,
+                    std::min(visibleCaretOffset, visibleText.size()));
                 const F32 innerRight = bounds.left + bounds.width -
                     std::max(8.f, style.padding);
                 // Keep the insertion caret inside the field even when the value
-                // is longer than the visible text area. Text itself is clipped by
-                // renderUTF8 above; this clamp prevents an orphan caret outside it.
+                // is longer than the visible text area. The display suffix scrolls
+                // with the caret, and this clamp keeps its marker within the field.
                 const F32 caretX = std::max(textX,
-                    std::min(innerRight - 1.5f, textX + font->getWidthF32(prefix)));
+                    std::min(innerRight - 1.5f, textX + font->getWidthF32(visiblePrefix)));
                 const Color caretColor = style.foreground;
                 drawSolidRect({caretX, bounds.bottom + bounds.height * 0.22f,
                     1.5f, bounds.height * 0.56f}, caretColor);
