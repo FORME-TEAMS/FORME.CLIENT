@@ -1745,7 +1745,7 @@ if (USE_BUGSPLAT)
         )
 endif (USE_BUGSPLAT)
 
-# <FS:Ansariel> Flickr / Discord keys and fsversionvalues headers are generated in here
+# Version information header is generated below.
 include_directories( ${CMAKE_CURRENT_BINARY_DIR} )
 
 
