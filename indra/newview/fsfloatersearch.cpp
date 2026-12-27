@@ -217,8 +217,6 @@ private:
     LLUUID              mID;
 };
 
-///// Silly Classified Clickthrough Class /////
-
 SearchQuery::SearchQuery()
 : category("category", "")
 , query("query")
@@ -2007,7 +2005,7 @@ void FSPanelSearchLand::processSearchReply(LLMessageSystem* msg, void**)
         }
         else
         {
-            LL_DEBUGS("Search") << "Got: " << name << " ClassifiedID: " << parcel_id << LL_ENDL;
+            LL_DEBUGS("Search") << "Got: " << name << " ParcelID: " << parcel_id << LL_ENDL;
             search_results->setEnabled(true);
             found_one = true;
             if (msg->getSizeFast(_PREHASH_QueryReplies, i, _PREHASH_ProductSKU) > 0)
