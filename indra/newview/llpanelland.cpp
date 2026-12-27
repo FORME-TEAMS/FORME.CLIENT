@@ -44,9 +44,6 @@
 
 #include "lluictrlfactory.h"
 
-// [RLVa:KB]
-// [/RLVa:KB]
-
 LLPanelLandSelectObserver* LLPanelLandInfo::sObserver = NULL;
 LLPanelLandInfo* LLPanelLandInfo::sInstance = NULL;
 
@@ -119,6 +116,53 @@ void LLPanelLandInfo::refreshAll()
 
 
 // public
+void LLPanelLandInfo::refresh()
+{
+    LLParcel* parcel = LLViewerParcelMgr::getInstance()->getParcelSelection()->getParcel();
+    LLViewerRegion* regionp = LLViewerParcelMgr::getInstance()->getSelectionRegion();
+
+    if (!parcel || !regionp)
+    {
+        mTextArea->setVisible(false);
+        mButtonSubdivLand->setEnabled(false);
+        mButtonJoinLand->setEnabled(false);
+        mButtonAboutLand->setEnabled(false);
+        return;
+    }
+
+    const bool owner_divide = LLViewerParcelMgr::isParcelOwnedByAgent(parcel, GP_LAND_DIVIDE_JOIN);
+    const bool manager_divideable = gAgent.canManageEstate()
+        && ((parcel->getOwnerID() == regionp->getOwner()) || owner_divide);
+
+    if (regionp->getRegionFlag(REGION_FLAGS_ALLOW_PARCEL_CHANGES))
+    {
+        mButtonSubdivLand->setEnabled(owner_divide || manager_divideable || gAgent.isGodlike());
+    }
+    else
+    {
+        mButtonSubdivLand->setEnabled(manager_divideable || gAgent.isGodlike());
+    }
+
+    if (LLViewerParcelMgr::getInstance()->getSelectedArea() > PARCEL_UNIT_AREA
+        && !LLViewerParcelMgr::getInstance()->getParcelSelection()->getWholeParcelSelected())
+    {
+        mButtonJoinLand->setEnabled(true);
+    }
+    else
+    {
+        LL_DEBUGS() << "Invalid selection for joining land" << LL_ENDL;
+        mButtonJoinLand->setEnabled(false);
+    }
+
+    mButtonAboutLand->setEnabled(true);
+    S32 area = 0;
+    F32 dwell = DWELL_NAN;
+    LLViewerParcelMgr::getInstance()->getDisplayInfo(&area, &dwell);
+    mTextArea->setTextArg("[AREA]", llformat("%d", area));
+    mTextArea->setVisible(true);
+}
+
+
 void LLPanelLandInfo::onClickDivide()
 {
     LLViewerParcelMgr::getInstance()->startDivideLand();
