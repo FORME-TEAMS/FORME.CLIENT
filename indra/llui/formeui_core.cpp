@@ -305,6 +305,14 @@ void Renderer::drawElement(const Element& element)
         border.a *= 0.45f;
     }
 
+    if (element.kind() == ElementKind::TextInput &&
+        element.state() == ElementState::Focused)
+    {
+        border = {0.62f, 0.43f, 0.86f, 1.f};
+        background.r = std::min(1.f, background.r + 0.018f);
+        background.b = std::min(1.f, background.b + 0.035f);
+    }
+
     const float borderWidth = std::max(0.f, std::min(style.border_width,
         std::min(bounds.width, bounds.height) * 0.5f));
 
@@ -346,16 +354,22 @@ void Renderer::drawElement(const Element& element)
 
         if (!shown.empty())
         {
+            const bool placeholder = element.kind() == ElementKind::TextInput &&
+                element.value().empty();
+            const float textAlpha = placeholder ? style.foreground.a * 0.58f : style.foreground.a;
             const LLColor4 textColor(style.foreground.r, style.foreground.g,
-                style.foreground.b, style.foreground.a);
+                style.foreground.b, textAlpha);
             const F32 textX = bounds.left + std::max(8.f, style.padding);
             const F32 textY = bounds.bottom + bounds.height * 0.5f;
             LLFontGL* font = style.large
                 ? LLFontGL::getFontSansSerifBig()
                 : LLFontGL::getFontSansSerif();
             const U8 fontStyle = style.bold ? LLFontGL::BOLD : LLFontGL::NORMAL;
+            const S32 availableTextWidth = std::max(0,
+                ll_round(bounds.width - 2.f * std::max(8.f, style.padding)));
             font->renderUTF8(shown, 0, textX, textY, textColor,
-                LLFontGL::LEFT, LLFontGL::VCENTER, fontStyle, LLFontGL::NO_SHADOW);
+                LLFontGL::LEFT, LLFontGL::VCENTER, fontStyle,
+                LLFontGL::NO_SHADOW, S32_MAX, availableTextWidth);
 
             if (element.kind() == ElementKind::TextInput &&
                 element.state() == ElementState::Focused)
