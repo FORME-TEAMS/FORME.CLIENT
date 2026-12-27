@@ -31,7 +31,6 @@
 
 #include "fsavatarsearchmenu.h"
 #include "fsscrolllistctrl.h"
-#include "lfsimfeaturehandler.h"
 #include "llagent.h"
 #include "llavataractions.h"
 #include "llavatarname.h"
@@ -46,7 +45,6 @@
 #include "llgroupactions.h"
 #include "llgroupmgr.h"
 #include "llloadingindicator.h"
-#include "lllogininstance.h"
 #include "llnotificationsutil.h"
 #include "llpanelprofile.h"
 #include "llparcel.h"
@@ -58,7 +56,6 @@
 #include "lltrans.h"
 #include "llviewercontrol.h"
 #include "llviewergenericmessage.h"
-#include "llviewernetwork.h"
 #include "llviewerregion.h"
 #include "llworldmapmessage.h"
 #include "message.h"
@@ -217,11 +214,6 @@ private:
     LLUUID              mID;
 };
 
-SearchQuery::SearchQuery()
-: category("category", "")
-, query("query")
-{}
-
 ////////////////////////////////////////
 //         The floater itself         //
 ////////////////////////////////////////
@@ -244,13 +236,7 @@ FSFloaterSearch::~FSFloaterSearch()
 // virtual
 void FSFloaterSearch::onOpen(const LLSD& key)
 {
-    Params p(key);
-    mPanelWeb->loadURL(p.search);
-    if (key.has("query"))
-    {
-        mTabContainer->selectTabPanel(mPanelWeb);
-    }
-    else if (key.has("tab") && key["tab"].asString() == "groups")
+    if (key.has("tab") && key["tab"].asString() == "groups")
     {
         mTabContainer->selectTabPanel(mPanelGroups);
     }
@@ -296,7 +282,6 @@ bool FSFloaterSearch::postBuild()
     mPanelPlaces        = findChild<FSPanelSearchPlaces>("panel_ls_places");
     mPanelEvents        = findChild<FSPanelSearchEvents>("panel_ls_events");
     mPanelLand          = findChild<FSPanelSearchLand>("panel_ls_land");
-    mPanelWeb           = findChild<FSPanelSearchWeb>("panel_ls_web");
 
     mDetailsPanel =     getChild<LLPanel>("panel_ls_details");
     mDetailTitle =      getChild<LLTextEditor>("title");
@@ -329,12 +314,7 @@ void FSFloaterSearch::onTabChange()
 {
     LLPanel* active_panel = mTabContainer->getCurrentPanel();
 
-    if (active_panel == mPanelWeb)
-    {
-        mDetailsPanel->setVisible(false);
-        mPanelWeb->resetFocusOnLoad();
-    }
-    else if (active_panel == mPanelPeople)
+    if (active_panel == mPanelPeople)
     {
         mDetailsPanel->setVisible(mHasSelection);
     }
@@ -2544,177 +2524,6 @@ void FSPanelSearchEvents::processSearchReply(LLMessageSystem* msg, void**)
         search_results->setFocus(true);
         self->onSelectItem();
     }
-}
-
-////////////////////////////////////////
-//          WebSearch Panel           //
-////////////////////////////////////////
-
-static LLPanelInjector<FSPanelSearchWeb> t_panel_fs_search_web("panel_ls_web");
-
-FSPanelSearchWeb::FSPanelSearchWeb() : FSSearchPanelBase()
-, mWebBrowser(nullptr)
-, mResetFocusOnLoad(false)
-{
-    // Second Life grids use a different URL format now
-    mCategoryPaths = LLSD::emptyMap();
-    if (LLGridManager::getInstance()->isInSecondLife())
-    {
-        // declare a map that transforms a category name into
-        // the parameter list that is used to search that category
-        mCategoryPaths["people"]       = "collection_chosen=people";
-        mCategoryPaths["places"]       = "collection_chosen=places";
-        mCategoryPaths["events"]       = "collection_chosen=events";
-        mCategoryPaths["groups"]       = "collection_chosen=groups";
-        mCategoryPaths["destinations"] = "collection_chosen=destinations";
-        mCategoryPaths["wiki"]         = "search/wiki";                     // not sure if this is still a thing in the new search
-
-        mCategoryPaths["all"]          = mCategoryPaths["people"].asString() + "&" +
-                                        mCategoryPaths["places"].asString() + "&" +
-                                        mCategoryPaths["events"].asString() + "&" +
-                                        mCategoryPaths["groups"].asString() + "&" +
-                                        mCategoryPaths["destinations"].asString();
-    }
-    // OpenSim currently still uses the old URL format
-    else
-    {
-        // declare a map that transforms a category name into
-        // the URL suffix that is used to search that category
-        mCategoryPaths["all"]          = "search";
-        mCategoryPaths["people"]       = "search/people";
-        mCategoryPaths["places"]       = "search/places";
-        mCategoryPaths["events"]       = "search/events";
-        mCategoryPaths["groups"]       = "search/groups";
-        mCategoryPaths["wiki"]         = "search/wiki";
-        mCategoryPaths["destinations"] = "destinations";
-    }
-}
-
-bool FSPanelSearchWeb::postBuild()
-{
-    mWebBrowser = getChild<LLMediaCtrl>("webbrowser");
-    mWebBrowser->setErrorPageURL(gSavedSettings.getString("GenericErrorPageURL"));
-    LLViewerMedia::getInstance()->getOpenIDCookie(mWebBrowser);
-    loadURL(SearchQuery());
-
-    return true;
-}
-
-void FSPanelSearchWeb::loadURL(const SearchQuery &p)
-{
-    if (!mWebBrowser || !p.validateBlock())
-    {
-        return;
-    }
-
-    // CATEGORY is no longer used as part of the path on Second Life grids
-    LLSD subs = LLSD().with("CATEGORY", "");
-
-    // on OpenSim grids it probably is currently still being used, so keep the old behavior
-    if (!LLGridManager::getInstance()->isInSecondLife())
-    {
-        // work out the subdir to use based on the requested category
-        LLSD subs = LLSD().with("CATEGORY", (mCategoryPaths.has(p.category()) ? mCategoryPaths[p.category()].asString() : mCategoryPaths["all"].asString()));
-    }
-
-    // add the search query string
-    subs["QUERY"] = LLURI::escape(p.query);
-
-    // add the permissions token that login.cgi gave us
-    // We use "search_token", and fallback to "auth_token" if not present.
-    LLSD search_token = LLLoginInstance::getInstance()->getResponse("search_token");
-    if (search_token.asString().empty())
-    {
-        search_token = LLLoginInstance::getInstance()->getResponse("auth_token");
-    }
-    subs["AUTH_TOKEN"] = search_token.asString();
-
-    // add the user's preferred maturity (can be changed via prefs)
-    std::string maturity;
-
-    // on Second Life grids, the maturity level is now a "&maturity" parameter that's not in the provided search URL
-    if (LLGridManager::getInstance()->isInSecondLife())
-    {
-        if (gAgent.prefersAdult())
-        {
-            maturity = "gma";  // PG,Mature,Adult
-        }
-        else if (gAgent.prefersMature())
-        {
-            maturity = "gm";  // PG,Mature
-        }
-        else
-        {
-            maturity = "g";  // PG
-        }
-
-        // not used on the SL search anymore, so clear out the respective parameter
-        subs["MATURITY"] = "";
-    }
-    // OpenSim probably still uses the old maturity variant, so keep the old behavior here
-    else
-    {
-        if (gAgent.prefersAdult())
-        {
-            maturity = "42";  // PG,Mature,Adult
-        }
-        else if (gAgent.prefersMature())
-        {
-            maturity = "21";  // PG,Mature
-        }
-        else
-        {
-            maturity = "13";  // PG
-        }
-        subs["MATURITY"] = maturity;
-    }
-
-    // add the user's god status
-    subs["GODLIKE"] = gAgent.isGodlike() ? "1" : "0";
-
-    // Get the search URL and expand all of the substitutions
-    // (also adds things like [LANGUAGE], [VERSION], [OS], etc.)
-    std::string url = LFSimFeatureHandler::instance().searchURL();
-    if (url.empty())
-    {
-        url = LLGridManager::getInstance()->isInSecondLife() ? gSavedSettings.getString("SearchURL") : gSavedSettings.getString("SearchURLOpenSim");
-    }
-
-    // add the maturity and category variables to the new Second Life search URL
-    if (LLGridManager::getInstance()->isInSecondLife())
-    {
-        url += "&maturity=" + maturity + "&" + mCategoryPaths[p.category()].asString();
-    }
-    // for OpenSim, do the same as in earlier versions
-    else
-    {
-        std::string debug_url = gSavedSettings.getString("SearchURLDebug");
-        if (gSavedSettings.getBOOL("DebugSearch") && !debug_url.empty())
-        {
-            url = debug_url;
-        }
-    }
-
-    url = LLWeb::expandURLSubstitutions(url, subs);
-
-    // Finally, load the URL in the webpanel
-    mWebBrowser->navigateTo(url, HTTP_CONTENT_TEXT_HTML);
-}
-
-void FSPanelSearchWeb::focusDefaultElement()
-{
-    mWebBrowser->setFocus(true);
-}
-
-void FSPanelSearchWeb::draw()
-{
-    if (mResetFocusOnLoad)
-    {
-        focusDefaultElement();
-        mResetFocusOnLoad = false;
-    }
-
-    FSSearchPanelBase::draw();
 }
 
 ////////////////////////////////////////

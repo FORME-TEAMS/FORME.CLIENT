@@ -36,7 +36,6 @@
 #include "llavatarpropertiesprocessor.h"
 #include "llgroupmgr.h"
 #include "llavatarnamecache.h"
-#include "llmediactrl.h"
 #include "llradiogroup.h"
 #include "llsearchcombobox.h"
 #include "llscrolllistctrl.h"
@@ -51,14 +50,6 @@ class FSFloaterSearch;
 class LLPanelProfile;
 class FSScrollListCtrl;
 struct LLEventInfo;
-
-struct SearchQuery : public LLInitParam::Block<SearchQuery>
-{
-    Optional<std::string> category;
-    Optional<std::string> query;
-
-    SearchQuery();
-};
 
 ///////////////////////////////
 //       Search Panels       //
@@ -258,25 +249,6 @@ private:
     LLRadioGroup*       mEventsMode;
 };
 
-class FSPanelSearchWeb : public FSSearchPanelBase
-{
-    LOG_CLASS(FSFloaterSearch);
-public:
-    FSPanelSearchWeb();
-    bool postBuild() override;
-    void loadURL(const SearchQuery &query);
-    void focusDefaultElement() override;
-    void draw() override;
-    void resetFocusOnLoad() { mResetFocusOnLoad = true; }
-
-private:
-    virtual ~FSPanelSearchWeb() {};
-
-    LLMediaCtrl* mWebBrowser;
-    LLSD         mCategoryPaths;
-    bool         mResetFocusOnLoad;
-};
-
 class FSFloaterSearch : public LLFloater
 {
     LOG_CLASS(FSFloaterSearch);
@@ -290,7 +262,6 @@ public:
 
     struct _Params : public LLInitParam::Block<_Params, LLFloater::Params>
     {
-        Optional<SearchQuery> search;
     };
 
     typedef LLSDParamAdapter<_Params> Params;
@@ -347,7 +318,6 @@ private:
     FSPanelSearchPlaces*    mPanelPlaces;
     FSPanelSearchEvents*    mPanelEvents;
     FSPanelSearchLand*      mPanelLand;
-    FSPanelSearchWeb*       mPanelWeb;
 
     LLPanel*        mDetailsPanel;
     LLTextEditor*   mDetailTitle;
