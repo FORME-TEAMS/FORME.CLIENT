@@ -220,6 +220,7 @@ FSPanelLogin::FSPanelLogin(const LLRect &rect,
     nativeActions.onRegister = []() { FSPanelLogin::openNativeRegistration(); };
     nativeActions.onForgotPassword = []() { FSPanelLogin::openNativePasswordRecovery(); };
     mNativeLoginScreen = std::make_unique<FORMEUI::LoginScreen>(std::move(nativeActions));
+    mNativeLoginScreen->setRememberMe(gSavedSettings.getBOOL("RememberPassword"));
     if (LLView* legacyWidgets = getChildView("login_widgets", false))
         legacyWidgets->setVisible(false);
 
@@ -1116,9 +1117,9 @@ void FSPanelLogin::draw()
     }
 }
 
-bool FSPanelLogin::handleHover(S32 x, S32 y, MASK)
+bool FSPanelLogin::handleHover(S32 x, S32 y, MASK mask)
 {
-    if (!mNativeLoginScreen) return LLPanel::handleHover(x, y, MASK_NONE);
+    if (!mNativeLoginScreen) return LLPanel::handleHover(x, y, mask);
     mNativeLoginScreen->handlePointerMove(static_cast<float>(x), static_cast<float>(y));
     return true;
 }
