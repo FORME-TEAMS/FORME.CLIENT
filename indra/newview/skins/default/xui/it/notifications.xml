@@ -717,15 +717,6 @@ Non potranno temporaneamente muoversi, chiacchierare in chat o interagire con il
 		ERRORE DI ACQUISIZIONE: Gli oggetti sono a cavallo di più di una regione.
 Sposta tutti gli oggetti che vuoi acquisire su una sola regione.
 	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-Vai su [_URL] per informazioni sull&apos;acquisto di L$?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="Annulla" />
-	</notification>
 	<notification name="MuteLimitReached" >
 		Impossibile aggiungere alla lista dei bloccati, raggiunto il limite di [MUTE_LIMIT].
 	</notification>
@@ -3300,13 +3291,6 @@ Non consentire l&apos;accesso se non comprendi perfettamente il motivo per cui d
 			<button name="Client_Side_Mute" text="Blocca"/>
 			<button name="Client_Side_Ignore" text="Ignora"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Grazie per aver inviato il pagamento.
-
-Il tuo saldo in L$ sarà aggiornato al termine dell&apos;elaborazione. Se l&apos;elaborazione dovesse impiegare più di 20 minuti, la transazione verrà annullata. In quel caso l&apos;ammontare dell&apos;acquisto verrà accreditato sul tuo saldo in US$.
-
-Potrai controllare lo stato del pagamento nella pagina della cronologia delle transazioni nel tuo Dashboard
 	</notification>
 	<notification name="FirstOverrideKeys">
 		I tuoi movimenti della tastiera vengono ora gestiti da un oggetto.
