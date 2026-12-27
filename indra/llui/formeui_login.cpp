@@ -211,7 +211,7 @@ void LoginScreen::reshape(float width, float height)
     mManager.setViewport(width, height);
 
     const float cardWidth = std::min(468.f, std::max(320.f, width - 40.f));
-    const float cardHeight = 440.f;
+    const float cardHeight = 464.f;
     mCard->setBounds({(width - cardWidth) * 0.5f,
         (height - cardHeight) * 0.5f, cardWidth, cardHeight});
     mManager.layout();
