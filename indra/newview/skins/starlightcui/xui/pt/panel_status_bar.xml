@@ -4,7 +4,7 @@
 	<panel.string name="bandwidth_tooltip">Largura de banda</panel.string>
 	<panel.string name="time">[hour24, datetime, slt]:[min, datetime, slt]:[second, datetime, slt] [timezone, datetime, slt]</panel.string>
 	<panel.string name="timeTooltip">[weekday, datetime, slt], [day, datetime, slt]. [month, datetime, slt] [year, datetime, slt]</panel.string>
-	<panel.string name="buycurrencylabel">[AMT] L$</panel.string>
+	<panel.string name="balance_label">[AMT] L$</panel.string>
 	<panel name="parcel_info_panel">
     <button name="buy_land_btn" tool_tip="Esta parcela está à venda." />
     <text name="parcel_info_text" value="(carregando...)" tool_tip="Nome da parcela em que você está. Clique para abrir as informações do terreno." />
@@ -14,7 +14,6 @@
 	</panel>
   <panel name="balance_bg">
     <text name="balance" tool_tip="Clique para atualizar seu saldo em L$" value="?? L$" />
-    <button label="Comprar L$" name="buyL" tool_tip="Clique para comprar mais L$" />
 	</panel>
   <panel name="time_and_media_bg">
     <icon name="dd_icon" tool_tip="Distância de renderização" />
