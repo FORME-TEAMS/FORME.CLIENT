@@ -5,6 +5,8 @@
 #include "llviewerprecompiledheaders.h"
 #include "formeui_core.h"
 #include "llrender.h"
+#include "llfontgl.h"
+#include "llcolor4.h"
 
 #include <algorithm>
 #include <cmath>
@@ -217,6 +219,40 @@ void Renderer::drawElement(const Element& element)
     else if (style.background.a > 0.f)
     {
         drawRoundedRect(bounds, style.background, style.radius);
+    }
+
+    // Text is rendered by the viewer's native font atlas, not an external UI toolkit.
+    if (element.kind() == ElementKind::Label ||
+        element.kind() == ElementKind::Button ||
+        element.kind() == ElementKind::TextInput)
+    {
+        const std::string& caption = element.text();
+        if (!caption.empty())
+        {
+            const LLColor4 textColor(style.foreground.r, style.foreground.g,
+                style.foreground.b, style.foreground.a);
+            const F32 textX = bounds.left + std::max(8.f, style.padding);
+            const F32 textY = bounds.bottom + bounds.height * 0.5f;
+            LLFontGL::getFontSansSerif()->renderUTF8(caption, 0,
+                textX, textY, textColor, LLFontGL::LEFT, LLFontGL::VCENTER,
+                LLFontGL::NORMAL, LLFontGL::NO_SHADOW);
+        }
+
+        if (element.kind() == ElementKind::TextInput)
+        {
+            const std::string& shown = element.value().empty()
+                ? element.placeholder() : element.value();
+            if (!shown.empty())
+            {
+                const LLColor4 valueColor(style.foreground.r, style.foreground.g,
+                    style.foreground.b, style.foreground.a);
+                const F32 valueX = bounds.left + std::max(8.f, style.padding);
+                const F32 valueY = bounds.bottom + bounds.height * 0.5f;
+                LLFontGL::getFontSansSerif()->renderUTF8(shown, 0,
+                    valueX, valueY, valueColor, LLFontGL::LEFT, LLFontGL::VCENTER,
+                    LLFontGL::NORMAL, LLFontGL::NO_SHADOW);
+            }
+        }
     }
 
     // Children are drawn in insertion order; later children appear above earlier ones.
