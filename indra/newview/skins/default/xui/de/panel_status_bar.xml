@@ -12,7 +12,7 @@
 	<panel.string name="timeTooltip">
 		[weekday, datetime, slt], [day, datetime, slt]. [month, datetime, slt] [year, datetime, slt]
 	</panel.string>
-	<panel.string name="buycurrencylabel">
+	<panel.string name="balance_label">
 		[AMT] L$
 	</panel.string>
   <panel name="omnifilter_controls_panel">
@@ -29,7 +29,6 @@
 	</panel>
   <panel name="balance_bg">
     <text name="balance" tool_tip="Klicken, um L$-Guthaben zu aktualisieren" value="?? L$" />
-    <button label="L$-Kauf" name="buyL" tool_tip="Hier klicken, um mehr L$ zu kaufen" />
 	</panel>
   <panel name="time_and_media_bg">
     <text name="TimeText" tool_tip="Aktuelle Zeit (Pazifik)">
