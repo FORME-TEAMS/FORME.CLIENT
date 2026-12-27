@@ -10820,25 +10820,6 @@ bool checkIsGrid(const LLSD& userdata)
     return true;
 }
 
-bool isGridFeatureEnabled(const LLSD& userdata)
-{
-    if (LFSimFeatureHandler::instanceExists())
-    {
-        const std::string feature = userdata.asString();
-
-        if (feature == "avatar_picker")
-        {
-            return LFSimFeatureHandler::instance().hasAvatarPicker();
-        }
-        else
-        {
-            LL_WARNS("ViewerMenu") << "Unhandled or bad grid feature check parameter! (" << feature << ")" << LL_ENDL;
-        }
-    }
-
-    return false;
-}
-// </FS:CR>
 
 // <FS:Ansariel> FIRE-21236 - Help Menu - Check Grid Status doesn't open using External Browser
 void openGridStatus()
@@ -12292,7 +12273,6 @@ void initialize_menus()
     // </FS:minerjr> [FIRE-35039]
 
     enable.add("GridCheck", boost::bind(&checkIsGrid, _2)); // <FS:CR> Opensim menu item visibility control
-    enable.add("GridFeatureCheck", boost::bind(&isGridFeatureEnabled, _2));
     commit.add("OpenGridStatus", boost::bind(&openGridStatus)); // <FS:Ansariel> FIRE-21236 - Help Menu - Check Grid Status doesn't open using External Browser
 
     // Agent
