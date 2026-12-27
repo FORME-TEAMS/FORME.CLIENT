@@ -79,13 +79,13 @@ struct LLFloaterReg {
 '''
 scenarios = r'''
 int main(){
- MainPanel root; LLPanel hud,drawer,page; LLUICtrl snapshot,other;
- hud.parent=&root; drawer.parent=&hud; page.parent=&drawer;
- snapshot.parent=other.parent=&page; snapshot.root=other.root=&root;
+ MainPanel root; LLPanel hud,drawer,photoPage; LLUICtrl snapshot,other;
+ hud.parent=&root; drawer.parent=&hud; photoPage.parent=&drawer;
+ snapshot.parent=other.parent=&photoPage; snapshot.root=other.root=&root;
  root.panels["forme_inworld_hud"]=&hud;
  hud.panels["forme_hud_action_panel"]=&drawer;
- drawer.panels["forme_hud_page_photo"]=&page;
- page.controls["forme_hud_photo_snapshot"]=&snapshot;
+ drawer.panels["forme_hud_page_photo"]=&photoPage;
+ photoPage.controls["forme_hud_photo_snapshot"]=&snapshot;
  auto denied=[&](LLUICtrl* control,const char* action){
      const auto count=LLFloaterReg::opened.size();
      openForMePhotoTool(control,LLSD{action});
@@ -102,7 +102,7 @@ int main(){
  LLStartUp::state=1; denied(&snapshot,"snapshot"); LLStartUp::state=STATE_STARTED;
  avatarValid=false; denied(&snapshot,"snapshot"); avatarValid=true;
  snapshot.root=nullptr; denied(&snapshot,"snapshot"); snapshot.root=&root;
- drawer.panels.clear(); denied(&snapshot,"snapshot"); drawer.panels["forme_hud_page_photo"]=&page;
+ drawer.panels.clear(); denied(&snapshot,"snapshot"); drawer.panels["forme_hud_page_photo"]=&photoPage;
  openForMePhotoTool(&snapshot,LLSD{"snapshot"});
  assert(!drawer.visible && layouts==1);
  assert((LLFloaterReg::opened==std::vector<string>{"snapshot"}));
