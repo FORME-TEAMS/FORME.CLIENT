@@ -5,6 +5,7 @@
 #include "llviewerprecompiledheaders.h"
 #include "formeui_core.h"
 #include "formeui_layout.h"
+#include "formeui_text.h"
 #include "llrender.h"
 #include "llgl.h"
 #include "llfontgl.h"
@@ -26,44 +27,12 @@ Element::Element(std::string id, ElementKind kind)
 {
 }
 
-namespace
-{
-std::size_t previousUtf8Boundary(const std::string& value, std::size_t position)
-{
-    position = std::min(position, value.size());
-    if (position == 0)
-        return 0;
-    --position;
-    while (position > 0 &&
-        (static_cast<unsigned char>(value[position]) & 0xC0) == 0x80)
-        --position;
-    return position;
-}
-
-std::size_t nextUtf8Boundary(const std::string& value, std::size_t position)
-{
-    position = std::min(position, value.size());
-    if (position >= value.size())
-        return value.size();
-    ++position;
-    while (position < value.size() &&
-        (static_cast<unsigned char>(value[position]) & 0xC0) == 0x80)
-        ++position;
-    return position;
-}
-
-std::size_t utf8CharacterCount(const std::string& value)
-{
-    std::size_t count = 0;
-    for (unsigned char ch : value)
-        if ((ch & 0xC0) != 0x80)
-            ++count;
-    return count;
-}
-}
 
 void Element::setValue(std::string value)
 {
+    // Keep malformed byte sequences out of the model and renderer.
+    if (!Text::isValidUtf8(value))
+        return;
     if (mValue == value)
         return;
     mValue = std::move(value);
@@ -88,7 +57,7 @@ bool Element::eraseBackward()
 {
     if (mCaret == 0 || mValue.empty())
         return false;
-    const std::size_t start = previousUtf8Boundary(mValue, mCaret);
+    const std::size_t start = Text::previousBoundary(mValue, mCaret);
     mValue.erase(start, mCaret - start);
     mCaret = start;
     auto callback = mOnTextChanged;
@@ -104,7 +73,7 @@ bool Element::eraseForward()
 {
     if (mCaret >= mValue.size())
         return false;
-    const std::size_t end = nextUtf8Boundary(mValue, mCaret);
+    const std::size_t end = Text::nextBoundary(mValue, mCaret);
     mValue.erase(mCaret, end - mCaret);
     auto callback = mOnTextChanged;
     if (callback)
@@ -410,7 +379,7 @@ void Renderer::drawElement(const Element& element)
         {
             shown = element.value().empty() ? element.placeholder() : element.value();
             if (element.secure() && !element.value().empty())
-                shown.assign(utf8CharacterCount(element.value()), '*');
+                shown.assign(Text::characterCount(element.value()), '*');
         }
         else
         {
@@ -680,7 +649,8 @@ bool Manager::insertText(const std::string& utf8)
 {
     pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
-        !mFocused->enabled() || !mFocused->visible() || utf8.empty())
+        !mFocused->enabled() || !mFocused->visible() || utf8.empty() ||
+        !Text::isValidUtf8(utf8))
         return false;
 
     Element* edited = mFocused;
