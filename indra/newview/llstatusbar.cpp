@@ -41,8 +41,6 @@
 #include "llcommandhandler.h"
 #include "llfirstuse.h"
 #include "llviewercontrol.h"
-#include "llfloaterbuycurrency.h"
-#include "llbuycurrencyhtml.h"
 #include "llpanelnearbymedia.h"
 #include "llpanelpresetscamerapulldown.h"
 #include "llpanelpresetspulldown.h"
@@ -417,9 +415,6 @@ bool LLStatusBar::postBuild()
 
     mTextTime = getChild<LLTextBox>("TimeText" );
     mTextTime->setClickedCallback(std::bind(&LLUrlAction::executeSLURL, "fmw:///app/openfloater/preferences?search=StatusBarTimeFormat", true)); // <FS:PP> Open preferences page after clicking on the clock
-
-    getChild<LLUICtrl>("buyL")->setCommitCallback(
-        boost::bind(&LLStatusBar::onClickBuyCurrency, this));
 
     // <FS:Ansariel> Not used in Firestorm
     //getChild<LLUICtrl>("goShop")->setCommitCallback(
@@ -982,7 +977,7 @@ void LLStatusBar::setBalance(S32 balance)
     {
         string_args["[AMT]"] = llformat("%s", money_str.c_str());
     }
-    std::string label_str = getString("buycurrencylabel", string_args);
+    std::string label_str = getString("balance_label", string_args);
     mBoxBalance->setValue(label_str);
     mBoxBalance->setToolTipArg(LLStringExplicit("[AMT]"), llformat("%s", money_str.c_str()));
 
@@ -1103,14 +1098,6 @@ S32 LLStatusBar::getSquareMetersCommitted() const
 S32 LLStatusBar::getSquareMetersLeft() const
 {
     return mSquareMetersCredit - mSquareMetersCommitted;
-}
-
-void LLStatusBar::onClickBuyCurrency()
-{
-    // open a currency floater - actual one open depends on
-    // value specified in settings.xml
-    LLBuyCurrencyHTML::openCurrencyFloater();
-    LLFirstUse::receiveLindens(false);
 }
 
 void LLStatusBar::onClickShop()
@@ -1460,28 +1447,11 @@ void LLStatusBar::updateOmnifilterPanelPosition()
 
 void LLStatusBar::updateBalancePanelPosition()
 {
-    // <COLOSI opensim currency support>
-    // Unclear if call to getTextBoundingRect updates text but assuming it calls length()
-    // when getting the bounding box which will update the text and get the length of the
-    // wrapped (Tea::wrapCurrency) text (see lluistring).  If not, and currency symbols
-    // that are not two characters have the wrong size bounding rect, then the correct
-    // place to fix this is in the getTextBoundingRect() function, not here.
-    // buy_rect below should be properly set to dirty() when we modify the currency and
-    // should also be updated and wrapped before width is determined.
-    // </COLOSI opensim currency support>
-
-    // Resize the L$ balance background to be wide enough for your balance plus the buy button
     const S32 HPAD = 24;
     LLRect balance_rect = mBoxBalance->getTextBoundingRect();
-    LLRect buy_rect = getChildView("buyL")->getRect();
-    // <FS:Ansariel> Not used in Firestorm
-    //LLRect shop_rect = getChildView("goShop")->getRect();
     LLView* balance_bg_view = getChildView("balance_bg");
     LLRect balance_bg_rect = balance_bg_view->getRect();
-    // <FS:Ansariel> Not used in Firestorm
-    //balance_bg_rect.mLeft = balance_bg_rect.mRight - (buy_rect.getWidth() + shop_rect.getWidth() + balance_rect.getWidth() + HPAD);
-    balance_bg_rect.mLeft = balance_bg_rect.mRight - (buy_rect.getWidth() + balance_rect.getWidth() + HPAD);
-    // </FS:Ansariel>
+    balance_bg_rect.mLeft = balance_bg_rect.mRight - (balance_rect.getWidth() + HPAD);
     balance_bg_view->setShape(balance_bg_rect);
 }
 
@@ -1491,21 +1461,6 @@ void LLStatusBar::setBalanceVisible(bool visible)
 }
 //////////////////////////////////////////////////////////////////////////////
 // Firestorm methods
-
-// <COLOSI opensim multi-currency support>
-void LLStatusBar::updateCurrencySymbols()
-{
-    // Update "Buy L$" button because it is only evaluated once when panel is loaded
-    LLButton* buyButton = findChild<LLButton>("buyL");
-    if (buyButton)
-    {
-        buyButton->updateCurrencySymbols();
-    }
-    // Should not need to update the balance display because it is updated frequently.
-    // If it does require an update, do so via a balance update request so we don't
-    // switch the symbol without updating the balance.
-}
-// </COLOSI opensim multi-currency support>
 
 void LLStatusBar::onBandwidthGraphButtonClicked()
 {
