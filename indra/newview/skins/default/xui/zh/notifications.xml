@@ -548,34 +548,13 @@
 	<notification name="InvalidLocationSLURL">
 		你的開始位置所指定的區域無效。
 	</notification>
-	<notification name="DeleteClassified">
-		刪除個人廣告「[NAME]」？
-已付費用恕不退回。
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
-	</notification>
 	<notification name="DeleteMedia">
 		你選擇刪除置於這面的媒體。
 你確定你要繼續？
 		<usetemplate ignoretext="在我從一個部件中刪除媒體前確認" name="okcancelignore" notext="否" yestext="是"/>
 	</notification>
-	<notification name="ClassifiedSave">
-		儲存個人廣告「[NAME]」的變更？
-		<usetemplate canceltext="取消" name="yesnocancelbuttons" notext="不要儲存" yestext="儲存"/>
-	</notification>
-	<notification name="ClassifiedInsufficientFunds">
-		金額不足，無法刊登個人廣告。
-		<usetemplate name="okbutton" yestext="確定"/>
-	</notification>
-	<notification name="ProfileDeleteClassified">
-		刪除廣告 &lt;nolink&gt;[CLASSIFIED]&lt;/nolink&gt;？
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
-	</notification>
 	<notification name="ProfileDeletePick">
 		刪除精選位置 &lt;nolink&gt;[PICK]&lt;/nolink&gt;？
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
-	</notification>
-	<notification name="ProfileUnpublishedClassified">
-		您有未發佈的廣告。如果您現在關閉視窗，這些內容將會丟失。
 		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
 	</notification>
 	<notification name="ProfileUnsavedChanges">
@@ -1427,14 +1406,6 @@
 所擁有的全部物件（無論是否帶指令碼）？
 		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
 	</notification>
-	<notification name="BlankClassifiedName">
-		你的個人廣告必須指定一個名稱。
-	</notification>
-	<notification name="MinClassifiedPrice">
-		購買此刊登物的價格必須至少為 [MIN_PRICE] L$。
-
-請輸入一個較高的價格。
-	</notification>
 	<notification name="ConfirmItemDeleteHasLinks">
 		所選物件中至少有一個帶有來自其他物件的聯結。  如果你刪除這一物件，聯結將永久失效。  我們強烈建議你先刪除聯結。
 
@@ -1816,9 +1787,6 @@ SHA1指紋：[MD5_DIGEST]
 		您有未儲存的更改。
 		<usetemplate ignoretext="放棄儲存對裝扮的更改前請確認" name="okcancelignore" notext="繼續編輯" yestext="放棄更改"/>
 	</notification>
-	<notification name="ClassifiedMustBeAlphanumeric">
-		你的個人廣告名稱必須以 A-Z 字母或數字開頭。  不允許標點符號。
-	</notification>
 	<notification name="CantSetBuyObject">
 		無法設定購買物件，該物件無法出售。
 請選定出售物件，再試一次。
@@ -2136,10 +2104,6 @@ URL:[UNTRUSTED_URL]
 		瞬間傳送到 [PICK]?
 		<usetemplate ignoretext="確認我要瞬間傳送到精選地點的所在位置" name="okcancelignore" notext="取消" yestext="瞬間傳送"/>
 	</notification>
-	<notification name="TeleportToClassified">
-		瞬間傳送到 [CLASSIFIED]?
-		<usetemplate ignoretext="確認我要瞬間傳送到個人廣告的所在位置" name="okcancelignore" notext="取消" yestext="瞬間傳送"/>
-	</notification>
 	<notification name="TeleportToHistoryEntry">
 		瞬間傳送到 [HISTORY_ENTRY]?
 		<usetemplate ignoretext="確認我要瞬間傳送到歷史紀錄中的位置" name="okcancelignore" notext="取消" yestext="瞬間傳送"/>
@@ -2437,16 +2401,6 @@ URL:[UNTRUSTED_URL]
 	<notification name="MissingNotecardAssetID">
 		記事卡的資源編號在數據庫中找不到。
 		<usetemplate name="okbutton" yestext="確定"/>
-	</notification>
-	<notification name="PublishClassified">
-		請注意：個人廣告刊登費恕不退還。
-
-支付 [AMOUNT] L$ 刊載這則個人廣告？
-		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
-	</notification>
-	<notification name="SetClassifiedMature">
-		這則個人廣告是否含適度成人分級的內容？
-		<usetemplate canceltext="取消" name="yesnocancelbuttons" notext="否" yestext="是"/>
 	</notification>
 	<notification name="SetGroupMature">
 		這個群組將包含適度成人內容？
@@ -4081,10 +4035,6 @@ URL：[AUDIOURL]
 現在更改模式並退出嗎？
 		<usetemplate name="okcancelbuttons" notext="取消" yestext="確定"/>
 	</notification>
-	<notification name="NoClassifieds">
-		只有進階模式才能新建或編輯個人廣告。 你是否想要結束離開，以便變更模式？ 你可在登錄畫面選擇想要的模式。
-		<usetemplate name="okcancelbuttons" notext="不要結束退出" yestext="結束退出"/>
-	</notification>
 	<notification name="NoGroupInfo">
 		只有進階模式才能新建或編輯群組。 你是否想要結束離開，以便變更模式？ 你可在登錄畫面選擇想要的模式。
 		<usetemplate name="okcancelbuttons" notext="不要結束退出" yestext="結束退出"/>
@@ -5039,9 +4989,6 @@ switch語句在沒有預設標籤情況下的行為不正確已被修正。
 	</notification>
 	<notification name="PassPurchased">
 		你購買了通行權。
-	</notification>
-	<notification name="RegionDisallowsClassifieds">
-		區域不允許分類廣告。
 	</notification>
 	<notification name="LandPassExpireSoon">
 		你在此土地的通行權即將到期失效。
