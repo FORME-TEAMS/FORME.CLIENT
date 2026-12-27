@@ -35,9 +35,6 @@
 			<panel.string name="area_size_text">
 				[AREA]㎡
 			</panel.string>
-			<panel.string name="auction_id_text">
-				オークションＩＤ：[ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				この土地を修正変更するには、購入を承認する必要があります。
 			</panel.string>
@@ -141,7 +138,6 @@
 				読み込んでいます…
 			</text>
 			<button label="土地の購入" name="Buy Land..."/>
-			<button label="Lindenセール…" name="Linden Sale..." tool_tip="土地が所有されており、コンテンツが設定されている必要があります。オークションの対象になっていないことも必要条件です。"/>
 			<button label="スクリプト情報…" name="Scripts..."/>
 			<button label="グループに購入" name="Buy For Group..."/>
 			<button label="入場許可を購入" name="Buy Pass..." tool_tip="この土地への一時的なアクセスを許可します。"/>
