@@ -306,7 +306,6 @@ set(viewer_SOURCE_FILES
     llfloaterabout.cpp
     llfloateravatarwelcomepack.cpp
     llfloaterbvhpreview.cpp
-    llfloateraddpaymentmethod.cpp
     llfloaterautoreplacesettings.cpp
     llfloateravatarpicker.cpp
     llfloateravatarrendersettings.cpp
@@ -1143,7 +1142,6 @@ set(viewer_HEADER_FILES
     llfloaterabout.h
     llfloateravatarwelcomepack.h
     llfloaterbvhpreview.h
-    llfloateraddpaymentmethod.h
     llfloaterautoreplacesettings.h
     llfloateravatarpicker.h
     llfloateravatarrendersettings.h
