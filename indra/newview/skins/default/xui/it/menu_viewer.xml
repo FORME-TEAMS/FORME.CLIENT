@@ -108,7 +108,6 @@
 		<menu_item_check label="Radar" name="Radar"/>
 		<menu_item_call label="Storico Teleport" name="Teleport History"/>
 		<menu_item_check label="Luoghi" name="Places"/>
-		<menu_item_call label="Destinazioni" name="Destinations"/>
 		<menu_item_call label="Eventi" name="Events"/>
 		<menu_item_check label="Minimappa" name="Mini-Map"/>
 		<menu_item_check label="Mappa" name="World Map"/>
