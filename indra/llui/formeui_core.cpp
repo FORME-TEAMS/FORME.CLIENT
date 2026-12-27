@@ -629,7 +629,6 @@ bool Manager::insertText(const std::string& utf8)
         !mFocused->enabled() || !mFocused->visible() || utf8.empty())
         return false;
 
-    std::string value = mFocused->value();
     Element* edited = mFocused;
     const std::size_t caret = std::min(edited->caret(), edited->value().size());
     std::string value = edited->value();
