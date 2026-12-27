@@ -539,11 +539,6 @@ void Renderer::drawElement(const Element& element)
             if (element.kind() == ElementKind::TextInput &&
                 element.state() == ElementState::Focused)
             {
-                const std::string prefix = element.secure()
-                    ? std::string(Text::characterCount(element.value().substr(0,
-                        std::min(element.caret(), element.value().size()))), '*')
-                    : element.value().substr(0,
-                        std::min(element.caret(), element.value().size()));
                 const std::size_t visibleCaretOffset = caretOffset >= displayStart
                     ? caretOffset - displayStart : 0;
                 const std::string visiblePrefix = visibleText.substr(0,
