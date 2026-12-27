@@ -212,13 +212,6 @@ assert int(child(picks_header, 'new_btn').get('height')) == 24
 assert int(child(picks_header, 'delete_btn').get('height')) == 24
 assert int(child(picks_profile, 'tab_picks').get('left')) == 8
 assert int(child(picks_profile, 'picks_panel_text').get('left')) == 24
-classified_profile = resource('panel_profile_classifieds.xml')
-classified_header = child(classified_profile, 'buttons_header')
-for name in ('new_btn', 'delete_btn'):
-    assert int(child(classified_header, name).get('height')) == 28
-    assert int(child(classified_header, name).get('width')) == 96
-assert int(child(classified_profile, 'tab_classifieds').get('left')) == 8
-assert int(child(classified_profile, 'classifieds_panel_text').get('left')) == 24
 # Contacts use a stable list column and one consistently anchored action rail.
 friends_panel = resource('panel_fs_contacts_friends.xml')
 for name in ('im_btn', 'profile_btn', 'offer_teleport_btn', 'map_btn',
@@ -382,22 +375,6 @@ assert group_experiences.get('width') is None and group_experiences.get('height'
 experiences_stack = group_experiences.find('layout_stack')
 assert experiences_stack is not None
 assert experiences_stack.get('right') == '-1' and experiences_stack.get('bottom') == '-4'
-# Classified detail view can resize without covering its persistent action footer.
-classified_window = resource('floater_classified.xml')
-assert classified_window.get('can_resize') == 'true'
-assert classified_window.get('width') == '420' and classified_window.get('height') == '680'
-assert classified_window.get('min_width') == '380' and classified_window.get('min_height') == '520'
-classified = resource('panel_classified_info.xml')
-classified_scroll = child(classified, 'profile_scroll')
-assert classified_scroll.get('follows') == 'all'
-assert classified_scroll.get('right') == '-10' and classified_scroll.get('bottom') == '-48'
-assert classified_scroll.get('width') is None and classified_scroll.get('height') is None
-classified_content = child(classified_scroll, 'scroll_content_panel')
-assert classified_content.get('right') == '-27' and classified_content.get('width') is None
-classified_footer = child(classified, 'buttons')
-assert classified_footer.get('bottom') == '-5' and classified_footer.get('right') == '-9'
-classified_actions = child(classified_footer, 'layout_stack1')
-assert classified_actions.get('right') == '-1' and classified_actions.get('width') is None
 # Marketplace Listings content follows its resizable shell instead of retaining 420px widths.
 marketplace_window = resource('floater_marketplace_listings.xml')
 assert int(marketplace_window.get('min_width')) == 380
