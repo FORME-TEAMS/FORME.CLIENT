@@ -61,10 +61,6 @@
 
 #include "lluictrlfactory.h"
 
-// [RLVa:KB] - Checked: RLVa-2.0.1
-#include "rlvactions.h"
-#include "rlvcommon.h"
-// [/RLVa:KB]
 #include "llviewernetwork.h"    // <FS:CR> For OpenSim export perms
 #include "llexperiencecache.h"
 #include "llslurl.h"
@@ -665,17 +661,6 @@ void LLFloaterProperties::onClickCreator()
     if(!item) return;
     if(!item->getCreatorUUID().isNull())
     {
-// [RLVa:KB] - Checked: RLVa-1.2.1
-        const LLUUID& idCreator = item->getCreatorUUID();
-        if ( (RlvActions::isRlvEnabled()) && (!RlvActions::canShowName(RlvActions::SNC_DEFAULT, idCreator)) )
-        {
-            const LLPermissions& perm = item->getPermissions();
-            if ( ((perm.isOwned()) && (!perm.isGroupOwned()) && (perm.getOwner() == idCreator) ) || (RlvUtil::isNearbyAgent(idCreator)) )
-            {
-                return;
-            }
-        }
-// [/RLVa:KB]
         LLAvatarActions::showProfile(item->getCreatorUUID());
     }
 }
@@ -691,10 +676,6 @@ void LLFloaterProperties::onClickOwner()
     }
     else
     {
-// [RLVa:KB] - Checked: RLVa-1.0.0
-        if ( (RlvActions::isRlvEnabled()) && (!RlvActions::canShowName(RlvActions::SNC_DEFAULT, item->getPermissions().getOwner())) )
-            return;
-// [/RLVa:KB]
         LLAvatarActions::showProfile(item->getPermissions().getOwner());
     }
 }
