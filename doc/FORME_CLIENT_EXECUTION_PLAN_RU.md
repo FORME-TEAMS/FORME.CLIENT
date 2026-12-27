@@ -85,6 +85,8 @@ FORME.CLIENT должен стать нативным игровым клиен�
 - Road/bridge/tunnel geometry и collision имеют приоритет.
 - Graceful fallback при медленном накопителе или нехватке памяти.
 
+**Основание C3:** детерминированный metadata-план выбора объявленных тайлов по global XY камеры и скорости. Явные параметры horizon 0..60 с, enter/exit radius (exit≥enter), budget 1..10000; консервативный swept AABB, не точная траектория или тормозной путь. Приоритеты: текущий полуоткрытый tile, ближайшие в enter radius, прогнозируемый коридор, предыдущие в exit radius от прогнозируемого swept AABB; затем расстояния и ID, ограничение числа. Гистерезис даёт право остаться кандидатом, но не гарантирует сохранение при переполнении бюджета. Отсутствие тайла не означает отсутствие геометрии, статусы source-bootstrap не readiness. Нет чтения ресурсов, сетевых запросов, коллайдеров, render/scene integration или обещания производительности. Отдельная чистая C++ проверка: python3 -B tests/forme/check_world_tile_plan.py.
+
 ### C4 — бесшовный World Renderer
 - Global coordinates и floating origin.
 - Terrain stitching, seamless material/normal/height boundaries.

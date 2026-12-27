@@ -1182,6 +1182,7 @@ set(viewer_HEADER_FILES
     formeworldpackagejson.h
     formeworldpackageintegrity.h
     formeworldpackagedirectory.h
+    formeworldtileplan.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h

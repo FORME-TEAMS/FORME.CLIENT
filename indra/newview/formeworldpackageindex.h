@@ -156,6 +156,14 @@ public:
     static constexpr bool runtimeReady() { return false; }
     static constexpr bool integrityVerified() { return false; }
     std::size_t size() const { return mTiles.size(); }
+    // Bounded value snapshot; no resource paths or mutable internal references.
+    std::vector<TileInfo> tiles() const
+    {
+        std::vector<TileInfo> result;
+        result.reserve(mTiles.size());
+        for (const auto& entry:mTiles) result.push_back(entry.second);
+        return result;
+    }
     std::optional<TileInfo> find(double x, double y) const
     {
         const auto gx = gridCoordinate(x), gy = gridCoordinate(y);
