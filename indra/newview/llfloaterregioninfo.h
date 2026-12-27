@@ -35,7 +35,6 @@
 #include "llhost.h"
 #include "llpanel.h"
 #include "llextendedstatus.h"
-#include "llpanelenvironment.h"
 #include "llvlcomposition.h"
 
 #include "lleventcoro.h"
@@ -70,7 +69,6 @@ class LLPanelExperienceListEditor;
 class LLPanelExperiences;
 class LLPanelRegionExperiences;
 class LLPanelEstateAccess;
-class LLPanelRegionEnvironment;
 
 class LLEventTimer;
 
@@ -101,7 +99,6 @@ public:
     static LLPanelRegionTerrainInfo* getPanelRegionTerrain();
     static LLPanelRegionExperiences* getPanelExperiences();
     static LLPanelRegionGeneralInfo* getPanelGeneral();
-    static LLPanelRegionEnvironment* getPanelEnvironment();
 // <FS:CR> Aurora Sim - Region Settings Panel
     static LLPanelRegionOpenSettingsInfo* getPanelOpenSettings();
 // </FS:CR> Aurora Sim - Region Settings Panel
@@ -129,7 +126,6 @@ protected:
     LLTabContainer* mTab;
     typedef std::vector<LLPanelRegionInfo*> info_panels_t;
     info_panels_t mInfoPanels;
-    LLPanelRegionEnvironment *mEnvironmentPanel;
     //static S32 sRequestSerial;    // serial # of last EstateOwnerRequest
     static LLUUID sRequestInvoice;
 
