@@ -9,6 +9,7 @@
 #define LL_FORMEUI_CORE_H
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -78,6 +79,9 @@ public:
     const Style& style() const { return mStyle; }
     void setState(ElementState state) { mState = state; }
     ElementState state() const { return mState; }
+    void setOnClick(std::function<void()> callback) { mOnClick = std::move(callback); }
+    bool clickable() const { return static_cast<bool>(mOnClick); }
+    void invokeClick() { if (mOnClick && mEnabled && mVisible) mOnClick(); }
 
     virtual void measureAndArrange();
 
@@ -91,6 +95,7 @@ private:
     ElementState mState{ElementState::Normal};
     bool mVisible{true};
     bool mEnabled{true};
+    std::function<void()> mOnClick;
 };
 
 class Manager
@@ -105,6 +110,7 @@ public:
     Element* hitTest(float x, float y);
     void setPointerPosition(float x, float y);
     void setPointerDown(bool down);
+    void setFocus(Element* element);
     void clearFocus();
     Element* focused() const { return mFocused; }
 
@@ -112,6 +118,8 @@ private:
     Element* hitTestRecursive(Element& element, float x, float y);
     std::unique_ptr<Element> mRoot;
     Element* mFocused{nullptr};
+    Element* mHovered{nullptr};
+    Element* mPressed{nullptr};
     float mPointerX{0.f};
     float mPointerY{0.f};
     bool mPointerDown{false};
