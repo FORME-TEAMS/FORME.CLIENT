@@ -32,6 +32,8 @@ public:
     const std::vector<std::string>& requiredTiles() const { return mBinding.required_tiles; }
     const std::vector<LLVector4a>& positions() const { return mPositions; }
     const std::vector<LLVector2>& uv() const { return mUv; }
+    const std::vector<LLVector4a>& normals() const { return mNormals; }
+    const std::vector<LLVector4a>& tangents() const { return mTangents; }
     const std::vector<U16>& indices() const { return mIndices; }
 
 private:
@@ -40,6 +42,7 @@ private:
     ForMeWorldRoadProjection::Packet mBinding; // geometry arrays released after conversion
     std::vector<LLVector4a> mPositions;
     std::vector<LLVector2> mUv;
+    std::vector<LLVector4a> mNormals,mTangents;
     std::vector<U16> mIndices;
 };
 
@@ -60,6 +63,14 @@ public:
         std::string_view expected_strip_sha256,const Snapshot& frame,
         std::size_t first_section,std::size_t section_count);
 
+    // Opt-in source normals and transverse authored tangent; no Mikk or GL.
+    // The existing builders preserve their geometry-only outputs.
+    static std::optional<Stage> buildAttributedRibbon(const Strip& ribbon,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count);
+    static std::optional<Stage> buildAttributedCorridor(const Strip& ribbon,const Shoulders& shoulders,
+        std::string_view expected_strip_sha256,const Snapshot& frame,
+        std::size_t first_section,std::size_t section_count);
+
     const std::vector<Surface>& surfaces() const { return mSurfaces; }
     bool matchesFrame(const Snapshot& frame) const;
     static constexpr bool runtimeReady() { return false; }
@@ -67,7 +78,7 @@ private:
     Stage()=default;
     // Internal validated project/projectShoulders outputs only.
     static std::optional<Stage> fromPackets(std::vector<ForMeWorldRoadProjection::Packet>&& packets,
-        const Snapshot& frame);
+        const Snapshot& frame,bool include_basis=false);
     std::vector<Surface> mSurfaces;
 };
 }

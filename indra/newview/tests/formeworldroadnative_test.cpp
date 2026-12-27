@@ -103,6 +103,37 @@ void world_road_native_object_t::test<1>()
                 native.uv()[i].mV[0]==p.uv[i][0] && native.uv()[i].mV[1]==p.uv[i][1]);
         }
     }
+    const auto shaded_ribbon=projectAttributed(source,*frame,0,2);
+    const auto shaded_sides=projectAttributedShoulders(source,shoulders,sha,*frame,0,2);
+    auto shaded=Stage::buildAttributedCorridor(source,shoulders,sha,*frame,0,2);
+    auto shaded_single=Stage::buildAttributedRibbon(source,*frame,0,2);
+    ensure("native attributed source and stages",shaded_ribbon.has_value() && shaded_sides.has_value() &&
+        shaded.has_value() && shaded_single.has_value() && shaded->matchesFrame(*frame) &&
+        !shaded->matchesFrame(*foreign_frame) && shaded_single->surfaces().size()==1 &&
+        shaded->surfaces().size()==3);
+    const std::array<const Packet*,3> attributed{&*shaded_ribbon,&shaded_sides->left,&shaded_sides->right};
+    for (std::size_t n=0;n<attributed.size();++n)
+    {
+        const auto& native=shaded->surfaces()[n];const auto& p=*attributed[n];
+        ensure("old road builders stay geometry only",stage->surfaces()[n].normals().empty() &&
+            stage->surfaces()[n].tangents().empty());
+        ensure("native basis counts",native.normals().size()==p.positions.size() &&
+            native.tangents().size()==p.positions.size() && native.indices()==p.indices);
+        for (std::size_t i=0;i<p.positions.size();++i)
+        {
+            ensure("native basis alignment",reinterpret_cast<std::uintptr_t>(&native.normals()[i])%alignof(LLVector4a)==0 &&
+                reinterpret_cast<std::uintptr_t>(&native.tangents()[i])%alignof(LLVector4a)==0);
+            for (S32 k=0;k<3;++k)
+                ensure("native basis parity",native.normals()[i][k]==p.normals[i][k] &&
+                    native.tangents()[i][k]==p.tangents[i][k]);
+            ensure("native basis W lanes",native.normals()[i][3]==0.f && native.tangents()[i][3]==p.tangents[i][3]);
+        }
+    }
+    const auto shaded_part=Stage::buildAttributedCorridor(source,shoulders,sha,*frame,1,1);
+    ensure("native subinterval basis",shaded_part.has_value() &&
+        shaded_part->surfaces()[1].normals()[0]==shaded->surfaces()[1].normals()[2] &&
+        shaded_part->surfaces()[2].tangents()[0]==shaded->surfaces()[2].tangents()[2]);
+    ensure("native attributed no invalid corridor",!Stage::buildAttributedCorridor(source,shoulders,"bad",*frame,0,2));
     const auto& a=stage->surfaces()[0];const auto& b=stage->surfaces()[1];const auto& c=stage->surfaces()[2];
     for (std::size_t i=0;i<3;++i)
         ensure("native identical linked edges",a.positions()[2*i]==b.positions()[2*i+1] &&
@@ -117,12 +148,16 @@ void world_road_native_object_t::test<1>()
     ensure("native no partial bad shoulder corridor",!Stage::buildCorridor(source,bad,sha,*frame,0,1));
     Stage moved(std::move(*stage));
     ensure("road move ownership",stage->surfaces().empty() && !stage->matchesFrame(*frame) && moved.matchesFrame(*frame));
+    Stage moved_shaded(std::move(*shaded));
+    ensure("native attributed move ownership",shaded->surfaces().empty() && !shaded->matchesFrame(*frame) &&
+        moved_shaded.matchesFrame(*frame));
     input.enter_radius=0;input.exit_radius=0;input.max_tiles=1;
     ensure("road narrowed frame",controller.update(*owner,2,input));
     const auto narrow=controller.snapshot();
     ensure("road shoulder-only tile required",narrow.has_value() &&
         Stage::buildRibbon(source,*narrow,0,2).has_value() &&
-        !Stage::buildCorridor(source,shoulders,sha,*narrow,0,2) && !moved.matchesFrame(*narrow));
+        !Stage::buildCorridor(source,shoulders,sha,*narrow,0,2) &&
+        !Stage::buildAttributedCorridor(source,shoulders,sha,*narrow,0,2) && !moved.matchesFrame(*narrow));
     input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=2;
     ensure("road rebase",controller.update(*owner,3,input));
     const auto rebased=controller.snapshot();
@@ -132,5 +167,10 @@ void world_road_native_object_t::test<1>()
         current->surfaces()[0].positions()[0][0]!=moved.surfaces()[0].positions()[0][0] &&
         current->surfaces()[0].uv()[0].mV[1]==moved.surfaces()[0].uv()[0].mV[1] &&
         current->surfaces()[2].indices()==moved.surfaces()[2].indices());
+    const auto current_shaded=Stage::buildAttributedCorridor(source,shoulders,sha,*rebased,0,2);
+    ensure("native rebase basis parity",current_shaded.has_value() && current_shaded->matchesFrame(*rebased) &&
+        !moved_shaded.matchesFrame(*rebased) &&
+        current_shaded->surfaces()[0].normals()[0]==moved_shaded.surfaces()[0].normals()[0] &&
+        current_shaded->surfaces()[2].tangents()[0]==moved_shaded.surfaces()[2].tangents()[0]);
 }
 }

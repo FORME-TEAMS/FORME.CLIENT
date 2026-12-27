@@ -21,6 +21,7 @@ if args.shoulders is not None and args.coast_strip is None:
     parser.error("--shoulders requires --coast-strip")
 fixture=r'''
 #include "formeworldroadprojection.h"
+#include <bit>
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldRoadProjection;
@@ -49,6 +50,63 @@ Strip strip(std::span<const Vertex> vertices,std::span<const Triangle> triangles
         "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",
         "U 0 left / 1 right; V horizontal chainage metres",vertices,triangles};
 }
+// Independent whole-surface face accumulation verifies selected attributes,
+// rather than reusing the production per-vertex incident-section traversal.
+template<class V>
+void checkBasis(const Packet& packet,const std::vector<V>& vertices,const std::vector<Triangle>& triangles)
+{
+    assert(packet.positions.size()==packet.normals.size() && packet.normals.size()==packet.tangents.size());
+    std::vector<std::array<double,3>> sums(vertices.size()),forwards(vertices.size());
+    for (std::size_t k=0;k<triangles.size();++k)
+    {
+        const auto& face=triangles[k];
+        const auto& a=vertices[face[0]].position;const auto& b=vertices[face[1]].position;
+        const auto& c=vertices[face[2]].position;
+        const double x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
+        const double u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2];
+        const std::array<double,3> n{y*w-z*v,z*u-x*w,x*v-y*u};
+        const auto& forward_start=vertices[k].position;
+        const auto& forward_end=vertices[k+2].position;
+        const std::array<double,3> forward{forward_end[0]-forward_start[0],
+            forward_end[1]-forward_start[1],forward_end[2]-forward_start[2]};
+        const double weight=std::sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2])/
+            std::sqrt(forward[0]*forward[0]+forward[1]*forward[1]+forward[2]*forward[2]);
+        for (auto index:face) for (std::size_t j=0;j<3;++j)
+        {
+            sums[index][j]+=n[j];forwards[index][j]+=forward[j]*weight;
+        }
+    }
+    for (std::size_t i=0;i<packet.normals.size();++i)
+    {
+        const auto index=i+2*packet.first_section;
+        const auto& n=packet.normals[i];const auto& t=packet.tangents[i];const auto& expected=sums[index];
+        const double length=std::sqrt(expected[0]*expected[0]+expected[1]*expected[1]+expected[2]*expected[2]);
+        assert(n[2]>0 && t[3]==1 && std::abs(std::hypot(n[0],n[1],n[2])-1)<1e-6 &&
+            std::abs(std::hypot(t[0],t[1],t[2])-1)<1e-6 &&
+            std::abs(double(n[0])*t[0]+double(n[1])*t[1]+double(n[2])*t[2])<1e-6);
+        for (std::size_t j=0;j<3;++j) assert(std::abs(n[j]-expected[j]/length)<1e-6);
+        const auto& left=vertices[index-index%2].position;
+        const auto& right=vertices[index-index%2+1].position;
+        const double along=(right[0]-left[0])*t[0]+(right[1]-left[1])*t[1]+(right[2]-left[2])*t[2];
+        assert(along>0);
+        const auto& forward=forwards[index];
+        const double bx=double(n[1])*t[2]-double(n[2])*t[1],by=double(n[2])*t[0]-double(n[0])*t[2],bz=double(n[0])*t[1]-double(n[1])*t[0];
+        assert(bx*forward[0]+by*forward[1]+bz*forward[2]>0);
+    }
+}
+void checkSlice(const Packet& full,const Packet& part)
+{
+    assert(part.first_section>=full.first_section);
+    const auto offset=2*(part.first_section-full.first_section);
+    assert(offset+part.normals.size()<=full.normals.size());
+    for (std::size_t i=0;i<part.normals.size();++i)
+    {
+        for (std::size_t j=0;j<3;++j) assert(std::bit_cast<std::uint32_t>(part.normals[i][j])==
+            std::bit_cast<std::uint32_t>(full.normals[i+offset][j]));
+        for (std::size_t j=0;j<4;++j) assert(std::bit_cast<std::uint32_t>(part.tangents[i][j])==
+            std::bit_cast<std::uint32_t>(full.tangents[i+offset][j]));
+    }
+}
 int main()
 {
     const auto index=grid(); Controller controller,other;
@@ -67,6 +125,35 @@ int main()
     assert(all && !all->runtimeReady() && matchesFrame(*all,*frame) && !matchesFrame(*all,*other_frame));
     assert((all->required_tiles==std::vector<std::string>{"T0000","T0001"}));
     assert((all->indices==std::vector<std::uint16_t>{0,1,2,1,3,2,2,3,4,3,5,4}));
+    assert(all->normals.empty() && all->tangents.empty());
+    const auto shaded=projectAttributed(source,*frame,0,2);
+    const auto shaded_tail=projectAttributed(source,*frame,1,1);
+    assert(shaded && shaded_tail && shaded->positions==all->positions && shaded->uv==all->uv &&
+        shaded->indices==all->indices && matchesFrame(*shaded,*frame) && !matchesFrame(*shaded,*other_frame));
+    checkBasis(*shaded,vertices,triangles);checkSlice(*shaded,*shaded_tail);
+    for (std::size_t i=0;i<shaded->normals.size();++i)
+    {
+        assert(std::abs(shaded->normals[i][1]+.1/std::sqrt(1.01))<1e-6);
+        assert(std::abs(shaded->normals[i][2]-1/std::sqrt(1.01))<1e-6);
+        assert((shaded->tangents[i]==std::array<float,4>{1,0,0,1}));
+    }
+    // A non-planar section changes the area-weighted normals at its shared
+    // endpoints. Compute both subintervals from the full supplied geometry.
+    auto twisted=vertices;twisted[3].position[2]+=4;
+    const auto curved=projectAttributed(strip(twisted,triangles),*frame,0,2);
+    const auto curved_head=projectAttributed(strip(twisted,triangles),*frame,0,1);
+    const auto curved_tail=projectAttributed(strip(twisted,triangles),*frame,1,1);
+    assert(curved && curved_head && curved_tail && curved->normals!=shaded->normals);
+    checkBasis(*curved,twisted,triangles);checkSlice(*curved,*curved_head);checkSlice(*curved,*curved_tail);
+    // Pathological extreme twist: geometry remains valid but its authored
+    // tangent cannot have positive handedness at every vertex. Old entry
+    // point still succeeds; only the additional basis request rejects it.
+    auto extreme=vertices;
+    constexpr std::array<double,6> heights{-598,-849,-867,-479,688,105};
+    for (std::size_t i=0;i<extreme.size();++i)
+        extreme[i].position={100.0+4.0*(i%2),100.0+10.0*(i/2),heights[i]};
+    assert(project(strip(extreme,triangles),*frame,0,2) &&
+        !projectAttributed(strip(extreme,triangles),*frame,0,2));
     auto tail=project(source,*frame,1,1);
     assert(tail && tail->positions.size()==4 && tail->positions[0]==all->positions[2] &&
         tail->uv[0][1]==10.f && tail->uv[3][1]==20.f);
@@ -97,8 +184,17 @@ int main()
         assert(shoulders_full->left.uv[2*i+1][0]==1 && shoulders_full->right.uv[2*i][0]==0 &&
             shoulders_full->left.uv[2*i+1][1]==all->uv[2*i][1]);
     }
+    const auto shaded_sides=projectAttributedShoulders(source,shoulders,sha,*frame,0,2);
+    const auto shaded_part=projectAttributedShoulders(source,shoulders,sha,*frame,1,1);
+    assert(shaded_sides && shaded_part && shoulders_full->left.normals.empty() &&
+        shaded_sides->left.positions==shoulders_full->left.positions && shaded_sides->right.indices==shoulders_full->right.indices);
+    checkBasis(shaded_sides->left,sl,triangles);checkBasis(shaded_sides->right,sr,triangles);
+    checkSlice(shaded_sides->left,shaded_part->left);checkSlice(shaded_sides->right,shaded_part->right);
+    // Geometry anchors coincide, but distinct surfaces retain their own basis.
+    assert(shaded_sides->left.normals[1]!=shaded->normals[0] &&
+        shaded_sides->right.normals[0]!=shaded->normals[1]);
     auto shbad=shoulders;shbad.source_strip_sha256="bad";
-    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2) && !projectAttributedShoulders(source,shbad,sha,*frame,0,2));
     shbad=shoulders;shbad.max_abs_design_offset_m=0;
     assert(!projectShoulders(source,shbad,sha,*frame,0,2));
     shbad=shoulders;shbad.left=shoulders.right;
@@ -149,6 +245,14 @@ int main()
         !matchesFrame(shoulders_full->right,*rebased) &&
         shoulder_rebase->left.uv==shoulders_full->left.uv &&
         shoulder_rebase->right.positions[0]!=shoulders_full->right.positions[0]);
+    const auto fresh_basis=projectAttributed(source,*rebased,0,2);
+    const auto fresh_sides=projectAttributedShoulders(source,shoulders,sha,*rebased,0,2);
+    assert(fresh_basis && fresh_sides && fresh_basis->positions!=shaded->positions &&
+        fresh_basis->normals==shaded->normals && fresh_basis->tangents==shaded->tangents &&
+        fresh_sides->left.normals==shaded_sides->left.normals &&
+        fresh_sides->right.tangents==shaded_sides->right.tangents);
+    checkSlice(*shaded,*fresh_basis);checkSlice(shaded_sides->left,fresh_sides->left);
+    checkSlice(shaded_sides->right,fresh_sides->right);
     // Max station count and U16 range. Every interval remains explicit.
     std::vector<Vertex> long_vertices;
     std::vector<Triangle> long_triangles;
@@ -166,6 +270,9 @@ int main()
     auto maximum=project(strip(long_vertices,long_triangles),*frame,0,MAX_STATIONS-1);
     assert(maximum && maximum->positions.size()==2*MAX_STATIONS &&
         *std::max_element(maximum->indices.begin(),maximum->indices.end())==2*MAX_STATIONS-1);
+    const auto maximum_basis=projectAttributed(strip(long_vertices,long_triangles),*frame,0,MAX_STATIONS-1);
+    assert(maximum_basis && maximum_basis->normals.size()==2*MAX_STATIONS &&
+        (maximum_basis->normals.back()==std::array<float,3>{0,0,1}));
     long_vertices.resize(2*MAX_STATIONS+2);assert(!valid(strip(long_vertices,long_triangles)));
 #ifdef ACTUAL_OAR
     const auto generated=strip(oar_vertices,oar_triangles);
@@ -186,7 +293,14 @@ int main()
         part->uv.front()==road->uv[200] && part->uv.back()==road->uv[601]);
     auto shifted=project(generated,*rebased,0,769);
     assert(shifted && shifted->uv==road->uv && shifted->indices==road->indices && matchesFrame(*shifted,*rebased));
-    std::cout << "Pinned ROAD-COAST-01: 770 stations / 1538 triangles, full and interval projection PASS\n";
+    const auto road_basis=projectAttributed(generated,*frame,0,769);
+    const auto part_basis=projectAttributed(generated,*frame,100,200);
+    const auto shifted_basis=projectAttributed(generated,*rebased,0,769);
+    assert(road_basis && part_basis && shifted_basis && road_basis->positions==road->positions &&
+        shifted_basis->normals==road_basis->normals && shifted_basis->tangents==road_basis->tangents);
+    checkBasis(*road_basis,oar_vertices,oar_triangles);checkSlice(*road_basis,*part_basis);
+    checkSlice(*road_basis,*shifted_basis);
+    std::cout << "Pinned ROAD-COAST-01: 770 stations / 1538 triangles, full and interval projection + 1540 source bases PASS\n";
 #ifdef ACTUAL_SHOULDERS
     auto shoulder=projectShoulders(generated,oar_shoulders,sha,*frame,0,769);
     assert(shoulder && shoulder->left.section_count==769 && shoulder->right.section_count==769 &&
@@ -222,10 +336,21 @@ int main()
         !projectShoulders(generated,oar_shoulders,sha,missing_conservative_corner,0,769));
 
 
-    std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase PASS\n";
+    const auto sides_basis=projectAttributedShoulders(generated,oar_shoulders,sha,*frame,0,769);
+    const auto partial_basis=projectAttributedShoulders(generated,oar_shoulders,sha,*frame,100,200);
+    const auto rebase_basis=projectAttributedShoulders(generated,oar_shoulders,sha,*rebased,0,769);
+    assert(sides_basis && partial_basis && rebase_basis &&
+        sides_basis->left.positions==shoulder->left.positions && sides_basis->right.positions==shoulder->right.positions &&
+        sides_basis->left.normals==rebase_basis->left.normals && sides_basis->left.tangents==rebase_basis->left.tangents &&
+        sides_basis->right.normals==rebase_basis->right.normals && sides_basis->right.tangents==rebase_basis->right.tangents &&
+        !projectAttributedShoulders(generated,oar_shoulders,sha,missing_shoulder_only,0,769));
+    checkBasis(sides_basis->left,oar_left,oar_left_triangles);checkBasis(sides_basis->right,oar_right,oar_right_triangles);
+    checkSlice(sides_basis->left,partial_basis->left);checkSlice(sides_basis->right,partial_basis->right);
+    checkSlice(sides_basis->left,rebase_basis->left);checkSlice(sides_basis->right,rebase_basis->right);
+    std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase + 3080 source bases PASS\n";
 #endif
 #endif
-    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16 source PASS\n";
+    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16 and opt-in source basis PASS\n";
 }
 '''
 with tempfile.TemporaryDirectory() as d:

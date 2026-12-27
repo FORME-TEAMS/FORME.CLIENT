@@ -54,7 +54,34 @@ std::optional<Stage> Stage::buildCorridor(const Strip& ribbon,const Shoulders& s
     return fromPackets(std::move(packets),frame);
 }
 
-std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snapshot& frame)
+std::optional<Stage> Stage::buildAttributedRibbon(const Strip& ribbon,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count)
+{
+    auto source=ForMeWorldRoadProjection::projectAttributed(ribbon,frame,first_section,section_count);
+    if (!source) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.push_back(std::move(*source));
+    return fromPackets(std::move(packets),frame,true);
+}
+
+std::optional<Stage> Stage::buildAttributedCorridor(const Strip& ribbon,const Shoulders& shoulders,
+    std::string_view expected_strip_sha256,const Snapshot& frame,
+    std::size_t first_section,std::size_t section_count)
+{
+    auto source=ForMeWorldRoadProjection::projectAttributed(ribbon,frame,first_section,section_count);
+    if (!source) return std::nullopt;
+    auto sides=ForMeWorldRoadProjection::projectAttributedShoulders(
+        ribbon,shoulders,expected_strip_sha256,frame,first_section,section_count);
+    if (!sides) return std::nullopt;
+    std::vector<Packet> packets;
+    packets.reserve(3);
+    packets.push_back(std::move(*source));
+    packets.push_back(std::move(sides->left));
+    packets.push_back(std::move(sides->right));
+    return fromPackets(std::move(packets),frame,true);
+}
+
+std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snapshot& frame,bool include_basis)
 {
     constexpr std::array<SurfaceKind,3> ordering{
         SurfaceKind::Ribbon,SurfaceKind::LeftShoulder,SurfaceKind::RightShoulder};
@@ -70,6 +97,8 @@ std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snap
             p.section_count==0 || p.section_count>=ForMeWorldRoadProjection::MAX_STATIONS ||
             p.positions.size()!=2*(p.section_count+1) || p.uv.size()!=p.positions.size() ||
             p.indices.size()!=6*p.section_count ||
+            (include_basis ? p.normals.size()!=p.positions.size() || p.tangents.size()!=p.positions.size() :
+                !p.normals.empty() || !p.tangents.empty()) ||
             !ForMeWorldRoadProjection::matchesFrame(p,frame)) return std::nullopt;
     }
     Stage result;
@@ -79,19 +108,32 @@ std::optional<Stage> Stage::fromPackets(std::vector<Packet>&& packets,const Snap
         Surface surface;
         surface.mPositions.reserve(packet.positions.size());
         surface.mUv.reserve(packet.uv.size());
+        if (include_basis)
+        {
+            surface.mNormals.reserve(packet.normals.size());
+            surface.mTangents.reserve(packet.tangents.size());
+        }
         for (std::size_t i=0;i<packet.positions.size();++i)
         {
             const auto& p=packet.positions[i];
             const auto& uv=packet.uv[i];
             surface.mPositions.emplace_back(p[0],p[1],p[2],0.f);
             surface.mUv.emplace_back(uv[0],uv[1]);
+            if (include_basis)
+            {
+                const auto& n=packet.normals[i];const auto& t=packet.tangents[i];
+                surface.mNormals.emplace_back(n[0],n[1],n[2],0.f);
+                surface.mTangents.emplace_back(t[0],t[1],t[2],t[3]);
+            }
         }
         surface.mIndices=std::move(packet.indices);
         // Keep only small frame/surface metadata; release backing memory, not
-        // just sizes. No second large projected vertex/UV/index array persists.
+        // just sizes. No second large projected geometry/basis array persists.
         std::vector<ForMeWorldCoordinates::RenderPosition>().swap(packet.positions);
         std::vector<std::array<float,2>>().swap(packet.uv);
         std::vector<std::uint16_t>().swap(packet.indices);
+        std::vector<std::array<float,3>>().swap(packet.normals);
+        std::vector<std::array<float,4>>().swap(packet.tangents);
         surface.mBinding=std::move(packet);
         result.mSurfaces.push_back(std::move(surface));
     }
