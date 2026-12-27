@@ -1050,6 +1050,45 @@ void FSPanelLogin::closePanel()
 }
 
 // static
+// Forward native FORME UI actions into the established login implementation.
+bool FSPanelLogin::submitNativeCredentials(const std::string& username,
+                                           const std::string& password,
+                                           bool remember)
+{
+    if (!sInstance || !sInstance->mCallback)
+        return false;
+
+    LLComboBox* username_combo = sInstance->getChild<LLComboBox>("username_combo");
+    LLLineEditor* password_edit = sInstance->getChild<LLLineEditor>("password_edit");
+    LLCheckBoxCtrl* remember_check = sInstance->getChild<LLCheckBoxCtrl>("remember_check");
+    if (!username_combo || !password_edit || !remember_check)
+        return false;
+
+    username_combo->setValue(LLSD(username));
+    password_edit->setText(password);
+    remember_check->setValue(remember);
+    sInstance->mPasswordModified = true;
+    sInstance->mUsernameLength = username.size();
+    sInstance->mPasswordLength = password.size();
+    sInstance->updateLoginButtons();
+
+    // Reuse the normal validation, credential formatting, and startup callback.
+    onClickConnect(nullptr);
+    return true;
+}
+
+void FSPanelLogin::openNativeRegistration()
+{
+    if (sInstance)
+        onClickNewAccount(nullptr);
+}
+
+void FSPanelLogin::openNativePasswordRecovery()
+{
+    if (sInstance)
+        onClickForgotPassword(nullptr);
+}
+
 //---------------------------------------------------------------------------
 // Protected methods
 //---------------------------------------------------------------------------
