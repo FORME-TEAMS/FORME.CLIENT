@@ -16,7 +16,7 @@ for api in ("setSelection(", "selectionStart()", "selectionEnd()",
     assert api in CORE_H, api
 
 for behavior in ("bool Element::eraseSelection()", "mValue.erase(start, selectionEnd() - start)",
-                 "element.hasSelection()", "drawRoundedRect({selectionX",
+                 "element.hasSelection()", "drawRoundedRect({visibleSelectionLeft", "visibleSelectionRight - visibleSelectionLeft",
                  "mPressed->setSelection(mPressed->selectionAnchor(), caret)",
                  "value.erase(caret, edited->selectionEnd() - caret)"):
     assert behavior in CORE_CPP, behavior
