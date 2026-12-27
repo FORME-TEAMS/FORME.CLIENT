@@ -508,23 +508,15 @@ Nis ↔ Najniż
 		<text name="label_parcel_info">
 			Informacje o działce
 		</text>
-		<text name="label_area_price">
-			Cena: [PRICE]L$ za [AREA] m²
-		</text>
 		<text name="label_area">
 			Obszar: [AREA] m²
 		</text>
     <button label="O działce" label_selected="O działce" name="button about land" />
-    <check_box label="Pokaż właścicieli" name="checkbox show owners" tool_tip="Pokoloruj działki zgodnie z przynależnością do właściciela: &#10;&#10;Zielony = Twoja działka &#10;Morski = działka Twojej grupy &#10;Czerwony = działki innych &#10;Żółty = Na sprzedaż &#10;Purpurowy = Na aukcję &#10;Szary = Publiczna" />
+    <check_box label="Pokaż właścicieli" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Modyfikuj działkę
 		</text>
     <button label="Podziel" label_selected="Podziel" name="button subdivide land" />
     <button label="Złącz" label_selected="Złącz" name="button join land" />
-		<text name="label_parcel_trans">
-			Transakcje na działce
-		</text>
-    <button label="Kup działkę" label_selected="Kup działkę" name="button buy land" />
-    <button label="Porzuć działkę" label_selected="Porzuć działkę" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

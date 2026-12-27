@@ -426,23 +426,15 @@
 		<text name="label_parcel_info">
 			Parsel Bilgisi
 		</text>
-		<text name="label_area_price">
-			Fiyat: [AREA] m² için L$[PRICE]
-		</text>
 		<text name="label_area">
 			Alan: [AREA] m²
 		</text>
     <button label="Arazi Hakkında" label_selected="Arazi Hakkında" name="button about land" />
-    <check_box label="Sahipleri göster" name="checkbox show owners" tool_tip="Sahip türüne göre parselleri renklendir:   Yeşil = Sizin araziniz  Deniz Mavisi = Grubunuzun arazisi  Kırmızı = Başkalarının mülkiyetinde  Sarı = Satılık  Mor = Açık artırmada  Gri = Kamuya açık" />
+    <check_box label="Sahipleri göster" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			Parseli Değiştir
 		</text>
     <button label="Böl" label_selected="Böl" name="button subdivide land" />
     <button label="Birleştir" label_selected="Birleştir" name="button join land" />
-		<text name="label_parcel_trans">
-			Arazi Alışverişleri
-		</text>
-    <button label="Arazi Satın Al" label_selected="Arazi Satın Al" name="button buy land" />
-    <button label="Araziyi Terket" label_selected="Araziyi Terket" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>

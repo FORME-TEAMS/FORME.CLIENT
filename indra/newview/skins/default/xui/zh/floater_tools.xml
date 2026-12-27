@@ -507,23 +507,15 @@
 		<text name="label_parcel_info">
 			地塊資訊
 		</text>
-		<text name="label_area_price">
-			價格： [PRICE] L$ 購買 [AREA] m²
-		</text>
 		<text name="label_area">
 			面積：[AREA]平方公尺
 		</text>
 		<button label="土地資訊" label_selected="土地資訊" name="button about land" />
-		<check_box label="顯示所有者" name="checkbox show owners" tool_tip="根據所有者將地塊分類上色：   綠色 = 你的土地  水藍 = 你群組的土地  紅色 = 其他人所有  黃色 = 出售  紫色 = 拍賣  灰色 = 公有地" />
+		<check_box label="顯示所有者" name="checkbox show owners" />
 		<text name="label_parcel_modify">
 			修改地塊
 		</text>
 		<button label="分割" label_selected="分割" name="button subdivide land" />
 		<button label="合併" label_selected="合併" name="button join land" />
-		<text name="label_parcel_trans">
-			土地交易
-		</text>
-		<button label="購買土地" label_selected="購買土地" name="button buy land" />
-		<button label="放棄土地" label_selected="放棄土地" name="button abandon land" />
-	</panel>
+		</panel>
 </floater>
