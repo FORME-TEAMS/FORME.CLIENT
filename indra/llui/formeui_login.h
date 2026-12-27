@@ -29,6 +29,9 @@ public:
     void reshape(float width, float height);
     bool handleCharacter(const std::string& utf8);
     bool handleBackspace();
+    bool handleDelete();
+    bool handleArrowLeft();
+    bool handleArrowRight();
     bool handleTab(bool reverse = false);
     bool handleEnter();
     void handlePointerMove(float x, float y);
