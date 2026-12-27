@@ -32,10 +32,10 @@ public:
     bool handleCharacter(const std::string& utf8);
     bool handleBackspace();
     bool handleDelete();
-    bool handleArrowLeft();
-    bool handleArrowRight();
-    bool handleHome();
-    bool handleEnd();
+    bool handleArrowLeft(bool extendSelection = false);
+    bool handleArrowRight(bool extendSelection = false);
+    bool handleHome(bool extendSelection = false);
+    bool handleEnd(bool extendSelection = false);
     bool handleTab(bool reverse = false);
     bool handleEnter();
     void handlePointerMove(float x, float y);
