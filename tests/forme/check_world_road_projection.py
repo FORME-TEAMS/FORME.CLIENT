@@ -14,7 +14,11 @@ VIEW=ROOT/"indra/newview"
 assert "formeworldroadprojection.h" in (VIEW/"CMakeLists.txt").read_text()
 parser=argparse.ArgumentParser()
 parser.add_argument("--coast-strip",type=Path)
+parser.add_argument("--shoulders",type=Path)
+
 args=parser.parse_args()
+if args.shoulders is not None and args.coast_strip is None:
+    parser.error("--shoulders requires --coast-strip")
 fixture=r'''
 #include "formeworldroadprojection.h"
 #include <cassert>
@@ -69,6 +73,50 @@ int main()
     assert((tail->required_tiles==std::vector<std::string>{"T0000"}));
     assert(!project(source,*frame,2,1) && !project(source,*frame,0,0) &&
         !project(source,*frame,1,std::numeric_limits<std::size_t>::max()));
+    constexpr std::string_view sha="bb181101753bbb3f24f3308098d5759c695035f607649705df58ae87de328d7d";
+    std::vector<ShoulderVertex> sl,sr;
+    for (std::size_t n=0;n<vertices.size();n+=2)
+    {
+        const auto& l=vertices[n];const auto& r=vertices[n+1];
+        auto lo=l.position,ro=r.position;
+        lo[0]-=3;ro[0]+=3;lo[2]+=1;ro[2]+=1;
+        sl.push_back({lo,l.uv[1],ShoulderRole::TerrainOuter,std::nullopt,"T0000",-1});
+        sl.push_back({l.position,l.uv[1],ShoulderRole::RoadInner,static_cast<std::uint32_t>(n),std::nullopt,std::nullopt});
+        sr.push_back({r.position,r.uv[1],ShoulderRole::RoadInner,static_cast<std::uint32_t>(n+1),std::nullopt,std::nullopt});
+        sr.push_back({ro,r.uv[1],ShoulderRole::TerrainOuter,std::nullopt,n==0?"T0001":"T0000",-1});
+    }
+    const Shoulders shoulders{1,"ROAD-COAST-01","draft-road-shoulder-source-geometry",
+        "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",sha,3,20,1,3,{sl,triangles},{sr,triangles}};
+    const auto shoulders_full=projectShoulders(source,shoulders,sha,*frame,0,2);
+    assert(shoulders_full && shoulders_full->left.surface==SurfaceKind::LeftShoulder &&
+        shoulders_full->right.surface==SurfaceKind::RightShoulder && all->surface==SurfaceKind::Ribbon);
+    for (std::size_t i=0;i<vertices.size()/2;++i)
+    {
+        assert(shoulders_full->left.positions[2*i+1]==all->positions[2*i] &&
+            shoulders_full->right.positions[2*i]==all->positions[2*i+1]);
+        assert(shoulders_full->left.uv[2*i+1][0]==1 && shoulders_full->right.uv[2*i][0]==0 &&
+            shoulders_full->left.uv[2*i+1][1]==all->uv[2*i][1]);
+    }
+    auto shbad=shoulders;shbad.source_strip_sha256="bad";
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    shbad=shoulders;shbad.max_abs_design_offset_m=0;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    shbad=shoulders;shbad.left=shoulders.right;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    auto bad_side=sl;bad_side.back().road_vertex_index=0;shbad=shoulders;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,1)); // full linked geometry, not interval only
+    bad_side=sl;bad_side[0].tile_id="T0001";shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    bad_side=sl;bad_side[0].design_offset_m=0;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    bad_side=sl;bad_side[0].position[1]+=1;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    bad_side=sl;bad_side[0].position[0]=1005;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    bad_side=sl;bad_side[1].position[2]+=1;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
+    bad_side=sl;bad_side[0].road_vertex_index=0;shbad.left.vertices=bad_side;
+    assert(!projectShoulders(source,shbad,sha,*frame,0,2));
     auto bad=vertices;bad[5].uv[1]=21;assert(!project(strip(bad,triangles),*frame,0,1)); // whole source validated
     bad=vertices;bad[1].uv[0]=0;assert(!project(strip(bad,triangles),*frame,0,2));
     bad=vertices;bad[2].position[2]=std::numeric_limits<double>::quiet_NaN();assert(!valid(strip(bad,triangles)));
@@ -88,13 +136,19 @@ int main()
     input.enter_radius=0;input.exit_radius=0;input.max_tiles=1;
     assert(controller.update(*owner,2,input));
     const auto narrow=controller.snapshot();assert(narrow && !matchesFrame(*all,*narrow));
-    assert(!project(source,*narrow,0,1) && project(source,*narrow,1,1)); // exact max edge coverage
+    assert(!project(source,*narrow,0,1) && project(source,*narrow,1,1));
+    assert(!projectShoulders(source,shoulders,sha,*narrow,0,1) && projectShoulders(source,shoulders,sha,*narrow,1,1)); // exact max edge coverage
     input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=64;
     assert(controller.update(*owner,3,input));
     const auto rebased=controller.snapshot();assert(rebased && rebased->origin.origin_generation==2);
     auto fresh=project(source,*rebased,0,2);
     assert(fresh && fresh->uv==all->uv && fresh->indices==all->indices &&
         fresh->positions[0]!=all->positions[0] && matchesFrame(*fresh,*rebased) && !matchesFrame(*all,*rebased));
+    const auto shoulder_rebase=projectShoulders(source,shoulders,sha,*rebased,0,2);
+    assert(shoulder_rebase && matchesFrame(shoulder_rebase->left,*rebased) &&
+        !matchesFrame(shoulders_full->right,*rebased) &&
+        shoulder_rebase->left.uv==shoulders_full->left.uv &&
+        shoulder_rebase->right.positions[0]!=shoulders_full->right.positions[0]);
     // Max station count and U16 range. Every interval remains explicit.
     std::vector<Vertex> long_vertices;
     std::vector<Triangle> long_triangles;
@@ -133,8 +187,45 @@ int main()
     auto shifted=project(generated,*rebased,0,769);
     assert(shifted && shifted->uv==road->uv && shifted->indices==road->indices && matchesFrame(*shifted,*rebased));
     std::cout << "Pinned ROAD-COAST-01: 770 stations / 1538 triangles, full and interval projection PASS\n";
+#ifdef ACTUAL_SHOULDERS
+    auto shoulder=projectShoulders(generated,oar_shoulders,sha,*frame,0,769);
+    assert(shoulder && shoulder->left.section_count==769 && shoulder->right.section_count==769 &&
+        shoulder->left.positions.size()==1540 && shoulder->right.positions.size()==1540 &&
+        shoulder->left.indices.size()==4614 && shoulder->right.indices.size()==4614);
+    for (std::size_t i=0;i<770;++i)
+    {
+        assert(shoulder->left.positions[2*i+1]==road->positions[2*i] &&
+            shoulder->right.positions[2*i]==road->positions[2*i+1]);
+        assert(shoulder->left.uv[2*i+1][1]==road->uv[2*i][1] &&
+            shoulder->right.uv[2*i][1]==road->uv[2*i+1][1]);
+    }
+    const auto subsection=projectShoulders(generated,oar_shoulders,sha,*frame,100,200);
+    assert(subsection && subsection->left.positions.front()==shoulder->left.positions[200] &&
+        subsection->right.positions.back()==shoulder->right.positions[601]);
+    const auto shifted_shoulders=projectShoulders(generated,oar_shoulders,sha,*rebased,0,769);
+    assert(shifted_shoulders && shifted_shoulders->left.uv==shoulder->left.uv &&
+        shifted_shoulders->right.indices==shoulder->right.indices);
+    assert(!projectShoulders(generated,oar_shoulders,sha,missing,0,769));
+    std::set<std::string> shoulder_tiles(shoulder->left.required_tiles.begin(),shoulder->left.required_tiles.end());
+    shoulder_tiles.insert(shoulder->right.required_tiles.begin(),shoulder->right.required_tiles.end());
+    assert((shoulder_tiles==std::set<std::string>{
+        "T0005","T0006","T0105","T0106","T0205","T0305","T0405","T0505","T0605","T0705"}));
+    auto missing_shoulder_only=*frame;
+    std::erase_if(missing_shoulder_only.plan.selected,[](const auto& candidate){return candidate.tile.id=="T0106";});
+    assert(project(generated,missing_shoulder_only,0,769) &&
+        !projectShoulders(generated,oar_shoulders,sha,missing_shoulder_only,0,769));
+    auto missing_conservative_corner=*frame;
+    std::erase_if(missing_conservative_corner.plan.selected,[](const auto& candidate){return candidate.tile.id=="T0006";});
+    // AABB coverage is deliberately more conservative than the nine RAW32
+    // tiles sampled by OAR at the outer vertices.
+    assert(project(generated,missing_conservative_corner,0,769) &&
+        !projectShoulders(generated,oar_shoulders,sha,missing_conservative_corner,0,769));
+
+
+    std::cout << "Pinned ROAD-COAST-01 shoulders: 1540 exact linked inner anchors / 3076 triangles, full/interval/rebase PASS\n";
 #endif
-    std::cout << "Road ribbon canonical topology, selected section coverage, F32 orientation/UV, stale/rebase, max U16 source PASS\n";
+#endif
+    std::cout << "Road ribbon and linked shoulders canonical topology, selected coverage, F32 orientation/UV, stale/rebase, max U16 source PASS\n";
 }
 '''
 with tempfile.TemporaryDirectory() as d:
@@ -157,6 +248,33 @@ with tempfile.TemporaryDirectory() as d:
         vertices=",\n".join("{{"+values(v["position_m"])+"},{"+values(v["uv"])+"}}" for v in road["vertices"])
         triangles=",\n".join("{"+values(t)+"}" for t in road["triangles"])
         bridge="const std::vector<Vertex> oar_vertices{"+vertices+"};\nconst std::vector<Triangle> oar_triangles{"+triangles+"};\n"
+        if args.shoulders is not None:
+            with args.shoulders.open('rb') as file:
+                shoulder_bytes=file.read(1024*1024+1)
+            assert len(shoulder_bytes)<=1024*1024
+            assert hashlib.sha256(shoulder_bytes).hexdigest()=="899c5bf713a69e3c4cf734b6c45706430f322b50404c9a727582a82918a76ec3"
+            sh=json.loads(shoulder_bytes)
+            assert sh["source_strip_sha256"]==hashlib.sha256(data).hexdigest()
+            assert sh["schema_version"]==1 and sh["road_id"]=="ROAD-COAST-01"
+            assert sh["classification"]=="draft-road-shoulder-source-geometry"
+            assert sh["coordinate_system"]==road["coordinate_system"] and sh["station_count"]==770
+            assert sh["nominal_shoulder_width_m"]==3 and sh["authoring_max_offset_m"]==20
+            for side in ("left","right"):
+                raw=sh["sides"][side]
+                assert len(raw["vertices"])==1540 and len(raw["triangles"])==1538
+                rows=[]
+                for v in raw["vertices"]:
+                    if v["role"]=="road-inner":
+                        suffix="ShoulderRole::RoadInner,"+str(v["road_vertex_index"])+",std::nullopt,std::nullopt"
+                    else:
+                        assert v["role"]=="terrain-outer"
+                        suffix="ShoulderRole::TerrainOuter,std::nullopt,"+json.dumps(v["tile_id"])+","+repr(v["design_offset_m"])
+                    rows.append("{{"+values(v["position_m"])+"},"+repr(v["chainage_m"])+","+suffix+"}")
+                bridge+="const std::vector<ShoulderVertex> oar_"+side+"{"+",\n".join(rows)+"};\n"
+                bridge+="const std::vector<Triangle> oar_"+side+"_triangles{"+",\n".join("{"+values(v)+"}" for v in raw["triangles"])+"};\n"
+            bridge+=("const Shoulders oar_shoulders{1,"+json.dumps(sh["road_id"])+","+json.dumps(sh["classification"])+","
+                     +json.dumps(sh["coordinate_system"])+","+json.dumps(sh["source_strip_sha256"])+",3,20,"
+                     +repr(sh["max_abs_design_offset_m"])+",770,{oar_left,oar_left_triangles},{oar_right,oar_right_triangles}};\n#define ACTUAL_SHOULDERS\n")
         fixture=fixture.replace("int main()",bridge+"\n#define ACTUAL_OAR\nint main()")
     cpp=root/"road.cpp";binary=root/"road"
     cpp.write_text(fixture)
