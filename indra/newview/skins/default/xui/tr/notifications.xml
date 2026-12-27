@@ -770,15 +770,6 @@ Avatar geçici bir süre için hareket etme, sohbet etme veya dünya ile etkile�
 		ALMA HATASI: Nesneler bir bölgenin kapsamı dışına yayılıyor.
 Lütfen alınacak tüm nesneleri aynı bölgeye taşıyın.
 	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-L$ satın alma ile ilgili bilgi edinmek için [_URL] adresine gidilsin mi?
-		<url name="url">
-
-		</url>
-		<usetemplate name="okcancelbuttons" notext="İptal" yestext="Tamam"/>
-	</notification>
 	<notification name="MuteLimitReached">
 		[MUTE_LIMIT] giriş limitine ulaştığınız için, engelleme listesine yeni giriş eklenemiyor.
 	</notification>
@@ -3134,13 +3125,6 @@ Eğer hesabınıza neden erişmek istediğini tam olarak anlamıyorsanız, eriş
 			<button name="Client_Side_Mute" text="Engelle"/>
 			<button name="Client_Side_Ignore" text="Yok say"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Ödeme yaptığınız için teşekkürler!
-
-İşlem tamamlandığında L$ bakiyeniz güncellenecektir. İşlem 20 dakikadan daha uzun sürerse, işlem iptal edilebilir. Bu durumda ödenen miktar US$ bakiyenize iade edilecektir.
-
-Ödemenin durumunu Kontrol Paneli üzerinde İşlem Geçmişi sayfanızdan kontrol edebilirsiniz.
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Hareket tuşlarınız şu anda bir nesnenin kontrolünde.
