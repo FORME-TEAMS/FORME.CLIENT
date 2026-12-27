@@ -131,4 +131,19 @@ textures = ET.parse(ROOT / "indra/newview/skins/default/textures/textures.xml").
 for name in ("Forme_Approved_Login_Backdrop", "Forme_Approved_Login_Portrait", "Forme_Approved_Logo"):
     assert textures.find("./texture[@name='%s']" % name) is not None
 
+# Legacy parcel auction flow is not part of FORME; keep parcel selection, not land auctions.
+for locale_menu in locale_root.glob("*/floater_about_land.xml"):
+    land_panel = ET.parse(locale_menu).getroot()
+    assert not any(node.get("name") == "Linden Sale..." for node in land_panel.iter()), locale_menu
+    assert not any(node.get("name") == "auction_id_text" for node in land_panel.iter()), locale_menu
+    assert not (locale_menu.parent / "floater_auction.xml").exists(), locale_menu
+auction_source = ROOT / "indra/newview/llfloaterauction.cpp"
+auction_header = ROOT / "indra/newview/llfloaterauction.h"
+assert not auction_source.exists()
+assert not auction_header.exists()
+assert "llfloaterauction.cpp" not in cmake
+assert "llfloaterauction.h" not in cmake
+assert "LLFloaterAuction" not in (ROOT / "indra/newview/llfloaterland.cpp").read_text()
+assert "LLFloaterAuction" not in (ROOT / "indra/newview/llviewerfloaterreg.cpp").read_text()
+
 print("PASS direct login-to-world, retained HUD/workspace routes, no authenticated Home, no manual Environment menu")
