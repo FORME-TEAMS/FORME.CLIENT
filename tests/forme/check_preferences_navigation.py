@@ -57,6 +57,26 @@ for skin in ('default', 'vintage', 'starlightcui'):
     for name,binding in [('forme_scale','UIScaleFactor'),('forme_font','FSFontSizeAdjustment'),
                          ('forme_tooltips','ShowHoverTips'),('forme_full_menu_binding','ForMeShowFullMenu')]:
         assert child(panel, name).get('control_name') == binding
+    font = child(panel, 'forme_font')
+    delay = child(panel, 'forme_tooltip_delay')
+    ru_panel = child(child(ru, 'pref core'), 'forme_interface')
+    assert font.tag == child(ru_panel, 'forme_font').tag == 'spinner' and not list(font)
+    assert delay.tag == child(ru_panel, 'forme_tooltip_delay').tag == 'slider'
+    assert delay.get('control_name') == 'ToolTipDelay'
+    assert delay.get('show_text') == 'true' and delay.get('tool_tip')
+    assert [float(font.get(k)) for k in ('min_val','max_val','increment','decimal_digits','initial_value')] == [-1,2,0.1,1,0]
+    assert [float(delay.get(k)) for k in ('min_val','max_val','increment','decimal_digits','initial_value')] == [0,6,0.025,3,0.7]
+    assert 'restart required' in child(panel, 'forme_font_restart').get('value')
+    assert 'перезапуск' in child(ru_panel, 'forme_font_restart').get('value')
+    assert child(ru_panel, 'forme_tooltip_delay_label').get('value') and child(ru_panel, 'forme_tooltip_delay').get('tool_tip')
+    assert child(panel, 'forme_tooltips').get('label') == 'Show world hover tips'
+    assert child(ru_panel, 'forme_tooltips').get('label') == 'Показывать подсказки в мире'
+    stock = ET.parse(VIEW / 'skins/default/xui/en/panel_preferences_UI.xml').getroot()
+    for control in (font, delay):
+        native = stock.find(f".//{control.tag}[@control_name='{control.get('control_name')}']")
+        assert native is not None
+        for key in ('min_val','max_val','increment','decimal_digits','initial_value'):
+            assert float(control.get(key)) == float(native.get(key)), (skin, control.get('name'), key)
     for button, name in zip(buttons, ('Pref.OK','Pref.Cancel','Pref.Apply')):
         assert button.find('button.commit_callback').get('function') == name
     assert buttons[-1].get('image_unselected') == 'Forme_Polish_Primary'
@@ -75,6 +95,16 @@ for skin in ('default', 'vintage', 'starlightcui'):
         for key in ('header_icon','bg_opaque_image','bg_alpha_image','image_unselected','image_selected','image_pressed','image_overlay'):
             if e.get(key): assert e.get(key) in known_textures, (skin, key, e.get(key))
     assert search.find(".//search_editor.commit_callback").get('function') == 'UpdateFilter'
+
+# Confirm both existing preference values are persistent F32 controls.
+settings = ET.parse(VIEW / 'app_settings/settings.xml').getroot().find('map')
+pairs = list(settings)
+for name, default in [('FSFontSizeAdjustment', 0), ('ToolTipDelay', 0.7)]:
+    at = next(i for i, el in enumerate(pairs) if el.tag == 'key' and el.text == name)
+    children = list(pairs[at+1])
+    fields = {children[i].text: children[i+1].text for i in range(0,len(children),2)}
+    assert fields['Type'] == 'F32' and fields['Persist'] == '1'
+    assert abs(float(fields['Value']) - default) < 1e-6
 
 # Verify the existing semantic contract for the main native settings resource.
 contract = json.loads((ROOT / "tests/forme/ui_functions_contract.json").read_text())

@@ -27,13 +27,12 @@
       <text name="forme_scale_label" value="Масштаб" />
       <text name="forme_font_label" value="Размер текста" />
       <check_box name="forme_retina" label="Retina / HiDPI (после перезапуска)" />
-      <check_box name="forme_tooltips" label="Показывать подсказки" />
+      <check_box name="forme_tooltips" label="Показывать подсказки в мире" />
       <check_box name="forme_compact_header" label="Компактная верхняя панель" />
-      <combo_box name="forme_font">
-        <combo_box.item label="Маленький" value="-1" />
-        <combo_box.item label="Средний" value="0" />
-        <combo_box.item label="Крупный" value="2" />
-      </combo_box>
+      <spinner name="forme_font" />
+      <text name="forme_font_restart" value="пт (требуется перезапуск)" />
+      <text name="forme_tooltip_delay_label" value="Подсказки UI, с" />
+      <slider name="forme_tooltip_delay" tool_tip="Задержка появления подсказок элементов интерфейса, например кнопок." />
     </panel>
   </tab_container>
   <panel name="forme_preferences_nav">

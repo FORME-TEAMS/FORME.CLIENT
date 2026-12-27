@@ -22,14 +22,13 @@
       <text name="forme_scale_label" layout="topleft" width="146" height="24" value="Scale" left="16" top="66" follows="left|top" />
       <text name="forme_font_label" layout="topleft" width="146" height="24" value="Text size" left="16" top="116" follows="left|top" />
       <slider name="forme_scale" layout="topleft" width="400" height="28" control_name="UIScaleFactor" min_val="0.75" max_val="2" increment="0.05" show_text="true" decimal_digits="2" left="172" top="62" follows="left|top" />
-      <combo_box name="forme_font" layout="topleft" width="240" height="34" control_name="FSFontSizeAdjustment" left="172" top="110" follows="left|top">
-        <combo_box.item label="Small" value="-1" />
-        <combo_box.item label="Medium" value="0" />
-        <combo_box.item label="Large" value="2" />
-      </combo_box>
+      <spinner name="forme_font" layout="topleft" width="100" height="28" control_name="FSFontSizeAdjustment" min_val="-1" max_val="2" increment="0.1" decimal_digits="1" initial_value="0" left="172" top="112" follows="left|top" />
+      <text name="forme_font_restart" layout="topleft" width="300" height="24" value="pt (restart required)" left="288" top="116" follows="left|top" />
       <check_box name="forme_retina" layout="topleft" width="560" height="24" label="Retina / HiDPI (restart required)" control_name="RenderHiDPI" left="16" top="166" follows="left|top" />
-      <check_box name="forme_tooltips" layout="topleft" width="560" height="24" label="Show tooltips" control_name="ShowHoverTips" left="16" top="220" follows="left|top" />
+      <check_box name="forme_tooltips" layout="topleft" width="560" height="24" label="Show world hover tips" control_name="ShowHoverTips" left="16" top="220" follows="left|top" />
       <check_box name="forme_compact_header" layout="topleft" width="560" height="24" label="Compact top bar" left="16" top="264" follows="left|top" />
+      <text name="forme_tooltip_delay_label" layout="topleft" width="146" height="24" value="UI tooltip delay (s)" left="16" top="314" follows="left|top" />
+      <slider name="forme_tooltip_delay" layout="topleft" width="400" height="28" control_name="ToolTipDelay" min_val="0" max_val="6.0" increment="0.025" show_text="true" decimal_digits="3" initial_value="0.7" tool_tip="Delay before showing tooltips for UI controls such as buttons." left="172" top="310" follows="left|top" />
       <check_box name="forme_full_menu_binding" layout="topleft" control_name="ForMeShowFullMenu" visible="false" left="0" top="0" width="1" height="1" label="" />
     </panel>
     <panel class="panel_preference" filename="panel_preferences_general.xml" label="General" layout="topleft" name="general" />
