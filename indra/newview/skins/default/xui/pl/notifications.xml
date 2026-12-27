@@ -459,11 +459,6 @@ W celu umieszczenia mediów tylko na jednej powierzchni skorzystaj z narzędzia 
 	<notification name="MustAgreeToLogIn">
 		Musisz zaakceptować Regulamin (Terms and Conditions), Politykę Prywatności (Privacy Policy) i Warunki korzystania z Usług (Terms of Service) by kontynuować logowanie się do [CURRENT_GRID].
 	</notification>
-	<notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Nie" />
-	</notification>
 	<notification name="CouldNotPutOnOutfit">
 		Założenie stroju nie powiodło się.
 Folder stroju nie zawiera żadnego ubrania, części ciała ani dodatków.
@@ -744,12 +739,6 @@ Nie będą mogły tymczasowo się poruszać, używać czatu (IM) lub oddziaływa
 	<notification name="AcquireErrorObjectSpan">
 		BŁĄD OTRZYMYWANIA: Obiekty przekraczają granicę regionów.
 Przemieść wszystkie otrzymywane obiekty do jednego regionu.
-	</notification>
-	<notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-Odwiedzić [_URL] po więcej informacji na temat zakupu L$?
-		<usetemplate name="okcancelbuttons" notext="Anuluj" />
 	</notification>
 	<notification name="MuteLimitReached">
 		Nie można dodać kolejnego wpisu do listy zablokowanych, ponieważ limit [MUTE_LIMIT] rekordów został osiągnięty.
@@ -3438,13 +3427,6 @@ Nie zezwalaj na dostęp, jeśli nie rozumiesz, dlaczego chce uzyskać dostęp do
 			<button name="Client_Side_Mute" text="Blokuj"/>
 			<button name="Client_Side_Ignore" text="Zignoruj"/>
 		</form>
-	</notification>
-	<notification name="BuyLindenDollarSuccess">
-		Dziękujemy za wpłatę!
-
-Twój stan konta L$ zostanie zaktualizowany w momencie zakończenia transakcji. Jeżeli zajmie to ponad 20 minut, to Twój balans konta nie ulegnie zmianie, a transakcja zostanie anulowana. W tym przypadku pobrana kwota zostanie zwrócona na stan konta w US$.
-
-Status transakcji możesz sprawdzić odwiedzając Historię Transakcji swojego konta na Tablicy
 	</notification>
 	<notification name="FirstOverrideKeys">
 		Twoje klawisze sterujące zostały przejęte przez obiekt.
