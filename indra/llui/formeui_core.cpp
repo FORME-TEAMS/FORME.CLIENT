@@ -453,6 +453,28 @@ void Renderer::drawElement(const Element& element)
             const U8 fontStyle = style.bold ? LLFontGL::BOLD : LLFontGL::NORMAL;
             const S32 availableTextWidth = std::max(0,
                 ll_round(bounds.width - 2.f * std::max(8.f, style.padding)));
+
+            // Draw the selected range behind glyphs. Secure inputs reveal only
+            // the selected character count, never the underlying password text.
+            if (element.kind() == ElementKind::TextInput &&
+                element.state() == ElementState::Focused && element.hasSelection())
+            {
+                const std::size_t start = element.selectionStart();
+                const std::size_t end = element.selectionEnd();
+                const std::string prefix = element.value().substr(0, start);
+                const std::string selected = element.value().substr(start, end - start);
+                const std::string shownPrefix = element.secure()
+                    ? std::string(Text::characterCount(prefix), '*') : prefix;
+                const std::string shownSelection = element.secure()
+                    ? std::string(Text::characterCount(selected), '*') : selected;
+                const F32 selectionX = textX + font->getWidthF32(shownPrefix);
+                const F32 selectionWidth = font->getWidthF32(shownSelection);
+                if (selectionWidth > 0.f)
+                    drawRoundedRect({selectionX, bounds.bottom + bounds.height * 0.24f,
+                        selectionWidth, bounds.height * 0.52f},
+                        {0.35f, 0.23f, 0.58f, 0.82f}, 3.f);
+            }
+
             font->renderUTF8(shown, 0, textX, textY, textColor,
                 style.centered ? LLFontGL::HCENTER : LLFontGL::LEFT,
                 LLFontGL::VCENTER, fontStyle,
@@ -589,6 +611,36 @@ void Manager::setPointerPosition(float x, float y)
     pruneReferences();
     mPointerX = x;
     mPointerY = y;
+
+    // Dragging inside or outside a text field extends the active selection.
+    if (mPointerDown && mPressed &&
+        mPressed->kind() == ElementKind::TextInput)
+    {
+        const Rect& bounds = mPressed->bounds();
+        const Style& style = mPressed->style();
+        LLFontGL* font = style.large
+            ? LLFontGL::getFontSansSerifBig()
+            : LLFontGL::getFontSansSerif();
+        const F32 targetX = std::max(0.f,
+            std::min(bounds.width - 2.f * std::max(8.f, style.padding),
+                x - bounds.left - std::max(8.f, style.padding)));
+        const std::string& value = mPressed->value();
+        std::size_t caret = 0;
+        F32 previousWidth = 0.f;
+        while (caret < value.size())
+        {
+            const std::size_t next = Text::nextBoundary(value, caret);
+            const std::string prefix = value.substr(0, next);
+            const F32 width = mPressed->secure()
+                ? font->getWidthF32(std::string(Text::characterCount(prefix), '*'))
+                : font->getWidthF32(prefix);
+            if (targetX < (previousWidth + width) * 0.5f)
+                break;
+            caret = next;
+            previousWidth = width;
+        }
+        mPressed->setSelection(mPressed->selectionAnchor(), caret);
+    }
 
     Element* hit = hitTest(mPointerX, mPointerY);
     if (hit == mRoot.get())
