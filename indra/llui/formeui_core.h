@@ -97,6 +97,8 @@ public:
     std::string selectedText() const;
     bool eraseBackward();
     bool eraseForward();
+    bool eraseWordBackward();
+    bool eraseWordForward();
     bool moveCaret(int direction, bool extendSelection = false);
     bool moveCaretByWord(int direction, bool extendSelection = false);
     bool moveCaretToBoundary(bool end, bool extendSelection = false);
@@ -205,6 +207,7 @@ public:
     bool insertText(const std::string& utf8);
     bool backspace();
     bool deleteForward();
+    bool deleteWord(int direction);
     bool moveCaret(int direction, bool extendSelection = false);
     bool moveCaretToBoundary(bool end, bool extendSelection = false);
     bool activateFocused();
