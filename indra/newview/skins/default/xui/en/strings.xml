@@ -2330,8 +2330,6 @@ If the message does not appear in the next few minutes, it may have been dropped
   <string name="Home position set.">Home position set.</string>
 
 
-  <string name="lindenhomes_get_home_url"></string>
-  <string name="lindenhomes_my_home_url"></string>
   <string name="membership_url"></string>
 
   <!-- Financial operations strings -->
