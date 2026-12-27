@@ -539,9 +539,6 @@ public:
     U32         renderImpostor(LLColor4U color = LLColor4U(255,255,255,255), S32 diffuse_channel = 0);
     bool        isVisuallyMuted();
     bool        isInMuteList() const;
-// [RLVa:KB] - Checked: RLVa-2.2 (@setcam_avdist)
-    bool        isRlvSilhouette() const;
-// [/RLVa:KB]
 
     // states for RenderAvatarComplexityMode
     enum ERenderComplexityMode
@@ -635,10 +632,6 @@ private:
     mutable F64         mCachedMuteListUpdateTime;
     mutable bool        mCachedInBuddyList = false;
     mutable F64         mCachedBuddyListUpdateTime = 0.0;
-// [RLVa:KB] - Checked: RLVa-2.2 (@setcam_avdist)
-    mutable bool        mCachedIsRlvSilhouette = false;
-    mutable F64         mCachedRlvSilhouetteUpdateTime = 0.f;
-// [/RLVa:KB]
 
     VisualMuteSettings      mVisuallyMuteSetting;           // Always or never visually mute this AV
 
@@ -780,9 +773,6 @@ public:
     static void resetImpostors();
     static void updateImpostors();
     LLRenderTarget mImpostor;
-// [RLVa:KB] - Checked: RLVa-2.4 (@setcam_avdist)
-    mutable bool mNeedsImpostorUpdate;
-// [/RLVa:KB]
 //  bool        mNeedsImpostorUpdate;
     S32         mLastImpostorUpdateReason;
     bool        mIsAnimesh; // <FS:minerjr> FIRE-35735: Imposter/Impostor Avatar Exclusions (Flag to track if avatar or attachments have Animated Mesh flagged)
