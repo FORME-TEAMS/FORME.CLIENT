@@ -1471,15 +1471,9 @@ bool LLFloaterSnapshot::isWaitingState()
     return (impl->getStatus() == ImplBase::STATUS_WORKING);
 }
 
-// <FS:Beq> FIRE-35002 - Post to flickr broken, improved solution
-// bool LLFloaterSnapshotBase::ImplBase::updatePreviewList(bool initialized)
-bool LLFloaterSnapshotBase::ImplBase::updatePreviewList(bool initialized, bool have_socials)
-// </FS:Beq>
+bool LLFloaterSnapshotBase::ImplBase::updatePreviewList(bool initialized)
 {
-    // <FS:Ansariel> Share to Flickr
-    //if (!initialized)
-    if (!initialized && !have_socials)
-    // </FS:Ansariel>
+    if (!initialized)
         return false;
 
     bool changed = false;
@@ -1496,9 +1490,7 @@ bool LLFloaterSnapshotBase::ImplBase::updatePreviewList(bool initialized, bool h
 void LLFloaterSnapshotBase::ImplBase::updateLivePreview()
 {
     // don't update preview for hidden floater
-    // <FS:Beq> FIRE-35002 - Post to flickr broken
-    if (mFloater && mFloater->isInVisibleChain() && ImplBase::updatePreviewList(true, false))
-    // </FS:Beq>
+    if (mFloater && mFloater->isInVisibleChain() && ImplBase::updatePreviewList(true))
     {
         LL_DEBUGS() << "changed" << LL_ENDL;
         updateControls(mFloater);
