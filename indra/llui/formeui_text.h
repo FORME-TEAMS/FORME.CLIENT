@@ -87,6 +87,83 @@ inline std::size_t characterCount(std::string_view value)
     return count;
 }
 
+inline bool isWordCharacter(std::string_view value, std::size_t position)
+{
+    if (position >= value.size())
+        return false;
+    const auto first = static_cast<unsigned char>(value[position]);
+    if (first >= 0x80)
+        return true; // Treat UTF-8 code points as word characters.
+    return (first >= 'a' && first <= 'z') ||
+        (first >= 'A' && first <= 'Z') ||
+        (first >= '0' && first <= '9') || first == '_';
+}
+
+inline bool isAsciiWhitespace(std::string_view value, std::size_t position)
+{
+    if (position >= value.size())
+        return false;
+    const unsigned char ch = static_cast<unsigned char>(value[position]);
+    return ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' ||
+        ch == '\f' || ch == '\v';
+}
+
+inline std::size_t previousWordBoundary(std::string_view value, std::size_t position)
+{
+    position = clampBoundary(value, position);
+    if (position == 0)
+        return 0;
+
+    std::size_t cursor = position;
+    while (cursor > 0)
+    {
+        const std::size_t previous = previousBoundary(value, cursor);
+        if (!isAsciiWhitespace(value, previous))
+            break;
+        cursor = previous;
+    }
+
+    if (cursor == 0)
+        return 0;
+    const std::size_t previous = previousBoundary(value, cursor);
+    if (isWordCharacter(value, previous))
+    {
+        while (cursor > 0)
+        {
+            const std::size_t candidate = previousBoundary(value, cursor);
+            if (!isWordCharacter(value, candidate))
+                break;
+            cursor = candidate;
+        }
+    }
+    else
+    {
+        cursor = previous;
+    }
+    return cursor;
+}
+
+inline std::size_t nextWordBoundary(std::string_view value, std::size_t position)
+{
+    std::size_t cursor = clampBoundary(value, position);
+    while (cursor < value.size() && isAsciiWhitespace(value, cursor))
+        cursor = nextBoundary(value, cursor);
+
+    if (cursor >= value.size())
+        return value.size();
+
+    if (isWordCharacter(value, cursor))
+    {
+        while (cursor < value.size() && isWordCharacter(value, cursor))
+            cursor = nextBoundary(value, cursor);
+    }
+    else
+    {
+        cursor = nextBoundary(value, cursor);
+    }
+    return cursor;
+}
+
 struct SelectionRange
 {
     std::size_t start{0};
