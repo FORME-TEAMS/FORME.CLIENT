@@ -69,7 +69,22 @@ for pattern in ('floater_buy_currency.xml', 'floater_buy_currency_html.xml'):
     assert not list((NEWVIEW / 'skins/default/xui').rglob(pattern)), pattern
 assert 'QuickBuyCurrency' not in settings
 assert 'buyL' not in (NEWVIEW / 'skins/default/xui/en/panel_status_bar.xml').read_text()
-assert 'Buy and Sell L
+assert 'Buy and Sell L' + chr(36) not in (NEWVIEW / 'skins/default/xui/en/menu_viewer.xml').read_text()
+for path in notification_files:
+    notifications = path.read_text()
+    for retired in ('CouldNotBuyCurrency', 'CouldNotBuyCurrencyOS',
+                    'PromptGoToCurrencyPage', 'BuyLindenDollarSuccess'):
+        assert f'name="{retired}"' not in notifications, f'{path}: {retired}'
+payment_notifications = (NEWVIEW / 'skins/default/xui/en/notifications.xml').read_text()
+for retained in ('PaymentSent', 'PaymentReceived', 'PaymentFailure', 'NotEnoughCurrency'):
+    assert f'name="{retained}"' in payment_notifications, retained
+
+# Preserve the legacy Marketplace browser as well as Marketplace Listings.
+for path in ('llfloatermarketplace.cpp', 'llfloatermarketplace.h'):
+    assert (NEWVIEW / path).exists(), path
+assert 'llfloatermarketplace.cpp' in (NEWVIEW / 'CMakeLists.txt').read_text()
+for locale in ('de', 'en', 'fr', 'ja', 'pl', 'pt', 'zh'):
+    assert (NEWVIEW / f'skins/default/xui/{locale}/floater_marketplace.xml').exists(), locale
 
 # Retired payment/land-holdings windows are physically absent; core parcel editing remains.
 for retired in ('llfloaterlandholdings', 'llfloateraddpaymentmethod'):
