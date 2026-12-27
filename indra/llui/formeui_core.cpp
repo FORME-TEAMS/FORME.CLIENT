@@ -454,8 +454,49 @@ Element* Manager::hitTest(float x, float y)
     return hitTestRecursive(*mRoot, x, y);
 }
 
+bool Manager::containsElement(const Element& root, const Element* candidate) const
+{
+    if (&root == candidate)
+        return true;
+    for (const auto& child : root.children())
+        if (containsElement(*child, candidate))
+            return true;
+    return false;
+}
+
+void Manager::pruneReferences()
+{
+    // Compare pointer values against the live tree before dereferencing them.
+    // Elements may be removed by callbacks while the manager still holds focus
+    // or pointer-capture references.
+    if (mFocused && !containsElement(*mRoot, mFocused))
+        mFocused = nullptr;
+    else if (mFocused && (!mFocused->visible() || !mFocused->enabled()))
+    {
+        mFocused->setState(ElementState::Normal);
+        mFocused = nullptr;
+    }
+
+    if (mHovered && !containsElement(*mRoot, mHovered))
+        mHovered = nullptr;
+    else if (mHovered && !mHovered->visible())
+        mHovered = nullptr;
+
+    if (mPressed && !containsElement(*mRoot, mPressed))
+        mPressed = nullptr;
+    else if (mPressed && (!mPressed->visible() || !mPressed->enabled()))
+        mPressed = nullptr;
+}
+
+Element* Manager::focused()
+{
+    pruneReferences();
+    return mFocused;
+}
+
 void Manager::setPointerPosition(float x, float y)
 {
+    pruneReferences();
     mPointerX = x;
     mPointerY = y;
 
@@ -476,6 +517,7 @@ void Manager::setPointerPosition(float x, float y)
 
 void Manager::setPointerDown(bool down)
 {
+    pruneReferences();
     if (down == mPointerDown)
         return;
 
@@ -540,6 +582,9 @@ void Manager::setPointerDown(bool down)
 
 void Manager::setFocus(Element* element)
 {
+    pruneReferences();
+    if (element && !containsElement(*mRoot, element))
+        return;
     if (element && (!element->visible() || !element->enabled()))
         return;
     if (mFocused == element)
@@ -554,6 +599,7 @@ void Manager::setFocus(Element* element)
 
 void Manager::clearFocus()
 {
+    pruneReferences();
     if (mFocused)
         mFocused->setState(ElementState::Normal);
     mFocused = nullptr;
@@ -561,6 +607,7 @@ void Manager::clearFocus()
 
 bool Manager::insertText(const std::string& utf8)
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible() || utf8.empty())
         return false;
@@ -575,6 +622,7 @@ bool Manager::insertText(const std::string& utf8)
 
 bool Manager::backspace()
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
@@ -583,6 +631,7 @@ bool Manager::backspace()
 
 bool Manager::deleteForward()
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
@@ -591,6 +640,7 @@ bool Manager::deleteForward()
 
 bool Manager::moveCaret(int direction)
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
@@ -599,6 +649,7 @@ bool Manager::moveCaret(int direction)
 
 bool Manager::moveCaretToBoundary(bool end)
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
@@ -608,6 +659,7 @@ bool Manager::moveCaretToBoundary(bool end)
 
 bool Manager::activateFocused()
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::Button ||
         !mFocused->enabled() || !mFocused->visible())
         return false;
@@ -618,6 +670,7 @@ bool Manager::activateFocused()
 
 bool Manager::focusNext(bool reverse)
 {
+    pruneReferences();
     std::vector<Element*> focusable;
     std::function<void(Element&)> collect = [&](Element& element)
     {
@@ -646,6 +699,7 @@ bool Manager::focusNext(bool reverse)
 
 bool Manager::clearFocusedText()
 {
+    pruneReferences();
     if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
         !mFocused->enabled() || !mFocused->visible())
         return false;

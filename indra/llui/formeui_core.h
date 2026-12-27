@@ -174,10 +174,12 @@ public:
     bool activateFocused();
     bool focusNext(bool reverse = false);
     bool clearFocusedText();
-    Element* focused() const { return mFocused; }
+    Element* focused();
 
 private:
     Element* hitTestRecursive(Element& element, float x, float y);
+    bool containsElement(const Element& root, const Element* candidate) const;
+    void pruneReferences();
     std::unique_ptr<Element> mRoot;
     Element* mFocused{nullptr};
     Element* mHovered{nullptr};
