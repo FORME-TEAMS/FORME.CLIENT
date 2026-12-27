@@ -12,6 +12,7 @@ include(LLCoreHttp)
 
 set(llui_SOURCE_FILES
     formeui_core.cpp
+    formeui_login.cpp
     fsregistrarutils.cpp
 
     llaccordionctrl.cpp
@@ -124,6 +125,7 @@ set(llui_SOURCE_FILES
     
 set(llui_HEADER_FILES
     formeui_core.h
+    formeui_login.h
     CMakeLists.txt
 
     fsregistrarutils.h
