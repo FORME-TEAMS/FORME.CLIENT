@@ -1190,6 +1190,7 @@ set(viewer_HEADER_FILES
     formeworldterrainsources.h
     formeworldterrainlod.h
     formeworldterrainprojection.h
+    formeworldroadprojection.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
     formeinventorysort.h
