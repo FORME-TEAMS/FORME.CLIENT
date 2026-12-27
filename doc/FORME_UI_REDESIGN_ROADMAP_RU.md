@@ -43,7 +43,7 @@
 - [x] Создать независимое ядро FORME UI в C++ и подключить его к CMake библиотеки клиента. Добавлены типы Label/Button/TextInput, значения и callback изменения текста; полноценный ввод и рендер текста ещё открыты.
 - [ ] Реализовать дерево компонентов, идентификаторы, видимость, enabled/disabled, focus/hover/pressed/selected.
 - [ ] Реализовать layout engine и пересчёт геометрии при resize/DPI.
-- [x] Реализовать базовую маршрутизацию мыши/клавиатуры в ядре: UTF-8 ввод/Backspace, фокус, Tab/Shift+Tab и Enter API для экрана входа. [ ] Подключить эти адаптеры к фактическим callback LLViewerWindow/LLWindow и проверить IME/раскладки. Основа API готова: hover/click/focus, UTF-8 insert/backspace и активация сфокусированной кнопки; подключение реальных событий окна и IME ещё открыто.
+- [x] Реализовать базовую маршрутизацию мыши/клавиатуры в ядре: UTF-8 ввод, Backspace/Delete, caret и стрелки, фокус, Tab/Shift+Tab и Enter API для экрана входа. [ ] Подключить адаптеры к фактическим callback LLViewerWindow/LLWindow и проверить IME/раскладки. Основа API готова: hover/click/focus, UTF-8 insert/backspace и активация сфокусированной кнопки; подключение реальных событий окна и IME ещё открыто.
 - [ ] Реализовать дизайн-токены и базовые компоненты: Panel, Card, Button, IconButton, Label, TextInput, ScrollArea, Navigation.
 - [ ] Реализовать анимации и переходы без блокировки игрового кадра.
 - [x] Начать renderer на LLRender/OpenGL: triangle primitives, alpha blending, скруглённые панели, inset-контуры, текст через LLFontGL, базовая типографика и состояния hover/pressed/selected/disabled. Полная интеграция в viewer, текстуры/иконки и проверка восстановления GL state остаются открытыми.
