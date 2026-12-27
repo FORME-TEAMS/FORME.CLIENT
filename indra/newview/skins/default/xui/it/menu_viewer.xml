@@ -135,37 +135,8 @@
 		</menu>
 		<menu_item_check label="Migliora Velocità Grafica" name="Performance" />
 		<menu_item_call label="Teleport a casa" name="Teleport Home"/>
-		<menu label="Ambiente" name="Environment">
-			<menu_item_check label="Alba" name="Sunrise"/>
-			<menu_item_check label="Mezzogiorno" name="Noon"/>
-			<menu_item_check label="Mezzogiorno (vecchio stile)" name="legacy noon"/>
-			<menu_item_check label="Tramonto" name="Sunset"/>
-			<menu_item_check label="Mezzanotte" name="Midnight"/>
-			<menu_item_check label="Usa ambiente condiviso" name="Use Shared Environment"/>
-			<menu_item_call label="I Miei Ambienti..." name="my_environs" />
-			<menu_item_call label="Illuminazione Personalizzata..." name="adjustment_tool" />
-			<menu_item_check label="Nuvole in pausa" name="pause_clouds" />
-			<menu label="Importa in blocco" name="WL Bulk Import">
-				<menu_item_call label="Cicli giornata..." name="WL Bulk Import Days" />
-				<menu_item_call label="Cieli..." name="WL Bulk Import Skies" />
-				<menu_item_call label="Acqua..." name="WL Bulk Import Water" />
-			</menu>
-		</menu>
-		<!-- <menu label="Editor ambiente" name="Environment Editor">
-			<menu_item_call label="Impostazioni ambiente..."	 name="Environment Settings"/>
-			<menu name="Water Presets" label="Preset acqua">
-				<menu_item_call	 label="Nuovo preset..." name="new_water_preset"/>
-				<menu_item_call	 label="Modifica preset..."	 name="edit_water_preset"/>
-			</menu>
-			<menu name="Sky Presets" label="Preset cielo">
-				<menu_item_call label="Nuovo preset..." name="new_sky_preset"/>
-				<menu_item_call label="Modifica preset..." name="edit_sky_preset"/>
-			</menu>
-			<menu name="Day Presets" label="Preset giorno">
-				<menu_item_call label="Nuovo preset..." name="new_day_preset"/>
-				<menu_item_call label="Modifica preset..." name="edit_day_preset"/>
-			</menu>
-		</menu> -->
+
+		
 		<menu name="photo_and_video" label="Foto e video">
 			<menu_item_call label="PhotoTools" name="phototools_item_call"/>
 			<menu_item_call label="CameraTools"	name="cameratools_item_call"/>
