@@ -100,7 +100,6 @@
 #include "llpanelexperiences.h"
 #include "llcorehttputil.h"
 #include "llavatarnamecache.h"
-#include "llenvironment.h"
 
 // <FS:CR> Aurora Sim - Region Settings Console
 #include "llviewernetwork.h"
@@ -189,39 +188,7 @@ void unpack_request_params(
 }
 */
 
-class LLPanelRegionEnvironment : public LLPanelEnvironmentInfo
-{
-public:
-                        LLPanelRegionEnvironment();
-    virtual             ~LLPanelRegionEnvironment();
 
-    virtual void        refresh() override;
-
-    virtual bool        isRegion() const override { return true; }
-    virtual LLParcel *  getParcel() override { return nullptr; }
-    virtual bool        canEdit() override { return LLEnvironment::instance().canAgentUpdateRegionEnvironment(); }
-    virtual bool        isLargeEnough() override { return true; }   // regions are always large enough.
-
-    bool                refreshFromRegion(LLViewerRegion* region);
-
-    virtual bool        postBuild() override;
-    virtual void        onOpen(const LLSD& key) override {};
-
-    virtual S32         getParcelId() override { return INVALID_PARCEL_ID; }
-
-protected:
-    static const U32    DIRTY_FLAG_OVERRIDE;
-
-    virtual void        refreshFromSource() override;
-
-    bool                confirmUpdateEstateEnvironment(const LLSD& notification, const LLSD& response);
-
-    void                onChkAllowOverride(bool value);
-
-private:
-    bool                mAllowOverrideRestore;
-    connection_t        mCommitConnect;
-};
 
 
 bool estate_dispatch_initialized = false;
@@ -237,7 +204,6 @@ LLUUID LLFloaterRegionInfo::sRequestInvoice;
 
 LLFloaterRegionInfo::LLFloaterRegionInfo(const LLSD& seed)
     : LLFloater(seed),
-    mEnvironmentPanel(NULL),
     mRegionChangedCallback()
 {}
 
@@ -298,10 +264,6 @@ bool LLFloaterRegionInfo::postBuild()
     }
     mTab->addTabPanel(panel);
 
-    mEnvironmentPanel = new LLPanelRegionEnvironment;
-    mEnvironmentPanel->buildFromFile("panel_region_environment.xml");
-//  mEnvironmentPanel->configureForRegion();
-    mTab->addTabPanel(mEnvironmentPanel);
 
     panel = new LLPanelRegionDebugInfo;
     mInfoPanels.push_back(panel);
@@ -663,16 +625,6 @@ LLPanelRegionGeneralInfo* LLFloaterRegionInfo::getPanelGeneral()
     return panel;
 }
 
-// static
-LLPanelRegionEnvironment* LLFloaterRegionInfo::getPanelEnvironment()
-{
-    LLFloaterRegionInfo* floater = LLFloaterReg::getTypedInstance<LLFloaterRegionInfo>("region_info");
-    if (!floater) return NULL;
-    LLTabContainer* tab = floater->getChild<LLTabContainer>("region_panels");
-    LLPanelRegionEnvironment* panel = (LLPanelRegionEnvironment*)tab->getChild<LLPanel>("panel_env_info");
-    return panel;
-}
-
 LLTerrainMaterials::Type material_type_from_ctrl(LLCheckBoxCtrl* ctrl)
 {
     return ctrl->get() ? LLTerrainMaterials::Type::PBR : LLTerrainMaterials::Type::TEXTURE;
@@ -750,7 +702,6 @@ void LLFloaterRegionInfo::refreshFromRegion(LLViewerRegion* region)
     {
         infoPanel->refreshFromRegion(region);
     }
-    mEnvironmentPanel->refreshFromRegion(region);
 }
 
 // public
@@ -761,7 +712,6 @@ void LLFloaterRegionInfo::refresh()
     {
         (*iter)->refresh();
     }
-    mEnvironmentPanel->refresh();
 }
 
 void LLFloaterRegionInfo::enableTopButtons()
@@ -4504,155 +4454,6 @@ bool LLPanelEstateAccess::refreshFromRegion(LLViewerRegion* region)
 }
 
 //=========================================================================
-const U32 LLPanelRegionEnvironment::DIRTY_FLAG_OVERRIDE(0x01 << 4);
-
-LLPanelRegionEnvironment::LLPanelRegionEnvironment():
-    LLPanelEnvironmentInfo(),
-    mAllowOverrideRestore(false)
-{
-}
-
-LLPanelRegionEnvironment::~LLPanelRegionEnvironment()
-{
-    if (mCommitConnect.connected())
-        mCommitConnect.disconnect();
-}
-
-bool LLPanelRegionEnvironment::postBuild()
-{
-    LLEstateInfoModel& estate_info = LLEstateInfoModel::instance();
-
-    if (!LLPanelEnvironmentInfo::postBuild())
-        return false;
-
-    mBtnUseDefault->setLabelArg("[USEDEFAULT]", getString(STR_LABEL_USEDEFAULT));
-    mCheckAllowOverride->setVisible(true);
-    mPanelEnvAltitudes->setVisible(true);
-
-    mCheckAllowOverride->setCommitCallback([this](LLUICtrl *, const LLSD &value){ onChkAllowOverride(value.asBoolean()); });
-
-    mCommitConnect = estate_info.setCommitCallback(boost::bind(&LLPanelRegionEnvironment::refreshFromEstate, this));
-    return true;
-}
-
-
-void LLPanelRegionEnvironment::refresh()
-{
-    commitDayLenOffsetChanges(false); // commit unsaved changes if any
-
-    if (!mCurrentEnvironment)
-    {
-        if (mCurEnvVersion <= INVALID_PARCEL_ENVIRONMENT_VERSION)
-        {
-            refreshFromSource(); // will immediately set mCurEnvVersion
-        } // else - already requesting
-        return;
-    }
-
-    LLPanelEnvironmentInfo::refresh();
-
-    mCheckAllowOverride->setValue(mAllowOverride);
-}
-
-bool LLPanelRegionEnvironment::refreshFromRegion(LLViewerRegion* region)
-{
-    if (!region)
-    {
-        setNoSelection(true);
-        setControlsEnabled(false);
-        mCurEnvVersion = INVALID_PARCEL_ENVIRONMENT_VERSION;
-        getChild<LLUICtrl>("region_text")->setValue(LLSD(""));
-    }
-    else
-    {
-        getChild<LLUICtrl>("region_text")->setValue(LLSD(region->getName()));
-    }
-    setNoSelection(false);
-
-    if (gAgent.getRegion()->getRegionID() != region->getRegionID())
-    {
-        setCrossRegion(true);
-        mCurEnvVersion = INVALID_PARCEL_ENVIRONMENT_VERSION;
-    }
-    setCrossRegion(false);
-
-    refreshFromSource();
-    return true;
-}
-
-void LLPanelRegionEnvironment::refreshFromSource()
-{
-    LL_DEBUGS("ENVIRONMENT") << "Requesting environment for region, known version " << mCurEnvVersion << LL_ENDL;
-    LLHandle<LLPanel> that_h = getHandle();
-
-    if (mCurEnvVersion < UNSET_PARCEL_ENVIRONMENT_VERSION)
-    {
-        // to mark as requesting
-        mCurEnvVersion = UNSET_PARCEL_ENVIRONMENT_VERSION;
-    }
-
-    LLEnvironment::instance().requestRegion(
-        [that_h](S32 parcel_id, LLEnvironment::EnvironmentInfo::ptr_t envifo) { onEnvironmentReceived(that_h, parcel_id, envifo); });
-
-    setControlsEnabled(false);
-}
-
-bool LLPanelRegionEnvironment::confirmUpdateEstateEnvironment(const LLSD& notification, const LLSD& response)
-{
-    S32 option = LLNotificationsUtil::getSelectedOption(notification, response);
-
-    switch (option)
-    {
-    case 0:
-    {
-        LLEstateInfoModel& estate_info = LLEstateInfoModel::instance();
-
-        // update model
-        estate_info.setAllowEnvironmentOverride(mAllowOverride);
-        // send the update to sim
-        estate_info.sendEstateInfo();
-        clearDirtyFlag(DIRTY_FLAG_OVERRIDE);
-    }
-    break;
-
-    case 1:
-        mAllowOverride = mAllowOverrideRestore;
-        mCheckAllowOverride->setValue(mAllowOverride);
-        break;
-    default:
-        break;
-    }
-    return false;
-}
-
-void LLPanelRegionEnvironment::onChkAllowOverride(bool value)
-{
-    setDirtyFlag(DIRTY_FLAG_OVERRIDE);
-    mAllowOverrideRestore = mAllowOverride;
-    mAllowOverride = value;
-
-
-    std::string notification("EstateParcelEnvironmentOverride");
-    if (LLPanelEstateInfo::isLindenEstate())
-        notification = "ChangeLindenEstate";
-
-    LLSD args;
-    args["ESTATENAME"] = LLEstateInfoModel::instance().getName();
-    LLNotification::Params params(notification);
-    params.substitutions(args);
-    params.functor.function([this](const LLSD& notification, const LLSD& response) { confirmUpdateEstateEnvironment(notification, response); });
-
-    if (!value || LLPanelEstateInfo::isLindenEstate())
-    {   // warn if turning off or a Linden Estate
-        LLNotifications::instance().add(params);
-    }
-    else
-    {
-        LLNotifications::instance().forceResponse(params, 0);
-    }
-
-}
-
 // <FS:PP> Ban and access lists export/import
 void LLPanelEstateAccess::onClickExportList(LLNameListCtrl* list, const std::string& filename)
 {
