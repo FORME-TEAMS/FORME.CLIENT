@@ -99,11 +99,14 @@ for obsolete_source in ("llfloatereditenvironmentbase.cpp", "llfloatereditextday
 # Keep the server environment receiver and renderer; remove only local editing.
 assert (ROOT / "indra/newview/llenvironment.cpp").is_file()
 assert (ROOT / "indra/newview/llenvironment.h").is_file()
+assert not (XUI / "panel_forme_chat_header.xml").exists()
 environment_cpp = (ROOT / "indra/newview/llenvironment.cpp").read_text()
 environment_h = (ROOT / "indra/newview/llenvironment.h").read_text()
 for obsolete_api in ("setManualEnvironment", "saveToSettings()", "loadFromSettings()", "loadSkyWaterFromSettings",
                      "updateRegion(", "updateParcel(", "resetRegion(", "resetParcel(",
-                     "coroUpdateEnvironment", "coroResetEnvironment"):
+                     "coroUpdateEnvironment", "coroResetEnvironment", "setSharedEnvironment",
+                     "createWaterFromLegacyPreset", "createSkyFromLegacyPreset",
+                     "createDayCycleFromLegacyPreset"):
     assert obsolete_api not in environment_cpp
     assert obsolete_api not in environment_h
 settings = (ROOT / "indra/newview/app_settings/settings.xml").read_text()
