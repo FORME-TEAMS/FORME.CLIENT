@@ -468,11 +468,6 @@
     <notification name="MustAgreeToLogIn">
 		Для входа в [CURRENT_GRID] вы должны принять условия Пользовательского соглашения.
 	</notification>
-    <notification name="CouldNotBuyCurrencyOS">
-[TITLE]
-[MESSAGE]
-		<usetemplate name="okcancelbuttons" notext="Нет" />
-    </notification>
     <notification name="CouldNotPutOnOutfit">
 		Не удалось надеть комплект.
 Папка комплекта не содержит одежды, частей тела или присоединений.
@@ -755,15 +750,6 @@
 		ОШИБКА ПРИОБРЕТЕНИЯ: объекты охватывают более одного региона.
 Переместите все приобретаемые объекты в один регион.
 	</notification>
-    <notification name="PromptGoToCurrencyPage">
-		[EXTRA]
-
-Перейти на [_URL] для получения информации о покупке L$?
-		<url name="url">
-
-		</url>
-        <usetemplate name="okcancelbuttons" notext="Отмена" yestext="Да" />
-    </notification>
     <notification name="MuteLimitReached">
 		Невозможно добавить новый пункт в список заблокированных: достигнуто предельное число пунктов [MUTE_LIMIT].
 	</notification>
@@ -3484,13 +3470,6 @@ URL: [AUDIOURL]
             <button name="Client_Side_Ignore" text="Игнор" />
         </form>
     </notification>
-    <notification name="BuyLindenDollarSuccess">
-		Благодарим за оплату!
-
-По окончании обработки баланс вашего счета в L$ будет обновлен. Если обработка займет более 20 мин, ваша транзакция может быть отменена. В этом случае сумма платежа будет записана на ваш баланс в долларах США.
-
-Состояние ваших платежей можно проверить на странице "Журнал транзакций" в вашем личном кабинете.
-	</notification>
     <notification name="FirstOverrideKeys">
 		Ваши клавиши перемещения теперь обрабатываются объектом.
 Попробуйте использовать клавиши со стрелками или AWSD.
