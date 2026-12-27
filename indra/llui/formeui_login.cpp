@@ -206,6 +206,12 @@ void LoginScreen::handlePointerUp(float x, float y)
     mManager.setPointerDown(false);
 }
 
+void LoginScreen::draw()
+{
+    mManager.layout();
+    mRenderer.draw(mManager.root());
+}
+
 void LoginScreen::reshape(float width, float height)
 {
     mManager.setViewport(width, height);
