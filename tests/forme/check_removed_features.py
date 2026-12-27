@@ -137,4 +137,15 @@ assert 'ForMeAvatarBadge' in (NEWVIEW / 'llviewerregion.cpp').read_text()
 assert 'id == gAgent.getID()' in (NEWVIEW / 'fsavatarbadges.h').read_text()
 assert 'getCapability("ForMeAvatarBadge").empty()' in (NEWVIEW / 'fsavatarbadges.h').read_text()
 assert 'secondlife:/app/' not in (NEWVIEW / 'llappviewermacosx.cpp').read_text()
+
+# The legacy destination-guide browser is not part of the in-world FORME workspace.
+for retired in ('llfloaterdestinations',):
+    for suffix in ('.cpp', '.h'):
+        assert not (NEWVIEW / (retired + suffix)).exists(), retired
+    assert retired + '.cpp' not in (NEWVIEW / 'CMakeLists.txt').read_text(), retired
+assert '#include "llfloaterdestinations.h"' not in (NEWVIEW / 'llviewerfloaterreg.cpp').read_text()
+assert 'floater_destinations.xml' not in contract
+assert not list((NEWVIEW / 'skins/default/xui').rglob('floater_destinations.xml'))
+assert 'DestinationGuideURL' not in settings
+
 print('PASS removed feature sources/resources, fmw packaging and own badge capability wiring')
