@@ -127,7 +127,6 @@
 		<menu_item_call label="À propos du terrain" name="About Land"/>
 		<menu_item_call label="Région/Domaine" name="RegionEstate"/>
 		<menu_item_call label="Définir le domicile ici" name="Set Home to Here"/>
-		<menu_item_call label="Acheter ce terrain" name="Buy Land"/>
 		<menu_item_call label="Mes terrains..." name="My Land"/>
 		<menu_item_call label="Ma maison (Linden Home)" name="Linden Home"/>
 		<menu label="Afficher" name="LandShow">
