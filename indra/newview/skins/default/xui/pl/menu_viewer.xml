@@ -139,16 +139,35 @@
 		</menu>
 		<menu_item_check label="Popraw szybkość grafiki..." name="Performance" />
 		<menu_item_call label="Teleportuj do Miejsca Startu" name="Teleport Home"/>
-
+		<menu label="Otoczenie" name="Environment">
+			<menu_item_check label="Wschód Słońca" name="Sunrise"/>
+			<menu_item_check label="Południe" name="Noon"/>
+			<menu_item_check label="Południe (oryginalne)" name="legacy noon" />
+			<menu_item_check label="Zachód Słońca" name="Sunset"/>
+			<menu_item_check label="Północ" name="Midnight"/>
+			<menu_item_check label="Użyj otoczenia współdzielonego" name="Use Shared Environment" />
+			<menu_item_call label="Moje otoczenia..." name="my_environs" />
+			<menu_item_call label="Własne oświetlenie..." name="adjustment_tool" />
+			<menu_item_check label="Pauzuj chmury" name="pause_clouds" />
+			<menu label="Import wielu plików" name="WL Bulk Import">
+				<menu_item_call label="Dni..." name="WL Bulk Import Days" />
+				<menu_item_call label="Nieba..." name="WL Bulk Import Skies" />
+				<menu_item_call label="Wody..." name="WL Bulk Import Water" />
+			</menu>
 		</menu>
-
+		<!-- <menu label="Edytor otoczenia" name="Environment Editor">
+			<menu_item_call label="Ustawienia otoczenia" name="Environment Settings"/>
+			<menu name="Water Presets" label="Ustawienia wody">
+				<menu_item_call label="Nowe Ustawienie..." name="new_water_preset"/>
+				<menu_item_call label="Edytuj Ustawienie..." name="edit_water_preset"/>
+			</menu>
 			<menu name="Sky Presets" label="Ustawienia nieba">
-
-
+				<menu_item_call label="Nowe Ustawienie..." name="new_sky_preset"/>
+				<menu_item_call label="Edytuj Ustawienie..." name="edit_sky_preset"/>
 			</menu>
 			<menu name="Day Presets" label="Ustawienia pory dnia">
-
-
+				<menu_item_call label="Nowe Ustawienie..." name="new_day_preset"/>
+				<menu_item_call label="Edytuj Ustawienie..." name="edit_day_preset"/>
 			</menu>
 		</menu> -->
 		<menu name="photo_and_video" label="Foto i Wideo">

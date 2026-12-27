@@ -149,7 +149,21 @@
 		<menu_item_check label="Melhorar desempenho gráfico..." name="Performance"/>
 		<menu_item_call label="Teleportar para casa" name="Teleport Home"/>
 		<menu_item_call label="Definir este local como casa" name="Set Home to Here"/>
-
+		<menu label="Ambiente" name="Environment">
+			<menu_item_check label="Nascer do sol" name="Sunrise"/>
+			<menu_item_check label="Meio-dia" name="Noon"/>
+			<menu_item_check label="Meio-dia (legado)" name="legacy noon"/>
+			<menu_item_check label="Pôr do sol" name="Sunset"/>
+			<menu_item_check label="Meia-noite" name="Midnight"/>
+			<menu_item_check label="Usar ambiente compartilhado" name="Use Shared Environment"/>
+			<menu_item_call label="Meus ambientes..." name="my_environs"/>
+			<menu_item_call label="Iluminação pessoal..." name="adjustment_tool"/>
+			<menu_item_check label="Pausar nuvens" name="pause_clouds"/>
+			<menu label="Importação em lote" name="WL Bulk Import">
+				<menu_item_call label="Dias..." name="WL Bulk Import Days"/>
+				<menu_item_call label="Céus..." name="WL Bulk Import Skies"/>
+				<menu_item_call label="Água..." name="WL Bulk Import Water"/>
+			</menu>
 		</menu>
 		<menu label="Foto e vídeo" name="photo_and_video">
 			<menu_item_call label="Ferramentas de foto" name="phototools_item_call"/>
