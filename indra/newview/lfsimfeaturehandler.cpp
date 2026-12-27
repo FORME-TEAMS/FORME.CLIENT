@@ -28,8 +28,6 @@
 // <COLOSI opensim multi-currency support>
 #include "llnotificationsutil.h"
 #include "tea.h"
-#include "llstatusbar.h"
-#include "llfloaterbuycurrency.h"
 // </COLOSI opensim multi-currency support>
 #include "llfloatergridstatus.h"
 #include "formegridpolicy.h"
@@ -40,7 +38,6 @@ LFSimFeatureHandler::LFSimFeatureHandler()
     mShoutRange(100),
     mWhisperRange(10),
     mHasAvatarPicker(false),
-    mHasDestinationGuide(false),
     mSimulatorFPS(45.f),
     mSimulatorFPSFactor(1.f),
     mSimulatorFPSWarn(30.f),
@@ -182,23 +179,6 @@ void LFSimFeatureHandler::setSupportedFeatures()
                 mSearchURL = LLGridManager::getInstance()->isInSecondLife() ? gSavedSettings.getString("SearchURL") : gSavedSettings.getString("SearchURLOpenSim");
             }
 
-            if (extras.has("destination-guide-url"))
-            {
-                mDestinationGuideURL = extras["destination-guide-url"].asString();
-            }
-            else if (LLLoginInstance::getInstance()->hasResponse("destination_guide_url"))
-            {
-                mDestinationGuideURL = LLLoginInstance::getInstance()->getResponse("destination_guide_url").asString();
-            }
-            else if (LLGridManager::instance().isInSecondLife())
-            {
-                mDestinationGuideURL = gSavedSettings.getString("DestinationGuideURL");
-            }
-            else
-            {
-                mDestinationGuideURL = LLStringUtil::null;
-            }
-
             if (extras.has("avatar-picker-url"))
             {
                 mAvatarPickerURL = extras["avatar-picker-url"].asString();
@@ -286,19 +266,6 @@ void LFSimFeatureHandler::setSupportedFeatures()
                 mSearchURL = in_sl ? gSavedSettings.getString("SearchURL") : gSavedSettings.getString("SearchURLOpenSim");
             }
 
-            if (LLLoginInstance::getInstance()->hasResponse("destination_guide_url"))
-            {
-                mDestinationGuideURL = LLLoginInstance::getInstance()->getResponse("destination_guide_url").asString();
-            }
-            else if (in_sl)
-            {
-                mDestinationGuideURL = gSavedSettings.getString("DestinationGuideURL");
-            }
-            else
-            {
-                mDestinationGuideURL = LLStringUtil::null;
-            }
-
             if (LLLoginInstance::getInstance()->hasResponse("avatar-picker-url"))
             {
                 mAvatarPickerURL = LLLoginInstance::getInstance()->getResponse("avatar-picker-url").asString();
@@ -319,7 +286,6 @@ void LFSimFeatureHandler::setSupportedFeatures()
         }
 
         mHasAvatarPicker = !avatarPickerURL().empty();
-        mHasDestinationGuide = !destinationGuideURL().empty();
 
         // <COLOSI opensim multi-currency support>
         std::string prev_currency_symbol = Tea::getCurrency();
@@ -328,26 +294,10 @@ void LFSimFeatureHandler::setSupportedFeatures()
         // If currency symbol has changed, then update things
         if (new_currency_symbol != prev_currency_symbol)
         {
-            LFSimFeatureHandler::updateCurrencySymbols();
         }
         // </COLOSI opensim multi-currency support>
     }
 }
-
-// <COLOSI opensim multi-currency support>
-//static
-void LFSimFeatureHandler::updateCurrencySymbols()
-{
-    // Update the static ui for the buy_currency_floater xml version; html version may require additional work.
-    LLFloaterBuyCurrency::updateCurrencySymbols();
-    // Update the necessary compontents of the status bar panel
-    if (gStatusBar)
-    {
-        gStatusBar->updateCurrencySymbols();
-    }
-    // TODO: What else needs to be updated?
-}
-// </COLOSI opensim multi-currency support>
 
 boost::signals2::connection LFSimFeatureHandler::setSupportsExportCallback(const SignaledType<bool>::changed_signal_t& slot)
 {
@@ -377,10 +327,5 @@ boost::signals2::connection LFSimFeatureHandler::setWhisperRangeCallback(const S
 boost::signals2::connection LFSimFeatureHandler::setAvatarPickerCallback(const SignaledType<std::string>::changed_signal_t& slot)
 {
     return mAvatarPickerURL.connect(slot);
-}
-
-boost::signals2::connection LFSimFeatureHandler::setDestinationGuideCallback(const SignaledType<std::string>::changed_signal_t& slot)
-{
-    return mDestinationGuideURL.connect(slot);
 }
 
