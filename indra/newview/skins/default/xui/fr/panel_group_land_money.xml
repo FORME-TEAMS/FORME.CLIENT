@@ -34,10 +34,5 @@
 			<button name="earlier_details_button" tool_tip="Retour"/>
 			<button name="later_details_button" tool_tip="Suivant"/>
 		</panel>
-		<panel label="Ventes" name="group_money_sales_tab">
-			<text_editor name="group_money_sales_text">Chargement...</text_editor>
-			<button name="earlier_sales_button" tool_tip="Retour"/>
-			<button name="later_sales_button" tool_tip="Suivant"/>
-		</panel>
-	</tab_container>
+		</tab_container>
 </panel>
