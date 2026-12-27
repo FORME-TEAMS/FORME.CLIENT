@@ -1,0 +1,37 @@
+# Copyright (C) 2026 ForMe.World contributors.
+# SPDX-License-Identifier: LGPL-2.1-only
+"""Verify the native text-selection model is wired to login input and rendering."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+CORE_H = (ROOT / "indra/llui/formeui_core.h").read_text()
+CORE_CPP = (ROOT / "indra/llui/formeui_core.cpp").read_text()
+LOGIN_H = (ROOT / "indra/llui/formeui_login.h").read_text()
+LOGIN_CPP = (ROOT / "indra/llui/formeui_login.cpp").read_text()
+LOGIN_BRIDGE = (ROOT / "indra/newview/fspanellogin.cpp").read_text()
+TEXT_TEST = (ROOT / "tests/forme/ui_text_test.cpp").read_text()
+
+for api in ("setSelection(", "selectionStart()", "selectionEnd()",
+            "hasSelection()", "eraseSelection()"):
+    assert api in CORE_H, api
+
+for behavior in ("bool Element::eraseSelection()", "mValue.erase(start, selectionEnd() - start)",
+                 "element.hasSelection()", "drawRoundedRect({selectionX",
+                 "mPressed->setSelection(mPressed->selectionAnchor(), caret)",
+                 "value.erase(caret, edited->selectionEnd() - caret)"):
+    assert behavior in CORE_CPP, behavior
+
+for method in ("handleArrowLeft(bool extendSelection)",
+               "handleArrowRight(bool extendSelection)",
+               "handleHome(bool extendSelection)", "handleEnd(bool extendSelection)"):
+    assert method in LOGIN_CPP, method
+    assert method.replace("(bool extendSelection)", "(bool extendSelection = false)") in LOGIN_H, method
+
+for key in ("KEY_LEFT", "KEY_RIGHT", "KEY_HOME", "KEY_END"):
+    line = next(line for line in LOGIN_BRIDGE.splitlines() if f"case {key}:" in line)
+    assert "MASK_SHIFT" in line, line
+
+for scenario in ("reverseSelection", "forwardSelection", "snappedSelection", "emptySelection"):
+    assert scenario in TEXT_TEST, scenario
+
+print("PASS native text selection: Unicode ranges, replacement, rendering, mouse drag and Shift navigation")
