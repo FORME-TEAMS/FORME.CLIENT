@@ -91,6 +91,8 @@ jobs:
           "$RUNNER_TEMP/ui-style-test"
           g++ -std=c++20 -Wall -Wextra -Werror -pedantic -Iindra/llui tests/forme/ui_layout_test.cpp -o "$RUNNER_TEMP/ui-layout-test"
           "$RUNNER_TEMP/ui-layout-test"
+          g++ -std=c++20 -Wall -Wextra -Werror -pedantic -Iindra/llui tests/forme/ui_text_test.cpp -o "$RUNNER_TEMP/ui-text-test"
+          "$RUNNER_TEMP/ui-text-test"
       - name: Check native chat sender names and fmw identity links
         run: python3 tests/forme/check_chat_names.py
       - name: Check CI license compatibility and complete PR ranges
