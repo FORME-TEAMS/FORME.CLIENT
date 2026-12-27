@@ -87,6 +87,7 @@ public:
     bool eraseBackward();
     bool eraseForward();
     bool moveCaret(int direction);
+    bool moveCaretToBoundary(bool end);
     Element* parent() const { return mParent; }
     const std::vector<std::unique_ptr<Element>>& children() const { return mChildren; }
 
