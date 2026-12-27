@@ -18,7 +18,9 @@ for name, expected in contract['resources'].items():
     if name == 'panel_sidetray_home_tab.xml':
         continue
     if name == 'floater_fs_search.xml':
-        tabs = [node.get('name') for node in root.find('tab_container') or []]
+        tab_container = root.find('tab_container')
+        assert tab_container is not None
+        tabs = [node.get('name') for node in tab_container]
         assert tabs == ['panel_ls_people', 'panel_ls_groups', 'panel_ls_places', 'panel_ls_events']
         assert not any(node.get('class') in {'panel_ls_land', 'panel_ls_web'} for node in root.iter())
         continue
