@@ -26,9 +26,6 @@
 			<panel.string name="area_text">
 				Obszar
 			</panel.string>
-			<panel.string name="auction_id_text">
-				ID aukcji: [ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				Musisz zaakceptować zakup by móc modyfikować tą działkę.
 			</panel.string>
@@ -126,7 +123,6 @@
 				Wczytywanie...
 			</text>
 			<button label="Kup działkę" name="Buy Land..."/>
-			<button label="Sprzedaż przez LL" name="Linden Sale..." tool_tip="Działka musi mieć Właściciela, zawartość oraz nie może być wystawiona na Aukcję."/>
 			<button label="Skrypty" name="Scripts..."/>
 			<button label="Kup dla Grupy" name="Buy For Group..."/>
 			<button label="Kup Przepustkę" name="Buy Pass..." tool_tip="Przepustka udostępnia tymczasowy wstęp na działkę."/>
