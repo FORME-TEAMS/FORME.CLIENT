@@ -210,7 +210,7 @@ public:
     bool focusNext(bool reverse = false);
     bool clearFocusedText();
     bool selectAll();
-    bool copyFocusedSelection(std::string& text) const;
+    bool copyFocusedSelection(std::string& text);
     bool eraseFocusedSelection();
     Element* focused();
 
