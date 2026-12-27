@@ -73,6 +73,13 @@ std::size_t Element::selectionEnd() const
     return std::max(mSelectionAnchor, mCaret);
 }
 
+std::string Element::selectedText() const
+{
+    if (mSecure || !hasSelection())
+        return std::string();
+    return mValue.substr(selectionStart(), selectionEnd() - selectionStart());
+}
+
 bool Element::eraseSelection()
 {
     if (!hasSelection())
@@ -859,6 +866,36 @@ bool Manager::focusNext(bool reverse)
         : (index + 1) % focusable.size();
     setFocus(focusable[index]);
     return true;
+}
+
+bool Manager::selectAll()
+{
+    pruneReferences();
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible() || mFocused->value().empty())
+        return false;
+    mFocused->setSelection(0, mFocused->value().size());
+    return true;
+}
+
+bool Manager::copyFocusedSelection(std::string& text) const
+{
+    text.clear();
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible() ||
+        mFocused->secure() || !mFocused->hasSelection())
+        return false;
+    text = mFocused->selectedText();
+    return !text.empty();
+}
+
+bool Manager::eraseFocusedSelection()
+{
+    pruneReferences();
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    return mFocused->eraseSelection();
 }
 
 bool Manager::clearFocusedText()
