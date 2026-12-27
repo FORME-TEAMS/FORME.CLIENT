@@ -87,6 +87,14 @@ public:
 
     static void clearPassword() { sPassword.clear(); }
 
+    // Bridge used by the native FORME C++ login screen. It deliberately
+    // forwards credentials through the existing validation and startup flow.
+    static bool submitNativeCredentials(const std::string& username,
+                                        const std::string& password,
+                                        bool remember);
+    static void openNativeRegistration();
+    static void openNativePasswordRecovery();
+
 private:
     void addFavoritesToStartLocation();
     void addUsersToCombo(bool show_server);
