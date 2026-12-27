@@ -152,6 +152,24 @@ bool Element::moveCaret(int direction, bool extendSelection)
     return true;
 }
 
+bool Element::moveCaretByWord(int direction, bool extendSelection)
+{
+    if (!extendSelection && hasSelection())
+    {
+        setCaret(direction < 0 ? selectionStart() : selectionEnd());
+        return true;
+    }
+    const std::size_t next = direction < 0
+        ? Text::previousWordBoundary(mValue, mCaret)
+        : Text::nextWordBoundary(mValue, mCaret);
+    if (next == mCaret)
+        return false;
+    if (!extendSelection)
+        mSelectionAnchor = next;
+    mCaret = next;
+    return true;
+}
+
 Element& Element::addChild(std::unique_ptr<Element> child)
 {
     if (!child || child->mParent)
@@ -880,6 +898,15 @@ bool Manager::moveCaret(int direction, bool extendSelection)
         !mFocused->enabled() || !mFocused->visible())
         return false;
     return mFocused->moveCaret(direction, extendSelection);
+}
+
+bool Manager::moveCaretByWord(int direction, bool extendSelection)
+{
+    pruneReferences();
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    return mFocused->moveCaretByWord(direction, extendSelection);
 }
 
 bool Manager::moveCaretToBoundary(bool end, bool extendSelection)
