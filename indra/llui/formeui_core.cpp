@@ -359,7 +359,9 @@ void Renderer::drawElement(const Element& element)
             const float textAlpha = placeholder ? style.foreground.a * 0.58f : style.foreground.a;
             const LLColor4 textColor(style.foreground.r, style.foreground.g,
                 style.foreground.b, textAlpha);
-            const F32 textX = bounds.left + std::max(8.f, style.padding);
+            const F32 textX = style.centered
+                ? bounds.left + bounds.width * 0.5f
+                : bounds.left + std::max(8.f, style.padding);
             const F32 textY = bounds.bottom + bounds.height * 0.5f;
             LLFontGL* font = style.large
                 ? LLFontGL::getFontSansSerifBig()
@@ -368,7 +370,8 @@ void Renderer::drawElement(const Element& element)
             const S32 availableTextWidth = std::max(0,
                 ll_round(bounds.width - 2.f * std::max(8.f, style.padding)));
             font->renderUTF8(shown, 0, textX, textY, textColor,
-                LLFontGL::LEFT, LLFontGL::VCENTER, fontStyle,
+                style.centered ? LLFontGL::HCENTER : LLFontGL::LEFT,
+                LLFontGL::VCENTER, fontStyle,
                 LLFontGL::NO_SHADOW, S32_MAX, availableTextWidth);
 
             if (element.kind() == ElementKind::TextInput &&
