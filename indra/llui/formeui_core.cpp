@@ -437,6 +437,49 @@ bool Manager::backspace()
     return true;
 }
 
+bool Manager::focusNext(bool reverse)
+{
+    std::vector<Element*> focusable;
+    const auto collect = [&focusable](auto&& self, Element& element) -> void
+    {
+        if (!element.visible() || !element.enabled())
+            return;
+        if (element.kind() == ElementKind::Button ||
+            element.kind() == ElementKind::TextInput)
+            focusable.push_back(&element);
+        for (const auto& child : element.children())
+            self(self, *child);
+    };
+    collect(collect, *mRoot);
+
+    if (focusable.empty())
+    {
+        clearFocus();
+        return false;
+    }
+
+    auto it = std::find(focusable.begin(), focusable.end(), mFocused);
+    std::size_t index = it == focusable.end()
+        ? (reverse ? 0 : focusable.size() - 1)
+        : static_cast<std::size_t>(std::distance(focusable.begin(), it));
+
+    index = reverse
+        ? (index == 0 ? focusable.size() - 1 : index - 1)
+        : (index + 1) % focusable.size();
+
+    setFocus(focusable[index]);
+    return true;
+}
+
+bool Manager::clearFocusedText()
+{
+    if (!mFocused || mFocused->kind() != ElementKind::TextInput ||
+        !mFocused->enabled() || !mFocused->visible())
+        return false;
+    mFocused->setValue(std::string());
+    return true;
+}
+
 bool Manager::activateFocused()
 {
     if (!mFocused || mFocused->kind() != ElementKind::Button ||
