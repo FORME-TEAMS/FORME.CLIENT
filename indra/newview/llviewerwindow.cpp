@@ -2309,9 +2309,7 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
             }
             else if (page->getName() == "forme_hud_page_photo")
             {
-                const S32 first = (pageWidth - 8) / 2;
-                place(page, "forme_hud_photo_snapshot", 0, first);
-                place(page, "forme_hud_photo_lighting", first + 8, pageWidth - first - 8);
+                place(page, "forme_hud_photo_snapshot", 0, pageWidth);
             }
         }
     }
@@ -3093,7 +3091,6 @@ void MainPanel::navigateTo(const std::string& route)
             }
         }
     };
-    set_route_toggle(top_bar, "forme_workspace_home", show_home);
     set_route_toggle(top_bar, "forme_workspace_world", show_world);
     if (sidebar)
     {
