@@ -87,8 +87,8 @@ bool Element::eraseForward()
 bool Element::moveCaret(int direction)
 {
     const std::size_t next = direction < 0
-        ? previousUtf8Boundary(mValue, mCaret)
-        : nextUtf8Boundary(mValue, mCaret);
+        ? Text::previousBoundary(mValue, mCaret)
+        : Text::nextBoundary(mValue, mCaret);
     if (next == mCaret)
         return false;
     mCaret = next;
@@ -412,7 +412,7 @@ void Renderer::drawElement(const Element& element)
                 element.state() == ElementState::Focused)
             {
                 const std::string prefix = element.secure()
-                    ? std::string(utf8CharacterCount(element.value().substr(0,
+                    ? std::string(Text::characterCount(element.value().substr(0,
                         std::min(element.caret(), element.value().size()))), '*')
                     : element.value().substr(0,
                         std::min(element.caret(), element.value().size()));
@@ -584,10 +584,10 @@ void Manager::setPointerDown(bool down)
                 F32 previousWidth = 0.f;
                 while (caret < value.size())
                 {
-                    const std::size_t next = nextUtf8Boundary(value, caret);
+                    const std::size_t next = Text::nextBoundary(value, caret);
                     const std::string prefix = value.substr(0, next);
                     const F32 width = mPressed->secure()
-                        ? font->getWidthF32(std::string(utf8CharacterCount(prefix), '*'))
+                        ? font->getWidthF32(std::string(Text::characterCount(prefix), '*'))
                         : font->getWidthF32(prefix);
                     if (targetX < (previousWidth + width) * 0.5f)
                         break;
