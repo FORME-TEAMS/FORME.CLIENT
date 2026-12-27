@@ -575,9 +575,6 @@ Intenta iniciar sesión de nuevo en unos instantes.
 	<string name="TooltipEventUrl">
 		Pulsa para ver la descripción de este evento
 	</string>
-	<string name="TooltipClassifiedUrl">
-		Pulsa para ver este clasificado
-	</string>
 	<string name="TooltipParcelUrl">
 		Pulsa para ver la descripción de esta parcela
 	</string>
@@ -2565,31 +2562,13 @@ pueden adjuntarse a las notas.
 	<string name="EnvironmentTransparent">
 		Transparente
 	</string>
-	<string name="ClassifiedClicksTxt">
-		Clics: [TELEPORT] teleportes, [MAP] mapa, [PROFILE] perfil
-	</string>
-	<string name="ClassifiedUpdateAfterPublish">
-		(se actualizará tras la publicación)
-	</string>
-	<string name="NoPicksClassifiedsText">
-		No has creado destacados ni clasificados. Pulsa el botón Más para crear uno.
-	</string>
 	<string name="NoPicksText">
 		No has creado destacados. Haz clic en el botón Más para crear uno.
-	</string>
-	<string name="NoClassifiedsText">
-		No has creado clasificados. Haz clic en el botón Nuevo para crear un anuncio clasificado.
-	</string>
-	<string name="NoAvatarPicksClassifiedsText">
-		El usuario no tiene clasificados ni destacados
 	</string>
 	<string name="NoAvatarPicksText">
 		El usuario no tiene destacados
 	</string>
-	<string name="NoAvatarClassifiedsText">
-		El usuario no tiene clasificados
-	</string>
-	<string name="PicksClassifiedsLoadingText">
+	<string name="PicksLoadingText">
 		Cargando...
 	</string>
 	<string name="MultiPreviewTitle">
@@ -4686,9 +4665,6 @@ Si el mensaje no aparece en los próximos minutos, puede haber sido descartado p
 	</string>
 	<string name="to upload">
 		por subir
-	</string>
-	<string name="to publish a classified ad">
-		para publicar un anuncio clasificado
 	</string>
 	<string name="giving">
 		Dando [AMOUNT] L$
