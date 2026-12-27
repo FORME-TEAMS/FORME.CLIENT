@@ -164,17 +164,11 @@ public:
     void toggleStream(bool enable);
     // </FS:Zi>
 
-    // <COLOSI opensim multi-currency support>
-    // force update of the "BUY L$" button when currency symbol is changed.
-    void updateCurrencySymbols();
-    // </COLOSI opensim multi-currency support>
-
     // <FS:Zi> FIRE-20390, FIRE-4269 - Option for 12/24 hour clock and seconds display
     void onTimeFormatChanged(const std::string& format);
 
 private:
 
-    void onClickBuyCurrency();
     void onClickShop();
     void onVolumeChanged(const LLSD& newvalue);
 
