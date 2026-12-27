@@ -44,9 +44,6 @@
 			<panel.string name="area_size_text">
 				[AREA] m²
 			</panel.string>
-			<panel.string name="auction_id_text">
-				ID do leilão: [ID]
-			</panel.string>
 			<panel.string name="need_tier_to_modify">
 				Confirme a compra para poder modificar este terreno.
 			</panel.string>
@@ -157,7 +154,6 @@
 				Carregando...
 			</text>
 			<button label="Comprar terreno" label_selected="Comprando terreno..." name="Buy Land..."/>
-			<button label="Venda Linden" label_selected="Venda Linden..." name="Linden Sale..." tool_tip="O terreno deve ter proprietário, conteúdo definido e não estar em leilão."/>
 			<button label="Info de scripts" name="Scripts..."/>
 			<button label="Comprar para grupo" label_selected="Comprando para grupo..." name="Buy For Group..."/>
 			<button label="Comprar passe" label_selected="Comprando passe..." name="Buy Pass..." tool_tip="Um passe dá acesso temporário a este terreno."/>
