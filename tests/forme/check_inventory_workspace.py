@@ -46,7 +46,7 @@ for root in (en, ru):
     assert viewport.get("follows") == "all"
     desktop = viewport.find("./panel[@name='workspace_desktop']")
     assert desktop.get("width") == "1192" and desktop.get("height") == "650"
-    for name, target in (("top_nav_0", "forme_home"), ("top_nav_1", "world_map"),
+    for name, target in (("top_nav_0", "community"), ("top_nav_1", "world_map"),
                          ("top_nav_2", ""), ("top_nav_4", "people"),
                          ("top_nav_5", "fs_nearby_chat")):
         nav = child(root, name)
@@ -137,12 +137,10 @@ assert "fsformeinventory.cpp" in cmake and "fsformeinventory.h" in cmake
 
 for locale in ("en", "ru"):
     sidebar = ET.parse(XUI / locale / "panel_forme_sidebar.xml").getroot()
-    home = ET.parse(XUI / locale / "panel_sidetray_home_tab.xml").getroot()
     assert child(sidebar, "forme_sidebar_inventory") is not None
-    assert child(home, "forme_home_open_inventory") is not None
+    assert sidebar.find(".//*[@name='forme_sidebar_home']") is None
 inventory_route = child(ET.parse(XUI / "en/panel_forme_sidebar.xml").getroot(), "forme_sidebar_inventory").find("button.commit_callback")
 assert inventory_route.get("function") == "ForMe.Navigate" and inventory_route.get("parameter") == "inventory"
-assert child(ET.parse(XUI / "en/panel_sidetray_home_tab.xml").getroot(), "forme_home_open_inventory").find("button.commit_callback").get("parameter") == "forme_inventory"
 
 print("PASS independent ForMe inventory workspace: native model observer, search, categories, paging, apply, locales and navigation")
 
