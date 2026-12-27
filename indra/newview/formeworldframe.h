@@ -4,6 +4,7 @@
 #pragma once
 #include "formeworldorigin.h"
 #include "formeworldtileplan.h"
+#include "formeworldterrainsources.h"
 
 namespace ForMeWorldFrame
 {
@@ -31,17 +32,25 @@ struct Snapshot
 };
 
 // Single owner/thread. Coordinates and IDs are supplied by the caller; this
-// controller has no file resolver, activation, geometry or authority access.
+// controller has no file resolver, activation, renderer or authority access.
 class Controller
 {
     struct FramePlan
     {
         std::uint64_t sequence=0;
+        Attachment attachment;
         ForMeWorldTilePlan::Plan plan;
     };
     ForMeWorldOrigin::Service mOrigin;
     std::optional<Index> mIndex;
     std::optional<FramePlan> mPlan;
+    detail::TerrainSources mTerrain;
+    bool selected(const Attachment& attachment,std::uint64_t sequence,std::string_view tile_id) const
+    {
+        return mIndex && mPlan && mPlan->attachment==attachment && mPlan->sequence==sequence &&
+            std::any_of(mPlan->plan.selected.begin(),mPlan->plan.selected.end(),
+                [&](const auto& candidate){return candidate.tile.id==tile_id;});
+    }
 public:
     Controller()=default;
     Controller(const Controller&)=delete;
@@ -64,6 +73,7 @@ public:
     {
         if (!mIndex || !mOrigin.detach(attachment)) return false;
         mPlan.reset();
+        mTerrain.clear();
         mIndex.reset();
         return true;
     }
@@ -81,14 +91,32 @@ public:
             inputs.prediction_seconds,inputs.enter_radius,inputs.exit_radius,inputs.max_tiles,previous};
         auto planned=ForMeWorldTilePlan::build(*mIndex,request);
         if (!planned) return false;
-        FramePlan staged{sequence,std::move(*planned)};
+        FramePlan staged{sequence,attachment,std::move(*planned)};
         // Origin service validates and stages its own complete value. A rejected
         // frame leaves both old plans untouched. Following success, moving the
         // staged plan cannot throw or expose a mixed frame to this single owner.
         if (!mOrigin.update(attachment,sequence,inputs.camera,inputs.proxies)) return false;
         static_assert(std::is_nothrow_move_constructible_v<FramePlan>);
         mPlan.emplace(std::move(staged));
+        mTerrain.retainSelected(mPlan->plan); // no allocation after the accepted frame
         return true;
+    }
+    // Only the current accepted frame may retain/read explicitly supplied
+    // generated RAW32. Returned fields are independent copies, not frame-bound
+    // renderer packets; callers own the copy and its separate memory budget.
+    bool retainTerrainSource(const Attachment& attachment,std::uint64_t sequence,
+        std::string_view tile_id,std::size_t resolution,std::string_view expected_digest,
+        std::span<const std::byte> bytes)
+    {
+        return selected(attachment,sequence,tile_id) &&
+            mTerrain.retain(*mIndex,tile_id,resolution,expected_digest,bytes);
+    }
+    std::optional<ForMeWorldTerrain::Heightfield> copyTerrainSource(const Attachment& attachment,
+        std::uint64_t sequence,std::string_view tile_id,std::size_t resolution,
+        std::string_view expected_digest) const
+    {
+        if (!selected(attachment,sequence,tile_id)) return std::nullopt;
+        return mTerrain.copy(tile_id,resolution,expected_digest);
     }
     std::optional<Snapshot> snapshot() const
     {
