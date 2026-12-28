@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "formeworldcoastalupload.h"
+#include "formeworldcoastalselectedupload.h"
 
 namespace ForMeWorldCoastalGpuSmoke
 {
@@ -21,4 +22,7 @@ struct Result
 // Logical submitted bytes, not measured VRAM. A retired context must not
 // receive restoration or deletion calls; cleanup then cannot be promised.
 Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in);
+// Empty selected CPU layouts require no upload and are refused as diagnostic
+// inputs before any GL call. The previous single-corridor overload is unchanged.
+Result run(const Upload::SelectedStage& source,const Snapshot& frame,bool opted_in);
 }

@@ -51,11 +51,12 @@ struct SavedState
 // This is an extra lifecycle guard, not an OS context identity or cross-thread GL lock.
 struct Resources
 {
-    explicit Resources(Epoch id) : epoch(id) {}
+    explicit Resources(Epoch id,std::size_t count) : epoch(id),buffer_count(count) {}
     Epoch epoch;
     SavedState saved;
     std::array<GLuint,7> textures{};
-    std::array<GLuint,6> buffers{};
+    std::array<GLuint,Upload::SelectedStage::MAX_INTERVALS*3*2> buffers{};
+    std::size_t buffer_count=0; // exact generated/deleted names; bounded by runImpl
     bool active=false;
     ~Resources() {if (active) finish();}
     bool begin()
@@ -73,7 +74,7 @@ struct Resources
         active=false;
         if (!current(epoch) || !saved.restore(epoch)) return false;
         if (!inEpoch(epoch,[&]{glDeleteTextures(static_cast<GLsizei>(textures.size()),textures.data());}) ||
-            !inEpoch(epoch,[&]{glDeleteBuffers(static_cast<GLsizei>(buffers.size()),buffers.data());})) return false;
+            !inEpoch(epoch,[&]{glDeleteBuffers(static_cast<GLsizei>(buffer_count),buffers.data());})) return false;
         const bool restored=cleanError(epoch);SavedState after;
         const bool stateRead=after.read(epoch);
         return restored && stateRead && saved==after;
@@ -114,9 +115,8 @@ template<class Image> bool texture(Resources& owned,Result& report,std::size_t s
     }
     return true;
 }
-bool uploadTextures(const Upload::Stage& stage,Resources& owned,Result& report)
+template<class Native> bool uploadTextures(const Native* native,Resources& owned,Result& report)
 {
-    const auto* tangent=stage.source();const auto* native=tangent?tangent->source():nullptr;
     if(!native||!native->road().paintImages())return false;
     if(!inEpoch(owned.epoch,[&]{glGenTextures(static_cast<GLsizei>(owned.textures.size()),owned.textures.data());})||
         !cleanError(owned.epoch))return false;
@@ -144,14 +144,15 @@ bool buffer(Epoch epoch,GLuint name,const void* bytes,std::size_t n)
     GLint size=0;
     return inEpoch(epoch,[&]{glGetBufferParameteriv(GL_COPY_WRITE_BUFFER,GL_BUFFER_SIZE,&size);}) && cleanError(epoch) && size==static_cast<GLint>(n);
 }
-bool uploadBuffers(const Upload::Stage& source,Resources& owned,Result& report)
+template<class PacketAt> bool uploadBuffers(std::size_t count,PacketAt packetAt,Resources& owned,Result& report)
 {
-    if(!inEpoch(owned.epoch,[&]{glGenBuffers(static_cast<GLsizei>(owned.buffers.size()),owned.buffers.data());})||
+    if(!count || count*2!=owned.buffer_count || owned.buffer_count>owned.buffers.size()) return false;
+    if(!inEpoch(owned.epoch,[&]{glGenBuffers(static_cast<GLsizei>(owned.buffer_count),owned.buffers.data());})||
         !cleanError(owned.epoch))return false;
     // COPY_WRITE_BUFFER is not VAO state; do not bind ELEMENT_ARRAY_BUFFER.
-    for(std::size_t s=0;s<3;++s)
+    for(std::size_t s=0;s<count;++s)
     {
-        const auto* p=source.packet(s);
+        const auto* p=packetAt(s);
         if(!p||p->indices.empty()||p->indices.size()>769*6||
             p->vertices.size()!=64*p->indices.size())return false;
         if(!buffer(owned.epoch,owned.buffers[2*s],p->vertices.data(),p->vertices.size()))return false;
@@ -159,15 +160,14 @@ bool uploadBuffers(const Upload::Stage& source,Resources& owned,Result& report)
         if(!buffer(owned.epoch,owned.buffers[2*s+1],p->indices.data(),p->indices.size()*sizeof(U16)))return false;
         ++report.index_buffers;report.index_bytes+=p->indices.size()*sizeof(U16);
     }
-    return report.vertex_buffers==3&&report.index_buffers==3&&
+    return report.vertex_buffers==count&&report.index_buffers==count&&
         report.vertex_bytes<=Upload::MAX_VERTEX_BYTES&&report.index_bytes<=Upload::MAX_INDEX_BYTES;
 }
-}
-Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in)
+template<class Native,class PacketAt> Result runImpl(const Native* native,std::size_t count,PacketAt packetAt)
 {
     Result report;
-    if(!opted_in)return report;
-    if(!source.matchesFrame(frame)){report.status=Status::InvalidSource;return report;}
+    if(!native || !count || count>3*Upload::SelectedStage::MAX_INTERVALS)
+    {report.status=Status::InvalidSource;return report;}
     if(!on_main_thread()||!gGLManager.mInited||gGLManager.mIsDisabled||gGLManager.mGLVersion<3.3f)
     {report.status=Status::InvalidContext;return report;}
     const auto epoch=gGLManager.renderContextGeneration();
@@ -181,7 +181,7 @@ Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in)
     GLint maxTexture=0;
     if(!inEpoch(epoch,[&]{glGetIntegerv(GL_MAX_TEXTURE_SIZE,&maxTexture);})||!cleanError(epoch)||maxTexture<1024)
     {report.status=current(epoch)?Status::InvalidContext:Status::ContextRetired;return report;}
-    Resources owned(epoch);
+    Resources owned(epoch,2*count);
     if(!owned.begin())
     {
         const bool finished=owned.finish();
@@ -191,7 +191,7 @@ Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in)
     report.status=Status::UploadFailed;
     try
     {
-        if(cleanError(epoch)&&uploadTextures(source,owned,report)&&uploadBuffers(source,owned,report))
+        if(cleanError(epoch)&&uploadTextures(native,owned,report)&&uploadBuffers(count,packetAt,owned,report))
             report.status=Status::Passed;
     }
     catch(...) {}
@@ -199,5 +199,20 @@ Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in)
     if(!current(epoch))report.status=Status::ContextRetired;
     else if(!finished)report.status=Status::CleanupFailed;
     return report;
+}
+}
+Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in)
+{
+    if(!opted_in)return {};
+    if(!source.matchesFrame(frame)){Result report;report.status=Status::InvalidSource;return report;}
+    const auto* tangent=source.source();const auto* native=tangent?tangent->source():nullptr;
+    return runImpl(native,3,[&](std::size_t s){return source.packet(s);});
+}
+Result run(const Upload::SelectedStage& source,const Snapshot& frame,bool opted_in)
+{
+    if(!opted_in)return {};
+    if(!source.matchesFrame(frame) || !source.intervals() || source.intervals()>Upload::SelectedStage::MAX_INTERVALS)
+    {Result report;report.status=Status::InvalidSource;return report;}
+    return runImpl(source.source(),3*source.intervals(),[&](std::size_t s){return source.packet(s/3,s%3);});
 }
 }

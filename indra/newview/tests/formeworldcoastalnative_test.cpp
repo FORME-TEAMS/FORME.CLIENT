@@ -2,6 +2,9 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "linden_common.h"
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+#include "llgl.h"
+#endif
 #include "../formeworldcoastalnative.h"
 #include "../formeworldcoastaltangents.h"
 #include "../formeworldcoastalupload.h"
@@ -253,6 +256,60 @@ void coastal_native_object_t::test<1>()
     auto movedFull=std::move(*fullUpload);
     ensure("selected renderer move invalidates old stage",!fullUpload->matchesFrame(*selectedFullFrame)&&!fullUpload->source()&&!fullUpload->packet(0,0));
     checkSelectedLayout(movedFull,*selectedFullFrame,1,13842);
+    const auto selectedNotOpted=G::run(movedFull,*selectedFullFrame,false);
+    ensure("selected GPU defaults off",selectedNotOpted.status==G::Status::NotOptedIn&&!selectedNotOpted.context_generation&&!selectedNotOpted.texture_levels&&!selectedNotOpted.vertex_buffers);
+    const auto selectedNoContext=G::run(movedFull,*selectedFullFrame,true);
+    ensure("selected GPU no desktop context",selectedNoContext.status==G::Status::InvalidContext&&!selectedNoContext.texture_levels&&!selectedNoContext.vertex_buffers);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    // Test-only GL calls. The ordinary native acceptance target does not
+    // define this macro and does not create or use a GL context.
+    auto checkSelectedGpu=[&](const U::SelectedStage& prepared,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t intervalCount,std::size_t corners)
+    {
+        FakeGL::reset();const auto saved=FakeGL::state;
+        ensure("selected opt-out makes zero GL calls",G::run(prepared,sourceFrame,false).status==G::Status::NotOptedIn&&FakeGL::calls==0&&FakeGL::state==saved);
+        const auto report=G::run(prepared,sourceFrame,true);
+        const auto bufferCount=static_cast<GLsizei>(6*intervalCount);
+        ensure("selected GPU exact count and bytes",report.status==G::Status::Passed&&report.context_generation==1&&report.texture_levels==73&&
+            report.texture_bytes==19584338&&report.vertex_buffers==3*intervalCount&&report.index_buffers==3*intervalCount&&
+            report.vertex_bytes==64*corners&&report.index_bytes==2*corners);
+        ensure("selected GPU exact generation/delete counts and state",FakeGL::generatedTextureCounts==std::vector<GLsizei>{7}&&
+            FakeGL::deletedTextureCounts==std::vector<GLsizei>{7}&&FakeGL::generatedBufferCounts==std::vector<GLsizei>{bufferCount}&&
+            FakeGL::deletedBufferCounts==std::vector<GLsizei>{bufferCount}&&FakeGL::clean()&&FakeGL::state==saved);
+        const auto* native=prepared.source();std::size_t textureIndex=0;
+        for(std::size_t m=0;m<2;++m)for(std::size_t k=0;k<3;++k)for(std::size_t l=0;l<11;++l)
+        {
+            const auto* im=native->image(m,k,l);const auto& observed=FakeGL::textureUploads.at(textureIndex++);
+            const std::array<GLint,3> internal{GL_SRGB8,GL_RGB8,GL_R8};
+            const std::array<GLenum,3> external{GL_RGB,GL_RGB,GL_RED};
+            ensure("selected exact PBR texture payload",observed.level==static_cast<GLint>(l)&&observed.internal==internal[k]&&observed.external==external[k]&&
+                observed.w==im->getWidth()&&observed.h==im->getHeight()&&observed.digest==FakeGL::digest(im->getData(),im->getDataSize()));
+        }
+        const auto& paint=*native->road().paintImages();
+        for(std::size_t l=0;l<paint.levels();++l)
+        {
+            const auto* im=paint.level(l);const auto& observed=FakeGL::textureUploads.at(textureIndex++);
+            ensure("selected exact shared marking payload",observed.level==static_cast<GLint>(l)&&observed.internal==GL_RGBA8&&observed.external==GL_RGBA&&
+                observed.w==im->getWidth()&&observed.h==im->getHeight()&&observed.digest==FakeGL::digest(im->getData(),im->getDataSize()));
+        }
+        ensure("all 73 observed once",textureIndex==73&&textureIndex==FakeGL::textureUploads.size());
+        for(std::size_t n=0;n<intervalCount;++n)for(std::size_t s=0;s<3;++s)
+        {
+            const auto* packet=prepared.packet(n,s);const auto slot=2*(3*n+s);
+            const auto& vertex=FakeGL::bufferUploads.at(slot);const auto& index=FakeGL::bufferUploads.at(slot+1);
+            ensure("selected per-interval exact GPU buffer payload",vertex.size==packet->vertices.size()&&index.size==packet->indices.size()*sizeof(U16)&&
+                vertex.digest==FakeGL::digest(packet->vertices.data(),packet->vertices.size())&&index.digest==FakeGL::digest(packet->indices.data(),packet->indices.size()*sizeof(U16)));
+        }
+        ensure("exact selected buffer upload count",FakeGL::bufferUploads.size()==static_cast<std::size_t>(bufferCount));
+    };
+    checkSelectedGpu(movedFull,*selectedFullFrame,1,13842);
+    // Previous single-corridor overload on the same true source still uses
+    // only six buffers and seven textures and restores the original state.
+    FakeGL::reset();const auto oldSaved=FakeGL::state;const auto oldGpu=G::run(uploadOwner,*frame,true);
+    ensure("legacy GL count/state parity",oldGpu.status==G::Status::Passed&&oldGpu.texture_levels==73&&oldGpu.texture_bytes==19584338&&
+        oldGpu.vertex_bytes==885888&&oldGpu.index_bytes==27684&&FakeGL::generatedBufferCounts==std::vector<GLsizei>{6}&&
+        FakeGL::deletedBufferCounts==std::vector<GLsizei>{6}&&FakeGL::clean()&&FakeGL::state==oldSaved);
+    FakeGL::reset();gGLManager.mInited=false;
+#endif
     ForMeWorldFrame::Inputs splitInput{{0,4096,100},{0,0},0,8192,8192,9,{}};
     ensure("selected gap frame",stream.update(*streamOwner,2,splitInput));const auto splitFrame=stream.snapshot();
     ensure("selected gap omits T0006",splitFrame.has_value()&&!ForMeWorldTerrainProjection::selectedTile(*splitFrame,"T0006")&&!movedFull.matchesFrame(*splitFrame));
@@ -263,11 +320,41 @@ void coastal_native_object_t::test<1>()
     checkSelectedLayout(*splitUpload,*splitFrame,2,13824);
     ensure("split original intervals preserved",splitUpload->source()->road().intervals()[0].surfaces()[0].sectionCount()==61&&
         splitUpload->source()->road().intervals()[1].surfaces()[0].firstSection()==62&&splitUpload->source()->road().intervals()[1].surfaces()[0].sectionCount()==707);
+    const auto staleSelected=G::run(movedFull,*splitFrame,true);
+    ensure("selected stale before GL",staleSelected.status==G::Status::InvalidSource&&!staleSelected.context_generation&&!staleSelected.texture_levels);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    FakeGL::reset();ensure("selected stale zero calls with active fake GL",G::run(movedFull,*splitFrame,true).status==G::Status::InvalidSource&&FakeGL::calls==0);
+    checkSelectedGpu(*splitUpload,*splitFrame,2,13824);
+    for(auto fault:{FakeGL::Fault::PartialBuffers,FakeGL::Fault::LateThrowBuffer,FakeGL::Fault::LateWrongBufferSize})
+    {
+        FakeGL::reset();const auto saved=FakeGL::state;FakeGL::fault=fault;
+        const auto failed=G::run(*splitUpload,*splitFrame,true);
+        ensure("selected split failure cleanup twelve names",failed.status==G::Status::UploadFailed&&FakeGL::clean()&&FakeGL::state==saved&&
+            FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12}&&
+            FakeGL::generatedTextureCounts==std::vector<GLsizei>{7}&&FakeGL::deletedTextureCounts==std::vector<GLsizei>{7}&&splitUpload->matchesFrame(*splitFrame));
+        if(fault==FakeGL::Fault::LateThrowBuffer)ensure("late throw occurs inside second interval",FakeGL::bufferUploads.size()==7&&failed.vertex_buffers==4&&failed.index_buffers==3);
+        if(fault==FakeGL::Fault::LateWrongBufferSize)ensure("late query occurs inside second interval",FakeGL::bufferUploads.size()==8&&failed.vertex_buffers==4&&failed.index_buffers==3);
+    }
+    for(auto fault:{FakeGL::Fault::RetireDuringBuffer,FakeGL::Fault::ReplaceDuringBuffer})
+    {
+        FakeGL::reset();FakeGL::fault=fault;const auto retired=G::run(*splitUpload,*splitFrame,true);
+        ensure("selected context retirement in second interval forbids deletion/restoration",retired.status==G::Status::ContextRetired&&
+            FakeGL::calls==FakeGL::retiredAt&&FakeGL::bufferUploads.size()==7&&FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&
+            FakeGL::deletedBufferCounts.empty()&&FakeGL::deletedTextureCounts.empty()&&retired.vertex_buffers==3&&retired.index_buffers==3);
+    }
+    FakeGL::reset();FakeGL::fault=FakeGL::Fault::Restore;const auto cleanup=G::run(*splitUpload,*splitFrame,true);
+    ensure("selected cleanup failure reported",cleanup.status==G::Status::CleanupFailed&&FakeGL::clean()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
+    FakeGL::reset();gGLManager.mInited=false;
+#endif
     ensure("selected partial frame",stream.update(*streamOwner,3,partial));const auto oneFrame=stream.snapshot();
     ensure("split stale",oneFrame.has_value()&&!splitUpload->matchesFrame(*oneFrame));
     auto nativeOne=N::SelectedStage::build(*road,*materials,*rows,stream,*streamOwner,3,61,1,64,32);ensure("selected one tile native",nativeOne.has_value());
     auto oneUpload=U::SelectedStage::build(std::move(*nativeOne),*oneFrame);ensure("one tile selected renderer",oneUpload.has_value());
     checkSelectedLayout(*oneUpload,*oneFrame,1,1098);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    checkSelectedGpu(*oneUpload,*oneFrame,1,1098);
+    FakeGL::reset();gGLManager.mInited=false;
+#endif
     ForMeWorldFrame::Inputs emptyInput{{30000,30000,100},{0,0},0,0,0,1,{}};
     ensure("selected empty frame",stream.update(*streamOwner,4,emptyInput));const auto emptyFrame=stream.snapshot();
     ensure("one tile stage stale",emptyFrame.has_value()&&!oneUpload->matchesFrame(*emptyFrame));
@@ -275,6 +362,15 @@ void coastal_native_object_t::test<1>()
     auto emptyUpload=U::SelectedStage::build(std::move(*nativeEmpty),*emptyFrame);ensure("selected empty renderer",emptyUpload.has_value());
     checkSelectedLayout(*emptyUpload,*emptyFrame,0,0);
     auto movedEmpty=std::move(*emptyUpload);ensure("moved empty preserves association",!emptyUpload->source()&&!emptyUpload->matchesFrame(*emptyFrame)&&movedEmpty.matchesFrame(*emptyFrame));
+    ensure("selected empty refuses diagnostic before GL",G::run(movedEmpty,*emptyFrame,true).status==G::Status::InvalidSource);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    FakeGL::reset();const auto beforeEmpty=FakeGL::state;
+    const auto emptyOff=G::run(movedEmpty,*emptyFrame,false),emptyOn=G::run(movedEmpty,*emptyFrame,true);
+    ensure("empty selected GL zero calls, no resources",emptyOff.status==G::Status::NotOptedIn&&emptyOn.status==G::Status::InvalidSource&&
+        !emptyOn.context_generation&&!emptyOn.texture_levels&&!emptyOn.vertex_buffers&&FakeGL::calls==0&&FakeGL::clean()&&FakeGL::state==beforeEmpty&&
+        FakeGL::generatedBufferCounts.empty()&&FakeGL::generatedTextureCounts.empty());
+    FakeGL::reset();gGLManager.mInited=false;
+#endif
     ensure("selected stream detached",stream.detach(*streamOwner));
     ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());
 }
