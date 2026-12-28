@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -20,9 +20,11 @@ parser.add_argument('--materials', type=Path)
 parser.add_argument('--promenades', type=Path)
 parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
+parser.add_argument('--facade-materials',action='store_true')
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_materials and (not args.facade_dir or args.entrance_dir): parser.error('--facade-materials requires exact facade source only')
 if bool(args.roofline_dir)!=bool(args.roofline_binding) or (args.roofline_dir and not args.entrance_dir): parser.error('--roofline-dir and --roofline-binding require exact previous entrance parents')
 if bool(args.entrance_dir)!=bool(args.entrance_binding) or (args.entrance_dir and not args.facade_dir): parser.error('--entrance-dir and --entrance-binding require the exact --facade-dir and --facade-binding parents')
 if bool(args.facade_dir)!=bool(args.facade_binding) or (args.facade_dir and (not args.city or not args.details or args.materials or args.promenades)): parser.error('--facade-dir and --facade-binding require --city and --details, run separately from other optional fixtures')
@@ -35,6 +37,8 @@ if args.details and not args.city: parser.error('--details requires --city')
 fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldlicensedfacade.h"
+#include "formeworldlicensedfacadematerial.h"
+#include <fstream>
 #include "formeworldlicensedentrance.h"
 #include "formeworldlicensedroofline.h"
 #include "formeworldpedestrianprojection.h"
@@ -819,13 +823,65 @@ void checkActualRoof(const City& input,const Details::Source& details,const Fac:
     for(std::size_t i=0;i<3;++i) assert(packet->meshes[i].positions==next->meshes[i].positions && packet->meshes[i].uv==next->meshes[i].uv);
     std::cout << "PASS exact roofline 2265v/1568tri, 18 translations, 15 source bounding seams, 3 original crown IDs; facade and entrance revalidated\n";
 }
-int main()
+namespace FM=ForMeWorldLicensedFacadeMaterial;
+void checkSyntheticFacadeMaterial()
 {
+    FM::Input in{};in.source_manifest_sha256=Fac::MANIFEST_SHA;
+    for (std::size_t i=0;i<7;++i) in.maps[i]={FM::PATHS[i],FM::DIGESTS[i],FM::SIDE,FM::SIDE,FM::COMPONENTS[i],{}};
+    assert(!FM::Detail::valid(in,Fac::MANIFEST_SHA));
+    assert(FM::MATERIALS[0].alpha==FM::AlphaMode::Opaque && FM::MATERIALS[1].alpha==FM::AlphaMode::Blend &&
+        FM::MATERIALS[2].metallic_factor==0 && FM::MATERIALS[0].normal_index==FM::MATERIALS[1].normal_index &&
+        FM::MATERIALS[0].rough_metal_index==FM::MATERIALS[1].rough_metal_index);
+    for (const auto& m:FM::MATERIALS) assert(m.neutral_occlusion==255 && m.double_sided);
+    std::cout << "PASS synthetic facade-material exact slots and malformed source shape\n";
+}
+void checkActualFacadeMaterial(const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
+{
+    assert(argc==8);
+    const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
+    FM::Input source{};source.source_manifest_sha256=Fac::MANIFEST_SHA;
+    std::array<std::vector<std::uint8_t>,7> bytes;
+    std::size_t inputBytes=0;
+    for (std::size_t i=0;i<7;++i)
+    {
+        bytes[i].resize(FM::PIXELS*FM::COMPONENTS[i]);inputBytes+=bytes[i].size();
+        std::ifstream file(argv[i+1],std::ios::binary);assert(file.read(reinterpret_cast<char*>(bytes[i].data()),static_cast<std::streamsize>(bytes[i].size())));
+        assert(file.peek()==std::char_traits<char>::eof());
+        source.maps[i]={FM::PATHS[i],FM::DIGESTS[i],FM::SIDE,FM::SIDE,FM::COMPONENTS[i],bytes[i]};
+    }
+    assert(inputBytes==FM::INPUT_BYTES);
+    const auto build=[&](const FM::Input& x,const Fac::Binding& y,const Snapshot& f){return FM::Stage::build(x,asset,input,details,y,pins,f);};
+    auto bad=source;bad.maps[0].source_sha256=DIGEST;assert(!build(bad,b,frame));bad=source;bad.maps[1].components=3;assert(!build(bad,b,frame));
+    bad=source;std::swap(bad.maps[2],bad.maps[0]);assert(!build(bad,b,frame));
+    auto badBinding=b;badBinding.wall_plane_standoff_m=0;assert(!build(source,badBinding,frame));
+    auto stage=build(source,b,frame);assert(stage && stage->matchesFrame(frame) && !stage->runtimeReady() && stage->bay()==FM::BAY && stage->parent()==FM::PARENT && stage->fallbacks()==std::vector<std::string>{std::string(FM::FALLBACK)});
+    std::size_t outputBytes=0,partial=0,transparent=0;
+    for (std::size_t i=0;i<3;++i) {assert(stage->base()[i].pixels==bytes[i]);outputBytes+=stage->base()[i].pixels.size();}
+    for (std::size_t i=0;i<2;++i)
+    {
+        assert(stage->normals()[i].pixels==bytes[3+i]);outputBytes+=stage->normals()[i].pixels.size()+stage->roughMetal()[i].pixels.size();
+        for (std::size_t j=0;j<FM::PIXELS;++j)
+        {
+            assert(stage->roughMetal()[i].pixels[2*j]==bytes[5+i][3*j+1]);
+            assert(stage->roughMetal()[i].pixels[2*j+1]==(i==0?bytes[5+i][3*j+2]:0));
+        }
+    }
+    for (std::size_t i=0;i<FM::PIXELS;++i) {const auto a=stage->base()[1].pixels[4*i+3];partial+=a>0 && a<255;transparent+=a==0;}
+    assert(outputBytes==FM::OUTPUT_BYTES && partial==109035 && transparent==0);
+    auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame));
+    auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    assert(!moved.matchesFrame(rebased));
+    std::cout << "PASS exact facade material source 7 maps / 83886080 owned bytes / 109035 partially transparent glass texels; one B01 bay and fallback retained\n";
+}
+int main(int argc,char** argv)
+{
+    (void)argc;(void)argv;
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
     Inputs request{{3400,4400,200},{0,0},0,0,0,1,{}};
     assert(controller.update(*owner,1,request));auto frame=controller.snapshot();assert(frame);
     checkSyntheticPedestrian(*frame);
     checkSyntheticFacade();
+    checkSyntheticFacadeMaterial();
     checkSyntheticEntrance();
     checkSyntheticRoof();
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
@@ -961,6 +1017,7 @@ if args.city:
                 assignments.append(f'bayFallbacks[{n}]={cpp(q["projected_fallback_component_ids"])};facBays[{n}].projected_fallback_component_ids=bayFallbacks[{n}];')
             assignments.append('actualFac.sections=facSections;actualFac.bays=facBays;')
             assignments.append('checkActualFacade(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame);')
+            if args.facade_materials: assignments.append('checkActualFacadeMaterial(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame,argc,argv);')
             if args.entrance_dir:
                 ea=args.entrance_dir
                 em=(ea/'asset.manifest.json').read_bytes();eg=(ea/'urban_entrances.gltf').read_bytes();eb=(ea/'urban_entrances.bin').read_bytes();eq=args.entrance_binding.read_bytes()
@@ -1088,4 +1145,26 @@ with tempfile.TemporaryDirectory() as work:
     executable = work / 'city'
     source.write_text(fixture, encoding='utf-8')
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-I',str(VIEW),str(source),'-o',str(executable)],check=True)
-    subprocess.run([str(executable)],input=' '.join(material_tokens),text=True,check=True)
+    raw_paths=[]
+    if args.facade_materials:
+        from io import BytesIO
+        from PIL import Image
+        paths=(
+            'textures/modular_urban_apartments_facade_objects_diff_2k.jpg','textures/objects_glass_rgba_2k.png',
+            'textures/modular_urban_apartments_facade_plaster_diff_2k.jpg','textures/modular_urban_apartments_facade_objects_nor_gl_2k.jpg',
+            'textures/modular_urban_apartments_facade_plaster_nor_gl_2k.jpg','textures/modular_urban_apartments_facade_objects_arm_2k.jpg',
+            'textures/modular_urban_apartments_facade_plaster_arm_2k.jpg')
+        pins=(
+            '0fe0a7ef75c49a7f4f16699b6bfe99f8455f384aefe256d5d0f568fd730c4a26','98e4c9494889630004e252e6a80bd6f1a095b14389bbba117bf80385da0c4e60',
+            '56189b59a07675924e8c82d2aa963f861c60191fef337e29cca8f09b47767f72','8c3cfb763c1343eed3082ba5f256f9d9c80775f6199aca9dc6434843e7b7a9dd',
+            '582ac0de84d07e45d467ac898d2c14492db2258d06fbeba65644c25a346564ec','8573bb7a15e809f635aa71fb0348355f93195394f1788bf05ea68ca4daa2e887',
+            '0658b150074321691cdd81e04d0c42966034f45f4c74b501ec497a29c4144375')
+        for i,(p,pin) in enumerate(zip(paths,pins)):
+            source=args.facade_dir/p
+            raw=source.read_bytes()
+            assert hashlib.sha256(raw).hexdigest()==pin
+            with Image.open(BytesIO(raw)) as image:
+                assert image.size==(2048,2048) and image.mode==('RGBA' if i==1 else 'RGB')
+                decoded=image.tobytes()
+            target=work/f'facade-map-{i}.raw';target.write_bytes(decoded);raw_paths.append(str(target))
+    subprocess.run([str(executable),*raw_paths],input=' '.join(material_tokens),text=True,check=True)
