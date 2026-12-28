@@ -33,11 +33,10 @@ template<class V> bool put(Packet& packet,U32 attribute,std::size_t corner,const
     std::memcpy(packet.vertices.data()+offset,&value,sizeof(V));
     return true;
 }
-bool pack(Packet& out,const Tangents::Stage& stage,std::size_t s)
+}
+bool Detail::packSurface(Packet& out,const ForMeWorldRoadNative::Surface& surface,
+    std::span<const LLVector4a> tangents,std::span<const LLVector2> pbr)
 {
-    const auto* source=stage.source();if(!source)return false;
-    const auto& surface=source->road().surfaces()[s];
-    const auto tangents=stage.tangents(s);const auto pbr=source->textureUv(s);
     const auto& original=surface.indices();const auto n=original.size();
     if(tangents.size()!=n||!layout(out,n))return false;
     for(std::size_t i=0;i<n;++i)
@@ -52,6 +51,13 @@ bool pack(Packet& out,const Tangents::Stage& stage,std::size_t s)
         out.indices[i]=static_cast<U16>(i);
     }
     return true;
+}
+namespace
+{
+bool pack(Packet& out,const Tangents::Stage& stage,std::size_t s)
+{
+    const auto* source=stage.source();if(!source)return false;
+    return Detail::packSurface(out,source->road().surfaces()[s],stage.tangents(s),source->textureUv(s));
 }
 }
 Stage::Stage(Stage&& other) noexcept:mSource(std::move(other.mSource)),mPackets(std::move(other.mPackets))

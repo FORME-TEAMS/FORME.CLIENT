@@ -85,6 +85,13 @@ private:
     bool mValid=true;
 };
 }
+std::optional<std::vector<LLVector4a>> Detail::buildSurface(const ForMeWorldRoadNative::Surface& surface,
+    std::span<const LLVector2> uv)
+{
+    Callback data(surface,uv);if(!data.prepare())return std::nullopt;
+    mikk::Mikktspace ctx(data);ctx.genTangSpace();
+    return data.finish();
+}
 Stage::Stage(Stage&& other) noexcept:mSource(std::move(other.mSource)),mTangents(std::move(other.mTangents))
 {other.mSource.reset();other.mTangents={};}
 bool Stage::matchesFrame(const Snapshot& frame) const
@@ -103,9 +110,7 @@ std::optional<Stage> Stage::build(Native::Stage&& source,const Snapshot& frame)
         for(std::size_t s=0;s<3;++s)
         {
             const auto& surface=source.road().surfaces()[s];
-            Callback data(surface,source.textureUv(s));if(!data.prepare())return std::nullopt;
-            mikk::Mikktspace ctx(data);ctx.genTangSpace();
-            auto tangents=data.finish();if(!tangents||tangents->size()>MAX_CORNERS-count)return std::nullopt;
+            auto tangents=Detail::buildSurface(surface,source.textureUv(s));if(!tangents||tangents->size()>MAX_CORNERS-count)return std::nullopt;
             count+=tangents->size();result.mTangents[s]=std::move(*tangents);
         }
         result.mSource.emplace(std::move(source));

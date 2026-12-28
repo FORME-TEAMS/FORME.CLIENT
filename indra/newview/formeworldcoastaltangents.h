@@ -8,6 +8,12 @@ namespace ForMeWorldCoastalTangents
 {
 namespace Native=ForMeWorldCoastalNative;
 using Native::Snapshot;
+namespace Detail
+{
+// Shared internal original-corner Mikk path; no input ownership transfer.
+std::optional<std::vector<LLVector4a>> buildSurface(const ForMeWorldRoadNative::Surface& surface,
+    std::span<const LLVector2> uv);
+}
 // MikkTSpace output in original triangle-corner order, using PBR UVs.
 // Original indexed geometry and marking UV/tangent data remain unchanged.
 class Stage final

@@ -20,6 +20,12 @@ struct Packet
     std::vector<std::uint8_t> vertices;
     std::vector<U16> indices;
 };
+namespace Detail
+{
+// Exact original corner-order LLVertexBuffer layout used by both paths.
+bool packSurface(Packet& out,const ForMeWorldRoadNative::Surface& surface,
+    std::span<const LLVector4a> tangents,std::span<const LLVector2> pbr);
+}
 class Stage final
 {
 public:

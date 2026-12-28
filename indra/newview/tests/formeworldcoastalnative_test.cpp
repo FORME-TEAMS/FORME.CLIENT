@@ -5,6 +5,7 @@
 #include "../formeworldcoastalnative.h"
 #include "../formeworldcoastaltangents.h"
 #include "../formeworldcoastalupload.h"
+#include "../formeworldcoastalselectedupload.h"
 #include "../formeworldcoastalgpusmoke.h"
 #include "../formeworldcoastalstartup.h"
 #include <cstring>
@@ -189,6 +190,92 @@ void coastal_native_object_t::test<1>()
     ensure("partial frame does not resurrect evicted terrain",!controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
     ensure("full road refused on partial selection",!N::Stage::build(*road,*materials,*rows,*next,0,769,64,32));
     ensure("detach native frame owner",controller.detach(*attachment) && !controller.snapshot());
+    // Selected native PBR -> real Mikk -> exact CPU renderer layout.
+    // No context is created here. Complete and disconnected intervals use
+    // the same corner layout, shared images, and bounded aggregate budget.
+    ForMeWorldFrame::Controller stream;const auto streamOwner=stream.attach("selected-upload",identity,*road->index());
+    ensure("selected upload owner",streamOwner.has_value()&&stream.update(*streamOwner,1,full));
+    const auto selectedFullFrame=stream.snapshot();ensure("selected full frame",selectedFullFrame.has_value());
+    auto nativeFull=N::SelectedStage::build(*road,*materials,*rows,stream,*streamOwner,1,769,2,64,32);
+    ensure("native selected full",nativeFull.has_value()&&nativeFull->matchesFrame(*selectedFullFrame));
+    ensure("foreign snapshot refused without consuming source",!U::SelectedStage::build(std::move(*nativeFull),*frame)&&nativeFull->matchesFrame(*selectedFullFrame));
+    auto fullUpload=U::SelectedStage::build(std::move(*nativeFull),*selectedFullFrame);
+    ensure("selected full upload",fullUpload.has_value()&&fullUpload->matchesFrame(*selectedFullFrame)&&!nativeFull->matchesFrame(*selectedFullFrame)&&!fullUpload->runtimeReady());
+    auto checkSelectedLayout=[&](const U::SelectedStage& prepared,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t intervalCount,std::size_t expectedCorners)
+    {
+        ensure("selected upload frame and interval count",prepared.matchesFrame(sourceFrame)&&prepared.intervals()==intervalCount&&prepared.source());
+        const auto* src=prepared.source();std::size_t total=0;
+        for(std::size_t i=0;i<intervalCount;++i)
+        {
+            const auto& group=src->road().intervals()[i];ensure("three source surfaces",group.surfaces().size()==3);
+            for(std::size_t s=0;s<3;++s)
+            {
+                const auto* packet=prepared.packet(i,s);const auto& surface=group.surfaces()[s];const auto uv=src->textureUv(i,s);
+                const auto n=surface.indices().size();
+                ensure("selected exact layout shape and offsets",packet&&packet->indices.size()==n&&packet->vertices.size()==64*n&&
+                    packet->offsets[LLVertexBuffer::TYPE_VERTEX]==0&&packet->offsets[LLVertexBuffer::TYPE_NORMAL]==16*n&&
+                    packet->offsets[LLVertexBuffer::TYPE_TEXCOORD0]==32*n&&packet->offsets[LLVertexBuffer::TYPE_TEXCOORD1]==40*n&&
+                    packet->offsets[LLVertexBuffer::TYPE_TANGENT]==48*n);
+                for(std::size_t corner=0;corner<n;++corner)
+                {
+                    const auto j=surface.indices()[corner];
+                    auto equalLane=[&](U32 attribute,const auto& value)
+                    {
+                        const auto offset=packet->offsets[attribute]+corner*sizeof(value);
+                        return offset<=packet->vertices.size()&&sizeof(value)<=packet->vertices.size()-offset&&
+                            std::memcmp(packet->vertices.data()+offset,&value,sizeof(value))==0;
+                    };
+                    ensure("selected exact native position/normal/PBR UV/marking UV",packet->indices[corner]==corner&&
+                        equalLane(LLVertexBuffer::TYPE_VERTEX,surface.positions()[j])&&equalLane(LLVertexBuffer::TYPE_NORMAL,surface.normals()[j])&&
+                        equalLane(LLVertexBuffer::TYPE_TEXCOORD0,uv[j])&&equalLane(LLVertexBuffer::TYPE_TEXCOORD1,surface.uv()[j]));
+                    std::array<float,4> tangent{};
+                    std::memcpy(tangent.data(),packet->vertices.data()+packet->offsets[LLVertexBuffer::TYPE_TANGENT]+corner*sizeof(tangent),sizeof(tangent));
+                    const auto& normal=surface.normals()[j];
+                    const double length=std::hypot(double(tangent[0]),double(tangent[1]),double(tangent[2]));
+                    const double dot=double(tangent[0])*normal[0]+double(tangent[1])*normal[1]+double(tangent[2])*normal[2];
+                    ensure("selected Mikk corner unit, orthogonal, signed",std::abs(length-1)<5e-4&&std::abs(dot)<5e-4&&(tangent[3]==1.f||tangent[3]==-1.f));
+                }
+                total+=n;
+            }
+        }
+        ensure("aggregate exact corner budget",total==expectedCorners&&!prepared.packet(intervalCount,0)&&!prepared.packet(0,3));
+        if(intervalCount)ensure("selected shared image owner retained",src->road().paintImages()&&src->road().paintImages()->levels()==7&&src->image(0,0,0)&&src->image(1,2,10));
+        else ensure("empty image-free layout",!src->road().paintImages()&&!src->image(0,0,0));
+    };
+    checkSelectedLayout(*fullUpload,*selectedFullFrame,1,13842);
+    // Identical complete source geometry, camera origin and Mikk/layout path
+    // must produce byte-for-byte identical legacy single-corridor packets.
+    for(std::size_t s=0;s<3;++s)
+    {
+        const auto* a=fullUpload->packet(0,s);const auto* b=uploadOwner.packet(s);
+        ensure("complete selected equals legacy renderer packet",a&&b&&a->offsets==b->offsets&&a->indices==b->indices&&a->vertices==b->vertices);
+    }
+    auto movedFull=std::move(*fullUpload);
+    ensure("selected renderer move invalidates old stage",!fullUpload->matchesFrame(*selectedFullFrame)&&!fullUpload->source()&&!fullUpload->packet(0,0));
+    checkSelectedLayout(movedFull,*selectedFullFrame,1,13842);
+    ForMeWorldFrame::Inputs splitInput{{0,4096,100},{0,0},0,8192,8192,9,{}};
+    ensure("selected gap frame",stream.update(*streamOwner,2,splitInput));const auto splitFrame=stream.snapshot();
+    ensure("selected gap omits T0006",splitFrame.has_value()&&!ForMeWorldTerrainProjection::selectedTile(*splitFrame,"T0006")&&!movedFull.matchesFrame(*splitFrame));
+    auto nativeSplit=N::SelectedStage::build(*road,*materials,*rows,stream,*streamOwner,2,768,2,64,32);
+    ensure("selected split source",nativeSplit.has_value()&&nativeSplit->road().intervals().size()==2);
+    auto splitUpload=U::SelectedStage::build(std::move(*nativeSplit),*splitFrame);
+    ensure("selected split upload",splitUpload.has_value());
+    checkSelectedLayout(*splitUpload,*splitFrame,2,13824);
+    ensure("split original intervals preserved",splitUpload->source()->road().intervals()[0].surfaces()[0].sectionCount()==61&&
+        splitUpload->source()->road().intervals()[1].surfaces()[0].firstSection()==62&&splitUpload->source()->road().intervals()[1].surfaces()[0].sectionCount()==707);
+    ensure("selected partial frame",stream.update(*streamOwner,3,partial));const auto oneFrame=stream.snapshot();
+    ensure("split stale",oneFrame.has_value()&&!splitUpload->matchesFrame(*oneFrame));
+    auto nativeOne=N::SelectedStage::build(*road,*materials,*rows,stream,*streamOwner,3,61,1,64,32);ensure("selected one tile native",nativeOne.has_value());
+    auto oneUpload=U::SelectedStage::build(std::move(*nativeOne),*oneFrame);ensure("one tile selected renderer",oneUpload.has_value());
+    checkSelectedLayout(*oneUpload,*oneFrame,1,1098);
+    ForMeWorldFrame::Inputs emptyInput{{30000,30000,100},{0,0},0,0,0,1,{}};
+    ensure("selected empty frame",stream.update(*streamOwner,4,emptyInput));const auto emptyFrame=stream.snapshot();
+    ensure("one tile stage stale",emptyFrame.has_value()&&!oneUpload->matchesFrame(*emptyFrame));
+    auto nativeEmpty=N::SelectedStage::build(*road,*materials,*rows,stream,*streamOwner,4,1,1,64,32);ensure("selected empty native",nativeEmpty.has_value());
+    auto emptyUpload=U::SelectedStage::build(std::move(*nativeEmpty),*emptyFrame);ensure("selected empty renderer",emptyUpload.has_value());
+    checkSelectedLayout(*emptyUpload,*emptyFrame,0,0);
+    auto movedEmpty=std::move(*emptyUpload);ensure("moved empty preserves association",!emptyUpload->source()&&!emptyUpload->matchesFrame(*emptyFrame)&&movedEmpty.matchesFrame(*emptyFrame));
+    ensure("selected stream detached",stream.detach(*streamOwner));
     ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());
 }
 }
