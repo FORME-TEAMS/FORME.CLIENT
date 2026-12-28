@@ -13,17 +13,20 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/"indra/newview"
-assert all(name in (VIEW/"CMakeLists.txt").read_text() for name in ("formeworldroadprojection.h","formeworldroadpaint.h"))
+assert all(name in (VIEW/"CMakeLists.txt").read_text() for name in ("formeworldroadprojection.h","formeworldroadpaint.h","formeworldroadasphalt.h"))
 parser=argparse.ArgumentParser()
 parser.add_argument("--coast-strip",type=Path)
 parser.add_argument("--shoulders",type=Path)
 parser.add_argument("--markings",type=Path)
 
+parser.add_argument("--asphalt",type=Path)
 args=parser.parse_args()
+if args.asphalt is not None and args.coast_strip is None: parser.error("--asphalt requires --coast-strip")
 if (args.shoulders is not None or args.markings is not None) and args.coast_strip is None:
     parser.error("--shoulders or --markings requires --coast-strip")
 fixture=r'''
 #include "formeworldroadpaint.h"
+#include "formeworldroadasphalt.h"
 #include <bit>
 #include <cassert>
 #include <fstream>
@@ -191,6 +194,26 @@ void checkSameMips(const ForMeWorldRoadPaint::MipChain& a,const ForMeWorldRoadPa
         assert(a.levels[i].width==b.levels[i].width && a.levels[i].height==b.levels[i].height &&
             a.levels[i].rg==b.levels[i].rg);
 }
+namespace Asphalt=ForMeWorldRoadAsphalt;
+void checkAsphalt(const Asphalt::Packet& packet,const Packet& original,const Asphalt::Binding& binding,
+    const ForMeWorldFrame::Snapshot& frame)
+{
+    assert(!packet.runtimeReady() && Asphalt::matchesFrame(packet,frame) && packet.ribbon.positions==original.positions &&
+        packet.ribbon.uv==original.uv && packet.ribbon.indices==original.indices && packet.ribbon.normals==original.normals &&
+        packet.ribbon.tangents==original.tangents && packet.ribbon.required_tiles==original.required_tiles &&
+        packet.material_id==binding.material_id && packet.material_manifest_path==binding.material_manifest_path &&
+        packet.source_road_sha256==binding.source_road_sha256 && packet.source_material_manifest_sha256==binding.source_material_manifest_sha256 &&
+        packet.texture_repeat_m==binding.texture_repeat_m && packet.texture_uv.size()==original.positions.size());
+    const auto start=2*original.first_section;
+    for (std::size_t i=0;i<packet.texture_uv.size();++i)
+        for (std::size_t k=0;k<2;++k) assert(packet.texture_uv[i][k]==static_cast<float>(binding.source_vertex_uv[start+i][k]));
+    for (std::size_t i=0;i<packet.ribbon.indices.size();i+=3)
+    {
+        const auto& a=packet.texture_uv[packet.ribbon.indices[i]],&b=packet.texture_uv[packet.ribbon.indices[i+1]],&c=packet.texture_uv[packet.ribbon.indices[i+2]];
+        assert((double(b[0])-a[0])*(double(c[1])-a[1])-(double(b[1])-a[1])*(double(c[0])-a[0])>0);
+    }
+}
+
 int main(int argc,char** argv)
 {
     assert(argc==3);
@@ -246,6 +269,31 @@ int main(int argc,char** argv)
     assert(!project(source,*frame,2,1) && !project(source,*frame,0,0) &&
         !project(source,*frame,1,std::numeric_limits<std::size_t>::max()));
     constexpr std::string_view sha="bb181101753bbb3f24f3308098d5759c695035f607649705df58ae87de328d7d";
+    std::vector<Pair> synthetic_asphalt_uv;
+    for (std::size_t i=0;i<vertices.size();i+=2)
+    {
+        const auto& a=vertices[i];const auto& b=vertices[i+1];
+        const double w=std::hypot(b.position[0]-a.position[0],b.position[1]-a.position[1]);
+        synthetic_asphalt_uv.push_back({-w/4.2,a.uv[1]/2.1});synthetic_asphalt_uv.push_back({w/4.2,a.uv[1]/2.1});
+    }
+    const Asphalt::Binding asphalt{1,"licensed-road-visual-material-source-binding",source.road_id,source.coordinate_system,
+        Asphalt::MATERIAL_ID,Asphalt::MANIFEST_PATH,Asphalt::UV_CONVENTION,sha,Asphalt::MANIFEST_SHA,{2.1,2.1},vertices.size(),triangles.size(),10,24,synthetic_asphalt_uv};
+    auto asphalt_full=Asphalt::build(source,asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,2);
+    const auto asphalt_tail=Asphalt::build(source,asphalt,sha,Asphalt::MANIFEST_SHA,*frame,1,1);
+    assert(asphalt_full && asphalt_tail && !Asphalt::matchesFrame(*asphalt_full,*other_frame));
+    checkAsphalt(*asphalt_full,*shaded,asphalt,*frame);checkAsphalt(*asphalt_tail,*shaded_tail,asphalt,*frame);
+    assert(asphalt_tail->texture_uv.front()==asphalt_full->texture_uv[2] && asphalt_full->ribbon.uv[0][0]==0 && asphalt_full->texture_uv[0][0]<0);
+    auto malformed_asphalt=asphalt;malformed_asphalt.texture_repeat_m[0]=4;assert(!Asphalt::build(source,malformed_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,2));
+    malformed_asphalt=asphalt;malformed_asphalt.transverse_width_min_m=11;assert(!Asphalt::build(source,malformed_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,2));
+    malformed_asphalt=asphalt;malformed_asphalt.source_material_manifest_sha256=sha;assert(!Asphalt::build(source,malformed_asphalt,sha,sha,*frame,0,2));
+    malformed_asphalt=asphalt;malformed_asphalt.source_road_sha256=Asphalt::MANIFEST_SHA;assert(!Asphalt::build(source,malformed_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,2));
+    auto wrong_uv=synthetic_asphalt_uv;wrong_uv[0][0]-=1;malformed_asphalt=asphalt;malformed_asphalt.source_vertex_uv=wrong_uv;
+    assert(!Asphalt::build(source,malformed_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,1,1)); // full-source validation
+    auto asphalt_twist=vertices;asphalt_twist[3].position[2]+=1;
+    assert(!Asphalt::build(strip(asphalt_twist,triangles),asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,2));
+    assert(!Asphalt::build(source,asphalt,sha,Asphalt::MANIFEST_SHA,*frame,2,1));
+    asphalt_full->ribbon.surface=SurfaceKind::LeftShoulder;assert(!Asphalt::matchesFrame(*asphalt_full,*frame));
+    std::cout << "PASS synthetic signed asphalt UV, marking/basis preservation, interval and malformed source rejection\n";
     const auto paint=paintProfile(source,sha);
     const auto painted=ForMeWorldRoadPaint::build(source,paint,sha,*frame,0,2,256,128);
     const auto paint_part=ForMeWorldRoadPaint::build(source,paint,sha,*frame,1,1,256,128);
@@ -485,6 +533,18 @@ int main(int argc,char** argv)
     checkBasis(*road_basis,oar_vertices,oar_triangles);checkSlice(*road_basis,*part_basis);
     checkSlice(*road_basis,*shifted_basis);
     std::cout << "Pinned ROAD-COAST-01: 770 stations / 1538 triangles, full and interval projection + 1540 source bases PASS\n";
+#ifdef ACTUAL_ASPHALT
+    const auto actual_asphalt=Asphalt::build(generated,oar_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,0,769);
+    const auto partial_asphalt=Asphalt::build(generated,oar_asphalt,sha,Asphalt::MANIFEST_SHA,*frame,100,200);
+    const auto rebased_asphalt=Asphalt::build(generated,oar_asphalt,sha,Asphalt::MANIFEST_SHA,*rebased,0,769);
+    assert(actual_asphalt && partial_asphalt && rebased_asphalt && actual_asphalt->texture_uv.size()==1540 &&
+        partial_asphalt->texture_uv.size()==402 && actual_asphalt->texture_uv==rebased_asphalt->texture_uv &&
+        !Asphalt::matchesFrame(*actual_asphalt,*rebased) && !Asphalt::build(generated,oar_asphalt,sha,Asphalt::MANIFEST_SHA,missing,0,769));
+    checkAsphalt(*actual_asphalt,*road_basis,oar_asphalt,*frame);
+    checkAsphalt(*partial_asphalt,*part_basis,oar_asphalt,*frame);
+    checkAsphalt(*rebased_asphalt,*shifted_basis,oar_asphalt,*rebased);
+    std::cout << "PASS exact licensed CC0 asphalt source: 1540 distinct texture UVs, full/interval/rebase and unchanged marking/basis\n";
+#endif
 #ifdef ACTUAL_MARKINGS
     const auto real_paint=ForMeWorldRoadPaint::build(generated,oar_paint,sha,*frame,0,769,256,128);
     const auto real_part=ForMeWorldRoadPaint::build(generated,oar_paint,sha,*frame,100,200,256,128);
@@ -622,6 +682,20 @@ with tempfile.TemporaryDirectory() as d:
             bridge+=("const Shoulders oar_shoulders{1,"+json.dumps(sh["road_id"])+","+json.dumps(sh["classification"])+","
                      +json.dumps(sh["coordinate_system"])+","+json.dumps(sh["source_strip_sha256"])+",3,20,"
                      +repr(sh["max_abs_design_offset_m"])+",770,{oar_left,oar_left_triangles},{oar_right,oar_right_triangles}};\n#define ACTUAL_SHOULDERS\n")
+        if args.asphalt is not None:
+            with args.asphalt.open('rb') as f:
+                asphalt_bytes=f.read(1024*1024+1)
+            assert len(asphalt_bytes)<=1024*1024
+            assert hashlib.sha256(asphalt_bytes).hexdigest()=="c7b928a01285118fbb3a381b94f30e01cd46c557c309491ca0007005840553fe"
+            asphalt=json.loads(asphalt_bytes)
+            assert asphalt['source_road_sha256']==hashlib.sha256(data).hexdigest()
+            assert asphalt['source_material_manifest_sha256']=="0edf6556b27238e48406a61e106887304d40eabcedb2eba04c8ca7b4e488671f"
+            assert len(asphalt['source_vertex_uv'])==1540
+            bridge+='const std::vector<Pair> oar_asphalt_uv{'+','.join('{'+values(v)+'}' for v in asphalt['source_vertex_uv'])+'};\n'
+            bridge+=('const Asphalt::Binding oar_asphalt{'+str(asphalt['schema_version'])+','+
+                     ','.join(json.dumps(asphalt[k]) for k in ('classification','road_id','coordinate_system','material_id','material_manifest_path','uv_convention','source_road_sha256','source_material_manifest_sha256'))+
+                     ',{'+values(asphalt['texture_repeat_m'])+'},'+str(asphalt['parent_vertex_count'])+','+str(asphalt['parent_triangle_count'])+','+
+                     repr(asphalt['transverse_width_min_m'])+','+repr(asphalt['transverse_width_max_m'])+',oar_asphalt_uv};\n#define ACTUAL_ASPHALT\n')
         if args.markings is not None:
             with args.markings.open("rb") as f:
                 paint_bytes=f.read(4*1024*1024+1)
