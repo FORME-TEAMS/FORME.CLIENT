@@ -3074,6 +3074,23 @@ if (LL_TESTS)
     "llimage;llmath;llcommon;ll::boost;ll::openssl"
     )
 
+  set(FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE "" CACHE FILEPATH "Explicit local exact coastal v0.1.1 source FWP for native CPU acceptance")
+  if(NOT FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE STREQUAL "")
+    get_filename_component(_forme_coastal_archive "${FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE}" ABSOLUTE)
+    if(NOT EXISTS "${_forme_coastal_archive}" OR IS_DIRECTORY "${_forme_coastal_archive}")
+      message(FATAL_ERROR "FORME coastal native acceptance archive is missing or not a file")
+    endif()
+    file(SIZE "${_forme_coastal_archive}" _forme_coastal_size)
+    if(NOT _forme_coastal_size EQUAL 45063799)
+      message(FATAL_ERROR "FORME coastal native acceptance requires exact v0.1.1 FWP size")
+    endif()
+    LL_ADD_INTEGRATION_TEST(formeworldcoastalnative
+      "formeworldcoastalnative.cpp;formeworldroadnative.cpp;formeworldroadsource.cpp;formeworldcoastaltexturedecode.cpp;formeworldcoastalmaterials.cpp;formeworldcoastalarchive.cpp;formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldlicensedfacadesource.cpp"
+      "llimage;llmath;llcommon;ll::boost;ll::openssl;ll::libpng;ll::zlib-ng"
+      "-DFORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE=${_forme_coastal_archive}"
+      )
+  endif()
+
   LL_ADD_INTEGRATION_TEST(cppfeatures
     ""
     "${test_libs}"

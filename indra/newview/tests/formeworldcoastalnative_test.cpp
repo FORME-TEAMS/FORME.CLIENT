@@ -1,0 +1,98 @@
+/** Copyright (C) 2026, ForMe.World contributors.
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ */
+#include "linden_common.h"
+#include "../formeworldcoastalnative.h"
+#include "lltut.h"
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <type_traits>
+
+namespace tut
+{
+namespace N=ForMeWorldCoastalNative;
+namespace M=ForMeWorldCoastalMaterials;
+namespace C=ForMeWorldCoastalArchive;
+namespace D=ForMeWorldCoastalTextureDecode;
+struct coastal_native_data {};
+typedef test_group<coastal_native_data> coastal_native_t;
+typedef coastal_native_t::object coastal_native_object_t;
+coastal_native_t coastal_native_tests("ForMeWorldCoastalNativeAcceptance");
+
+template<> template<>
+void coastal_native_object_t::test<1>()
+{
+    static_assert(!std::is_copy_constructible_v<N::Stage> && std::is_move_constructible_v<N::Stage>);
+    // This test target is explicitly configured with a user-supplied path.
+    // No implicit discovery or pass/skip when absent. Never enters a viewer
+    // session, installs files, starts GL or changes the live region mapping.
+    const char* configured=std::getenv("FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE");
+    ensure("explicit archive environment is required",configured && *configured);
+    const std::filesystem::path path(configured);
+    std::ifstream input(path,std::ios::binary);
+    ensure("archive opened",static_cast<bool>(input));
+    std::vector<std::byte> bytes(C::ARCHIVE_V011_BYTES);
+    ensure("archive exact length",static_cast<bool>(input.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()))) && input.peek()==std::char_traits<char>::eof());
+    auto road=C::Owner::decode(bytes);ensure("whole archive SHA and road source accepted",road.has_value() && road->index() && road->index()->size()==10);
+    auto materials=M::Owner::decode(bytes,*road);ensure("exact PBR sources retained",materials.has_value());
+    std::vector<std::byte>().swap(bytes);
+    auto rows=D::Owner::decode(*materials);ensure("actual PNG decode and full byte pin",rows.has_value() && rows->decoded());
+    const auto identity=road->index()->identity();
+    ForMeWorldFrame::Controller controller;
+    const auto attachment=controller.attach("coastal-native-acceptance",identity,*road->index());ensure("frame owner",attachment.has_value());
+    ForMeWorldFrame::Inputs full{{6000,4096,100},{0,0},0,8192,8192,10,{}};
+    ensure("frame selection",controller.update(*attachment,1,full));
+    const auto frame=controller.snapshot();ensure("ten selected source tiles",frame.has_value() && frame->plan.selected.size()==10);
+    for (auto tile:C::TILES_V011)
+    {
+        const auto terrain=road->terrain(tile);ensure("exact tile bytes",terrain.has_value());
+        ensure("verified selected terrain retained",controller.retainTerrainSource(*attachment,1,tile,terrain->resolution,terrain->sha256,terrain->bytes));
+    }
+    const auto source=materials->project(*road,*frame,0,769,64,32);ensure("all road material sections",source.has_value());
+    const auto chains=rows->buildMips(*source,*frame);ensure("reference CPU mips",chains.has_value());
+    auto stage=N::Stage::build(*road,*materials,*rows,*frame,0,769,64,32);
+    ensure("actual native CPU stage",stage.has_value() && stage->matchesFrame(*frame) && !stage->runtimeReady());
+    ensure("three native surfaces and seven marking mips",stage->road().surfaces().size()==3 && stage->road().paintImages() && stage->road().paintImages()->levels()==7);
+    const std::array<const std::vector<std::array<float,2>>*,3> tex{&source->asphalt.texture_uv,&source->gravel_uv[0],&source->gravel_uv[1]};
+    for (std::size_t s=0;s<3;++s)
+    {
+        const auto uv=stage->textureUv(s);ensure("actual LLVector2 count",uv.size()==1540 && stage->road().surfaces()[s].positions().size()==1540 && stage->road().surfaces()[s].indices().size()==4614);
+        for (std::size_t i=0;i<uv.size();++i)ensure("separate native PBR UV parity",uv[i].mV[0]==(*tex[s])[i][0] && uv[i].mV[1]==(*tex[s])[i][1]);
+    }
+    std::size_t pixels=0;
+    for (std::size_t m=0;m<2;++m)
+    {
+        const auto& chain=m==0?chains->asphalt:chains->gravel;
+        for (std::size_t l=0;l<11;++l)
+        {
+            const auto& level=chain.levels[l];
+            const std::array<const std::vector<std::uint8_t>*,3> expected{&level.base_srgb,&level.normal_gl,&level.roughness_linear};
+            for (std::size_t k=0;k<3;++k)
+            {
+                const auto* image=stage->image(m,k,l);ensure("actual native image exists",image!=nullptr);
+                LLImageDataSharedLock lock(image);
+                ensure("native mip byte parity",!image->isBufferInvalid() && image->getWidth()==level.width && image->getHeight()==level.height && image->getComponents()==(k==2?1:3) && image->getDataSize()==static_cast<S32>(expected[k]->size()) && image->getData() && std::equal(expected[k]->begin(),expected[k]->end(),image->getData()));
+                pixels+=expected[k]->size();
+            }
+        }
+    }
+    ensure("66 native PBR images total logical bytes",pixels==N::Stage::PBR_BYTES);
+    auto moved=std::move(*stage);ensure("moved owner invalid",!stage->matchesFrame(*frame) && moved.matchesFrame(*frame));
+    // Deliberate diagnostic rebase outside authored world, not a game camera.
+    ForMeWorldFrame::Inputs rebase{{-6000,13000,200},{0,0},0,30000,30000,10,{}};
+    ensure("rebase accepted",controller.update(*attachment,2,rebase));const auto rebased=controller.snapshot();
+    ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !moved.matchesFrame(*rebased));
+    ensure("same ten tiles after rebase",rebased->plan.selected.size()==10);
+    const auto retained=road->terrain("T0705");
+    ensure("rebase retains selected terrain under new sequence",retained.has_value() && controller.copyTerrainSource(*attachment,2,retained->tile,retained->resolution,retained->sha256).has_value() && !controller.copyTerrainSource(*attachment,1,retained->tile,retained->resolution,retained->sha256));
+    auto rebuilt=N::Stage::build(*road,*materials,*rows,*rebased,0,1,16,16);ensure("one native section after rebase",rebuilt.has_value() && rebuilt->matchesFrame(*rebased));
+    ForMeWorldFrame::Inputs partial{{6042,410,20},{0,0},0,0,0,1,{}};
+    ensure("one tile selection",controller.update(*attachment,3,partial));const auto next=controller.snapshot();
+    ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !rebuilt->matchesFrame(*next));
+    const auto t=road->terrain("T0705");ensure("evicted terrain inaccessible",t.has_value() && !controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
+    ensure("full road refused on partial selection",!N::Stage::build(*road,*materials,*rows,*next,0,769,64,32));
+    ensure("detach native frame owner",controller.detach(*attachment) && !controller.snapshot());
+    ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());
+}
+}
