@@ -10,6 +10,7 @@
 #include "../formeworldcoastalupload.h"
 #include "../formeworldcoastalselectedupload.h"
 #include "../formeworldcoastalgltf.h"
+#include "../formeworldcoastaldraw.h"
 #include "../formeworldcoastalgpusmoke.h"
 #include "../formeworldcoastalstartup.h"
 #include <cstring>
@@ -161,9 +162,9 @@ void coastal_native_object_t::test<1>()
     ensure("startup refuses absent context before archive",startupNoContext.status==S::Status::InvalidContext && startupNoContext.mayContinue());
     // Native-character flag values on both Windows and POSIX. No archive
     // path means off even if a selection flag is present.
-    const std::filesystem::path selectGap("1"),selectLegacy("0"),selectEmpty;
+    const std::filesystem::path selectGap("1"),selectLegacy("0"),selectGltf("2"),selectEmpty;
     const std::array<std::filesystem::path,4> badSelections{
-        std::filesystem::path("yes"),std::filesystem::path("01"),std::filesystem::path("2"),std::filesystem::path("1 ")};
+        std::filesystem::path("yes"),std::filesystem::path("01"),std::filesystem::path("3"),std::filesystem::path("1 ")};
     const auto selectedOff=S::run(nullptr,selectGap.c_str());
     ensure("selected startup alone remains off",selectedOff.status==S::Status::NotRequested&&selectedOff.gpu.status==G::Status::NotOptedIn&&selectedOff.mayContinue());
     for(const auto& flag:badSelections)
@@ -175,6 +176,8 @@ void coastal_native_object_t::test<1>()
     const auto startupSelectedNoContext=S::run(configured,selectGap.c_str());
     ensure("selected startup needs actual desktop context",startupSelectedNoContext.status==S::Status::InvalidContext&&
         startupSelectedNoContext.mode==S::Mode::SelectedGap&&startupSelectedNoContext.mayContinue());
+    const auto startupGltfNoContext=S::run(configured,selectGltf.c_str());
+    ensure("stock glTF startup requires context",startupGltfNoContext.status==S::Status::InvalidContext&&startupGltfNoContext.mode==S::Mode::SelectedGltf);
     for(const auto* flag:{selectLegacy.c_str(),selectEmpty.c_str()})
     {
         const auto legacy=S::run(configured,flag);
@@ -515,6 +518,90 @@ void coastal_native_object_t::test<1>()
     checkGltf(*gltfEmpty,*emptyFrame,0);
 #ifdef FORME_COASTAL_FAKE_GL_TEST
     ensure("empty has zero ORM allocations",FakeNative::allocations==ormAlloc);
+#endif
+    // Stock glTF draw-range and sampler contract; no native scene objects,
+    // UUID injection, shader binding or draw calls.
+    namespace DRAW=ForMeWorldCoastalDraw;
+    ensure("actual PBR sampler roles",DRAW::SLOTS[0].uniform==LLShaderMgr::DIFFUSE_MAP&&
+        DRAW::SLOTS[1].uniform==LLShaderMgr::BUMP_MAP&&DRAW::SLOTS[2].uniform==LLShaderMgr::SPECULAR_MAP);
+    ensure("stale glTF draw prep refuses ownership",!DRAW::Stage::build(std::move(gltfMoved),*splitFrame)&&gltfMoved.matchesFrame(*selectedFullFrame));
+    auto drawFull=DRAW::Stage::build(std::move(gltfMoved),*selectedFullFrame);
+    ensure("full stock glTF draw resources",drawFull.has_value()&&!gltfMoved.matchesFrame(*selectedFullFrame));
+    auto verifyDraw=[&](const DRAW::Stage& stage,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t intervalCount,std::size_t expectedCorners)
+    {
+        ensure("draw prep valid matching frame",stage.matchesFrame(sourceFrame)&&!stage.runtimeReady()&&stage.ranges().size()==3*intervalCount&&stage.source());
+        std::size_t corners=0;
+        for(std::size_t i=0;i<stage.ranges().size();++i)
+        {
+            const auto& range=stage.ranges()[i];const auto* packet=stage.packet(i);
+            ensure("exact LLDrawInfo-compatible range",packet&&packet==stage.source()->source()->packet(i/3,i%3)&&
+                range.interval==i/3&&range.surface==i%3&&range.material==(i%3?1u:0u)&&range.mode==LLRender::TRIANGLES&&
+                range.start==0&&range.offset==0&&range.count==packet->indices.size()&&range.end+1u==range.count);
+            for(std::size_t k=0;k<packet->indices.size();++k)ensure("range sequential U16 corners",packet->indices[k]==k);
+            corners+=range.count;
+        }
+        ensure("draw prep bound and invalid index",corners==expectedCorners&&!stage.packet(stage.ranges().size()));
+        for(std::size_t m=0;m<2;++m)for(const auto& slot:DRAW::SLOTS)for(std::size_t l=0;l<11;++l)
+        {
+            const auto* image=stage.image(m,slot.uniform,l);
+            ensure("exact shared shader sampler image",image==stage.source()->image(m,slot.texture,l)&&(!intervalCount||image));
+        }
+        ensure("emissive absent and marking separate",!stage.image(0,LLShaderMgr::EMISSIVE_MAP,0)&&
+            (!intervalCount?!stage.markings():stage.markings()==&*stage.source()->source()->source()->road().paintImages()));
+    };
+    verifyDraw(*drawFull,*selectedFullFrame,1,13842);
+    auto drawMoved=std::move(*drawFull);
+    ensure("draw prep move invalidation",!drawFull->source()&&drawFull->ranges().empty()&&!drawFull->packet(0)&&!drawFull->markings()&&!drawFull->matchesFrame(*selectedFullFrame));
+    verifyDraw(drawMoved,*selectedFullFrame,1,13842);
+    auto drawSplit=DRAW::Stage::build(std::move(*gltfSplit),*splitFrame);ensure("split stock glTF draw resources",drawSplit.has_value()&&!drawMoved.matchesFrame(*splitFrame));
+    verifyDraw(*drawSplit,*splitFrame,2,13824);
+    auto drawPartial=DRAW::Stage::build(std::move(*gltfPartial),*oneFrame);ensure("partial stock glTF draw resources",drawPartial.has_value());
+    verifyDraw(*drawPartial,*oneFrame,1,1098);
+    auto drawEmpty=DRAW::Stage::build(std::move(*gltfEmpty),*emptyFrame);ensure("empty stock glTF draw resources",drawEmpty.has_value());
+    verifyDraw(*drawEmpty,*emptyFrame,0,0);
+    ensure("stock glTF draw prep diagnostic defaults off",G::run(drawMoved,*selectedFullFrame,false).status==G::Status::NotOptedIn);
+    ensure("stock glTF draw prep requires context",G::run(*drawSplit,*splitFrame,true).status==G::Status::InvalidContext);
+    ensure("stock glTF empty refusal",G::run(*drawEmpty,*emptyFrame,true).status==G::Status::InvalidSource);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    FakeGL::reset();const auto drawState=FakeGL::state;const auto rgbUpload=G::run(*drawSplit,*splitFrame,true);
+    ensure("packed ORM diagnostic exact counts/bytes",rgbUpload.status==G::Status::Passed&&rgbUpload.texture_levels==73&&rgbUpload.texture_bytes==25176742&&
+        rgbUpload.vertex_buffers==6&&rgbUpload.index_buffers==6&&rgbUpload.vertex_bytes==884736&&rgbUpload.index_bytes==27648&&
+        FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12}&&
+        FakeGL::generatedTextureCounts==std::vector<GLsizei>{7}&&FakeGL::deletedTextureCounts==std::vector<GLsizei>{7}&&FakeGL::clean()&&FakeGL::state==drawState);
+    std::vector<std::uint64_t> expectedTextureDigests;
+    std::size_t uploadIndex=0;
+    for(std::size_t m=0;m<2;++m)for(std::size_t k=0;k<DRAW::SLOTS.size();++k)for(std::size_t l=0;l<11;++l)
+    {
+        const auto* image=drawSplit->image(m,DRAW::SLOTS[k].uniform,l);const auto& observed=FakeGL::textureUploads.at(uploadIndex++);
+        ensure("actual glTF sampler roles/packed RGB upload bytes",image&&image->getComponents()==3&&observed.internal==static_cast<GLint>(k==0?GL_SRGB8:GL_RGB8)&&
+            observed.external==GL_RGB&&observed.digest==FakeGL::digest(image->getData(),image->getDataSize()));
+        expectedTextureDigests.push_back(observed.digest);
+    }
+    for(std::size_t l=0;l<drawSplit->markings()->levels();++l)
+    {
+        const auto* image=drawSplit->markings()->level(l);const auto& observed=FakeGL::textureUploads.at(uploadIndex++);
+        ensure("separate marking upload bytes",observed.internal==GL_RGBA8&&observed.external==GL_RGBA&&observed.digest==FakeGL::digest(image->getData(),image->getDataSize()));
+        expectedTextureDigests.push_back(observed.digest);
+    }
+    ensure("all shared images uploaded once",uploadIndex==73&&FakeGL::textureUploads.size()==73);
+    for(std::size_t i=0;i<drawSplit->ranges().size();++i)
+    {
+        const auto* packet=drawSplit->packet(i);
+        ensure("draw-range packet upload exact bytes",FakeGL::bufferUploads.at(2*i).digest==FakeGL::digest(packet->vertices.data(),packet->vertices.size())&&
+            FakeGL::bufferUploads.at(2*i+1).digest==FakeGL::digest(packet->indices.data(),packet->indices.size()*sizeof(U16)));
+    }
+    FakeGL::reset();ensure("packed empty/stale/opt-out zero calls",G::run(*drawEmpty,*emptyFrame,true).status==G::Status::InvalidSource&&
+        G::run(drawMoved,*splitFrame,true).status==G::Status::InvalidSource&&G::run(*drawSplit,*splitFrame,false).status==G::Status::NotOptedIn&&FakeGL::calls==0);
+    const auto rgbStartup=S::run(configured,selectGltf.c_str());
+    ensure("actual mode 2 startup packed source path",rgbStartup.passed()&&rgbStartup.mode==S::Mode::SelectedGltf&&
+        rgbStartup.gpu.texture_levels==73&&rgbStartup.gpu.texture_bytes==25176742&&rgbStartup.gpu.vertex_bytes==884736&&rgbStartup.gpu.index_bytes==27648&&
+        FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::clean());
+    ensure("mode2 all shared texture levels present",FakeGL::textureUploads.size()==expectedTextureDigests.size());
+    for(std::size_t i=0;i<expectedTextureDigests.size();++i)ensure("mode2 exact shared RGB ORM and paint bytes",FakeGL::textureUploads[i].digest==expectedTextureDigests[i]);
+    FakeGL::reset();FakeGL::fault=FakeGL::Fault::LateThrowBuffer;
+    const auto failedDraw=G::run(*drawSplit,*splitFrame,true);
+    ensure("packed second interval throw cleanup",failedDraw.status==G::Status::UploadFailed&&FakeGL::clean()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
+    FakeGL::reset();gGLManager.mInited=false;
 #endif
     ensure("selected stream detached",stream.detach(*streamOwner));
     ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());

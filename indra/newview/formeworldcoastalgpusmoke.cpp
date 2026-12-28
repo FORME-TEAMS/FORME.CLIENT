@@ -115,26 +115,38 @@ template<class Image> bool texture(Resources& owned,Result& report,std::size_t s
     }
     return true;
 }
-template<class Native> bool uploadTextures(const Native* native,Resources& owned,Result& report)
+template<class ImageAt> bool uploadMaterialTextures(Resources& owned,Result& report,
+    const ForMeWorldRoadNative::PaintImages& paint,bool packedOrm,ImageAt imageAt)
 {
-    if(!native||!native->road().paintImages())return false;
     if(!inEpoch(owned.epoch,[&]{glGenTextures(static_cast<GLsizei>(owned.textures.size()),owned.textures.data());})||
         !cleanError(owned.epoch))return false;
-    constexpr std::array<GLint,3> internal{GL_SRGB8,GL_RGB8,GL_R8};
-    constexpr std::array<GLenum,3> external{GL_RGB,GL_RGB,GL_RED};
+    const std::array<GLint,3> internal{GL_SRGB8,GL_RGB8,static_cast<GLint>(packedOrm?GL_RGB8:GL_R8)};
+    const std::array<GLenum,3> external{GL_RGB,GL_RGB,static_cast<GLenum>(packedOrm?GL_RGB:GL_RED)};
     for(std::size_t m=0;m<2;++m)for(std::size_t k=0;k<3;++k)
     {
-        if(!texture(owned,report,m*3+k,11,1024,1024,k==2?1:3,internal[k],external[k],
-            [&](std::size_t l){return native->image(m,k,l);}))return false;
+        if(!texture(owned,report,m*3+k,11,1024,1024,k==2&&!packedOrm?1:3,internal[k],external[k],
+            [&](std::size_t l){return imageAt(m,k,l);}))return false;
     }
-    if(report.texture_levels!=66||report.texture_bytes!=ForMeWorldCoastalNative::Stage::PBR_BYTES)return false;
-    const auto& paint=*native->road().paintImages();
+    const auto bytes=packedOrm?ForMeWorldCoastalDraw::Stage::RGB_PBR_BYTES:ForMeWorldCoastalNative::Stage::PBR_BYTES;
+    if(report.texture_levels!=66||report.texture_bytes!=bytes)return false;
     const auto* first=paint.level(0);if(!first)return false;
     const auto before=report.texture_bytes;
     if(!texture(owned,report,6,paint.levels(),first->getWidth(),first->getHeight(),4,GL_RGBA8,GL_RGBA,
         [&](std::size_t l){return paint.level(l);}))return false;
     return report.texture_levels==66+paint.levels()&&
         report.texture_bytes-before<=ForMeWorldRoadNative::PaintImages::MAX_RGBA_BYTES;
+}
+template<class Native> bool uploadTextures(const Native* native,Resources& owned,Result& report)
+{
+    if(!native||!native->road().paintImages())return false;
+    return uploadMaterialTextures(owned,report,*native->road().paintImages(),false,
+        [&](std::size_t m,std::size_t k,std::size_t l){return native->image(m,k,l);});
+}
+bool uploadTextures(const ForMeWorldCoastalDraw::Stage* source,Resources& owned,Result& report)
+{
+    if(!source||!source->markings())return false;
+    return uploadMaterialTextures(owned,report,*source->markings(),true,
+        [&](std::size_t m,std::size_t k,std::size_t l){return source->image(m,ForMeWorldCoastalDraw::SLOTS[k].uniform,l);});
 }
 bool buffer(Epoch epoch,GLuint name,const void* bytes,std::size_t n)
 {
@@ -214,5 +226,12 @@ Result run(const Upload::SelectedStage& source,const Snapshot& frame,bool opted_
     if(!source.matchesFrame(frame) || !source.intervals() || source.intervals()>Upload::SelectedStage::MAX_INTERVALS)
     {Result report;report.status=Status::InvalidSource;return report;}
     return runImpl(source.source(),3*source.intervals(),[&](std::size_t s){return source.packet(s/3,s%3);});
+}
+Result run(const ForMeWorldCoastalDraw::Stage& source,const Snapshot& frame,bool opted_in)
+{
+    if(!opted_in)return {};
+    if(!source.matchesFrame(frame)||source.ranges().empty()||source.ranges().size()>ForMeWorldCoastalDraw::Stage::MAX_DRAWS)
+    {Result report;report.status=Status::InvalidSource;return report;}
+    return runImpl(&source,source.ranges().size(),[&](std::size_t s){return source.packet(s);});
 }
 }

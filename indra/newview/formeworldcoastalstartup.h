@@ -9,7 +9,7 @@ namespace ForMeWorldCoastalStartup
 {
 namespace Gpu=ForMeWorldCoastalGpuSmoke;
 enum class Status {NotRequested,InvalidContext,FileRefused,ArchiveRejected,SourceRejected,StageRejected,ContextChanged,GpuAttempted,Exception,InvalidSelection};
-enum class Mode {LegacyFull,SelectedGap,Invalid};
+enum class Mode {LegacyFull,SelectedGap,Invalid,SelectedGltf};
 struct Result
 {
     Status status=Status::NotRequested;
@@ -29,8 +29,9 @@ struct Result
 // The path is never retained or included in Result.
 Result run(const std::filesystem::path::value_type* archivePath);
 // Native-character selection flag: unset/empty or 0 keeps the old full
-// diagnostic; 1 selects an isolated nine-tile gap fixture. Other values
-// refuse before reading the archive or calling GL. Without archive, off.
+// diagnostic; 1 selects an isolated nine-tile gap fixture, 2 the same gap
+// with stock glTF RGB ORM/draw-range preparation. Other values refuse before
+// reading the archive or calling GL. Without archive, off.
 Result run(const std::filesystem::path::value_type* archivePath,const std::filesystem::path::value_type* selectedFlag);
 const char* modeName(Mode mode) noexcept;
 const char* statusName(Status status) noexcept;

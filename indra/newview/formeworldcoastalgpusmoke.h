@@ -4,6 +4,7 @@
 #pragma once
 #include "formeworldcoastalupload.h"
 #include "formeworldcoastalselectedupload.h"
+#include "formeworldcoastaldraw.h"
 
 namespace ForMeWorldCoastalGpuSmoke
 {
@@ -25,4 +26,6 @@ Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in);
 // Empty selected CPU layouts require no upload and are refused as diagnostic
 // inputs before any GL call. The previous single-corridor overload is unchanged.
 Result run(const Upload::SelectedStage& source,const Snapshot& frame,bool opted_in);
+// Stock glTF sampler roles and packed RGB ORM, still no draw or shader bind.
+Result run(const ForMeWorldCoastalDraw::Stage& source,const Snapshot& frame,bool opted_in);
 }
