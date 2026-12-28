@@ -38,6 +38,9 @@ public:
     // Reuse the established linear-light, normalized-vector and scalar mip core.
     // Both chains or neither; source bytes and decoded rows remain available.
     std::optional<Chains> buildMips(const Source::Packet& packet,const Snapshot& frame) const;
+    // One PBR pair for all intervals, not a pair per tile. A valid
+    // empty selection has no images; callers skip this function for it.
+    std::optional<Chains> buildSelectedMips(const Source::SelectedPacket& packet,const Snapshot& frame) const;
     static constexpr bool runtimeReady(){return false;}
 private:
     Owner()=default;

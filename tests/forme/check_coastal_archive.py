@@ -285,6 +285,52 @@ int main(int argc,char** argv)
         assert(p->markings.levels.size()==packet->painted.chain.levels.size());for(std::size_t i=0;i<p->markings.levels.size();++i)assert(p->markings.levels[i].rg==packet->painted.chain.levels[i].rg);
         for(std::size_t i=0;i<1540;i+=2){assert(p->asphalt.texture_uv[i][0]<0&&p->asphalt.texture_uv[i+1][0]>0);assert(p->gravel_uv[0][i][0]<0&&p->gravel_uv[0][i+1][0]==0&&p->gravel_uv[1][i][0]==0&&p->gravel_uv[1][i+1][0]>0);assert(p->asphalt.texture_uv[i][1]==p->gravel_uv[0][i][1]&&p->asphalt.texture_uv[i][1]==p->gravel_uv[1][i][1]);}
         assert(!retained_materials->project(moved,wrong_version,0,1,64,32)&&!retained_materials->project(moved,*frame,769,1,64,32));
+        // Exact selected PBR bindings across complete, split and empty frames.
+        ForMeWorldFrame::Controller mstream;const auto materialOwner=mstream.attach("selected-pbr",identity,*moved.index());assert(materialOwner&&mstream.update(*materialOwner,1,full));
+        const auto mFullFrame=mstream.snapshot();assert(mFullFrame);
+        auto mfull=retained_materials->projectSelected(moved,mstream,*materialOwner,1,769,2,64,32);
+        assert(mfull&&mfull->matchesFrame(*mFullFrame)&&mfull->intervals().size()==1&&mfull->markings().levels.size()==7&&!mfull->runtimeReady());
+        auto mOwned=std::move(*mfull);assert(!mfull->matchesFrame(*mFullFrame)&&mfull->intervals().empty()&&mfull->markings().levels.empty());
+        auto verifySelectedMaterials=[&](const M::SelectedPacket& selected,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t count)
+        {
+            assert(selected.matchesFrame(sourceFrame));
+            std::size_t uvCount=0;
+            for(const auto& part:selected.intervals())
+            {
+                const auto ref=retained_materials->project(moved,sourceFrame,part.asphalt.ribbon.first_section,part.asphalt.ribbon.section_count,64,32);
+                assert(ref&&part.matchesFrame(sourceFrame)&&part.markings.levels.empty()&&ref->markings.levels.size()==selected.markings().levels.size());
+                samePacket(part.asphalt.ribbon,ref->asphalt.ribbon);samePacket(part.shoulders.left,ref->shoulders.left);samePacket(part.shoulders.right,ref->shoulders.right);
+                assert(part.asphalt.material_id==ref->asphalt.material_id&&part.asphalt.material_manifest_path==ref->asphalt.material_manifest_path&&
+                    part.asphalt.source_material_manifest_sha256==ref->asphalt.source_material_manifest_sha256&&part.asphalt.source_road_sha256==ref->asphalt.source_road_sha256&&
+                    part.asphalt.texture_repeat_m==ref->asphalt.texture_repeat_m&&part.asphalt.texture_uv==ref->asphalt.texture_uv&&part.gravel_uv==ref->gravel_uv);
+                const auto first=2*part.asphalt.ribbon.first_section;
+                for(std::size_t i=0;i<part.asphalt.texture_uv.size();++i)
+                {
+                    assert(part.asphalt.texture_uv[i]==p->asphalt.texture_uv[first+i]);
+                    for(std::size_t side=0;side<2;++side)assert(part.gravel_uv[side][i]==p->gravel_uv[side][first+i]);
+                }
+                for(std::size_t i=0;i<selected.markings().levels.size();++i)assert(selected.markings().levels[i].rg==ref->markings.levels[i].rg);
+                uvCount+=part.asphalt.texture_uv.size()+part.gravel_uv[0].size()+part.gravel_uv[1].size();
+            }
+            assert(uvCount==count&&selected.intervals().empty()==selected.markings().levels.empty());
+        };
+        verifySelectedMaterials(mOwned,*mFullFrame,4620);
+        assert(!materials->projectSelected(moved,mstream,*materialOwner,1,769,2,64,32));
+        assert(!retained_materials->projectSelected(moved,mstream,*attached,1,769,2,64,32)&&!retained_materials->projectSelected(moved,mstream,*materialOwner,1,768,2,64,32));
+        assert(mstream.update(*materialOwner,2,gap));const auto mGapFrame=mstream.snapshot();assert(mGapFrame);
+        const auto mSplit=retained_materials->projectSelected(moved,mstream,*materialOwner,2,768,2,64,32);
+        assert(mSplit&&mSplit->matchesFrame(*mGapFrame)&&mSplit->intervals().size()==2&&!mOwned.matchesFrame(*mGapFrame));
+        assert(mSplit->intervals()[0].asphalt.ribbon.section_count==61&&mSplit->intervals()[1].asphalt.ribbon.first_section==62&&mSplit->intervals()[1].asphalt.ribbon.section_count==707);
+        verifySelectedMaterials(*mSplit,*mGapFrame,4620);
+        assert(!retained_materials->projectSelected(moved,mstream,*materialOwner,2,768,1,64,32));
+        assert(mstream.update(*materialOwner,3,partialRoad));const auto mPartialFrame=mstream.snapshot();assert(mPartialFrame);
+        const auto mOne=retained_materials->projectSelected(moved,mstream,*materialOwner,3,61,1,64,32);
+        assert(mOne&&mOne->intervals().size()==1&&!mSplit->matchesFrame(*mPartialFrame));verifySelectedMaterials(*mOne,*mPartialFrame,372);
+        assert(mstream.update(*materialOwner,4,farRoad));const auto mEmptyFrame=mstream.snapshot();assert(mEmptyFrame);
+        const auto mEmpty=retained_materials->projectSelected(moved,mstream,*materialOwner,4,1,1,64,32);
+        assert(mEmpty&&!mOne->matchesFrame(*mEmptyFrame));verifySelectedMaterials(*mEmpty,*mEmptyFrame,0);
+        assert(mstream.detach(*materialOwner)&&!retained_materials->projectSelected(moved,mstream,*materialOwner,4,769,2,64,32));
+        std::cout<<"PASS selected PBR source UVs: full/gap 4620, partial 372, empty zero / original exact source interval parity / single shared markings / stale, moved and budget guards\n";
         std::cout<<"PASS v0.1.1 exact PBR encoded source + actual strict material binding / 4620 separate texture UVs / original geometry, marking UV and mip bytes unchanged / six encoded PNG SHA / mutation and frame rejection\n";
 #ifdef FORME_COASTAL_PNG_REAL
         namespace D=ForMeWorldCoastalTextureDecode;
@@ -294,6 +340,24 @@ int main(int argc,char** argv)
         assert(retained_materials->encodedMap(0,0)&&retained_materials->encodedMap(1,2));
         assert(!rows.buildMips(*p,wrong_version)&&rows.decoded());
         const auto chains=rows.buildMips(*p,*frame);assert(chains&&rows.decoded()&&chains->asphalt.levels.size()==11&&chains->gravel.levels.size()==11);
+        const auto sameSelectedMips=[&](const M::SelectedPacket& selected,const ForMeWorldFrame::Snapshot& sourceFrame)
+        {
+            auto shared=rows.buildSelectedMips(selected,sourceFrame);assert(shared&&rows.decoded());
+            const std::array<const M::Mips::Chain*,2> got{&shared->asphalt,&shared->gravel},expected{&chains->asphalt,&chains->gravel};
+            for(std::size_t material=0;material<2;++material)
+            {
+                const auto& a=*got[material];const auto& b=*expected[material];
+                assert(a.material_id==b.material_id&&a.manifest_sha256==b.manifest_sha256&&a.levels.size()==11&&a.levels.size()==b.levels.size());
+                for(std::size_t level=0;level<a.levels.size();++level)
+                {
+                    const auto& x=a.levels[level];const auto& y=b.levels[level];
+                    assert(x.width==y.width&&x.height==y.height&&x.base_srgb==y.base_srgb&&x.normal_gl==y.normal_gl&&x.roughness_linear==y.roughness_linear);
+                }
+            }
+        };
+        sameSelectedMips(mOwned,*mFullFrame);sameSelectedMips(*mSplit,*mGapFrame);
+        assert(!rows.buildSelectedMips(*mSplit,*mEmptyFrame)&&!rows.buildSelectedMips(*mEmpty,*mEmptyFrame)&&!rows.buildSelectedMips(*mfull,*mFullFrame));
+        std::cout<<"PASS selected PBR exact shared asphalt/gravel pair: 66 maps, byte-identical across full and split selection, no empty/stale chain\n";
         for(std::size_t m=0;m<2;++m)
         {
             const auto input=rows.input(m);assert(input);const auto& chain=m==0?chains->asphalt:chains->gravel;

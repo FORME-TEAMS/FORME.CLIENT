@@ -17,6 +17,29 @@ bool v011(const Coast::Owner& road)
 {return road.index() && road.index()->identity()==ForMeWorldPackageIndex::IndexIdentity{"FORME-WORLD-MAIN","forme.world.coastal-source","0.1.1","source-bootstrap"};}
 bool sameRibbon(const Road::Packet& a,const Road::Packet& b)
 {return a.identity==b.identity && a.attachment==b.attachment && a.frame_sequence==b.frame_sequence && a.origin_generation==b.origin_generation && a.render_origin==b.render_origin && a.road_id==b.road_id && a.first_section==b.first_section && a.section_count==b.section_count && a.required_tiles==b.required_tiles && a.surface==b.surface && a.positions==b.positions && a.uv==b.uv && a.indices==b.indices && a.normals==b.normals && a.tangents==b.tangents;}
+std::optional<Packet> bindSection(const Json::Ribbon& ribbon,const Detail::Uvs& binding,const Snapshot& frame,
+    const Road::Packet& source,Road::ShoulderPackets&& shoulders,Coast::Paint::MipChain&& markings)
+{
+    const auto first=source.first_section,count=source.section_count;
+    auto asphalt=Asphalt::build(ribbon.view(),binding.asphaltView(),Coast::RIBBON_SHA,Asphalt::MANIFEST_SHA,frame,first,count);
+    if (!asphalt || !sameRibbon(asphalt->ribbon,source)) return std::nullopt;
+    Packet out{std::move(*asphalt),std::move(markings),std::move(shoulders),{}};
+    for (std::size_t s=0;s<2;++s)
+    {
+        const auto& p=s==0?out.shoulders.left:out.shoulders.right;auto& uv=out.gravel_uv[s];
+        const auto& original=binding.value[1+s];if (2*first>original.size() || p.positions.size()>original.size()-2*first) return std::nullopt;
+        uv.reserve(p.positions.size());
+        for (std::size_t i=0;i<p.positions.size();++i)
+        {
+            const auto& v=original[2*first+i];const std::array<float,2> narrowed{static_cast<float>(v[0]),static_cast<float>(v[1])};
+            if (!std::isfinite(narrowed[0]) || !std::isfinite(narrowed[1])) return std::nullopt;
+            uv.push_back(narrowed);
+        }
+        for (std::size_t i=0;i<p.indices.size();i+=3) if (!Road::Detail::positive(uv[p.indices[i]],uv[p.indices[i+1]],uv[p.indices[i+2]])) return std::nullopt;
+    }
+    if (!out.matchesFrame(frame)) return std::nullopt;
+    return out;
+}
 }
 std::optional<Owner> Owner::decode(std::span<const std::byte> archive,const Coast::Owner& road)
 {
@@ -56,24 +79,53 @@ std::optional<Packet> Owner::project(const Coast::Owner& road,const Snapshot& fr
     {
         if (!v011(road)) return std::nullopt;
         auto corridor=road.project(frame,first,count,width,height);if (!corridor) return std::nullopt;
-        auto asphalt=Asphalt::build(mStorage->ribbon.view(),mStorage->uv.asphaltView(),Coast::RIBBON_SHA,Asphalt::MANIFEST_SHA,frame,first,count);
-        if (!asphalt || !sameRibbon(asphalt->ribbon,corridor->painted.ribbon)) return std::nullopt;
-        Packet out{std::move(*asphalt),std::move(corridor->painted.chain),std::move(corridor->shoulders),{}};
-        for (std::size_t s=0;s<2;++s)
+        return bindSection(mStorage->ribbon,mStorage->uv,frame,corridor->painted.ribbon,
+            std::move(corridor->shoulders),std::move(corridor->painted.chain));
+    }
+    catch (const std::bad_alloc&) {return std::nullopt;}
+}
+SelectedPacket::SelectedPacket(SelectedPacket&& other) noexcept :
+    mBinding(std::move(other.mBinding)),mIntervals(std::move(other.mIntervals)),mMarkings(std::move(other.mMarkings))
+{
+    other.mBinding.attachment={};other.mIntervals.clear();other.mMarkings.levels.clear();
+}
+bool SelectedPacket::matchesFrame(const Snapshot& frame) const
+{
+    if (!mBinding.matchesFrame(frame) || !mBinding.sections.empty() || !mBinding.markings.levels.empty() ||
+        frame.identity.version!="0.1.1" || frame.identity.package_id!="forme.world.coastal-source" ||
+        mIntervals.empty()!=mMarkings.levels.empty()) return false;
+    for (const auto& p:mIntervals)
+        if (!p.matchesFrame(frame) || p.asphalt.source_road_sha256!=Coast::RIBBON_SHA || !p.markings.levels.empty()) return false;
+    return true;
+}
+std::optional<SelectedPacket> Owner::projectSelected(const Coast::Owner& road,const ForMeWorldFrame::Controller& controller,
+    const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+    std::size_t section_budget,std::size_t interval_budget,std::size_t width,std::size_t height) const
+{
+    if (!mStorage || !v011(road)) return std::nullopt;
+    try
+    {
+        const auto frame=controller.snapshot();
+        if (!frame || frame->origin.attachment!=attachment || frame->origin.frame_sequence!=sequence) return std::nullopt;
+        auto selected=road.projectSelected(controller,attachment,sequence,section_budget,interval_budget,width,height);
+        if (!selected || !selected->matchesFrame(*frame)) return std::nullopt;
+        SelectedPacket result;
+        result.mMarkings=std::move(selected->markings);
+        result.mIntervals.reserve(selected->sections.size());
+        for (auto& s:selected->sections)
         {
-            const auto& p=s==0?out.shoulders.left:out.shoulders.right;auto& uv=out.gravel_uv[s];
-            const auto& original=mStorage->uv.value[1+s];if (2*first>original.size() || p.positions.size()>original.size()-2*first) return std::nullopt;
-            uv.reserve(p.positions.size());
-            for (std::size_t i=0;i<p.positions.size();++i)
-            {
-                const auto& v=original[2*first+i];const std::array<float,2> narrowed{static_cast<float>(v[0]),static_cast<float>(v[1])};
-                if (!std::isfinite(narrowed[0]) || !std::isfinite(narrowed[1])) return std::nullopt;
-                uv.push_back(narrowed);
-            }
-            for (std::size_t i=0;i<p.indices.size();i+=3) if (!Road::Detail::positive(uv[p.indices[i]],uv[p.indices[i+1]],uv[p.indices[i+2]])) return std::nullopt;
+            auto bound=bindSection(mStorage->ribbon,mStorage->uv,*frame,s.ribbon,std::move(s.shoulders),{});
+            if (!bound) return std::nullopt;
+            result.mIntervals.push_back(std::move(*bound));
+            // No second backing arrays from the original projected ribbon
+            // needed after the exact comparison.
+            s.ribbon=Road::Packet{};
         }
-        if (!out.matchesFrame(frame)) return std::nullopt;
-        return out;
+        std::vector<Coast::SelectedSection>().swap(selected->sections);
+        selected->markings.levels.clear();
+        result.mBinding=std::move(*selected);
+        if (!result.matchesFrame(*frame)) return std::nullopt;
+        return std::optional<SelectedPacket>{std::move(result)};
     }
     catch (const std::bad_alloc&) {return std::nullopt;}
 }

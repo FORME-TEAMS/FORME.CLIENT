@@ -43,6 +43,32 @@ struct Packet
     {return Asphalt::matchesFrame(asphalt,f) && Road::matchesFrame(shoulders.left,f) && Road::matchesFrame(shoulders.right,f) && gravel_uv[0].size()==shoulders.left.positions.size() && gravel_uv[1].size()==shoulders.right.positions.size() && shoulders.left.surface==Road::SurfaceKind::LeftShoulder && shoulders.right.surface==Road::SurfaceKind::RightShoulder && shoulders.left.first_section==asphalt.ribbon.first_section && shoulders.right.first_section==asphalt.ribbon.first_section && shoulders.left.section_count==asphalt.ribbon.section_count && shoulders.right.section_count==asphalt.ribbon.section_count;}
     static constexpr bool runtimeReady(){return false;}
 };
+// Move-only frame-bound selected material source. Interval packets retain
+// exactly the existing attributed geometry and metric UVs. Their individual
+// marking chains are empty: one shared analytic marking chain belongs here.
+class SelectedPacket final
+{
+public:
+    SelectedPacket(const SelectedPacket&)=delete;
+    SelectedPacket& operator=(const SelectedPacket&)=delete;
+    SelectedPacket(SelectedPacket&& other) noexcept;
+    SelectedPacket& operator=(SelectedPacket&&)=delete;
+    const std::vector<Packet>& intervals() const & {return mIntervals;}
+    const std::vector<Packet>& intervals() const &&=delete;
+    const Coast::Paint::MipChain& markings() const & {return mMarkings;}
+    const Coast::Paint::MipChain& markings() const &&=delete;
+    bool matchesFrame(const Snapshot& frame) const;
+    static constexpr bool runtimeReady(){return false;}
+private:
+    friend class Owner;
+    SelectedPacket()=default;
+    // Only the original selected metadata is retained here; no duplicate
+    // portable geometry or paint storage.
+    Coast::SelectedCorridor mBinding;
+    std::vector<Packet> mIntervals;
+    Coast::Paint::MipChain mMarkings;
+};
+
 namespace Detail
 {
 struct Uvs
@@ -65,6 +91,9 @@ public:
     std::optional<Coast::Integrity::SuppliedFile> encodedMap(std::size_t material,std::size_t map) const &;
     std::optional<Coast::Integrity::SuppliedFile> encodedMap(std::size_t,std::size_t) const &&=delete;
     std::optional<Packet> project(const Coast::Owner& road,const Snapshot& frame,std::size_t first,std::size_t count,std::size_t width,std::size_t height) const;
+    std::optional<SelectedPacket> projectSelected(const Coast::Owner& road,const ForMeWorldFrame::Controller& controller,
+        const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+        std::size_t section_budget,std::size_t interval_budget,std::size_t width,std::size_t height) const;
     static constexpr bool runtimeReady(){return false;}
 private:
     struct Storage {Json::Ribbon ribbon;Detail::Uvs uv;std::array<std::vector<std::byte>,10> bytes;};

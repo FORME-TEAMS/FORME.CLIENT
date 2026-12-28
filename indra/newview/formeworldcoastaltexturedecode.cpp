@@ -80,4 +80,12 @@ std::optional<Chains> Owner::buildMips(const Source::Packet& packet,const Snapsh
     }
     catch (const std::bad_alloc&) {return std::nullopt;}
 }
+std::optional<Chains> Owner::buildSelectedMips(const Source::SelectedPacket& packet,const Snapshot& frame) const
+{
+    if (!packet.matchesFrame(frame) || packet.intervals().empty()) return std::nullopt;
+    // All intervals are exact bindings of the same two immutable material
+    // sources. The existing per-road mip core depends on the material pins,
+    // not on the original chainage interval or its analytic marking images.
+    return buildMips(packet.intervals().front(),frame);
+}
 }
