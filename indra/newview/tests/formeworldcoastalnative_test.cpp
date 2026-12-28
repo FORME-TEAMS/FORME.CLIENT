@@ -4,6 +4,8 @@
 #include "linden_common.h"
 #include "../formeworldcoastalnative.h"
 #include "../formeworldcoastaltangents.h"
+#include "../formeworldcoastalupload.h"
+#include <cstring>
 #include <cmath>
 #include "lltut.h"
 #include <cstdlib>
@@ -15,6 +17,7 @@ namespace tut
 {
 namespace N=ForMeWorldCoastalNative;
 namespace T=ForMeWorldCoastalTangents;
+namespace U=ForMeWorldCoastalUpload;
 namespace M=ForMeWorldCoastalMaterials;
 namespace C=ForMeWorldCoastalArchive;
 namespace D=ForMeWorldCoastalTextureDecode;
@@ -102,10 +105,39 @@ void coastal_native_object_t::test<1>()
     ensure("13842 corners exactly",corners==T::Stage::MAX_CORNERS);
     auto tangentOwner=std::move(*basis);
     ensure("tangent owner move",!basis->matchesFrame(*frame) && tangentOwner.matchesFrame(*frame));
+    auto upload=U::Stage::build(std::move(tangentOwner),*frame);
+    ensure("renderer layout stage",upload.has_value() && upload->matchesFrame(*frame) && !tangentOwner.matchesFrame(*frame) && !upload->runtimeReady());
+    std::size_t vbBytes=0,ibBytes=0;
+    for(std::size_t s=0;s<3;++s)
+    {
+        const auto* packet=upload->packet(s);const auto* native=upload->source()->source();
+        const auto& original=native->road().surfaces()[s];const auto pbr=native->textureUv(s);
+        const auto tangents=upload->source()->tangents(s);
+        ensure("expanded renderer packet",packet && packet->indices.size()==4614 && packet->vertices.size()==64*4614);
+        for(std::size_t i=0;i<packet->indices.size();++i)
+        {
+            const auto j=original.indices()[i];
+            const auto match=[&](U32 attribute,const auto& value)
+            {
+                const std::size_t offset=packet->offsets[attribute]+i*sizeof(value);
+                return offset<=packet->vertices.size() && sizeof(value)<=packet->vertices.size()-offset &&
+                    std::memcmp(packet->vertices.data()+offset,&value,sizeof(value))==0;
+            };
+            ensure("renderer corner exact position, normal, PBR UV, marking UV and tangent",
+                packet->indices[i]==i && match(LLVertexBuffer::TYPE_VERTEX,original.positions()[j]) &&
+                match(LLVertexBuffer::TYPE_NORMAL,original.normals()[j]) &&
+                match(LLVertexBuffer::TYPE_TEXCOORD0,pbr[j]) && match(LLVertexBuffer::TYPE_TEXCOORD1,original.uv()[j]) &&
+                match(LLVertexBuffer::TYPE_TANGENT,tangents[i]));
+        }
+        vbBytes+=packet->vertices.size();ibBytes+=packet->indices.size()*sizeof(U16);
+    }
+    ensure("exact renderer byte budget",vbBytes==U::MAX_VERTEX_BYTES && ibBytes==U::MAX_INDEX_BYTES && !upload->packet(3));
+    auto uploadOwner=std::move(*upload);
+    ensure("renderer move invalidates old owner",!upload->matchesFrame(*frame) && uploadOwner.matchesFrame(*frame));
     // Deliberate diagnostic rebase outside authored world, not a game camera.
     ForMeWorldFrame::Inputs rebase{{-6000,13000,200},{0,0},0,30000,30000,10,{}};
     ensure("rebase accepted",controller.update(*attachment,2,rebase));const auto rebased=controller.snapshot();
-    ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !tangentOwner.matchesFrame(*rebased));
+    ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !uploadOwner.matchesFrame(*rebased));
     ensure("same ten tiles after rebase",rebased->plan.selected.size()==10);
     const auto retained=road->terrain("T0705");
     ensure("rebase retains selected terrain under new sequence",retained.has_value() && controller.copyTerrainSource(*attachment,2,retained->tile,retained->resolution,retained->sha256).has_value() && !controller.copyTerrainSource(*attachment,1,retained->tile,retained->resolution,retained->sha256));
@@ -113,9 +145,13 @@ void coastal_native_object_t::test<1>()
     ensure("stale frame refuses tangent transfer",!T::Stage::build(std::move(*rebuilt),*frame) && rebuilt->matchesFrame(*rebased));
     auto partialBasis=T::Stage::build(std::move(*rebuilt),*rebased);
     ensure("rebased one-section tangent stage",partialBasis.has_value() && partialBasis->matchesFrame(*rebased) && partialBasis->tangents(0).size()==6 && partialBasis->tangents(1).size()==6 && partialBasis->tangents(2).size()==6);
+    ensure("stale frame refuses renderer transfer",!U::Stage::build(std::move(*partialBasis),*frame) && partialBasis->matchesFrame(*rebased));
+    auto partialUpload=U::Stage::build(std::move(*partialBasis),*rebased);
+    ensure("rebased renderer one-section packet",partialUpload.has_value() && partialUpload->matchesFrame(*rebased));
+    for(std::size_t s=0;s<3;++s)ensure("one section exact layout",partialUpload->packet(s)->vertices.size()==384 && partialUpload->packet(s)->indices.size()==6);
     ForMeWorldFrame::Inputs partial{{6042,410,20},{0,0},0,0,0,1,{}};
     ensure("one tile selection",controller.update(*attachment,3,partial));const auto next=controller.snapshot();
-    ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !partialBasis->matchesFrame(*next));
+    ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !partialUpload->matchesFrame(*next));
     const auto t=road->terrain("T0705");ensure("evicted terrain inaccessible",t.has_value() && !controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
     ensure("full road refused on partial selection",!N::Stage::build(*road,*materials,*rows,*next,0,769,64,32));
     ensure("detach native frame owner",controller.detach(*attachment) && !controller.snapshot());
