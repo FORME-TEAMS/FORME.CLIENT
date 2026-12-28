@@ -30,6 +30,7 @@ include(LLImage)
 include(LLKDU)
 include(LLPhysicsExtensions)
 include(LLPrimitive)
+include(Mikktspace)
 include(LLWindow)
 include(NDOF)
 include(NVAPI)
@@ -81,6 +82,10 @@ if (HAVOK)
       endif (DARWIN)
    endif()
 endif ()
+
+if (NOT USESYSTEMLIBS)
+    set_property(SOURCE formeworldlicensedfacadetangents.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${AUTOBUILD_INSTALL_DIR}/include")
+endif()
 
 set(viewer_SOURCE_FILES
 # <Add FS includes below this line>
@@ -507,6 +512,7 @@ set(viewer_SOURCE_FILES
     formeworldpavementnative.cpp
     formeworldlicensedfacadematerialnative.cpp
     formeworldlicensedfacadeuploadprep.cpp
+    formeworldlicensedfacadetangents.cpp
     formeworldcitysource.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
@@ -1232,6 +1238,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedfacadematerialnative.h
     formeworldlicensedfacadedraw.h
     formeworldlicensedfacadeuploadprep.h
+    formeworldlicensedfacadetangents.h
     formeworldpbrnativeimage.h
     formeworldterrainattributes.h
     formeworldterrainnative.h

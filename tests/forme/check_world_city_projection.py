@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -22,9 +22,11 @@ parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 parser.add_argument('--facade-materials',action='store_true')
 parser.add_argument('--facade-native-surrogate',action='store_true')
+parser.add_argument('--facade-mikk-archive',type=Path)
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_mikk_archive and not args.facade_native_surrogate: parser.error('--facade-mikk-archive requires exact facade native surrogate fixture')
 if args.facade_native_surrogate and not args.facade_materials: parser.error('--facade-native-surrogate requires exact facade materials fixture')
 if args.facade_materials and (not args.facade_dir or args.entrance_dir): parser.error('--facade-materials requires exact facade source only')
 if bool(args.roofline_dir)!=bool(args.roofline_binding) or (args.roofline_dir and not args.entrance_dir): parser.error('--roofline-dir and --roofline-binding require exact previous entrance parents')
@@ -45,6 +47,11 @@ fixture = r'''
 #include "formeworldlicensedfacadematerialnative.h"
 #include "formeworldlicensedfacadedraw.h"
 #include "formeworldlicensedfacadeuploadprep.h"
+#ifdef FORME_FACADE_MIKK_REAL
+#include "formeworldlicensedfacadetangents.h"
+#include <cfloat>
+#include <mikktspace/mikktspace.hh>
+#endif
 #endif
 #include <set>
 #include <fstream>
@@ -915,6 +922,61 @@ std::uint64_t nativeDigest(const std::uint8_t* p,std::size_t n)
 }
 namespace FMD=ForMeWorldLicensedFacadeDraw;
 namespace FMU=ForMeWorldLicensedFacadeUploadPrep;
+#ifdef FORME_FACADE_MIKK_REAL
+namespace FMT=ForMeWorldLicensedFacadeTangents;
+// Independent genuine Mikk callback directly from pinned original indexed
+// glTF source, not the production expanded corner callback.
+struct ReferenceMikk
+{
+    const Fac::Primitive& source;
+    std::vector<std::array<float,4>> values;
+    std::size_t written=0;
+    explicit ReferenceMikk(const Fac::Primitive& p):source(p),values(p.indices.size()){}
+    std::uint32_t GetNumFaces(){return static_cast<std::uint32_t>(source.indices.size()/3);}
+    std::uint32_t GetNumVerticesOfFace(std::uint32_t face){assert(face<GetNumFaces());return 3;}
+    mikk::float3 GetPosition(std::uint32_t face,std::uint32_t vertex)
+    {const auto v=source.positions[source.indices[3*face+vertex]];return {v[0],-v[2],v[1]};}
+    mikk::float3 GetNormal(std::uint32_t face,std::uint32_t vertex)
+    {
+        const auto n=source.normals[source.indices[3*face+vertex]];const float x=n[0],y=-n[2],z=n[1];
+        const float recip=1.f/std::sqrt(x*x+y*y+z*z);return {x*recip,y*recip,z*recip};
+    }
+    mikk::float3 GetTexCoord(std::uint32_t face,std::uint32_t vertex)
+    {const auto v=source.uv[source.indices[3*face+vertex]];return {v[0],v[1],1.f};}
+    void SetTangentSpace(std::uint32_t face,std::uint32_t vertex,mikk::float3 t,bool orientation)
+    {assert(face<GetNumFaces() && vertex<3);values[3*face+vertex]={t.x,t.y,t.z,orientation?1.f:-1.f};++written;}
+};
+void checkActualFacadeTangents(FMU::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)
+{
+    const auto* p=source.corners(0)->positions.data();const auto* image=source.image(1,FMU::Channel::BaseSrgb,0);
+    const auto allocations=LLImageRaw::allocations;
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    assert(!FMT::Stage::build(std::move(source),stale) && source.matchesFrame(frame));
+    auto stage=FMT::Stage::build(std::move(source),frame);
+    assert(stage && stage->matchesFrame(frame) && !stage->matchesFrame(stale) && stage->tangentReady() && !stage->runtimeReady() && !source.matchesFrame(frame));
+    assert(stage->source()->corners(0)->positions.data()==p && stage->source()->image(1,FMU::Channel::BaseSrgb,0)==image && LLImageRaw::allocations==allocations);
+    assert(stage->source()->instance()->id==FM::BAY && stage->source()->instance()->projected_fallback_ids==std::vector<std::string>{std::string(FM::FALLBACK)});
+    std::size_t count=0,pos=0,neg=0;double maxLengthError=0,maxDot=0;
+    for (std::size_t i=0;i<3;++i)
+    {
+        ReferenceMikk ref(asset.primitives[i]);mikk::Mikktspace ctx(ref);ctx.genTangSpace();
+        const auto tangents=stage->tangents(i);const auto* c=stage->source()->corners(i);
+        assert(tangents.size()==ref.values.size() && ref.written==tangents.size() && c->source_indices.size()==tangents.size());
+        for (std::size_t j=0;j<tangents.size();++j)
+        {
+            for (S32 k=0;k<4;++k) assert(tangents[j][k]==ref.values[j][static_cast<std::size_t>(k)]);
+            const auto& t=tangents[j];const auto& n=c->normals[j];
+            maxLengthError=std::max(maxLengthError,std::abs(std::hypot(double(t[0]),double(t[1]),double(t[2]))-1));
+            maxDot=std::max(maxDot,std::abs(double(t[0])*n[0]+double(t[1])*n[1]+double(t[2])*n[2]));
+            assert(t[3]==1 || t[3]==-1);pos+=t[3]==1;neg+=t[3]==-1;
+        }
+        count+=tangents.size();
+    }
+    assert(count==FMT::TANGENTS && pos+neg==count && maxLengthError<=5e-4 && maxDot<=5e-4 && stage->tangents(3).empty());
+    auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && !stage->tangentReady() && !stage->source() && stage->tangents(0).empty());
+    std::cout << "PASS genuine pinned MikkTSpace callback / " << count << " corner tangents / " << neg << " negative and " << pos << " positive signs; max unit error " << maxLengthError << ", max orthogonality error " << maxDot << "; independent source callback exact, LL types test-only surrogate\n";
+}
+#endif
 void checkActualFacadeUploadPrep(FMD::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)
 {
     std::array<std::array<std::uint64_t,12>,2> hashes{};
@@ -964,6 +1026,9 @@ void checkActualFacadeUploadPrep(FMD::Stage&& source,const Fac::Geometry& asset,
     assert(!out->corners(3) && !out->image(0,FMU::Channel::NeutralRoughMetalRGB,12) && !out->image(3,FMU::Channel::NeutralRoughMetalRGB,0));
     auto moved=std::move(*out);assert(moved.matchesFrame(frame) && !out->matchesFrame(frame) && out->draws().empty() && !out->corners(0) && !out->image(0,FMU::Channel::BaseSrgb,0));
     std::cout << "PASS test-only CPU upload prep 13869 triangle corners / 610236 B payload; 24 RGB rough/metal images / " << bytes << " B, neutral R, shared objects/glass; source intact on returned failures, no tangents/GL\n";
+#ifdef FORME_FACADE_MIKK_REAL
+    checkActualFacadeTangents(std::move(moved),asset,frame);
+#endif
 }
 void checkActualFacadeDraw(FMN::Stage&& material,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame)
 {
@@ -1476,6 +1541,22 @@ public:
 };
 ''')
         compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp'),str(VIEW/'formeworldlicensedfacadenative.cpp'),str(VIEW/'formeworldlicensedfacadeuploadprep.cpp')])
+    if args.facade_mikk_archive:
+        archive=args.facade_mikk_archive.read_bytes()
+        assert len(archive)==14679 and hashlib.sha1(archive).hexdigest()=='fa9dcee4584df7e7271fdf69c08e6fd3122a47fc'
+        assert hashlib.sha256(archive).hexdigest()=='f347a17a4da51065f3d38be3e4aa0f19f5958a91a5daff1d1c4ce6dfa93b1277'
+        verified=work/'mikktspace-pinned.tar.zst';verified.write_bytes(archive)
+        include=work/'mikk-include';dest=include/'mikktspace';dest.mkdir(parents=True)
+        header_pins={
+            'mikk_atomic_hash_set.hh':'3bd9837e1d4ce9e72adf1b94ccf020da199905e0cf82fbdf087c927375c3a33f',
+            'mikk_float3.hh':'9e189ee4934eddea4d0c0483cec581a502acac2adb4ab3ab757da90201d526ce',
+            'mikk_util.hh':'8839d7d1e8cec8ea1e440d18af6348508f79a7a31633252209602996109b638f',
+            'mikktspace.hh':'720751b7a6ac7795e62b517d1c05c04a5b8d9c79b875cbd2c5c934f12438325a'}
+        for name,pin in header_pins.items():
+            header=subprocess.check_output(['tar','--zstd','-xOf',str(verified),'include/mikktspace/'+name])
+            assert hashlib.sha256(header).hexdigest()==pin
+            (dest/name).write_bytes(header)
+        compiler.extend(['-DFORME_FACADE_MIKK_REAL','-isystem',str(include),str(VIEW/'formeworldlicensedfacadetangents.cpp')])
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
     subprocess.run(compiler,check=True)
     raw_paths=[]
