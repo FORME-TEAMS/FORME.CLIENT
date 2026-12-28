@@ -964,6 +964,7 @@ void checkActualFacadeGpuSmoke(const FMT::Stage& stage,const Snapshot& frame)
     assert(FMG::run(stage,stale,true).status==Status::InvalidSource && FakeGL::calls==0);
     FakeGL::mainThread=false;assert(run().status==Status::InvalidContext && FakeGL::calls==0);FakeGL::mainThread=true;
     gGLManager.mIsDisabled=true;assert(run().status==Status::InvalidContext && FakeGL::calls==0);gGLManager.mIsDisabled=false;
+    gGLManager.epoch=0;assert(run().status==Status::InvalidContext && FakeGL::calls==0);gGLManager.epoch=1;
     FakeGL::error=GL_INVALID_OPERATION;assert(run().status==Status::PreexistingError && FakeGL::error==GL_NO_ERROR && FakeGL::clean() && FakeGL::state==initial);
     FakeGL::context=false;assert(run().status==Status::InvalidContext && FakeGL::clean() && FakeGL::state==initial);
     for(auto fault:{FakeGL::Fault::PartialTextures,FakeGL::Fault::PartialBuffers,FakeGL::Fault::WrongFormat,FakeGL::Fault::WrongDimensions,
@@ -974,8 +975,16 @@ void checkActualFacadeGpuSmoke(const FMT::Stage& stage,const Snapshot& frame)
     }
     FakeGL::reset();FakeGL::fault=FakeGL::Fault::Restore;
     assert(run().status==Status::CleanupFailed && FakeGL::clean() && FakeGL::state!=initial && stage.matchesFrame(frame));
+    for(auto fault:{FakeGL::Fault::RetireDuringTexture,FakeGL::Fault::ReplaceDuringTexture})
+    {
+        FakeGL::reset();FakeGL::fault=fault;
+        const auto retired=run();
+        assert(retired.status==Status::ContextRetired && retired.context_generation==1 && FakeGL::retiredAt!=0 && FakeGL::calls==FakeGL::retiredAt);
+        assert(!FakeGL::clean() && FakeGL::textures.size()==7 && FakeGL::buffers.empty() && stage.matchesFrame(frame));
+        // Mock reset models loss of old context bookkeeping, not verified GPU deletion.
+    }
     FakeGL::reset();const auto result=run();
-    assert(result.status==Status::Passed && result.texture_levels==84 && result.vertex_buffers==3 && result.index_buffers==3 &&
+    assert(result.status==Status::Passed && result.context_generation==1 && result.texture_levels==84 && result.vertex_buffers==3 && result.index_buffers==3 &&
         result.texture_bytes==FMG::TEXTURE_BYTES && result.vertex_bytes==FMG::VERTEX_BYTES && result.index_bytes==FMG::INDEX_BYTES &&
         FakeGL::clean() && FakeGL::state==initial && stage.matchesFrame(frame));
     assert(FakeGL::textureUploads.size()==84 && FakeGL::bufferUploads.size()==6);
@@ -1001,7 +1010,7 @@ void checkActualFacadeGpuSmoke(const FMT::Stage& stage,const Snapshot& frame)
         assert(vb.size==v.size() && vb.digest==nativeDigest(v.data(),v.size()));
         assert(ib.size==c->local_indices.size()*sizeof(U16) && ib.digest==nativeDigest(reinterpret_cast<const std::uint8_t*>(c->local_indices.data()),ib.size));
     }
-    std::cout << "PASS test-only GL state mock genuine diagnostic API: 84 uploaded mip data digests / 6 buffer digests / 123837320 logical bytes; 7 injected upload failures + restore failure + dirty error/thread/context gates; all mock names deleted, raw state restored on success\n";
+    std::cout << "PASS test-only GL state mock genuine diagnostic API: 84 uploaded mip data digests / 6 buffer digests / 123837320 logical bytes; 7 injected upload failures + restore failure + dirty error/thread/context gates; all mock names deleted, raw state restored on success; retired/replaced generation refuses any subsequent GL calls (no claim old names were deleted)\n";
 }
 #endif
 void checkActualFacadeTangents(FMU::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)

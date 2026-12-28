@@ -36,6 +36,7 @@
 #include "llsys.h"
 
 #include "llgl.h"
+#include "formeworldglcontextgeneration.h"
 #include "llglstates.h"
 #include "llrender.h"
 
@@ -1072,6 +1073,18 @@ void LLGLManager::initWGL()
 #endif
 
 // return false if unable (or unwilling due to old drivers) to init GL
+namespace
+{
+ForMeGLContextGeneration::Generation sForMeRenderContextGeneration;
+}
+std::uint64_t LLGLManager::renderContextGeneration() const noexcept
+{
+    return this==&gGLManager?sForMeRenderContextGeneration.active():0;
+}
+void LLGLManager::retireRenderContextGeneration() noexcept
+{
+    if (this==&gGLManager) sForMeRenderContextGeneration.retire();
+}
 bool LLGLManager::initGL()
 {
     LL_INFOS("RenderInit") << "Initializing OpenGL" << LL_ENDL; // <FS:Beq/> Extra logging to confirm usage on Linux
@@ -1079,6 +1092,7 @@ bool LLGLManager::initGL()
     {
         LL_ERRS("RenderInit") << "Calling init on LLGLManager after already initialized!" << LL_ENDL;
     }
+    ForMeGLContextGeneration::Initialization generation(this==&gGLManager?&sForMeRenderContextGeneration:nullptr);
 
 #if 0 && LL_WINDOWS
     if (!glGetStringi)
@@ -1306,6 +1320,7 @@ bool LLGLManager::initGL()
     }
 
     initGLStates();
+    generation.publish();
 
     return true;
 }
@@ -1429,6 +1444,7 @@ void LLGLManager::asLLSD(LLSD& info)
 
 void LLGLManager::shutdownGL()
 {
+    retireRenderContextGeneration();
     if (mInited)
     {
         glFinish();

@@ -14,11 +14,11 @@ constexpr GLenum GL_UNPACK_ALIGNMENT=0x0CF5,GL_UNPACK_ROW_LENGTH=0x0CF2,GL_UNPAC
 constexpr GLenum GL_SRGB8=0x8C41,GL_SRGB8_ALPHA8=0x8C43,GL_RGB8=0x8051,GL_RGB=0x1907,GL_RGBA=0x1908,GL_UNSIGNED_BYTE=0x1401;
 constexpr GLenum GL_TEXTURE_BASE_LEVEL=0x813C,GL_TEXTURE_MAX_LEVEL=0x813D,GL_TEXTURE_MIN_FILTER=0x2801,GL_TEXTURE_MAG_FILTER=0x2800,GL_TEXTURE_WRAP_S=0x2802,GL_TEXTURE_WRAP_T=0x2803,GL_LINEAR_MIPMAP_LINEAR=0x2703,GL_LINEAR=0x2601,GL_REPEAT=0x2901;
 constexpr GLenum GL_TEXTURE_WIDTH=0x1000,GL_TEXTURE_HEIGHT=0x1001,GL_TEXTURE_INTERNAL_FORMAT=0x1003,GL_STATIC_DRAW=0x88E4,GL_BUFFER_SIZE=0x8764;
-struct FakeGLManager {bool mInited=true,mIsDisabled=false;float mGLVersion=3.3f;};
+struct FakeGLManager {bool mInited=true,mIsDisabled=false;float mGLVersion=3.3f;std::uint64_t epoch=1; std::uint64_t renderContextGeneration() const noexcept {return epoch;}};
 inline FakeGLManager gGLManager;
 namespace FakeGL
 {
-enum class Fault {None,PartialTextures,PartialBuffers,WrongFormat,WrongDimensions,WrongBufferSize,UploadError,Restore,ThrowBuffer};
+enum class Fault {None,PartialTextures,PartialBuffers,WrongFormat,WrongDimensions,WrongBufferSize,UploadError,Restore,ThrowBuffer,RetireDuringTexture,ReplaceDuringTexture};
 struct Texture {GLuint id;GLint level,internal,w,h;GLenum external;std::uint64_t digest;};
 struct Buffer {GLuint id;std::size_t size;std::uint64_t digest;};
 inline std::map<GLenum,GLint> state;
@@ -27,6 +27,7 @@ inline std::vector<Texture> textureUploads;
 inline std::vector<Buffer> bufferUploads;
 inline std::map<std::pair<GLuint,GLenum>,GLint> params;
 inline std::size_t calls=0;
+inline std::size_t retiredAt=0;
 inline GLuint next=1000;
 inline GLenum error=GL_NO_ERROR;
 inline Fault fault=Fault::None;
@@ -41,7 +42,7 @@ inline void reset()
     state={{GL_ACTIVE_TEXTURE,0x84E3},{GL_TEXTURE_BINDING_2D,71},{GL_PIXEL_UNPACK_BUFFER_BINDING,72},{GL_COPY_WRITE_BUFFER_BINDING,73},
         {GL_UNPACK_ALIGNMENT,8},{GL_UNPACK_ROW_LENGTH,17},{GL_UNPACK_SKIP_ROWS,3},{GL_UNPACK_SKIP_PIXELS,4},{GL_UNPACK_IMAGE_HEIGHT,29},
         {GL_UNPACK_SKIP_IMAGES,2},{GL_UNPACK_SWAP_BYTES,1},{GL_UNPACK_LSB_FIRST,1},{GL_MAX_TEXTURE_SIZE,4096}};
-    textures.clear();buffers.clear();textureUploads.clear();bufferUploads.clear();params.clear();calls=0;next=1000;error=GL_NO_ERROR;fault=Fault::None;
+    textures.clear();buffers.clear();textureUploads.clear();bufferUploads.clear();params.clear();calls=0;retiredAt=0;next=1000;error=GL_NO_ERROR;fault=Fault::None;
     context=true;mainThread=true;gGLManager=FakeGLManager{};
 }
 inline bool clean() {return textures.empty() && buffers.empty();}
@@ -87,6 +88,7 @@ inline void glTexImage2D(GLenum target,GLint level,GLint internal,GLsizei w,GLsi
     for(auto p:{GL_UNPACK_ROW_LENGTH,GL_UNPACK_SKIP_ROWS,GL_UNPACK_SKIP_PIXELS,GL_UNPACK_IMAGE_HEIGHT,GL_UNPACK_SKIP_IMAGES,GL_UNPACK_SWAP_BYTES,GL_UNPACK_LSB_FIRST}) assert(FakeGL::state.at(p)==0);
     if(FakeGL::fault==FakeGL::Fault::UploadError && FakeGL::textureUploads.size()==3){FakeGL::error=GL_OUT_OF_MEMORY;return;}
     FakeGL::textureUploads.push_back({id,level,internal,w,h,external,FakeGL::digest(bytes,std::size_t(w)*h*(external==GL_RGB?3:4))});
+    if ((FakeGL::fault==FakeGL::Fault::RetireDuringTexture || FakeGL::fault==FakeGL::Fault::ReplaceDuringTexture) && FakeGL::textureUploads.size()==3) {gGLManager.epoch=FakeGL::fault==FakeGL::Fault::RetireDuringTexture?0:2;FakeGL::retiredAt=FakeGL::calls;}
 }
 inline void glGetTexLevelParameteriv(GLenum target,GLint level,GLenum p,GLint* v)
 {

@@ -48,6 +48,7 @@ set(llrender_HEADER_FILES
     llfontbitmapcache.h
     llfontregistry.h
     llgl.h
+    formeworldglcontextgeneration.h
     llglheaders.h
     llglslshader.h
     llglstates.h

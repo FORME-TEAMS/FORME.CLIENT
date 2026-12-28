@@ -3523,6 +3523,7 @@ void LLViewerWindow::shutdownViews()
 
 void LLViewerWindow::shutdownGL()
 {
+    gGLManager.retireRenderContextGeneration();
     //--------------------------------------------------------
     // Shutdown GL cleanly.  Order is very important here.
     //--------------------------------------------------------
@@ -8028,6 +8029,7 @@ void LLViewerWindow::dumpState()
 
 void LLViewerWindow::stopGL()
 {
+    gGLManager.retireRenderContextGeneration();
     //Note: --bao
     //if not necessary, do not change the order of the function calls in this function.
     //if change something, make sure it will not break anything.

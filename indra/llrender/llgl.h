@@ -30,6 +30,7 @@
 // This file contains various stuff for handling gl extensions and other gl related stuff.
 
 #include <functional>
+#include <cstdint>
 #include <string>
 #include <unordered_map>
 #include <list>
@@ -69,6 +70,9 @@ public:
 
     bool initGL();
     void shutdownGL();
+    // Thread-safe process-local metadata only; zero means unavailable/retired.
+    std::uint64_t renderContextGeneration() const noexcept;
+    void retireRenderContextGeneration() noexcept;
 
 #if LL_WINDOWS
     void initWGL(); // Initializes stupid WGL extensions
