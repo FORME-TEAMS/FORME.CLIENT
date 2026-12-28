@@ -11,6 +11,13 @@ namespace Decode=ForMeWorldCoastalTextureDecode;
 namespace Native=ForMeWorldRoadNative;
 namespace Mips=ForMeWorldAsphaltMips;
 using Source::Snapshot;
+// Internal CPU geometry/marking parity checks shared by the single and
+// selected corridor owners. No admission of caller-supplied native data.
+namespace Detail
+{
+bool sameSurface(const Native::Surface& native,const Source::Road::Packet& source);
+bool samePaint(const Native::PaintImages& native,const Source::Coast::Paint::MipChain& source);
+}
 // One native CPU mesh+marking owner, separate PBR UVs and two reusable sets
 // of RGB/RGB/L mip byte images. Both shoulders share one gravel image set.
 // No GL/sampler, normal-map tangent certification, drawable or activation.

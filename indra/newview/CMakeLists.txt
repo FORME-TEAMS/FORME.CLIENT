@@ -524,6 +524,7 @@ set(viewer_SOURCE_FILES
     formeworldcoastalmaterials.cpp
     formeworldcoastaltexturedecode.cpp
     formeworldcoastalnative.cpp
+    formeworldcoastalnativeselected.cpp
     formeworldcoastaltangents.cpp
     formeworldcoastalupload.cpp
     formeworldcoastalgpusmoke.cpp
@@ -1240,6 +1241,7 @@ set(viewer_HEADER_FILES
     formeworldcoastalmaterials.h
     formeworldcoastaltexturedecode.h
     formeworldcoastalnative.h
+    formeworldcoastalnativeselected.h
     formeworldcoastaltangents.h
     formeworldcoastalupload.h
     formeworldcoastalgpusmoke.h

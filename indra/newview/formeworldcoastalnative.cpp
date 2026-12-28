@@ -5,10 +5,10 @@
 #include "formeworldpbrnativeimage.h"
 namespace ForMeWorldCoastalNative
 {
-namespace
-{
 using ForMeWorldPbrNativeImage::copyImage;
 using ForMeWorldPbrNativeImage::imageShape;
+namespace Detail
+{
 bool sameSurface(const Native::Surface& n,const Source::Road::Packet& p)
 {
     const auto count=p.positions.size();
@@ -34,6 +34,8 @@ bool samePaint(const Native::PaintImages& native,const Source::Coast::Paint::Mip
     return true;
 }
 }
+using Detail::sameSurface;
+using Detail::samePaint;
 const LLImageRaw* Stage::image(std::size_t material,std::size_t map,std::size_t level) const &
 {return material<2 && map<3 && level<mImages[material].size()?mImages[material][level].map[map].get():nullptr;}
 bool Stage::matchesFrame(const Snapshot& frame) const

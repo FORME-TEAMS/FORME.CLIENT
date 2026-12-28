@@ -66,6 +66,7 @@ fixture=r'''
 #ifdef FORME_COASTAL_NATIVE_SURROGATE
 #include "formeworldcoastalnative.h"
 #include "formeworldroadnativeselected.h"
+#include "formeworldcoastalnativeselected.h"
 #endif
 #include <cassert>
 #include <bit>
@@ -401,6 +402,84 @@ int main(int argc,char** argv)
         std::size_t native_bytes=0;
         for(std::size_t m=0;m<2;++m){const auto& chain=m==0?chains->asphalt:chains->gravel;for(std::size_t l=0;l<11;++l){const auto& level=chain.levels[l];const std::array<const std::vector<std::uint8_t>*,3> source{&level.base_srgb,&level.normal_gl,&level.roughness_linear};for(std::size_t k=0;k<3;++k){const auto* image=owned.image(m,k,l);assert(image&&image->getDataSize()==static_cast<S32>(source[k]->size())&&std::equal(source[k]->begin(),source[k]->end(),image->getData()));native_bytes+=source[k]->size();}}}
         assert(native_bytes==N::Stage::PBR_BYTES&&owned.road().paintImages()->levels()==7&&owned.road().surfaces().size()==3);
+        // Exact selected PBR native owner (LL test-only types) from current
+        // controller, one shared material pair regardless of interval count.
+        ForMeWorldFrame::Controller nstream;const auto nOwner=nstream.attach("native-selected-pbr",identity,*moved.index());assert(nOwner&&nstream.update(*nOwner,1,full));
+        const auto nFullFrame=nstream.snapshot();assert(nFullFrame);
+        auto verifyNativeSelected=[&](const N::SelectedStage& actual,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t sectionBudget,std::size_t intervalBudget,std::size_t expectedUvCount)
+        {
+            assert(actual.matchesFrame(sourceFrame)&&!actual.runtimeReady());
+            const auto original=moved.projectSelected(nstream,*nOwner,sourceFrame.origin.frame_sequence,sectionBudget,intervalBudget,64,32);
+            const auto expected=retained_materials->projectSelected(moved,nstream,*nOwner,sourceFrame.origin.frame_sequence,sectionBudget,intervalBudget,64,32);
+            assert(original&&expected&&actual.road().intervals().size()==expected->intervals().size());
+            nativeParity(actual.road(),*original,sourceFrame);
+            std::size_t uvCount=0;
+            for(std::size_t i=0;i<expected->intervals().size();++i)
+            {
+                const auto& part=expected->intervals()[i];
+                const std::array<const std::vector<std::array<float,2>>*,3> src{&part.asphalt.texture_uv,&part.gravel_uv[0],&part.gravel_uv[1]};
+                for(std::size_t k=0;k<3;++k)
+                {
+                    const auto uv=actual.textureUv(i,k);assert(uv.size()==src[k]->size());
+                    for(std::size_t v=0;v<uv.size();++v)assert(uv[v].mV[0]==(*src[k])[v][0]&&uv[v].mV[1]==(*src[k])[v][1]);
+                    uvCount+=uv.size();
+                }
+            }
+            assert(uvCount==expectedUvCount&&actual.textureUv(expected->intervals().size(),0).empty()&&actual.textureUv(0,3).empty());
+            std::size_t bytes=0;
+            for(std::size_t m=0;m<2;++m)
+            {
+                const auto& chain=m==0?chains->asphalt:chains->gravel;
+                for(std::size_t l=0;l<chain.levels.size();++l)
+                {
+                    const auto& level=chain.levels[l];const std::array<const std::vector<std::uint8_t>*,3> src{&level.base_srgb,&level.normal_gl,&level.roughness_linear};
+                    for(std::size_t k=0;k<3;++k)
+                    {
+                        const auto* image=actual.image(m,k,l);
+                        if(expected->intervals().empty()){assert(!image);continue;}
+                        assert(image&&image->getWidth()==level.width&&image->getHeight()==level.height&&image->getComponents()==(k==2?1:3)&&
+                            image->getDataSize()==static_cast<S32>(src[k]->size())&&std::equal(src[k]->begin(),src[k]->end(),image->getData()));
+                        bytes+=src[k]->size();
+                    }
+                }
+            }
+            assert(bytes==(expected->intervals().empty()?0:N::SelectedStage::PBR_BYTES)&&!actual.image(2,0,0)&&!actual.image(0,3,0)&&!actual.image(0,0,11));
+        };
+        auto selectedAlloc=FakeNative::allocations;
+        auto nativePbrFull=N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,1,769,2,64,32);
+        assert(nativePbrFull&&FakeNative::allocations==selectedAlloc+73);
+        verifyNativeSelected(*nativePbrFull,*nFullFrame,769,2,4620);
+        auto nativePbrMoved=std::move(*nativePbrFull);
+        assert(!nativePbrFull->matchesFrame(*nFullFrame)&&nativePbrFull->road().intervals().empty()&&nativePbrFull->textureUv(0,0).empty()&&!nativePbrFull->image(0,0,0));
+        verifyNativeSelected(nativePbrMoved,*nFullFrame,769,2,4620);
+        selectedAlloc=FakeNative::allocations;
+        assert(!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*attached,1,769,2,64,32)&&FakeNative::allocations==selectedAlloc);
+        assert(!N::SelectedStage::build(moved,*retained_materials,*decoded,nstream,*nOwner,1,769,2,64,32)&&FakeNative::allocations==selectedAlloc);
+        assert(!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,1,768,2,64,32)&&FakeNative::allocations==selectedAlloc);
+        assert(nstream.update(*nOwner,2,gap));const auto nGapFrame=nstream.snapshot();assert(nGapFrame&&!nativePbrMoved.matchesFrame(*nGapFrame));
+        selectedAlloc=FakeNative::allocations;
+        auto nativePbrSplit=N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,2,768,2,64,32);
+        assert(nativePbrSplit&&nativePbrSplit->road().intervals().size()==2&&FakeNative::allocations==selectedAlloc+73);
+        verifyNativeSelected(*nativePbrSplit,*nGapFrame,768,2,4620);
+        assert(!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,2,768,1,64,32));
+        const auto* retainedPbr=nativePbrSplit->image(1,2,0);
+        FakeNative::fail_after=0;assert(!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,2,768,2,64,32));
+        FakeNative::fail_after=11;assert(!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,2,768,2,64,32));
+        FakeNative::fail_after=-1;
+        assert(retainedPbr&&nativePbrSplit->image(1,2,0)==retainedPbr&&rows.decoded()&&retained_materials->encodedMap(1,2)&&nstream.snapshot()->origin.frame_sequence==2);
+        verifyNativeSelected(*nativePbrSplit,*nGapFrame,768,2,4620);
+        assert(nstream.update(*nOwner,3,partialRoad));const auto nOneFrame=nstream.snapshot();assert(nOneFrame&&!nativePbrSplit->matchesFrame(*nOneFrame));
+        selectedAlloc=FakeNative::allocations;
+        auto nativePbrOne=N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,3,61,1,64,32);
+        assert(nativePbrOne&&FakeNative::allocations==selectedAlloc+73);
+        verifyNativeSelected(*nativePbrOne,*nOneFrame,61,1,372);
+        assert(nstream.update(*nOwner,4,farRoad));const auto nEmptyFrame=nstream.snapshot();assert(nEmptyFrame&&!nativePbrOne->matchesFrame(*nEmptyFrame));
+        selectedAlloc=FakeNative::allocations;
+        auto nativePbrEmpty=N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,4,1,1,64,32);
+        assert(nativePbrEmpty&&nativePbrEmpty->road().intervals().empty()&&FakeNative::allocations==selectedAlloc);
+        verifyNativeSelected(*nativePbrEmpty,*nEmptyFrame,1,1,0);
+        assert(nstream.detach(*nOwner)&&!N::SelectedStage::build(moved,*retained_materials,rows,nstream,*nOwner,4,769,2,64,32));
+        std::cout<<"PASS selected native CPU PBR owner: full/split 4620 UV, partial 372, empty zero / exactly 73 shared image allocations per nonempty, 0 empty / all native lanes and 66 PBR map bytes / two returned invalid images, move and stale guards (LL stand-ins)\n";
         std::cout<<"PASS actual archive/libpng/Boost plus test-only native CPU LL API / 4620 geometry/UVs / 66 PBR images exact byte parity, 7 paint levels / two injected returned-invalid allocations retain owners / stale and moved-from rejection\n";
 #endif
         std::cout<<"PASS genuine pinned libpng six original top-down RGB/RGB/L maps, full byte SHA parity, both 11-level PBR mip chains, source preserved / wrong frame and moved-from rejection; 280 numeric sample comparisons\n";
@@ -428,6 +507,6 @@ with tempfile.TemporaryDirectory() as td:
             'v2math.h':'class LLVector2 {public:float mV[2]{};LLVector2()=default;LLVector2(float a,float b):mV{a,b}{}};',
             'llimage.h':'#include "linden_common.h"\nnamespace FakeNative {inline int fail_after=-1; inline std::size_t allocations=0;}\nclass LLImageRaw {U16 w,h;S8 c;std::vector<U8> data;public:LLImageRaw(U16 x,U16 y,S8 n):w(x),h(y),c(n){++FakeNative::allocations;if(FakeNative::fail_after==0)return;if(FakeNative::fail_after>0)--FakeNative::fail_after;data.resize(std::size_t(w)*h*c);} U16 getWidth()const{return w;} U16 getHeight()const{return h;} S8 getComponents()const{return c;} S32 getDataSize()const{return static_cast<S32>(data.size());} bool isBufferInvalid()const{return data.empty();} U8* getData(){return data.empty()?nullptr:data.data();} const U8* getData()const{return data.empty()?nullptr:data.data();}}; template<class T> class LLPointer {std::shared_ptr<T> p;public:LLPointer()=default;LLPointer(T* t):p(t){} T* get()const{return p.get();} T* operator->()const{return p.get();} explicit operator bool()const{return bool(p);} }; struct LLImageDataLock{explicit LLImageDataLock(LLImageRaw*){}};struct LLImageDataSharedLock{explicit LLImageDataSharedLock(const LLImageRaw*){}};'}
         for name,value in headers.items(): (standin/name).write_text('#pragma once\n'+value+'\n')
-    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror',*(['-I',str(standin),'-DFORME_COASTAL_NATIVE_SURROGATE',*[str(VIEW/name) for name in ('formeworldcoastalnative.cpp','formeworldroadnative.cpp','formeworldroadnativeselected.cpp','formeworldroadsource.cpp')]] if args.native_surrogate else []),'-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),*(['-DFORME_COASTAL_PNG_REAL','-isystem',str(png/'include/libpng16'),str(VIEW/'formeworldcoastaltexturedecode.cpp')] if args.png_prefix else []),str(b),*([str(png_lib)] if args.png_prefix else []),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
+    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror',*(['-I',str(standin),'-DFORME_COASTAL_NATIVE_SURROGATE',*[str(VIEW/name) for name in ('formeworldcoastalnative.cpp','formeworldcoastalnativeselected.cpp','formeworldroadnative.cpp','formeworldroadnativeselected.cpp','formeworldroadsource.cpp')]] if args.native_surrogate else []),'-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),*(['-DFORME_COASTAL_PNG_REAL','-isystem',str(png/'include/libpng16'),str(VIEW/'formeworldcoastaltexturedecode.cpp')] if args.png_prefix else []),str(b),*([str(png_lib)] if args.png_prefix else []),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
     subprocess.run([str(exe),str(archive),'0.1.1' if v011 else '0.1.0'],check=True)
 print(f'PASS independent all {61 if v011 else 58} ZIP CRC / {60 if v011 else 57} inventory SHA; coastal reader decodes {15 if v011 else 14} selected members')
