@@ -521,6 +521,7 @@ set(viewer_SOURCE_FILES
     formeworldt0403archive.cpp
     formeworldcoastalarchive.cpp
     formeworldcoastalmaterials.cpp
+    formeworldcoastaltexturedecode.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1230,6 +1231,7 @@ set(viewer_HEADER_FILES
     formeworldt0403archive.h
     formeworldcoastalarchive.h
     formeworldcoastalmaterials.h
+    formeworldcoastaltexturedecode.h
     formeworldfixedarchive.h
     formeworldlicensedfacadetexturedecode.h
     formeworldlicensedfacadematerial.h
@@ -2560,6 +2562,7 @@ target_link_libraries(${VIEWER_BINARY_NAME}
         llcorehttp
         llcommon
         ll::openssl
+    ll::libpng
     ll::zlib-ng
         llmeshoptimizer
         lllogin

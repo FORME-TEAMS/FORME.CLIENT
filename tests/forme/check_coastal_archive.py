@@ -12,7 +12,8 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/'indra/newview'
-p=argparse.ArgumentParser();p.add_argument('--archive',type=Path,required=True);p.add_argument('--boost-prefix',type=Path,required=True);p.add_argument('--zlib-prefix',type=Path,required=True);p.add_argument('--materials',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--archive',type=Path,required=True);p.add_argument('--boost-prefix',type=Path,required=True);p.add_argument('--zlib-prefix',type=Path,required=True);p.add_argument('--materials',action='store_true');p.add_argument('--png-prefix',type=Path);args=p.parse_args()
+if args.png_prefix and not args.materials: p.error('--png-prefix requires --materials')
 archive=args.archive.resolve();raw=archive.read_bytes()
 v011=len(raw)==45063799 and hashlib.sha256(raw).hexdigest()=='36321760b63670802923490305984ee6b0ca25cae437cb6855cfcc66b4b7c511'
 assert v011 or (len(raw)==43570616 and hashlib.sha256(raw).hexdigest()=='09137f8839671e22d83a18fe3e9f3fc26fe2624d7af9fa83bbc74df3f03359d8')
@@ -31,6 +32,15 @@ with zipfile.ZipFile(archive) as z:
                 with Image.open(io.BytesIO(png)) as image:
                     assert image.size==(1024,1024) and image.mode==mode
                     image.load()
+                    if args.png_prefix:
+                        raw_pins={
+                            ('asphalt_01','base-color-1k.png'):'321e32472a263a5130a6be703e34f0e0d66f60c0b8c03d73bdf207f9b8d58ebe',
+                            ('asphalt_01','normal-gl-1k.png'):'d6f0a1d22a83e208dc2448383e63e145f5dbf478b4eb5d7f0be73a8f3112af25',
+                            ('asphalt_01','roughness-1k.png'):'c23056bebb8579878de992eaae96406debe782e13b8699148ee346cc6231417c',
+                            ('sandy_gravel','base-color-1k.png'):'7ade75bb00a0936b4bcf977eb8710111a7bafb023515d19d1d526226109d2892',
+                            ('sandy_gravel','normal-gl-1k.png'):'23f617440c3fcfd7130ffdbb157261c36b1f63489aed87e96da882406cdb3491',
+                            ('sandy_gravel','roughness-1k.png'):'89b5cc36e879e600b6c6bc500cc6db349e324b4222acbf5ad07abf3d70a20a12'}
+                        assert hashlib.sha256(image.tobytes()).hexdigest()==raw_pins[(folder,name)]
                 offset=8;chunks=[]
                 while offset<len(png):
                     n=struct.unpack_from('>I',png,offset)[0];chunks.append(png[offset+4:offset+8]);offset+=12+n
@@ -39,10 +49,18 @@ boost=args.boost_prefix.resolve();zlib=args.zlib_prefix.resolve()
 b=boost/'lib/release/libboost_json.a';l=zlib/'lib/release/libz.a'
 for path,digest in ((b,'077cf3d136235e6c6a6324bbda5c9c15d27d4dfe99872514af2253fff7e32702'),(boost/'include/boost/json.hpp','6615d6bc8171fa99bab1110c8d99decc5f6f3d15506d312becd9883df2e88372'),(l,'7a44a8c0e6ee923ec56006df258c2c90ea3bbc91fc2d18a4d8a4e1e234c91a6f'),(zlib/'include/zlib-ng/zlib.h','f867bbda51d7f3f4a8e5617509a26b771f68b2948408cf5bba6fdca41ae70282')):
     assert hashlib.sha256(path.read_bytes()).hexdigest()==digest
+if args.png_prefix:
+    png=args.png_prefix.resolve()
+    png_lib=png/'lib/release/libpng16.a'
+    for path,pin in ((png_lib,'e6f3b3b6d363975d9bfdce415cdf61b758fbcf7b2ea4f5a96d1d767dbb703918'),(png/'include/libpng16/png.h','2689685b19935b98100a4fddc6917b69efe064707aaf44c9b06902c237b54e6c'),(png/'include/libpng16/pngconf.h','ae420b1e62447b5faa8ceb7c242534dcb636d4ed1055e465ce48a4f58485f5ff'),(png/'include/libpng16/pnglibconf.h','d1c5e535e2b22da17f72fe4cf534fb66d40e513d39b6611ebeffcfcd3d4c126b')):
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==pin
 fixture=r'''
 #include "formeworldcoastalarchive.h"
 #ifdef FORME_COASTAL_MATERIALS
 #include "formeworldcoastalmaterials.h"
+#endif
+#ifdef FORME_COASTAL_PNG_REAL
+#include "formeworldcoastaltexturedecode.h"
 #endif
 #include <cassert>
 #include <bit>
@@ -124,6 +142,44 @@ int main(int argc,char** argv)
         for(std::size_t i=0;i<1540;i+=2){assert(p->asphalt.texture_uv[i][0]<0&&p->asphalt.texture_uv[i+1][0]>0);assert(p->gravel_uv[0][i][0]<0&&p->gravel_uv[0][i+1][0]==0&&p->gravel_uv[1][i][0]==0&&p->gravel_uv[1][i+1][0]>0);assert(p->asphalt.texture_uv[i][1]==p->gravel_uv[0][i][1]&&p->asphalt.texture_uv[i][1]==p->gravel_uv[1][i][1]);}
         assert(!retained_materials->project(moved,wrong_version,0,1,64,32)&&!retained_materials->project(moved,*frame,769,1,64,32));
         std::cout<<"PASS v0.1.1 exact PBR encoded source + actual strict material binding / 4620 separate texture UVs / original geometry, marking UV and mip bytes unchanged / six encoded PNG SHA / mutation and frame rejection\n";
+#ifdef FORME_COASTAL_PNG_REAL
+        namespace D=ForMeWorldCoastalTextureDecode;
+        assert(!D::Owner::decode(*materials)); // previous moved-from encoded source
+        auto decoded=D::Owner::decode(*retained_materials);assert(decoded&&decoded->decoded()&&!decoded->runtimeReady());
+        auto rows=std::move(*decoded);assert(!decoded->decoded()&&!decoded->input(0)&&rows.decoded()&&!rows.input(2));
+        assert(retained_materials->encodedMap(0,0)&&retained_materials->encodedMap(1,2));
+        assert(!rows.buildMips(*p,wrong_version)&&rows.decoded());
+        const auto chains=rows.buildMips(*p,*frame);assert(chains&&rows.decoded()&&chains->asphalt.levels.size()==11&&chains->gravel.levels.size()==11);
+        for(std::size_t m=0;m<2;++m)
+        {
+            const auto input=rows.input(m);assert(input);const auto& chain=m==0?chains->asphalt:chains->gravel;
+            const std::array<std::span<const std::uint8_t>,3> original{input->base_srgb,input->normal_gl,input->roughness_linear};
+            for(std::size_t k=0;k<3;++k){const auto& spec=M::FILES[3+4*m+k];std::array<M::Coast::Integrity::DeclaredFile,1> e{{{spec.path,D::RAW_SHA[3*m+k]}}};std::array<M::Coast::Integrity::SuppliedFile,1> s{{{spec.path,std::as_bytes(original[k])}}};assert(M::Coast::Integrity::contentsMatch(e,s));}
+            assert(std::equal(chain.levels[0].base_srgb.begin(),chain.levels[0].base_srgb.end(),original[0].begin(),original[0].end())&&std::equal(chain.levels[0].normal_gl.begin(),chain.levels[0].normal_gl.end(),original[1].begin(),original[1].end())&&std::equal(chain.levels[0].roughness_linear.begin(),chain.levels[0].roughness_linear.end(),original[2].begin(),original[2].end()));
+            for(std::size_t i=0;i<11;++i){const auto n=1024u>>i;const auto& level=chain.levels[i];assert(level.width==n&&level.height==n&&level.base_srgb.size()==3*n*n&&level.normal_gl.size()==3*n*n&&level.roughness_linear.size()==n*n);}
+            const auto linear=[](double x){x/=255;return x<=.04045?x/12.92:std::pow((x+.055)/1.055,2.4);};
+            const auto byte=[](double x){return int(std::floor(255*std::clamp(x,0.,1.)+.5));};
+            for(std::size_t level=1;level<11;++level)
+            {
+                const auto block=1u<<level,n=1024u/block;const auto& dest=chain.levels[level];
+                for(const auto xy:std::array<std::array<unsigned,2>,2>{{{0,0},{n-1,n-1}}})
+                {
+                    std::array<double,3> base{},norm{};double rough=0;
+                    for(unsigned y=xy[1]*block;y<(xy[1]+1)*block;++y)for(unsigned x=xy[0]*block;x<(xy[0]+1)*block;++x)
+                    {
+                        const auto i=y*1024+x;std::array<double,3> v{};
+                        for(unsigned k=0;k<3;++k){base[k]+=linear(original[0][3*i+k]);v[k]=2.*original[1][3*i+k]/255-1;}
+                        const auto len=std::hypot(v[0],v[1],v[2]);for(unsigned k=0;k<3;++k)norm[k]+=v[k]/len;
+                        rough+=original[2][i];
+                    }
+                    const auto i=xy[1]*n+xy[0];const double count=double(block)*block,len=std::hypot(norm[0],norm[1],norm[2]);
+                    for(unsigned k=0;k<3;++k){const auto a=base[k]/count;assert(std::abs(int(dest.base_srgb[3*i+k])-byte(a<=.0031308?12.92*a:1.055*std::pow(a,1./2.4)-.055))<=1);assert(std::abs(int(dest.normal_gl[3*i+k])-byte((norm[k]/len+1)/2))<=1);}
+                    assert(std::abs(int(dest.roughness_linear[i])-int(std::floor(rough/count+.5)))<=1);
+                }
+            }
+        }
+        std::cout<<"PASS genuine pinned libpng six original top-down RGB/RGB/L maps, full byte SHA parity, both 11-level PBR mip chains, source preserved / wrong frame and moved-from rejection; 280 numeric sample comparisons\n";
+#endif
     }
 #endif
     ForMeWorldFrame::Inputs partial{{6042,410,20},{0,0},0,0,0,1,{}};
@@ -137,6 +193,6 @@ int main(int argc,char** argv)
 '''
 with tempfile.TemporaryDirectory() as td:
     work=Path(td);source=work/'fixture.cpp';source.write_text(fixture);exe=work/'check'
-    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror','-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),str(b),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
+    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror','-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),*(['-DFORME_COASTAL_PNG_REAL','-isystem',str(png/'include/libpng16'),str(VIEW/'formeworldcoastaltexturedecode.cpp')] if args.png_prefix else []),str(b),*([str(png_lib)] if args.png_prefix else []),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
     subprocess.run([str(exe),str(archive),'0.1.1' if v011 else '0.1.0'],check=True)
 print(f'PASS independent all {61 if v011 else 58} ZIP CRC / {60 if v011 else 57} inventory SHA; coastal reader decodes {15 if v011 else 14} selected members')
