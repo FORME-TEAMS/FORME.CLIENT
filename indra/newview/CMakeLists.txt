@@ -522,6 +522,7 @@ set(viewer_SOURCE_FILES
     formeworldcoastalarchive.cpp
     formeworldcoastalmaterials.cpp
     formeworldcoastaltexturedecode.cpp
+    formeworldcoastalnative.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1232,6 +1233,7 @@ set(viewer_HEADER_FILES
     formeworldcoastalarchive.h
     formeworldcoastalmaterials.h
     formeworldcoastaltexturedecode.h
+    formeworldcoastalnative.h
     formeworldfixedarchive.h
     formeworldlicensedfacadetexturedecode.h
     formeworldlicensedfacadematerial.h

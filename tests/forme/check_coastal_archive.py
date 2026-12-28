@@ -12,7 +12,8 @@ import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/'indra/newview'
-p=argparse.ArgumentParser();p.add_argument('--archive',type=Path,required=True);p.add_argument('--boost-prefix',type=Path,required=True);p.add_argument('--zlib-prefix',type=Path,required=True);p.add_argument('--materials',action='store_true');p.add_argument('--png-prefix',type=Path);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--archive',type=Path,required=True);p.add_argument('--boost-prefix',type=Path,required=True);p.add_argument('--zlib-prefix',type=Path,required=True);p.add_argument('--materials',action='store_true');p.add_argument('--png-prefix',type=Path);p.add_argument('--native-surrogate',action='store_true');args=p.parse_args()
+if args.native_surrogate and not args.png_prefix: p.error('--native-surrogate requires --png-prefix')
 if args.png_prefix and not args.materials: p.error('--png-prefix requires --materials')
 archive=args.archive.resolve();raw=archive.read_bytes()
 v011=len(raw)==45063799 and hashlib.sha256(raw).hexdigest()=='36321760b63670802923490305984ee6b0ca25cae437cb6855cfcc66b4b7c511'
@@ -61,6 +62,9 @@ fixture=r'''
 #endif
 #ifdef FORME_COASTAL_PNG_REAL
 #include "formeworldcoastaltexturedecode.h"
+#endif
+#ifdef FORME_COASTAL_NATIVE_SURROGATE
+#include "formeworldcoastalnative.h"
 #endif
 #include <cassert>
 #include <bit>
@@ -178,6 +182,23 @@ int main(int argc,char** argv)
                 }
             }
         }
+#ifdef FORME_COASTAL_NATIVE_SURROGATE
+        namespace N=ForMeWorldCoastalNative;
+        const auto before=FakeNative::allocations;
+        assert(!N::Stage::build(moved,*retained_materials,rows,wrong_version,0,769,64,32)&&FakeNative::allocations==before);
+        FakeNative::fail_after=0;assert(!N::Stage::build(moved,*retained_materials,rows,*frame,0,769,64,32)&&rows.decoded()&&retained_materials->encodedMap(0,0));
+        FakeNative::fail_after=9;assert(!N::Stage::build(moved,*retained_materials,rows,*frame,0,769,64,32)&&rows.decoded()&&retained_materials->encodedMap(1,2));
+        FakeNative::fail_after=-1;
+        auto native=N::Stage::build(moved,*retained_materials,rows,*frame,0,769,64,32);assert(native&&native->matchesFrame(*frame)&&!native->runtimeReady());
+        auto owned=std::move(*native);assert(!native->matchesFrame(*frame)&&owned.matchesFrame(*frame)&&!owned.matchesFrame(wrong_version));
+        const std::array<const std::vector<std::array<float,2>>*,3> tex{&p->asphalt.texture_uv,&p->gravel_uv[0],&p->gravel_uv[1]};
+        for(std::size_t s=0;s<3;++s){const auto uv=owned.textureUv(s);assert(uv.size()==1540);for(std::size_t i=0;i<uv.size();++i)assert(uv[i].mV[0]==(*tex[s])[i][0]&&uv[i].mV[1]==(*tex[s])[i][1]);}
+        assert(owned.textureUv(3).empty()&&!owned.image(2,0,0)&&!owned.image(0,3,0)&&!owned.image(0,0,11));
+        std::size_t native_bytes=0;
+        for(std::size_t m=0;m<2;++m){const auto& chain=m==0?chains->asphalt:chains->gravel;for(std::size_t l=0;l<11;++l){const auto& level=chain.levels[l];const std::array<const std::vector<std::uint8_t>*,3> source{&level.base_srgb,&level.normal_gl,&level.roughness_linear};for(std::size_t k=0;k<3;++k){const auto* image=owned.image(m,k,l);assert(image&&image->getDataSize()==static_cast<S32>(source[k]->size())&&std::equal(source[k]->begin(),source[k]->end(),image->getData()));native_bytes+=source[k]->size();}}}
+        assert(native_bytes==N::Stage::PBR_BYTES&&owned.road().paintImages()->levels()==7&&owned.road().surfaces().size()==3);
+        std::cout<<"PASS actual archive/libpng/Boost plus test-only native CPU LL API / 4620 geometry/UVs / 66 PBR images exact byte parity, 7 paint levels / two injected returned-invalid allocations retain owners / stale and moved-from rejection\n";
+#endif
         std::cout<<"PASS genuine pinned libpng six original top-down RGB/RGB/L maps, full byte SHA parity, both 11-level PBR mip chains, source preserved / wrong frame and moved-from rejection; 280 numeric sample comparisons\n";
 #endif
     }
@@ -193,6 +214,16 @@ int main(int argc,char** argv)
 '''
 with tempfile.TemporaryDirectory() as td:
     work=Path(td);source=work/'fixture.cpp';source.write_text(fixture);exe=work/'check'
-    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror','-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),*(['-DFORME_COASTAL_PNG_REAL','-isystem',str(png/'include/libpng16'),str(VIEW/'formeworldcoastaltexturedecode.cpp')] if args.png_prefix else []),str(b),*([str(png_lib)] if args.png_prefix else []),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
+    if args.native_surrogate:
+        standin=work/'native_surrogate';standin.mkdir()
+        # Test-only types: real libpng and archive code, no native allocation/locks/GL.
+        headers={
+            'linden_common.h': '#include <cstdint>\n#include <memory>\n#include <vector>\n#include <cstddef>\nusing U8=std::uint8_t;using U16=std::uint16_t;using S8=std::int8_t;using S32=std::int32_t;using F32=float;',
+            'llmath.h': '#include "linden_common.h"',
+            'llsimdmath.h':'#include "linden_common.h"\nclass alignas(16) LLVector4a {float v[4]{};public: LLVector4a()=default;LLVector4a(float a,float b,float c,float d):v{a,b,c,d}{} float operator[](S32 i) const{return v[i];}};',
+            'v2math.h':'class LLVector2 {public:float mV[2]{};LLVector2()=default;LLVector2(float a,float b):mV{a,b}{}};',
+            'llimage.h':'#include "linden_common.h"\nnamespace FakeNative {inline int fail_after=-1; inline std::size_t allocations=0;}\nclass LLImageRaw {U16 w,h;S8 c;std::vector<U8> data;public:LLImageRaw(U16 x,U16 y,S8 n):w(x),h(y),c(n){++FakeNative::allocations;if(FakeNative::fail_after==0)return;if(FakeNative::fail_after>0)--FakeNative::fail_after;data.resize(std::size_t(w)*h*c);} U16 getWidth()const{return w;} U16 getHeight()const{return h;} S8 getComponents()const{return c;} S32 getDataSize()const{return static_cast<S32>(data.size());} bool isBufferInvalid()const{return data.empty();} U8* getData(){return data.empty()?nullptr:data.data();} const U8* getData()const{return data.empty()?nullptr:data.data();}}; template<class T> class LLPointer {std::shared_ptr<T> p;public:LLPointer()=default;LLPointer(T* t):p(t){} T* get()const{return p.get();} T* operator->()const{return p.get();} explicit operator bool()const{return bool(p);} }; struct LLImageDataLock{explicit LLImageDataLock(LLImageRaw*){}};struct LLImageDataSharedLock{explicit LLImageDataSharedLock(const LLImageRaw*){}};'}
+        for name,value in headers.items(): (standin/name).write_text('#pragma once\n'+value+'\n')
+    subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror',*(['-I',str(standin),'-DFORME_COASTAL_NATIVE_SURROGATE',*[str(VIEW/name) for name in ('formeworldcoastalnative.cpp','formeworldroadnative.cpp','formeworldroadsource.cpp')]] if args.native_surrogate else []),'-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],*(['-DFORME_COASTAL_MATERIALS',str(VIEW/'formeworldcoastalmaterials.cpp')] if args.materials else []),*(['-DFORME_COASTAL_PNG_REAL','-isystem',str(png/'include/libpng16'),str(VIEW/'formeworldcoastaltexturedecode.cpp')] if args.png_prefix else []),str(b),*([str(png_lib)] if args.png_prefix else []),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
     subprocess.run([str(exe),str(archive),'0.1.1' if v011 else '0.1.0'],check=True)
 print(f'PASS independent all {61 if v011 else 58} ZIP CRC / {60 if v011 else 57} inventory SHA; coastal reader decodes {15 if v011 else 14} selected members')
