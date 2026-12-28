@@ -121,9 +121,38 @@ LLStatusBar *gStatusBar = NULL;
 
 namespace
 {
+    struct WeatherIdentity
+    {
+        LLUUID session;
+        LLUUID region;
+        std::string cap;
+        bool operator==(const WeatherIdentity&) const = default;
+        bool active() const { return session.notNull() && region.notNull() && !cap.empty(); }
+    };
+
     std::string sRegionWeatherCondition;
-    std::string sRegionWeatherCap;
-    U32 sRegionWeatherRequest = 0;
+    WeatherIdentity sRegionWeatherIdentity;
+    U64 sRegionWeatherRequest = 0;
+
+    WeatherIdentity currentWeatherIdentity()
+    {
+        LLViewerRegion* region = gAgent.getRegion();
+        if (gDisconnected || gAgent.getTeleportState() != LLAgent::TELEPORT_NONE ||
+            !region || !region->isAlive() || !region->capabilitiesReceived() ||
+            gAgent.getSessionID().isNull() ||
+            region->getRegionID().isNull())
+            return {};
+        WeatherIdentity identity{gAgent.getSessionID(), region->getRegionID(), region->getCapability("ForMeWeather")};
+        return identity.active() ? identity : WeatherIdentity{};
+    }
+
+    bool weatherRequestCurrent(U64 request, const WeatherIdentity& identity)
+    {
+        // A callback can run after a crossing, before the next rendering poll.
+        // Never allow an older completion to replace or clear current weather.
+        return request == sRegionWeatherRequest && identity.active() &&
+            identity == sRegionWeatherIdentity && identity == currentWeatherIdentity();
+    }
     LLStatusBar::RegionWeatherEffects sWeatherFrom;
     LLStatusBar::RegionWeatherEffects sWeatherTo;
     LLFrameTimer sWeatherSampleAge;
@@ -1536,40 +1565,47 @@ void LLStatusBar::buildLocationString(std::string& loc_str, bool show_coords)
         ? "forme_region_connected" : "forme_region_disconnected");
     loc_str = loc_str.empty() ? status : loc_str + "  ·  " + status;
 
-    if (!sRegionWeatherCondition.empty())
-        loc_str += "  ·  " + getString("forme_weather_" + sRegionWeatherCondition);
+    const std::string weather = region ? regionWeatherCondition(region->getRegionID()) : std::string();
+    if (!weather.empty())
+        loc_str += "  ·  " + getString("forme_weather_" + weather);
+}
+
+void LLStatusBar::invalidateRegionWeather()
+{
+    sRegionWeatherIdentity = {};
+    ++sRegionWeatherRequest;
+    sLastThunderEvent.clear();
+    sRegionWeatherCondition.clear();
+    clearWeatherEffects();
 }
 
 std::string LLStatusBar::regionWeatherCondition(const LLUUID& region_id)
 {
-    LLViewerRegion* region = gAgent.getRegion();
-    if (!region || !region->isAlive() || region->getRegionID() != region_id ||
-        region->getCapability("ForMeWeather") != sRegionWeatherCap)
+    const WeatherIdentity identity = currentWeatherIdentity();
+    if (!identity.active() || identity.region != region_id || identity != sRegionWeatherIdentity)
         return {};
     return sRegionWeatherCondition;
 }
 
 LLStatusBar::RegionWeatherEffects LLStatusBar::updateRegionWeatherEffects()
 {
-    LLViewerRegion* region = gAgent.getRegion();
-    const std::string cap = region && region->isAlive() ? region->getCapability("ForMeWeather") : std::string();
-    const bool region_changed = cap != sRegionWeatherCap;
+    const WeatherIdentity identity = currentWeatherIdentity();
+    const bool region_changed = identity != sRegionWeatherIdentity;
     if (region_changed)
     {
-        sRegionWeatherCap = cap;
-        ++sRegionWeatherRequest;
-        sLastThunderEvent.clear();
-        sRegionWeatherCondition.clear();
-        clearWeatherEffects();
+        invalidateRegionWeather();
+        sRegionWeatherIdentity = identity;
     }
-    if (!cap.empty() && (region_changed || sRegionWeatherRefresh.getElapsedTimeF32() >= 15.f))
+    if (!identity.active())
+        return {};
+    if (region_changed || sRegionWeatherRefresh.getElapsedTimeF32() >= 15.f)
     {
         sRegionWeatherRefresh.reset();
-        const U32 request = ++sRegionWeatherRequest;
-        region->requestGetCapability("ForMeWeather",
-            [request](const LLSD& data)
+        const U64 request = ++sRegionWeatherRequest;
+        const bool dispatched = gAgent.getRegion()->requestGetCapability("ForMeWeather",
+            [request, identity](const LLSD& data)
             {
-                if (request != sRegionWeatherRequest)
+                if (!weatherRequestCurrent(request, identity))
                     return;
 
                 const std::string value = data["condition"].asString();
@@ -1596,15 +1632,23 @@ LLStatusBar::RegionWeatherEffects LLStatusBar::updateRegionWeatherEffects()
                 sThunderSound = thunder;
                 sWeatherSampleAge.reset();
             },
-            [request](const LLSD&)
+            [request, identity](const LLSD&)
             {
-                if (request == sRegionWeatherRequest)
+                if (weatherRequestCurrent(request, identity))
                 {
                     sRegionWeatherCondition.clear();
                     clearWeatherEffects();
                 }
             });
+        if (!dispatched && weatherRequestCurrent(request, identity))
+        {
+            sRegionWeatherCondition.clear();
+            clearWeatherEffects();
+        }
     }
+    // Guard even a synchronous completion or changed capability at dispatch.
+    if (identity != currentWeatherIdentity() || identity != sRegionWeatherIdentity)
+        return {};
     const F32 flash_age = sWeatherSampleAge.getElapsedTimeF32() - sLightningDelay;
     if (gAudiop && sLightningDelay >= 0.f && flash_age >= 1.2f && flash_age < 3.f &&
         sThunderSound.notNull() && !sLightningEvent.empty() && sLastThunderEvent != sLightningEvent)

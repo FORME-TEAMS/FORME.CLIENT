@@ -996,7 +996,8 @@ void LLAgent::capabilityReceivedCallback(const LLUUID &region_id, LLViewerRegion
 void LLAgent::setRegion(LLViewerRegion *regionp)
 {
     llassert(regionp);
-    if (mRegionp != regionp)
+    const bool region_changed = mRegionp != regionp;
+    if (region_changed)
     {
         ForMeWorldEntities::invalidate();
         ForMeAvatarBadges::invalidate();
@@ -1085,6 +1086,8 @@ void LLAgent::setRegion(LLViewerRegion *regionp)
     }
 
     mRegionp = regionp;
+    if (region_changed)
+        LLStatusBar::invalidateRegionWeather();
 
     // TODO - most of what follows probably should be moved into callbacks
 
@@ -5181,13 +5184,16 @@ void LLAgent::setTeleportState(ETeleportState state)
                           << " Previous state: "
                           << teleportStateName(mTeleportState) << "(" << mTeleportState << ")"
                           << LL_ENDL;
-    if (mTeleportState != state)
+    const bool teleport_changed = mTeleportState != state;
+    if (teleport_changed)
     {
         ForMeWorldEntities::invalidate();
         ForMeAvatarBadges::invalidate();
         LLView::setForMeCreatorAccess(false);
     }
     mTeleportState = state;
+    if (teleport_changed)
+        LLStatusBar::invalidateRegionWeather();
     // <FS:PP> Speed optimisation
     // if (mTeleportState > TELEPORT_NONE && gSavedSettings.getBOOL("FreezeTime"))
     static LLCachedControl<bool> freeze_time(gSavedSettings, "FreezeTime");

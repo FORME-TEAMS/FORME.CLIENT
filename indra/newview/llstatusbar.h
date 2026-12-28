@@ -108,6 +108,7 @@ public:
         F32 fog = 0.f;
         F32 cloud = 0.f;
     };
+    static void invalidateRegionWeather();
     static RegionWeatherEffects updateRegionWeatherEffects();
     static std::string regionWeatherCondition(const LLUUID& region_id);
 
