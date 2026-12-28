@@ -1207,6 +1207,7 @@ set(viewer_HEADER_FILES
     formeworldpedestrianpavement.h
     formeworldlicensedlamp.h
     formeworldlicensedfacade.h
+    formeworldlicensedentrance.h
     formeworldlicensedlampnative.h
     formeworldlicensedfacadenative.h
     formeworldcitynative.h
