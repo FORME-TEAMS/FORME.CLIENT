@@ -1205,6 +1205,7 @@ set(viewer_HEADER_FILES
     formeworldroadjson.h
     formeworldroadpaint.h
     formeworldroadasphalt.h
+    formeworldasphaltmips.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
     formeworldroadnative.h
