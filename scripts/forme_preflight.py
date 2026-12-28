@@ -259,6 +259,7 @@ def main():
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_asphalt_mips.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_city_projection.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_gl_context_generation.py')])
+    subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_jpeg_tls.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_licensed_lamp.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_road_json_model.py')])
     subprocess.check_call([sys.executable, str(ROOT / 'tests/forme/check_world_boost_json_linkage.py')])
