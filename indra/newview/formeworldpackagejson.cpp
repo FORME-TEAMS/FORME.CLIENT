@@ -6,6 +6,7 @@
 #include "formeworldcityjson.h"
 #include "formeworldlicensedfacadejson.h"
 #include "formeworldt0403archive.h"
+#include "formeworldcoastalarchive.h"
 #include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
@@ -1072,6 +1073,47 @@ std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spat
         for (const auto& member:selected)
         {
             if (!seen.insert(member.name).second) return std::nullopt;
+            const auto it=claims.find(std::string(member.name));
+            if (it==claims.end() || it->second!=member.sha256 ||
+                (member.name!=SPATIAL && std::find(m.package_files.begin(),m.package_files.end(),member.name)==m.package_files.end())) return std::nullopt;
+        }
+        return Index::build(m,s);
+    }
+    catch (const strict::Invalid&) {return std::nullopt;}
+    catch (const std::bad_alloc&) {return std::nullopt;}
+}
+}
+
+namespace ForMeWorldCoastalArchive::Detail
+{
+std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spatial,std::span<const Integrity::DeclaredFile> selected)
+{
+    namespace strict=ForMeWorldPackageJson;
+    if (selected.size()!=13) return std::nullopt;
+    const std::array<Integrity::DeclaredFile,4> prefix{{{SPATIAL,SPATIAL_SHA},
+        {"build/source/ROAD-COAST-01/strip.json",RIBBON_SHA},{"build/source/ROAD-COAST-01/shoulders.json",SHOULDERS_SHA},
+        {"build/source/ROAD-COAST-01/markings.json",PAINT_SHA}}};
+    for (std::size_t i=0;i<prefix.size();++i) if (selected[i].name!=prefix[i].name || selected[i].sha256!=prefix[i].sha256) return std::nullopt;
+    try
+    {
+        for (std::size_t i=0;i<TILES.size();++i)
+            if (selected[4+i].name!=std::string("build/source/ROAD-COAST-01/terrain/")+std::string(TILES[i])+".raw" || selected[4+i].sha256!=TERRAIN_SHA[i]) return std::nullopt;
+        const auto document=strict::parseStrict(manifest);
+        const auto m=strict::manifestFrom(document);const auto s=strict::spatialFrom(strict::parseStrict(spatial));
+        if (m.package_id!="forme.world.coastal-source" || m.version!="0.1.0" || m.scope!="source-bootstrap" || m.world_id!="FORME-WORLD-MAIN" ||
+            m.package_files.size()!=54 || m.tiles.size()!=TILES.size() || s.tiles.size()!=TILES.size() || s.tile_size!=1024) return std::nullopt;
+        for (std::size_t i=0;i<TILES.size();++i) if (m.tiles[i].id!=TILES[i] || s.tiles[i].id!=TILES[i]) return std::nullopt;
+        const auto& integrity=document.as_object().at("integrity").as_object();
+        if (strict::string(integrity.at("manifest_hash"))!="cfb82e06517fddb45117418f372fcdbec26fd46083e6b77897be984a95ab2214") return std::nullopt;
+        const auto& hashes=strict::array(integrity.at("content_hashes"),57);if (hashes.size()!=57) return std::nullopt;
+        std::map<std::string,std::string> claims;
+        for (const auto& entry:hashes)
+        {
+            const auto& item=strict::object(entry,{"path","sha256"});
+            if (!claims.emplace(strict::string(item.at("path")),strict::string(item.at("sha256"))).second) return std::nullopt;
+        }
+        for (const auto& member:selected)
+        {
             const auto it=claims.find(std::string(member.name));
             if (it==claims.end() || it->second!=member.sha256 ||
                 (member.name!=SPATIAL && std::find(m.package_files.begin(),m.package_files.end(),member.name)==m.package_files.end())) return std::nullopt;
