@@ -32,6 +32,27 @@ constexpr std::array<std::string_view,9> TERRAIN_SHA{
     "ec505abf86bf159bba7b28fafc3d6057e37d3bf7b7248364c5ea529cf08fca4d",
     "8a5543472803255f928bc3fb5a0178b199c7a5a7b44a4e0ac574313d1f5a0b1c",
     "261b3569cb85e82841e9613432d8232bc1fe144de613592ca2b6bd3bded4dd21"};
+// Distinct fixed releases. Keep v0.1.0 names/pins unchanged for existing callers.
+enum class Revision { V010,V011 };
+constexpr std::size_t ARCHIVE_V011_BYTES=45063799;
+constexpr std::string_view ARCHIVE_V011_SHA="36321760b63670802923490305984ee6b0ca25cae437cb6855cfcc66b4b7c511";
+constexpr std::string_view MANIFEST_V011_SHA="65dabd69ec0cd34bf76d73a449e4a1fb4272d23ddd54c586a6f9a3d5ec727bd8";
+constexpr std::string_view SPATIAL_V011_SHA="b84473c7339e4758867dbd9a845869be137cda99b5fe0dd71aea6189621a8f2c";
+constexpr std::array<std::string_view,10> TILES_V011{"T0005","T0006","T0105","T0106","T0205","T0305","T0405","T0505","T0605","T0705"};
+constexpr std::array<std::string_view,10> TERRAIN_SHA_V011{TERRAIN_SHA[0],
+    "79c43de6f97582faf99d1b1df683b5ae0ece6ab13bef1c69b5ee958ddb7ae6c4",TERRAIN_SHA[1],TERRAIN_SHA[2],TERRAIN_SHA[3],TERRAIN_SHA[4],TERRAIN_SHA[5],TERRAIN_SHA[6],TERRAIN_SHA[7],TERRAIN_SHA[8]};
+inline constexpr std::span<const std::string_view> tilesFor(Revision revision)
+{
+    if (revision==Revision::V010) return TILES;
+    if (revision==Revision::V011) return TILES_V011;
+    return {};
+}
+inline constexpr std::span<const std::string_view> terrainPinsFor(Revision revision)
+{
+    if (revision==Revision::V010) return TERRAIN_SHA;
+    if (revision==Revision::V011) return TERRAIN_SHA_V011;
+    return {};
+}
 constexpr std::size_t RAW_BYTES=1024u*1024u*4u;
 struct TextSource {std::string_view bytes,sha256;};
 struct TerrainSource {std::string_view tile,sha256;std::size_t resolution;std::span<const std::byte> bytes;};
@@ -43,7 +64,7 @@ struct Corridor
     {return Road::matchesFrame(painted.ribbon,frame) && Road::matchesFrame(shoulders.left,frame) && Road::matchesFrame(shoulders.right,frame);}
     static constexpr bool runtimeReady() {return false;}
 };
-// One fixed coastal source-bootstrap archive revision. No ZIP directory/path
+// Two fixed coastal source-bootstrap archive revisions. No ZIP directory/path
 // loader, file IO, installation, trust, gameplay or renderer activation.
 class Owner final
 {
@@ -68,17 +89,18 @@ public:
 private:
     struct Storage
     {
+        Revision revision;
         Index index;
         Json::Ribbon ribbon;
         Json::ShoulderPair shoulders;
         Json::PaintProfile paint;
-        std::array<std::vector<std::byte>,12> sources; // 3 text +9 RAW
+        std::array<std::vector<std::byte>,13> sources; // 3 text + up to10 RAW
     };
     explicit Owner(std::unique_ptr<Storage> storage):mStorage(std::move(storage)){}
     std::unique_ptr<Storage> mStorage;
 };
 namespace Detail
 {
-std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spatial,std::span<const Integrity::DeclaredFile> selected);
+std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spatial,std::span<const Integrity::DeclaredFile> selected,Revision revision=Revision::V010);
 }
 }

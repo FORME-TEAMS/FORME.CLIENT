@@ -27,31 +27,47 @@ constexpr std::array<Member,14> MEMBERS{{
     {"build/source/ROAD-COAST-01/terrain/T0505.raw",TERRAIN_SHA[6],19976524,3799122,RAW_BYTES,0x20e80dab},
     {"build/source/ROAD-COAST-01/terrain/T0605.raw",TERRAIN_SHA[7],23775720,3829204,RAW_BYTES,0x68ea95c2},
     {"build/source/ROAD-COAST-01/terrain/T0705.raw",TERRAIN_SHA[8],27604998,3639483,RAW_BYTES,0x77c0dad0}}};
+constexpr std::array<Member,15> MEMBERS_V011{{
+    {MANIFEST,MANIFEST_V011_SHA,45053594,4197,14587,0xf3d34561},
+    {SPATIAL,SPATIAL_V011_SHA,45053119,420,2072,0x4e10dcce},
+    MEMBERS[2],MEMBERS[3],MEMBERS[4],MEMBERS[5],
+    {"build/source/ROAD-COAST-01/terrain/T0006.raw",TERRAIN_SHA_V011[1],4656304,1489717,RAW_BYTES,0xe844fa9f},
+    {"build/source/ROAD-COAST-01/terrain/T0105.raw",TERRAIN_SHA_V011[2],6146095,3612938,RAW_BYTES,0xff8be287},
+    {"build/source/ROAD-COAST-01/terrain/T0106.raw",TERRAIN_SHA_V011[3],9759107,1607501,RAW_BYTES,0x4011f90e},
+    {"build/source/ROAD-COAST-01/terrain/T0205.raw",TERRAIN_SHA_V011[4],11366682,3543446,RAW_BYTES,0x462880c9},
+    {"build/source/ROAD-COAST-01/terrain/T0305.raw",TERRAIN_SHA_V011[5],14910202,3234069,RAW_BYTES,0xffbdd22d},
+    {"build/source/ROAD-COAST-01/terrain/T0405.raw",TERRAIN_SHA_V011[6],18144345,3321896,RAW_BYTES,0x6294f4b7},
+    {"build/source/ROAD-COAST-01/terrain/T0505.raw",TERRAIN_SHA_V011[7],21466315,3799122,RAW_BYTES,0x20e80dab},
+    {"build/source/ROAD-COAST-01/terrain/T0605.raw",TERRAIN_SHA_V011[8],25265511,3829204,RAW_BYTES,0x68ea95c2},
+    {"build/source/ROAD-COAST-01/terrain/T0705.raw",TERRAIN_SHA_V011[9],29094789,3639483,RAW_BYTES,0x77c0dad0}}};
 }
 std::optional<Owner> Owner::decode(std::span<const std::byte> archive)
 {
-    if (archive.size()!=ARCHIVE_BYTES) return std::nullopt;
+    if (archive.size()!=ARCHIVE_BYTES && archive.size()!=ARCHIVE_V011_BYTES) return std::nullopt;
+    const bool v011=archive.size()==ARCHIVE_V011_BYTES;
+    const auto revision=v011?Revision::V011:Revision::V010;
+    const std::span<const Member> members=v011?std::span<const Member>(MEMBERS_V011):std::span<const Member>(MEMBERS);
     try
     {
-        std::array<std::vector<std::byte>,MEMBERS.size()> bytes;
+        std::array<std::vector<std::byte>,15> bytes;
         {
             const std::vector<std::byte> owned(archive.begin(),archive.end());
-            if (!digest(owned,ARCHIVE_SHA)) return std::nullopt;
-            for (std::size_t i=0;i<MEMBERS.size();++i)
+            if (!digest(owned,v011?ARCHIVE_V011_SHA:ARCHIVE_SHA)) return std::nullopt;
+            for (std::size_t i=0;i<members.size();++i)
             {
-                auto member=payload(owned,MEMBERS[i]);if (!member) return std::nullopt;
+                auto member=payload(owned,members[i]);if (!member) return std::nullopt;
                 bytes[i]=std::move(*member);
             }
         }
-        std::array<Integrity::DeclaredFile,MEMBERS.size()-1> declared{};
-        for (std::size_t i=1;i<MEMBERS.size();++i) declared[i-1]={MEMBERS[i].name,MEMBERS[i].sha};
-        auto index=Detail::decodeIndex(text(bytes[0]),text(bytes[1]),declared);if (!index) return std::nullopt;
+        std::array<Integrity::DeclaredFile,14> declared{};
+        for (std::size_t i=1;i<members.size();++i) declared[i-1]={members[i].name,members[i].sha};
+        auto index=Detail::decodeIndex(text(bytes[0]),text(bytes[1]),std::span<const Integrity::DeclaredFile>(declared).first(members.size()-1),revision);if (!index) return std::nullopt;
         auto ribbon=Json::decode(text(bytes[2]),RIBBON_SHA);if (!ribbon) return std::nullopt;
         auto shoulders=Json::decodeShoulders(text(bytes[3]),*ribbon,SHOULDERS_SHA);if (!shoulders) return std::nullopt;
         auto paint=Json::decodePaint(text(bytes[4]),*ribbon,PAINT_SHA);if (!paint) return std::nullopt;
-        std::array<std::vector<std::byte>,12> sources;
-        for (std::size_t i=0;i<sources.size();++i) sources[i]=std::move(bytes[2+i]);
-        auto storage=std::make_unique<Storage>(Storage{std::move(*index),std::move(*ribbon),std::move(*shoulders),std::move(*paint),std::move(sources)});
+        std::array<std::vector<std::byte>,13> sources;
+        for (std::size_t i=0;i<members.size()-2;++i) sources[i]=std::move(bytes[2+i]);
+        auto storage=std::make_unique<Storage>(Storage{revision,std::move(*index),std::move(*ribbon),std::move(*shoulders),std::move(*paint),std::move(sources)});
         return std::optional<Owner>{Owner(std::move(storage))};
     }
     catch (const std::bad_alloc&) {return std::nullopt;}
@@ -66,8 +82,9 @@ std::optional<std::array<TextSource,3>> Owner::sources() const &
 std::optional<TerrainSource> Owner::terrain(std::string_view tile) const &
 {
     if (!mStorage) return std::nullopt;
-    const auto at=std::find(TILES.begin(),TILES.end(),tile);if (at==TILES.end()) return std::nullopt;
-    const auto i=static_cast<std::size_t>(at-TILES.begin());return TerrainSource{*at,MEMBERS[5+i].sha,1024,mStorage->sources[3+i]};
+    const auto tiles=tilesFor(mStorage->revision);const auto pins=terrainPinsFor(mStorage->revision);
+    const auto at=std::find(tiles.begin(),tiles.end(),tile);if (at==tiles.end()) return std::nullopt;
+    const auto i=static_cast<std::size_t>(at-tiles.begin());return TerrainSource{*at,pins[i],1024,mStorage->sources[3+i]};
 }
 std::optional<Corridor> Owner::project(const Snapshot& frame,std::size_t first_section,std::size_t section_count,
     std::size_t width,std::size_t height) const

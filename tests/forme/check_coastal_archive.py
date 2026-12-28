@@ -14,11 +14,13 @@ ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/'indra/newview'
 p=argparse.ArgumentParser();p.add_argument('--archive',type=Path,required=True);p.add_argument('--boost-prefix',type=Path,required=True);p.add_argument('--zlib-prefix',type=Path,required=True);args=p.parse_args()
 archive=args.archive.resolve();raw=archive.read_bytes()
-assert len(raw)==43570616 and hashlib.sha256(raw).hexdigest()=='09137f8839671e22d83a18fe3e9f3fc26fe2624d7af9fa83bbc74df3f03359d8'
+v011=len(raw)==45063799 and hashlib.sha256(raw).hexdigest()=='36321760b63670802923490305984ee6b0ca25cae437cb6855cfcc66b4b7c511'
+assert v011 or (len(raw)==43570616 and hashlib.sha256(raw).hexdigest()=='09137f8839671e22d83a18fe3e9f3fc26fe2624d7af9fa83bbc74df3f03359d8')
 with zipfile.ZipFile(archive) as z:
-    assert len(z.infolist() )==58 and z.testzip() is None
+    assert len(z.infolist())==(61 if v011 else 58) and z.testzip() is None
     m=json.loads(z.read('world/world.manifest.json'));expected={x['path']:x['sha256'] for x in m['integrity']['content_hashes']}
-    assert len(expected )==57 and set(expected)==set(z.namelist())-{'world/world.manifest.json'}
+    assert len(expected)==(60 if v011 else 57) and set(expected)==set(z.namelist())-{'world/world.manifest.json'}
+    assert m['version']==('0.1.1' if v011 else '0.1.0')
     assert all(hashlib.sha256(z.read(n)).hexdigest()==v for n,v in expected.items())
 boost=args.boost_prefix.resolve();zlib=args.zlib_prefix.resolve()
 b=boost/'lib/release/libboost_json.a';l=zlib/'lib/release/libz.a'
@@ -33,7 +35,7 @@ fixture=r'''
 namespace A=ForMeWorldCoastalArchive;
 int main(int argc,char** argv)
 {
-    assert(argc==2);std::vector<std::byte> bytes(A::ARCHIVE_BYTES);
+    assert(argc==3);const bool v011=std::string_view(argv[2])=="0.1.1";const auto tiles=A::tilesFor(v011?A::Revision::V011:A::Revision::V010);const auto pins=A::terrainPinsFor(v011?A::Revision::V011:A::Revision::V010);std::vector<std::byte> bytes(v011?A::ARCHIVE_V011_BYTES:A::ARCHIVE_BYTES);
     std::ifstream file(argv[1],std::ios::binary);assert(file.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(bytes.size())));
     assert(file.peek()==std::char_traits<char>::eof());
     assert(!A::Owner::decode(std::span<const std::byte>(bytes).first(bytes.size()-1)));
@@ -43,16 +45,16 @@ int main(int argc,char** argv)
     auto owner=A::Owner::decode(bytes);assert(owner && owner->index() && !owner->runtimeReady());
     auto moved=std::move(*owner);assert(!owner->index() && !owner->sources() && !owner->terrain(A::TILES[0]));
     std::fill(bytes.begin(),bytes.end(),std::byte{});
-    const auto identity=moved.index()->identity();assert(identity.package_id=="forme.world.coastal-source" && identity.version=="0.1.0" && identity.scope=="source-bootstrap" && moved.index()->size()==9);
+    const auto identity=moved.index()->identity();assert(identity.package_id=="forme.world.coastal-source" && identity.version==(v011?"0.1.1":"0.1.0") && identity.scope=="source-bootstrap" && moved.index()->size()==tiles.size());
     const auto source=moved.sources();assert(source && (*source)[0].sha256==A::RIBBON_SHA && (*source)[1].sha256==A::SHOULDERS_SHA && (*source)[2].sha256==A::PAINT_SHA);
     assert((*source)[0].bytes.size()==477841 && (*source)[1].bytes.size()==551077 && (*source)[2].bytes.size()==3412512);
-    assert(!moved.terrain("T0403"));
+    assert(!moved.terrain("T0403"));assert(moved.terrain("T0006").has_value()==v011);
     ForMeWorldFrame::Controller c;auto attached=c.attach("test",identity,*moved.index());assert(attached);
-    ForMeWorldFrame::Inputs full{{6000,4096,100},{0,0},0,8192,8192,9,{}};
-    assert(c.update(*attached,1,full));auto frame=c.snapshot();assert(frame && frame->plan.selected.size()==9);
-    for (std::size_t i=0;i<A::TILES.size();++i)
+    ForMeWorldFrame::Inputs full{{6000,4096,100},{0,0},0,8192,8192,tiles.size(),{}};
+    assert(c.update(*attached,1,full));auto frame=c.snapshot();assert(frame && frame->plan.selected.size()==tiles.size());
+    for (std::size_t i=0;i<tiles.size();++i)
     {
-        const auto terrain=moved.terrain(A::TILES[i]);assert(terrain && terrain->tile==A::TILES[i] && terrain->sha256==A::TERRAIN_SHA[i] && terrain->resolution==1024 && terrain->bytes.size()==A::RAW_BYTES);
+        const auto terrain=moved.terrain(tiles[i]);assert(terrain && terrain->tile==tiles[i] && terrain->sha256==pins[i] && terrain->resolution==1024 && terrain->bytes.size()==A::RAW_BYTES);
         assert(c.retainTerrainSource(*attached,1,terrain->tile,terrain->resolution,terrain->sha256,terrain->bytes));
         const auto field=c.copyTerrainSource(*attached,1,terrain->tile,terrain->resolution,terrain->sha256);
         assert(field && field->tile().id==terrain->tile && field->resolution()==1024);
@@ -62,15 +64,26 @@ int main(int argc,char** argv)
             assert(field->sample(n,n)==std::bit_cast<float>(bits));
         }
     }
-    // Existing conservative complete-section XY AABB coverage rejects the
-    // right shoulder at section 61: T0006 is absent in this v0.1.0 package.
-    assert(!moved.project(*frame,0,769,64,32) && !moved.project(*frame,61,1,64,32));
-    const auto packet=moved.project(*frame,0,61,64,32);assert(packet && packet->matchesFrame(*frame));
-    const auto second=moved.project(*frame,62,707,64,32);assert(second && second->matchesFrame(*frame));
-    assert(packet->painted.ribbon.positions.size()==124 && packet->painted.ribbon.indices.size()==366 && packet->painted.chain.levels.size()==7);
-    assert(packet->shoulders.left.positions.size()==124 && packet->shoulders.right.positions.size()==124);
-    assert(second->painted.ribbon.positions.size()==1416 && second->painted.ribbon.indices.size()==4242 && second->painted.chain.levels.size()==7);
-    assert(second->shoulders.left.positions.size()==1416 && second->shoulders.right.positions.size()==1416);
+    const auto packet=moved.project(*frame,0,v011?769:61,64,32);assert(packet && packet->matchesFrame(*frame));
+    assert(packet->painted.chain.levels.size()==7);
+    if (v011)
+    {
+        assert(packet->painted.ribbon.positions.size()==1540 && packet->painted.ribbon.indices.size()==4614);
+        assert(packet->shoulders.left.positions.size()==1540 && packet->shoulders.right.positions.size()==1540);
+        const auto section=moved.project(*frame,61,1,64,32);assert(section && section->matchesFrame(*frame));
+        const auto& required=section->shoulders.right.required_tiles;
+        assert(std::find(required.begin(),required.end(),"T0006")!=required.end());
+    }
+    else
+    {
+        assert(!moved.project(*frame,0,769,64,32) && !moved.project(*frame,61,1,64,32));
+        const auto second=moved.project(*frame,62,707,64,32);assert(second && second->matchesFrame(*frame));
+        assert(packet->painted.ribbon.positions.size()==124 && packet->painted.ribbon.indices.size()==366);
+        assert(packet->shoulders.left.positions.size()==124 && packet->shoulders.right.positions.size()==124);
+        assert(second->painted.ribbon.positions.size()==1416 && second->painted.ribbon.indices.size()==4242 && second->painted.chain.levels.size()==7);
+        assert(second->shoulders.left.positions.size()==1416 && second->shoulders.right.positions.size()==1416);
+    }
+    auto wrong_version=*frame;wrong_version.identity.version=v011?"0.1.0":"0.1.1";assert(!moved.project(wrong_version,0,1,64,32) && !packet->matchesFrame(wrong_version));
     assert(packet->painted.chain.levels.front().width==64 && packet->painted.chain.levels.front().height==32 && packet->painted.chain.levels.back().rg.size()==2);
     assert(!moved.project(*frame,769,1,64,32) && !moved.project(*frame,0,770,64,32) && !moved.project(*frame,0,1,63,32));
     auto wrong=*frame;wrong.identity.package_id="forme.world.other";assert(!moved.project(wrong,0,1,64,32));
@@ -80,11 +93,11 @@ int main(int argc,char** argv)
     assert(moved.project(*next,0,1,64,32));
     const auto t=moved.terrain("T0705");assert(t && !c.copyTerrainSource(*attached,2,t->tile,t->resolution,t->sha256) && !c.retainTerrainSource(*attached,2,t->tile,t->resolution,t->sha256,t->bytes));
     assert(c.detach(*attached));
-    std::cout<<"PASS fixed coastal FWP / 14 selected members / 9 exact RAW32 retained and sampled / 768 covered sections in two intervals, missing T0006 section61 rejected, 3 attributed surfaces, 7 paint mip levels / selected frame and ownership rejection\n";
+    std::cout<<(v011?"PASS v0.1.1 / 15 selected / 10 RAW / all769 incl section61 / 3 surfaces / 7 paint mip levels / frame and ownership rejection\n":"PASS v0.1.0 / 14 selected / 9 RAW / 768/769 two chunks, section61 rejected / 3 surfaces / 7 paint mip levels / frame and ownership rejection\n");
 }
 '''
 with tempfile.TemporaryDirectory() as td:
     work=Path(td);source=work/'fixture.cpp';source.write_text(fixture);exe=work/'check'
     subprocess.run(['g++','-std=c++20','-O2','-Wall','-Wextra','-Werror','-I',str(VIEW),'-isystem',str(boost/'include'),'-isystem',str(zlib/'include/zlib-ng'),str(source),*[str(VIEW/name) for name in ('formeworldcoastalarchive.cpp','formeworldpackagejson.cpp','formeworldpackageintegrity.cpp','formeworldlicensedfacadesource.cpp')],str(b),str(l),'-lcrypto','-pthread','-o',str(exe)],check=True)
-    subprocess.run([str(exe),str(archive)],check=True)
-print('PASS independent all 58 ZIP CRC / 57 inventory SHA; only 14 selected production members decoded')
+    subprocess.run([str(exe),str(archive),'0.1.1' if v011 else '0.1.0'],check=True)
+print(f'PASS independent all {61 if v011 else 58} ZIP CRC / {60 if v011 else 57} inventory SHA; only {15 if v011 else 14} selected production members decoded')
