@@ -5,6 +5,7 @@
 #include "formeworldcoastalupload.h"
 #include "formeworldcoastalselectedupload.h"
 #include "formeworldcoastaldraw.h"
+#include "formeworldcoastalstock.h"
 
 namespace ForMeWorldCoastalGpuSmoke
 {
@@ -28,4 +29,7 @@ Result run(const Upload::Stage& source,const Snapshot& frame,bool opted_in);
 Result run(const Upload::SelectedStage& source,const Snapshot& frame,bool opted_in);
 // Stock glTF sampler roles and packed RGB ORM, still no draw or shader bind.
 Result run(const ForMeWorldCoastalDraw::Stage& source,const Snapshot& frame,bool opted_in);
+// Stock opaque PBR mask with neutral vertex color and shader-decoded
+// sRGB base bytes in linear-format RGB8 storage. Still upload-only.
+Result run(const ForMeWorldCoastalStock::Stage& source,const Snapshot& frame,bool opted_in);
 }

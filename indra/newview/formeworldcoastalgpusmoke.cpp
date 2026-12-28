@@ -116,11 +116,11 @@ template<class Image> bool texture(Resources& owned,Result& report,std::size_t s
     return true;
 }
 template<class ImageAt> bool uploadMaterialTextures(Resources& owned,Result& report,
-    const ForMeWorldRoadNative::PaintImages& paint,bool packedOrm,ImageAt imageAt)
+    const ForMeWorldRoadNative::PaintImages& paint,bool packedOrm,bool shaderDecodesBase,ImageAt imageAt)
 {
     if(!inEpoch(owned.epoch,[&]{glGenTextures(static_cast<GLsizei>(owned.textures.size()),owned.textures.data());})||
         !cleanError(owned.epoch))return false;
-    const std::array<GLint,3> internal{GL_SRGB8,GL_RGB8,static_cast<GLint>(packedOrm?GL_RGB8:GL_R8)};
+    const std::array<GLint,3> internal{static_cast<GLint>(shaderDecodesBase?GL_RGB8:GL_SRGB8),GL_RGB8,static_cast<GLint>(packedOrm?GL_RGB8:GL_R8)};
     const std::array<GLenum,3> external{GL_RGB,GL_RGB,static_cast<GLenum>(packedOrm?GL_RGB:GL_RED)};
     for(std::size_t m=0;m<2;++m)for(std::size_t k=0;k<3;++k)
     {
@@ -139,14 +139,23 @@ template<class ImageAt> bool uploadMaterialTextures(Resources& owned,Result& rep
 template<class Native> bool uploadTextures(const Native* native,Resources& owned,Result& report)
 {
     if(!native||!native->road().paintImages())return false;
-    return uploadMaterialTextures(owned,report,*native->road().paintImages(),false,
+    return uploadMaterialTextures(owned,report,*native->road().paintImages(),false,false,
         [&](std::size_t m,std::size_t k,std::size_t l){return native->image(m,k,l);});
 }
 bool uploadTextures(const ForMeWorldCoastalDraw::Stage* source,Resources& owned,Result& report)
 {
     if(!source||!source->markings())return false;
-    return uploadMaterialTextures(owned,report,*source->markings(),true,
+    return uploadMaterialTextures(owned,report,*source->markings(),true,false,
         [&](std::size_t m,std::size_t k,std::size_t l){return source->image(m,ForMeWorldCoastalDraw::SLOTS[k].uniform,l);});
+}
+bool uploadTextures(const ForMeWorldCoastalStock::Stage* source,Resources& owned,Result& report)
+{
+    if(!source||!source->source()||!source->source()->markings())return false;
+    const auto* draw=source->source();
+    // The audited stock shader explicitly decodes diffuseMap from sRGB.
+    // Store encoded base bytes in RGB8; SRGB8 would decode before shader.
+    return uploadMaterialTextures(owned,report,*draw->markings(),true,true,
+        [&](std::size_t m,std::size_t k,std::size_t l){return draw->image(m,ForMeWorldCoastalDraw::SLOTS[k].uniform,l);});
 }
 bool buffer(Epoch epoch,GLuint name,const void* bytes,std::size_t n)
 {
@@ -156,7 +165,7 @@ bool buffer(Epoch epoch,GLuint name,const void* bytes,std::size_t n)
     GLint size=0;
     return inEpoch(epoch,[&]{glGetBufferParameteriv(GL_COPY_WRITE_BUFFER,GL_BUFFER_SIZE,&size);}) && cleanError(epoch) && size==static_cast<GLint>(n);
 }
-template<class PacketAt> bool uploadBuffers(std::size_t count,PacketAt packetAt,Resources& owned,Result& report)
+template<class PacketAt> bool uploadBuffers(std::size_t count,PacketAt packetAt,Resources& owned,Result& report,bool stockPbr)
 {
     if(!count || count*2!=owned.buffer_count || owned.buffer_count>owned.buffers.size()) return false;
     if(!inEpoch(owned.epoch,[&]{glGenBuffers(static_cast<GLsizei>(owned.buffer_count),owned.buffers.data());})||
@@ -165,17 +174,18 @@ template<class PacketAt> bool uploadBuffers(std::size_t count,PacketAt packetAt,
     for(std::size_t s=0;s<count;++s)
     {
         const auto* p=packetAt(s);
-        if(!p||p->indices.empty()||p->indices.size()>769*6||
-            p->vertices.size()!=64*p->indices.size())return false;
+        if(!p||p->indices.empty()||p->indices.size()>769*6)return false;
+        const auto expected=stockPbr?ForMeWorldCoastalStock::vertexBytes(p->indices.size()):64*p->indices.size();
+        if(!expected||p->vertices.size()!=expected)return false;
         if(!buffer(owned.epoch,owned.buffers[2*s],p->vertices.data(),p->vertices.size()))return false;
         ++report.vertex_buffers;report.vertex_bytes+=p->vertices.size();
         if(!buffer(owned.epoch,owned.buffers[2*s+1],p->indices.data(),p->indices.size()*sizeof(U16)))return false;
         ++report.index_buffers;report.index_bytes+=p->indices.size()*sizeof(U16);
     }
     return report.vertex_buffers==count&&report.index_buffers==count&&
-        report.vertex_bytes<=Upload::MAX_VERTEX_BYTES&&report.index_bytes<=Upload::MAX_INDEX_BYTES;
+        report.vertex_bytes<=(stockPbr?ForMeWorldCoastalStock::MAX_VERTEX_BYTES:Upload::MAX_VERTEX_BYTES)&&report.index_bytes<=Upload::MAX_INDEX_BYTES;
 }
-template<class Native,class PacketAt> Result runImpl(const Native* native,std::size_t count,PacketAt packetAt)
+template<class Native,class PacketAt> Result runImpl(const Native* native,std::size_t count,PacketAt packetAt,bool stockPbr=false)
 {
     Result report;
     if(!native || !count || count>3*Upload::SelectedStage::MAX_INTERVALS)
@@ -203,7 +213,7 @@ template<class Native,class PacketAt> Result runImpl(const Native* native,std::s
     report.status=Status::UploadFailed;
     try
     {
-        if(cleanError(epoch)&&uploadTextures(native,owned,report)&&uploadBuffers(count,packetAt,owned,report))
+        if(cleanError(epoch)&&uploadTextures(native,owned,report)&&uploadBuffers(count,packetAt,owned,report,stockPbr))
             report.status=Status::Passed;
     }
     catch(...) {}
@@ -233,5 +243,12 @@ Result run(const ForMeWorldCoastalDraw::Stage& source,const Snapshot& frame,bool
     if(!source.matchesFrame(frame)||source.ranges().empty()||source.ranges().size()>ForMeWorldCoastalDraw::Stage::MAX_DRAWS)
     {Result report;report.status=Status::InvalidSource;return report;}
     return runImpl(&source,source.ranges().size(),[&](std::size_t s){return source.packet(s);});
+}
+Result run(const ForMeWorldCoastalStock::Stage& source,const Snapshot& frame,bool opted_in)
+{
+    if(!opted_in)return {};
+    if(!source.matchesFrame(frame)||source.ranges().empty()||source.ranges().size()>ForMeWorldCoastalDraw::Stage::MAX_DRAWS)
+    {Result report;report.status=Status::InvalidSource;return report;}
+    return runImpl(&source,source.ranges().size(),[&](std::size_t s){return source.packet(s);},true);
 }
 }

@@ -35,6 +35,7 @@ Result run(const std::filesystem::path::value_type* archivePath,const std::files
     {
         if(selectedFlag[0]=='1'&&selectedFlag[1]==0)result.mode=Mode::SelectedGap;
         else if(selectedFlag[0]=='2'&&selectedFlag[1]==0)result.mode=Mode::SelectedGltf;
+        else if(selectedFlag[0]=='3'&&selectedFlag[1]==0)result.mode=Mode::SelectedStockPbr;
         else if(selectedFlag[0]!='0'||selectedFlag[1]!=0)
         {result.mode=Mode::Invalid;result.status=Status::InvalidSelection;return result;}
     }
@@ -68,7 +69,7 @@ Result run(const std::filesystem::path::value_type* archivePath,const std::files
         // not an agent location, simulator region or viewer camera.
         ForMeWorldFrame::Controller controller;
         auto attached=controller.attach("coastal-startup-gl-smoke",road->index()->identity(),*road->index());
-        const bool selected=result.mode==Mode::SelectedGap||result.mode==Mode::SelectedGltf;
+        const bool selected=result.mode==Mode::SelectedGap||result.mode==Mode::SelectedGltf||result.mode==Mode::SelectedStockPbr;
         ForMeWorldFrame::Inputs inputFrame{{6000,4096,100},{0,0},0,8192,8192,10,{}};
         if(selected)inputFrame={{0,4096,100},{0,0},0,8192,8192,9,{}};
         if(!attached||!controller.update(*attached,1,inputFrame))return finish(Status::StageRejected);
@@ -88,12 +89,20 @@ Result run(const std::filesystem::path::value_type* archivePath,const std::files
                 return finish(Status::StageRejected);
             auto upload=U::SelectedStage::build(std::move(*native),*frame);
             if(!upload||!upload->matchesFrame(*frame))return finish(Status::StageRejected);
-            if(result.mode==Mode::SelectedGltf)
+            if(result.mode==Mode::SelectedGltf||result.mode==Mode::SelectedStockPbr)
             {
                 auto material=ForMeWorldCoastalGltf::Stage::build(std::move(*upload),*frame);
                 if(!material||!material->matchesFrame(*frame))return finish(Status::StageRejected);
                 auto draw=ForMeWorldCoastalDraw::Stage::build(std::move(*material),*frame);
                 if(!draw||!draw->matchesFrame(*frame)||draw->ranges().size()!=6)return finish(Status::StageRejected);
+                if(result.mode==Mode::SelectedStockPbr)
+                {
+                    auto stock=ForMeWorldCoastalStock::Stage::build(std::move(*draw),*frame);
+                    if(!stock||!stock->matchesFrame(*frame)||stock->ranges().size()!=6)return finish(Status::StageRejected);
+                    if(!contextReady()||gGLManager.renderContextGeneration()!=epoch)return finish(Status::ContextChanged);
+                    result.gpu=Gpu::run(*stock,*frame,true);
+                    return finish(Status::GpuAttempted);
+                }
                 if(!contextReady()||gGLManager.renderContextGeneration()!=epoch)return finish(Status::ContextChanged);
                 result.gpu=Gpu::run(*draw,*frame,true);
                 return finish(Status::GpuAttempted);
@@ -121,6 +130,7 @@ const char* modeName(Mode mode) noexcept
         case Mode::LegacyFull:return "LegacyFull";
         case Mode::SelectedGap:return "SelectedGap";
         case Mode::SelectedGltf:return "SelectedGltf";
+        case Mode::SelectedStockPbr:return "SelectedStockPbr";
         case Mode::Invalid:return "Invalid";
     }
     return "Unknown";

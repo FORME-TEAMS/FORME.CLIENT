@@ -527,6 +527,7 @@ set(viewer_SOURCE_FILES
     formeworldcoastalnativeselected.cpp
     formeworldcoastalgltf.cpp
     formeworldcoastaldraw.cpp
+    formeworldcoastalstock.cpp
     formeworldcoastaltangents.cpp
     formeworldcoastalupload.cpp
     formeworldcoastalselectedupload.cpp
@@ -1247,6 +1248,7 @@ set(viewer_HEADER_FILES
     formeworldcoastalnativeselected.h
     formeworldcoastalgltf.h
     formeworldcoastaldraw.h
+    formeworldcoastalstock.h
     formeworldcoastaltangents.h
     formeworldcoastalupload.h
     formeworldcoastalselectedupload.h
@@ -3104,7 +3106,7 @@ if (LL_TESTS)
       message(FATAL_ERROR "FORME coastal native acceptance requires exact v0.1.1 FWP size")
     endif()
     LL_ADD_INTEGRATION_TEST(formeworldcoastalnative
-      "formeworldcoastalstartup.cpp;formeworldcoastalgpusmoke.cpp;formeworldcoastalupload.cpp;formeworldcoastalselectedupload.cpp;formeworldcoastaltangents.cpp;formeworldcoastalnative.cpp;formeworldcoastalnativeselected.cpp;formeworldcoastalgltf.cpp;formeworldcoastaldraw.cpp;formeworldroadnative.cpp;formeworldroadnativeselected.cpp;formeworldroadsource.cpp;formeworldcoastaltexturedecode.cpp;formeworldcoastalmaterials.cpp;formeworldcoastalarchive.cpp;formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldlicensedfacadesource.cpp"
+      "formeworldcoastalstartup.cpp;formeworldcoastalgpusmoke.cpp;formeworldcoastalupload.cpp;formeworldcoastalselectedupload.cpp;formeworldcoastaltangents.cpp;formeworldcoastalnative.cpp;formeworldcoastalnativeselected.cpp;formeworldcoastalgltf.cpp;formeworldcoastaldraw.cpp;formeworldcoastalstock.cpp;formeworldroadnative.cpp;formeworldroadnativeselected.cpp;formeworldroadsource.cpp;formeworldcoastaltexturedecode.cpp;formeworldcoastalmaterials.cpp;formeworldcoastalarchive.cpp;formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldlicensedfacadesource.cpp"
       "llprimitive;llrender;llimage;llmath;llcommon;ll::boost;ll::openssl;ll::libpng;ll::zlib-ng"
       "-DFORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE=${_forme_coastal_archive}"
       )

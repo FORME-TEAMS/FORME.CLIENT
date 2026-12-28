@@ -11,6 +11,7 @@
 #include "../formeworldcoastalselectedupload.h"
 #include "../formeworldcoastalgltf.h"
 #include "../formeworldcoastaldraw.h"
+#include "../formeworldcoastalstock.h"
 #include "../formeworldcoastalgpusmoke.h"
 #include "../formeworldcoastalstartup.h"
 #include <cstring>
@@ -162,9 +163,9 @@ void coastal_native_object_t::test<1>()
     ensure("startup refuses absent context before archive",startupNoContext.status==S::Status::InvalidContext && startupNoContext.mayContinue());
     // Native-character flag values on both Windows and POSIX. No archive
     // path means off even if a selection flag is present.
-    const std::filesystem::path selectGap("1"),selectLegacy("0"),selectGltf("2"),selectEmpty;
+    const std::filesystem::path selectGap("1"),selectLegacy("0"),selectGltf("2"),selectStock("3"),selectEmpty;
     const std::array<std::filesystem::path,4> badSelections{
-        std::filesystem::path("yes"),std::filesystem::path("01"),std::filesystem::path("3"),std::filesystem::path("1 ")};
+        std::filesystem::path("yes"),std::filesystem::path("01"),std::filesystem::path("4"),std::filesystem::path("1 ")};
     const auto selectedOff=S::run(nullptr,selectGap.c_str());
     ensure("selected startup alone remains off",selectedOff.status==S::Status::NotRequested&&selectedOff.gpu.status==G::Status::NotOptedIn&&selectedOff.mayContinue());
     for(const auto& flag:badSelections)
@@ -178,6 +179,8 @@ void coastal_native_object_t::test<1>()
         startupSelectedNoContext.mode==S::Mode::SelectedGap&&startupSelectedNoContext.mayContinue());
     const auto startupGltfNoContext=S::run(configured,selectGltf.c_str());
     ensure("stock glTF startup requires context",startupGltfNoContext.status==S::Status::InvalidContext&&startupGltfNoContext.mode==S::Mode::SelectedGltf);
+    const auto startupStockNoContext=S::run(configured,selectStock.c_str());
+    ensure("stock PBR startup requires context",startupStockNoContext.status==S::Status::InvalidContext&&startupStockNoContext.mode==S::Mode::SelectedStockPbr);
     for(const auto* flag:{selectLegacy.c_str(),selectEmpty.c_str()})
     {
         const auto legacy=S::run(configured,flag);
@@ -601,6 +604,93 @@ void coastal_native_object_t::test<1>()
     FakeGL::reset();FakeGL::fault=FakeGL::Fault::LateThrowBuffer;
     const auto failedDraw=G::run(*drawSplit,*splitFrame,true);
     ensure("packed second interval throw cleanup",failedDraw.status==G::Status::UploadFailed&&FakeGL::clean()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
+    FakeGL::reset();gGLManager.mInited=false;
+#endif
+    // Audited stock opaque PBR reads normalized diffuse_color, and stock
+    // vertex mask does not include the separate marking texture UV lane.
+    namespace STOCK=ForMeWorldCoastalStock;
+    ensure("stock mask matches viewer PBR attribute contract",STOCK::ATTRIBUTES==(LLVertexBuffer::MAP_VERTEX|LLVertexBuffer::MAP_NORMAL|
+        LLVertexBuffer::MAP_TEXCOORD0|LLVertexBuffer::MAP_COLOR|LLVertexBuffer::MAP_TANGENT));
+    ensure("stock wrong frame preserves original draw owner",!STOCK::Stage::build(std::move(drawMoved),*splitFrame)&&drawMoved.matchesFrame(*selectedFullFrame));
+    auto stockFull=STOCK::Stage::build(std::move(drawMoved),*selectedFullFrame);
+    ensure("full stock shader packet adaptation",stockFull.has_value()&&!drawMoved.matchesFrame(*selectedFullFrame));
+    auto verifyStock=[&](const STOCK::Stage& stage,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t rangeCount,std::size_t cornersExpected,std::size_t bytesExpected)
+    {
+        ensure("stock packet frame and ranges",stage.matchesFrame(sourceFrame)&&!stage.runtimeReady()&&stage.ranges().size()==rangeCount&&stage.source());
+        std::size_t corners=0,bytes=0;
+        for(std::size_t i=0;i<rangeCount;++i)
+        {
+            const auto* packet=stage.packet(i);const auto* old=stage.source()->packet(i);
+            ensure("stock packet indices unchanged",packet&&old&&packet->indices==old->indices);
+            const auto n=packet->indices.size();const auto size=60*n+(n%4?8:0);
+            ensure("stock exact aligned layout, no marking lane",STOCK::vertexBytes(n)==size&&packet->vertices.size()==size&&
+                packet->offsets[LLVertexBuffer::TYPE_VERTEX]==0&&packet->offsets[LLVertexBuffer::TYPE_NORMAL]==16*n&&
+                packet->offsets[LLVertexBuffer::TYPE_TEXCOORD0]==32*n&&packet->offsets[LLVertexBuffer::TYPE_TEXCOORD1]==0&&
+                packet->offsets[LLVertexBuffer::TYPE_COLOR]==40*n&&packet->offsets[LLVertexBuffer::TYPE_TANGENT]==size-16*n&&
+                old->offsets[LLVertexBuffer::TYPE_TEXCOORD1]==40*n);
+            const auto laneEqual=[&](U32 a,std::size_t width)
+            {return std::memcmp(packet->vertices.data()+packet->offsets[a],old->vertices.data()+old->offsets[a],width*n)==0;};
+            ensure("stock four source lanes bit-identical",laneEqual(LLVertexBuffer::TYPE_VERTEX,16)&&laneEqual(LLVertexBuffer::TYPE_NORMAL,16)&&
+                laneEqual(LLVertexBuffer::TYPE_TEXCOORD0,8)&&laneEqual(LLVertexBuffer::TYPE_TANGENT,16));
+            const auto begin=packet->vertices.begin()+packet->offsets[LLVertexBuffer::TYPE_COLOR];
+            ensure("every new RGBA multiplier white opaque",std::all_of(begin,begin+4*n,[](std::uint8_t v){return v==255;}));
+            ensure("stock color alignment deterministic zero",std::all_of(begin+4*n,packet->vertices.begin()+packet->offsets[LLVertexBuffer::TYPE_TANGENT],[](std::uint8_t v){return v==0;}));
+            corners+=n;bytes+=size;
+        }
+        ensure("stock exact total limit and ranges",corners==cornersExpected&&bytes==bytesExpected&&bytes<=STOCK::MAX_VERTEX_BYTES&&!stage.packet(rangeCount));
+        ensure("independent marking source retained",rangeCount?stage.source()->markings()!=nullptr:stage.source()->markings()==nullptr);
+    };
+    verifyStock(*stockFull,*selectedFullFrame,3,13842,830544);
+    auto stockMoved=std::move(*stockFull);ensure("stock move invalidation",!stockFull->source()&&!stockFull->packet(0)&&!stockFull->matchesFrame(*selectedFullFrame));
+    verifyStock(stockMoved,*selectedFullFrame,3,13842,830544);
+    auto stockSplit=STOCK::Stage::build(std::move(*drawSplit),*splitFrame);ensure("split stock adaptation",stockSplit.has_value()&&!stockMoved.matchesFrame(*splitFrame));
+    verifyStock(*stockSplit,*splitFrame,6,13824,829488);
+    auto stockPartial=STOCK::Stage::build(std::move(*drawPartial),*oneFrame);ensure("partial stock adaptation",stockPartial.has_value());
+    verifyStock(*stockPartial,*oneFrame,3,1098,65904);
+    auto stockEmpty=STOCK::Stage::build(std::move(*drawEmpty),*emptyFrame);ensure("empty stock adaptation",stockEmpty.has_value());
+    verifyStock(*stockEmpty,*emptyFrame,0,0,0);
+    ensure("stock GPU defaults off",G::run(stockMoved,*selectedFullFrame,false).status==G::Status::NotOptedIn);
+    ensure("stock GPU requires desktop context",G::run(*stockSplit,*splitFrame,true).status==G::Status::InvalidContext);
+    ensure("stock empty refused before GL",G::run(*stockEmpty,*emptyFrame,true).status==G::Status::InvalidSource);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    FakeGL::reset();const auto stockSaved=FakeGL::state;const auto stockGpu=G::run(*stockSplit,*splitFrame,true);
+    ensure("stock shader-decoded RGB8 and exact layout transfer",stockGpu.status==G::Status::Passed&&stockGpu.texture_levels==73&&
+        stockGpu.texture_bytes==25176742&&stockGpu.vertex_buffers==6&&stockGpu.index_buffers==6&&stockGpu.vertex_bytes==829488&&stockGpu.index_bytes==27648&&
+        FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::clean()&&FakeGL::state==stockSaved);
+    std::vector<std::uint64_t> stockTextureDigests;
+    std::size_t stockIndex=0;
+    for(std::size_t m=0;m<2;++m)for(const auto& role:DRAW::SLOTS)for(std::size_t l=0;l<11;++l)
+    {
+        const auto* image=stockSplit->source()->image(m,role.uniform,l);const auto& observed=FakeGL::textureUploads.at(stockIndex++);
+        ensure("stock all RGB8 including encoded base bytes",image&&observed.internal==GL_RGB8&&observed.external==GL_RGB&&
+            observed.digest==FakeGL::digest(image->getData(),image->getDataSize()));
+        stockTextureDigests.push_back(observed.digest);
+    }
+    for(std::size_t l=0;l<stockSplit->source()->markings()->levels();++l)
+    {
+        const auto* image=stockSplit->source()->markings()->level(l);const auto& observed=FakeGL::textureUploads.at(stockIndex++);
+        ensure("separate marking unchanged",observed.internal==GL_RGBA8&&observed.external==GL_RGBA&&observed.digest==FakeGL::digest(image->getData(),image->getDataSize()));
+        stockTextureDigests.push_back(observed.digest);
+    }
+    ensure("stock shared texture count",stockIndex==73&&FakeGL::textureUploads.size()==73);
+    for(std::size_t i=0;i<stockSplit->ranges().size();++i)
+    {
+        const auto* p=stockSplit->packet(i);
+        ensure("exact stock packed buffer bytes",FakeGL::bufferUploads.at(2*i).size==p->vertices.size()&&
+            FakeGL::bufferUploads.at(2*i).digest==FakeGL::digest(p->vertices.data(),p->vertices.size())&&
+            FakeGL::bufferUploads.at(2*i+1).digest==FakeGL::digest(p->indices.data(),p->indices.size()*sizeof(U16)));
+    }
+    FakeGL::reset();ensure("stock stale/empty/off zero calls",G::run(stockMoved,*splitFrame,true).status==G::Status::InvalidSource&&
+        G::run(*stockEmpty,*emptyFrame,true).status==G::Status::InvalidSource&&G::run(*stockSplit,*splitFrame,false).status==G::Status::NotOptedIn&&FakeGL::calls==0);
+    const auto stockStartup=S::run(configured,selectStock.c_str());
+    ensure("mode 3 actual stock attribute/texture diagnostic",stockStartup.passed()&&stockStartup.mode==S::Mode::SelectedStockPbr&&
+        stockStartup.gpu.texture_bytes==25176742&&stockStartup.gpu.texture_levels==73&&stockStartup.gpu.vertex_bytes==829488&&stockStartup.gpu.index_bytes==27648&&FakeGL::clean());
+    ensure("mode3 shared levels exact",FakeGL::textureUploads.size()==stockTextureDigests.size());
+    for(std::size_t i=0;i<stockTextureDigests.size();++i)ensure("mode3 shader-decoded storage exact payload",FakeGL::textureUploads[i].digest==stockTextureDigests[i]&&
+        FakeGL::textureUploads[i].internal==static_cast<GLint>(i<66?GL_RGB8:GL_RGBA8));
+    FakeGL::reset();FakeGL::fault=FakeGL::Fault::LateThrowBuffer;
+    const auto failedStock=G::run(*stockSplit,*splitFrame,true);
+    ensure("stock late buffer failure still cleans epoch",failedStock.status==G::Status::UploadFailed&&FakeGL::clean()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
     FakeGL::reset();gGLManager.mInited=false;
 #endif
     ensure("selected stream detached",stream.detach(*streamOwner));
