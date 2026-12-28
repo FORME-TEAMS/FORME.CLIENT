@@ -127,4 +127,103 @@ std::optional<Corridor> Owner::project(const Snapshot& frame,std::size_t first_s
     }
     catch (const std::bad_alloc&) {return std::nullopt;}
 }
+bool SelectedCorridor::matchesFrame(const Snapshot& frame) const
+{
+    if (!attachment.owner || frame.identity!=identity || frame.origin.attachment!=attachment ||
+        frame.origin.frame_sequence!=frame_sequence || frame.origin.origin_generation!=origin_generation ||
+        frame.origin.render_origin!=render_origin || frame.plan.selected.size()!=selected_tiles.size()) return false;
+    for (std::size_t i=0;i<selected_tiles.size();++i)
+    {
+        const auto& a=selected_tiles[i];const auto& b=frame.plan.selected[i].tile;
+        if (a.id!=b.id || a.x!=b.x || a.y!=b.y || a.bounds!=b.bounds || a.status!=b.status) return false;
+    }
+    for (const auto& s:sections)
+        if (!Road::matchesFrame(s.ribbon,frame) || !Road::matchesFrame(s.shoulders.left,frame) ||
+            !Road::matchesFrame(s.shoulders.right,frame)) return false;
+    return sections.empty()==markings.levels.empty();
+}
+std::optional<SelectedCorridor> Owner::projectSelected(const ForMeWorldFrame::Controller& controller,
+    const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+    std::size_t section_budget,std::size_t interval_budget,std::size_t width,std::size_t height) const
+{
+    if (!mStorage || !section_budget || section_budget>769 || !interval_budget || interval_budget>32 ||
+        !Paint::Detail::validDimension(width) || !Paint::Detail::validDimension(height)) return std::nullopt;
+    try
+    {
+        const auto frame=controller.snapshot();
+        if (!frame || frame->identity!=mStorage->index.identity() || frame->origin.attachment!=attachment ||
+            frame->origin.frame_sequence!=sequence || frame->plan.selected.size()>tilesFor(mStorage->revision).size())
+            return std::nullopt;
+        SelectedCorridor result{frame->identity,attachment,sequence,frame->origin.origin_generation,frame->origin.render_origin,{},{},{}};
+        const auto known=mStorage->index.tiles();
+        std::set<std::string> selected;
+        for (const auto& candidate:frame->plan.selected)
+        {
+            const auto& tile=candidate.tile;
+            const auto found=std::find_if(known.begin(),known.end(),[&](const auto& actual)
+                {return actual.id==tile.id && actual.x==tile.x && actual.y==tile.y &&
+                    actual.bounds==tile.bounds && actual.status==tile.status;});
+            if (found==known.end() || !ForMeWorldTerrainProjection::selectedTile(*frame,tile.id) ||
+                !selected.insert(tile.id).second) return std::nullopt;
+            result.selected_tiles.push_back(tile);
+        }
+        // Source owners were already linked and validated against exact
+        // bytes. Coverage is per strip, matching projectSurface's inclusive
+        // XY AABB rule (not a larger merged envelope or midpoint heuristic).
+        const auto road=mStorage->ribbon.view();const auto sides=mStorage->shoulders.view();
+        if (road.vertices.size()!=1540 || sides.left.vertices.size()!=1540 || sides.right.vertices.size()!=1540)
+            return std::nullopt;
+        const auto covered=[&](const auto& vertices,std::size_t section)
+        {
+            const auto& first=vertices[2*section].position;
+            ForMeWorldPackageIndex::Rect b{first[0],first[1],first[0],first[1]};
+            for (std::size_t i=2*section+1;i<2*section+4;++i)
+            {
+                const auto& p=vertices[i].position;
+                b[0]=std::min(b[0],p[0]);b[1]=std::min(b[1],p[1]);
+                b[2]=std::max(b[2],p[0]);b[3]=std::max(b[3],p[1]);
+            }
+            const int x0=static_cast<int>(b[0]/Road::TILE_METRES),x1=static_cast<int>(b[2]/Road::TILE_METRES);
+            const int y0=static_cast<int>(b[1]/Road::TILE_METRES),y1=static_cast<int>(b[3]/Road::TILE_METRES);
+            for (int y=y0;y<=y1;++y)for (int x=x0;x<=x1;++x)
+                if (!selected.contains(Road::Detail::tileId(x,y))) return false;
+            return true;
+        };
+        std::vector<std::pair<std::size_t,std::size_t>> intervals;
+        std::size_t count=0;
+        for (std::size_t i=0;i<769;++i)
+        {
+            if (!covered(road.vertices,i) || !covered(sides.left.vertices,i) || !covered(sides.right.vertices,i)) continue;
+            if (++count>section_budget) return std::nullopt;
+            if (!intervals.empty() && intervals.back().first+intervals.back().second==i)
+                ++intervals.back().second;
+            else
+            {
+                if (intervals.size()==interval_budget) return std::nullopt;
+                intervals.emplace_back(i,1);
+            }
+        }
+        result.sections.reserve(intervals.size());
+        for (const auto& [first,length]:intervals)
+        {
+            if (result.sections.empty())
+            {
+                auto p=project(*frame,first,length,width,height);
+                if (!p) return std::nullopt;
+                result.markings=std::move(p->painted.chain);
+                result.sections.push_back({std::move(p->painted.ribbon),std::move(p->shoulders)});
+            }
+            else
+            {
+                auto ribbon=Road::projectAttributed(road,*frame,first,length);
+                auto shoulders=Road::projectAttributedShoulders(road,sides,RIBBON_SHA,*frame,first,length);
+                if (!ribbon || !shoulders) return std::nullopt;
+                result.sections.push_back({std::move(*ribbon),std::move(*shoulders)});
+            }
+        }
+        if (!result.matchesFrame(*frame)) return std::nullopt;
+        return result;
+    }
+    catch (const std::bad_alloc&) {return std::nullopt;}
+}
 }

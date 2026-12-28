@@ -133,6 +133,62 @@ int main(int argc,char** argv)
         assert(second->painted.ribbon.positions.size()==1416 && second->painted.ribbon.indices.size()==4242 && second->painted.chain.levels.size()==7);
         assert(second->shoulders.left.positions.size()==1416 && second->shoulders.right.positions.size()==1416);
     }
+    // Real selected-corridor CPU assembly: one marking chain even when
+    // missing tile T0006 splits the same verified source strip.
+    ForMeWorldFrame::Controller stream;const auto streamOwner=stream.attach("selected-road",identity,*moved.index());assert(streamOwner);
+    assert(stream.update(*streamOwner,1,full));
+    const auto streamed=moved.projectSelected(stream,*streamOwner,1,769,2,64,32);
+    assert(streamed&&streamed->matchesFrame(*stream.snapshot())&&!streamed->runtimeReady());
+    assert(streamed->sections.size()==(v011?1u:2u)&&streamed->markings.levels.size()==7);
+    auto samePacket=[](const A::Road::Packet& a,const A::Road::Packet& b)
+    {
+        assert(a.first_section==b.first_section&&a.section_count==b.section_count&&a.required_tiles==b.required_tiles&&
+            a.positions==b.positions&&a.uv==b.uv&&a.indices==b.indices&&a.normals==b.normals&&a.tangents==b.tangents&&a.surface==b.surface);
+    };
+    auto sameSections=[&](const A::SelectedCorridor& actual,const ForMeWorldFrame::Snapshot& sourceFrame)
+    {
+        for(const auto& part:actual.sections)
+        {
+            const auto reference=moved.project(sourceFrame,part.ribbon.first_section,part.ribbon.section_count,64,32);
+            assert(reference);
+            samePacket(part.ribbon,reference->painted.ribbon);samePacket(part.shoulders.left,reference->shoulders.left);
+            samePacket(part.shoulders.right,reference->shoulders.right);
+            for(std::size_t k=0;k<actual.markings.levels.size();++k)assert(actual.markings.levels[k].rg==reference->painted.chain.levels[k].rg);
+        }
+    };
+    const auto streamedFrame=stream.snapshot();assert(streamedFrame);
+    sameSections(*streamed,*streamedFrame);
+    assert(streamed->sections[0].ribbon.first_section==0&&streamed->sections[0].ribbon.section_count==(v011?769u:61u));
+    if(!v011)assert(streamed->sections[1].ribbon.first_section==62&&streamed->sections[1].ribbon.section_count==707);
+    assert(!owner->projectSelected(stream,*streamOwner,1,769,2,64,32));
+    assert(!moved.projectSelected(stream,*attached,1,769,2,64,32)&&!moved.projectSelected(stream,*streamOwner,2,769,2,64,32));
+    assert(!moved.projectSelected(stream,*streamOwner,1,v011?768:767,2,64,32));
+    assert(!moved.projectSelected(stream,*streamOwner,1,769,0,64,32)&&!moved.projectSelected(stream,*streamOwner,1,769,2,63,32));
+    auto wrongStreamFrame=*streamedFrame;wrongStreamFrame.identity.version="0.9.9";assert(!streamed->matchesFrame(wrongStreamFrame));
+    wrongStreamFrame=*streamedFrame;wrongStreamFrame.plan.selected.pop_back();assert(!streamed->matchesFrame(wrongStreamFrame));
+    ForMeWorldFrame::Inputs gap{{0,4096,100},{0,0},0,8192,8192,9,{}};
+    assert(stream.update(*streamOwner,2,gap));
+    const auto gapFrame=stream.snapshot();assert(gapFrame&&gapFrame->plan.selected.size()==9);
+    assert(!ForMeWorldTerrainProjection::selectedTile(*gapFrame,"T0006"));
+    const auto split=moved.projectSelected(stream,*streamOwner,2,768,2,64,32);
+    assert(split&&split->sections.size()==2&&split->markings.levels.size()==7);
+    assert(!streamed->matchesFrame(*gapFrame)&&split->matchesFrame(*gapFrame));
+    assert(split->sections[0].ribbon.first_section==0&&split->sections[0].ribbon.section_count==61);
+    assert(split->sections[1].ribbon.first_section==62&&split->sections[1].ribbon.section_count==707);
+    sameSections(*split,*gapFrame);
+    assert(!moved.projectSelected(stream,*streamOwner,2,768,1,64,32));
+    assert(!moved.project(*gapFrame,61,1,64,32));
+    ForMeWorldFrame::Inputs partialRoad{{5600,512,100},{0,0},0,0,0,1,{}};
+    assert(stream.update(*streamOwner,3,partialRoad));
+    auto one=moved.projectSelected(stream,*streamOwner,3,61,1,64,32);
+    assert(one&&one->sections.size()==1&&one->sections[0].ribbon.first_section==0&&one->sections[0].ribbon.section_count==61);
+    assert(!split->matchesFrame(*stream.snapshot()));sameSections(*one,*stream.snapshot());
+    ForMeWorldFrame::Inputs farRoad{{30000,30000,100},{0,0},0,0,0,1,{}};
+    assert(stream.update(*streamOwner,4,farRoad));
+    auto empty=moved.projectSelected(stream,*streamOwner,4,1,1,64,32);
+    assert(empty&&empty->sections.empty()&&empty->markings.levels.empty()&&empty->matchesFrame(*stream.snapshot()));
+    assert(stream.detach(*streamOwner)&&!moved.projectSelected(stream,*streamOwner,4,769,2,64,32));
+    std::cout<<"PASS selected corridor: full and split exact indexed 3-surface geometry/attribute parity, one shared marking chain, selected gap, budgets, frame ownership, empty and stale\n";
     auto wrong_version=*frame;wrong_version.identity.version=v011?"0.1.0":"0.1.1";assert(!moved.project(wrong_version,0,1,64,32) && !packet->matchesFrame(wrong_version));
     assert(packet->painted.chain.levels.front().width==64 && packet->painted.chain.levels.front().height==32 && packet->painted.chain.levels.back().rg.size()==2);
     assert(!moved.project(*frame,769,1,64,32) && !moved.project(*frame,0,770,64,32) && !moved.project(*frame,0,1,63,32));

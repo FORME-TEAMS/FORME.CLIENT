@@ -64,6 +64,25 @@ struct Corridor
     {return Road::matchesFrame(painted.ribbon,frame) && Road::matchesFrame(shoulders.left,frame) && Road::matchesFrame(shoulders.right,frame);}
     static constexpr bool runtimeReady() {return false;}
 };
+// A compact CPU corridor for the selected frame. Complete intervals only;
+// one shared analytic marking chain, never a copy per disconnected range.
+struct SelectedSection
+{
+    Road::Packet ribbon;
+    Road::ShoulderPackets shoulders;
+};
+struct SelectedCorridor
+{
+    Road::IndexIdentity identity;
+    Road::Attachment attachment;
+    std::uint64_t frame_sequence=0,origin_generation=0;
+    Road::GlobalPosition render_origin{};
+    std::vector<ForMeWorldPackageIndex::TileInfo> selected_tiles;
+    std::vector<SelectedSection> sections;
+    Paint::MipChain markings;
+    bool matchesFrame(const Snapshot& frame) const;
+    static constexpr bool runtimeReady(){return false;}
+};
 // Two fixed coastal source-bootstrap archive revisions. No ZIP directory/path
 // loader, file IO, installation, trust, gameplay or renderer activation.
 class Owner final
@@ -89,6 +108,13 @@ public:
         const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence) const;
     std::optional<Corridor> project(const Snapshot& frame,std::size_t first_section,std::size_t section_count,
         std::size_t width,std::size_t height) const;
+    // Derive and project maximal contiguous intervals whose complete
+    // ribbon AND left/right source AABBs are covered by selected tiles.
+    // Reject over-budget requests rather than silently dropping sections;
+    // a valid frame with no eligible sections returns an empty result.
+    std::optional<SelectedCorridor> projectSelected(const ForMeWorldFrame::Controller& controller,
+        const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence,
+        std::size_t section_budget,std::size_t interval_budget,std::size_t width,std::size_t height) const;
     static constexpr bool runtimeReady() {return false;}
 private:
     struct Storage
