@@ -379,9 +379,9 @@ void validateStations(const json::array& stations,const std::vector<GlobalPositi
 }
 }
 Ribbon::Ribbon(Ribbon&& other) noexcept :
-    mVertices(std::move(other.mVertices)),mTriangles(std::move(other.mTriangles)),mVerifiedSha(std::move(other.mVerifiedSha))
+    mVertices(std::move(other.mVertices)),mTriangles(std::move(other.mTriangles)),mVerifiedSha(std::nullopt)
 {
-    other.mVertices.clear();other.mTriangles.clear();other.mVerifiedSha.reset();
+    other.mVertices.clear();other.mTriangles.clear();mVerifiedSha.swap(other.mVerifiedSha);
 }
 
 std::optional<Ribbon> decode(std::string_view text,std::optional<std::string_view> expected_sha256)
