@@ -1202,6 +1202,7 @@ set(viewer_HEADER_FILES
     formeworldcitymaterials.h
     formeworldcitymesh.h
     formeworldpedestrianprojection.h
+    formeworldpedestrianpavement.h
     formeworldlicensedlamp.h
     formeworldlicensedlampnative.h
     formeworldcitynative.h

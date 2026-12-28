@@ -11,13 +11,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
 parser.add_argument('--materials', type=Path)
 parser.add_argument('--promenades', type=Path)
+parser.add_argument('--pavement',type=Path)
 args = parser.parse_args()
+if args.pavement and not args.promenades: parser.error('--pavement requires --promenades, --city and --details')
 if args.promenades and (not args.city or not args.details): parser.error('--promenades requires --city and --details')
 if args.promenades and args.materials: parser.error('run material and promenade fixtures separately')
 if args.materials and (not args.city or not args.details): parser.error('--materials requires --city and --details')
@@ -26,6 +28,7 @@ if args.details and not args.city: parser.error('--details requires --city')
 fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldpedestrianprojection.h"
+#include "formeworldpedestrianpavement.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -396,6 +399,7 @@ struct MaterialFixture
     }
 };
 namespace Ped=ForMeWorldPedestrianProjection;
+namespace Pav=ForMeWorldPedestrianPavement;
 void checkSyntheticPedestrian(const Snapshot& frame)
 {
     const Rect bounds{3300,4400,3301,4401};const std::set<double> extrasX{3300,3300.5,3301},extrasY{4400,4400.5,4401};
@@ -409,6 +413,20 @@ void checkSyntheticPedestrian(const Snapshot& frame)
     }
     Ped::Piece p{"FORME-PED-T0403-H01-01","promenade",bounds,10,10,{},{},{},{},{xx.size(),yy.size()},0,0,1,vertices,triangles};
     auto projected=Ped::Detail::projectPiece(p,frame,extrasX,extrasY,.025);assert(projected && projected->positions.size()==vertices.size());
+    std::vector<Pav::Pair> uv;
+    for (const auto& v:vertices) uv.push_back({(v[0]-Pav::ANCHOR[0])/Pav::REPEAT,(v[1]-Pav::ANCHOR[1])/Pav::REPEAT});
+    const Pav::PieceBinding binding{p.id,vertices.size(),triangles.size(),uv};
+    const auto material=Pav::Detail::pieceUV(p,*projected,binding);assert(material && material->piece_id==p.id);
+    for (std::size_t n=0;n<uv.size();++n)
+        assert((material->texture_uv[n]==Pav::RenderUV{static_cast<float>(uv[n][0]),static_cast<float>(uv[n][1])}));
+    auto bad_binding=binding;bad_binding.piece_id="wrong";assert(!Pav::Detail::pieceUV(p,*projected,bad_binding));
+    bad_binding=binding;bad_binding.parent_triangle_count++;assert(!Pav::Detail::pieceUV(p,*projected,bad_binding));
+    bad_binding=binding;bad_binding.source_vertex_uv=bad_binding.source_vertex_uv.first(uv.size()-1);assert(!Pav::Detail::pieceUV(p,*projected,bad_binding));
+    auto bad_uv=uv;bad_uv[0][0]+=.001;bad_binding=binding;bad_binding.source_vertex_uv=bad_uv;assert(!Pav::Detail::pieceUV(p,*projected,bad_binding));
+    bad_uv=uv;bad_uv[0][1]=std::numeric_limits<double>::quiet_NaN();assert(!Pav::Detail::pieceUV(p,*projected,bad_binding));
+    assert(!Pav::Detail::positive(Pav::RenderUV{1,1},Pav::RenderUV{1,1},Pav::RenderUV{1,2}));
+    std::cout << "PASS synthetic pavement exact XY UV and malformed source rejection\n";
+
     auto bad=p;auto broken=triangles;std::swap(broken[0][1],broken[0][2]);bad.triangles=broken;assert(!Ped::Detail::projectPiece(bad,frame,extrasX,extrasY,.025));
     bad=p;auto displaced=vertices;displaced[1][0]+=.001;bad.vertices=displaced;assert(!Ped::Detail::projectPiece(bad,frame,extrasX,extrasY,.025));
     auto collapsed=frame;collapsed.origin.render_origin={1e20,1e20,1e20};assert(!Ped::Detail::projectPiece(p,collapsed,extrasX,extrasY,.025));
@@ -422,7 +440,7 @@ struct PedestrianFixture
     std::array<std::vector<GlobalPosition>,Ped::PIECES> vertices;
     std::array<std::vector<Triangle>,Ped::PIECES> triangles;
     std::string_view token() {tokens.emplace_back();assert(std::cin>>tokens.back());return tokens.back();}
-    void read()
+    void read(bool followed=false)
     {
         tokens.reserve(Ped::PIECES*32);
         std::size_t totalV=0,totalT=0;
@@ -441,7 +459,7 @@ struct PedestrianFixture
             for (auto& t:triangles[i]) for (auto& k:t) assert(std::cin>>k);
             p.triangles=triangles[i];
         }
-        std::string extra;assert(!(std::cin>>extra));
+        if (!followed) {std::string extra;assert(!(std::cin>>extra));}
     }
 };
 void checkActualPedestrian(const City& input,const Details::Source& details,const Ped::Source& source,
@@ -482,6 +500,53 @@ void checkActualPedestrian(const City& input,const Details::Source& details,cons
     std::cout << "PASS exact OAR promenade 25 pieces / 16794 vertices / 28848 CCW triangles, exact seams, derived UV and frame/rebase checks\n";
 }
 
+struct PavementFixture
+{
+    std::array<std::string,Ped::PIECES> ids;
+    std::array<Pav::PieceBinding,Ped::PIECES> pieces{};
+    std::array<std::vector<Pav::Pair>,Ped::PIECES> uv;
+    void read()
+    {
+        std::size_t total=0;
+        for (std::size_t i=0;i<Ped::PIECES;++i)
+        {
+            auto& p=pieces[i];assert(std::cin>>ids[i]>>p.parent_vertex_count>>p.parent_triangle_count);
+            assert(p.parent_vertex_count<=Pav::VERTICES-total);total+=p.parent_vertex_count;uv[i].resize(p.parent_vertex_count);
+            for (auto& pair:uv[i]) for (auto& v:pair) assert(std::cin>>v);
+            p.piece_id=ids[i];p.source_vertex_uv=uv[i];
+        }
+        assert(total==Pav::VERTICES);std::string extra;assert(!(std::cin>>extra));
+    }
+};
+void checkActualPavement(const City& input,const Details::Source& details,const Ped::Source& source,const Pav::Binding& b,
+    std::string_view massPin,std::string_view detailsPin,const Snapshot& frame)
+{
+    auto build=[&](const Pav::Binding& x,const Snapshot& f){return Pav::build(input,details,source,x,massPin,detailsPin,Pav::PROMENADE_SHA,Pav::MANIFEST_SHA,f);};
+    const auto raw=Ped::project(input,details,source,massPin,detailsPin,frame);const auto packet=build(b,frame);
+    assert(raw && packet && Pav::matchesFrame(*packet,frame) && !packet->runtimeReady());
+    std::size_t nv=0,nt=0;
+    for (std::size_t i=0;i<Ped::PIECES;++i)
+    {
+        const auto& a=raw->pieces[i];const auto& c=packet->geometry.pieces[i];const auto& p=packet->pieces[i];
+        assert(a.id==c.id && a.kind==c.kind && a.destination_parent_instance_id==c.destination_parent_instance_id && a.routes==c.routes &&
+            a.neighbours==c.neighbours && a.global_bounds==c.global_bounds && a.local_bounds==c.local_bounds && a.grid_shape==c.grid_shape &&
+            a.positions==c.positions && a.tile_uv_m==c.tile_uv_m && a.indices==c.indices && p.piece_id==a.id);
+        nv+=p.texture_uv.size();nt+=a.indices.size()/3;
+        for (std::size_t n=0;n<p.texture_uv.size();++n)
+            assert((p.texture_uv[n]==Pav::RenderUV{static_cast<float>(b.pieces[i].source_vertex_uv[n][0]),static_cast<float>(b.pieces[i].source_vertex_uv[n][1])}));
+    }
+    assert(nv==16794 && nt==28848);
+    auto bad=b;bad.uv_anchor_xy_m[0]++;assert(!build(bad,frame));bad=b;bad.texture_repeat_m[0]=3;assert(!build(bad,frame));
+    bad=b;bad.source_promenade_sha256=DIGEST;assert(!build(bad,frame));bad=b;bad.source_material_manifest_sha256=DIGEST;assert(!build(bad,frame));
+    bad=b;bad.shared_edge_vertex_comparisons++;assert(!build(bad,frame));
+    std::vector<Pav::PieceBinding> pieces(b.pieces.begin(),b.pieces.end());bad=b;bad.pieces=pieces;
+    std::swap(pieces[0],pieces[1]);assert(!build(bad,frame));std::swap(pieces[0],pieces[1]);
+    std::vector<Pav::Pair> uv(pieces.front().source_vertex_uv.begin(),pieces.front().source_vertex_uv.end());uv.front()[0]+=.01;pieces.front().source_vertex_uv=uv;assert(!build(bad,frame));
+    auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    const auto next=build(b,rebased);assert(next && Pav::matchesFrame(*next,rebased) && !Pav::matchesFrame(*packet,rebased));
+    for (std::size_t i=0;i<Ped::PIECES;++i) assert(packet->pieces[i].texture_uv==next->pieces[i].texture_uv && packet->geometry.pieces[i].indices==next->geometry.pieces[i].indices);
+    std::cout << "PASS exact pavement 25 IDs / 16794 UV / 28848 CCW tris / 25 seams / 182 samples, original geometry and rebase parity\n";
+}
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
@@ -606,13 +671,28 @@ if args.city:
                 for v in p['vertices']: material_tokens.extend(map(repr,v))
                 material_tokens.append(str(len(p['triangles'])))
                 for t in p['triangles']: material_tokens.extend(map(str,t))
-            assignments.append('PedestrianFixture pedestrianFixture;pedestrianFixture.read();Ped::Source actualPed{};')
+            assignments.append('PedestrianFixture pedestrianFixture;pedestrianFixture.read('+('true' if args.pavement else 'false')+');Ped::Source actualPed{};')
             for name in ('schema_version','classification','world_id','tile_id','coordinate_system','provenance','piece_count','vertex_count','triangle_count','shared_edge_count','shared_edge_vertex_comparisons','source_spec_sha256','source_mass_sha256','source_details_sha256','source_inventory_sha256','terrain_sha256'):
                 assignments.append(f'actualPed.{name}={cpp(ped[name])};')
             for name,key in (('terrain_visual_offset','terrain_visual_offset_m'),('xy_area','xy_area_m2'),('max_grade','max_triangle_grade_percent'),('max_interpolation_error','max_bilinear_interpolation_difference_m')):
                 assignments.append(f'actualPed.{name}={cpp(ped[key])};')
             assignments.append('actualPed.pieces=pedestrianFixture.pieces;')
             assignments.append('checkActualPedestrian(generated,actualDetails,actualPed,'+cpp(hashlib.sha256(data).hexdigest())+','+cpp(hashlib.sha256(raw).hexdigest())+',*frame);')
+            if args.pavement:
+                raw_pav=args.pavement.read_bytes()
+                assert hashlib.sha256(raw_pav).hexdigest()=='2f981832dbc5ee03d8c03e740eb505d74f7d00b504b9249a838c8be567648bd9'
+                pav=json.loads(raw_pav)
+                for piece in pav['pieces']:
+                    material_tokens.extend([piece['piece_id'],str(piece['parent_vertex_count']),str(piece['parent_triangle_count'])])
+                    for uv in piece['source_vertex_uv']: material_tokens.extend(map(repr,uv))
+                assignments.append('PavementFixture pavementFixture;pavementFixture.read();Pav::Binding actualPav{};')
+                for name in ('schema_version','classification','world_id','tile_id','coordinate_system','material_id','material_manifest_path','uv_convention','fallback','source_promenade_sha256','source_material_manifest_sha256','piece_count','parent_vertex_count','parent_triangle_count','shared_edge_count','shared_edge_vertex_comparisons'):
+                    assignments.append(f'actualPav.{name}={cpp(pav[name])};')
+                for name in ('texture_repeat_m','uv_anchor_xy_m'):
+                    assignments.append(f'actualPav.{name}={{{",".join(map(repr,pav[name]))}}};')
+                assignments.append('actualPav.pieces=pavementFixture.pieces;')
+                assignments.append('checkActualPavement(generated,actualDetails,actualPed,actualPav,'+cpp(hashlib.sha256(data).hexdigest())+','+cpp(hashlib.sha256(raw).hexdigest())+',*frame);')
+
     fixture = fixture.replace('// EXTERNAL_FIXTURE', '\n'.join(assignments))
 
 with tempfile.TemporaryDirectory() as work:
