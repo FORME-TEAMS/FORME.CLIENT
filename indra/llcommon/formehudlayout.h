@@ -28,6 +28,7 @@
 #ifndef LL_FORMEHUDLAYOUT_H
 #define LL_FORMEHUDLAYOUT_H
 #include <algorithm>
+#include <array>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -82,6 +83,81 @@ inline WorkspaceViewport workspaceViewport(int width, int height)
     const int left = std::min(w, w < 560 ? 88 : 100);
     const int bottom = std::min(h, 12);
     return {left, bottom, std::max(left, w - 12), std::max(bottom, h - 100)};
+}
+
+// Workspace chrome uses the same logical dimensions as MainPanel::reshape.
+// Keep the selected route in the native parent; the empty rectangles and
+// hidden children are only a temporary unsupported-size presentation.
+struct WorkspaceChromeRect
+{
+    int left = 0, bottom = 0, right = 0, top = 0;
+    bool visible = false;
+};
+
+struct WorkspaceChromeLayout
+{
+    bool supported = false, compactGrid = false;
+    WorkspaceChromeRect topbar, topBrand, worldButton, rail, railBrand, divider, bottomDivider, settings;
+    std::array<WorkspaceChromeRect, 6> routes, labels;
+};
+
+inline WorkspaceChromeLayout workspaceChrome(int width, int height)
+{
+    WorkspaceChromeLayout result{};
+    const int w = std::max(0, width), h = std::max(0, height);
+    if (w < 320 || h < 300)
+        return result;
+
+    result.supported = true;
+    // Existing main_view.xml topbar anchors (top 38, height 54).
+    result.topbar = {0, h - 92, w, h - 38, true};
+    const bool compactNav = w < 600;
+    if (!compactNav) result.topBrand = {24, 13, 244, 41, true};
+    const int navWidth = compactNav ? std::min(116, std::max(64, (w - 48) / 2)) : 116;
+    const int worldLeft = compactNav ? 16 : 260;
+    result.worldButton = {worldLeft, 7, worldLeft + navWidth, 47, true};
+
+    const int railHeight = h - 112;
+    result.rail = {12, 12, 88, h - 100, true};
+    const auto at = [railHeight](int x, int top, int width, int height)
+    {
+        return WorkspaceChromeRect{x, railHeight - top - height, x + width, railHeight - top, true};
+    };
+    const bool branded = railHeight >= 520;
+    const int start = branded ? 60 : 4;
+    const int step = std::min(70, (railHeight - start - 4) / 8);
+    const bool labels = w >= 720 && step >= 56;
+    const int buttonHeight = std::min(44, step - (labels ? 18 : 4));
+
+    if (buttonHeight < 32)
+    {
+        // Short supported windows fit all six native actions in two columns.
+        // Keep Settings separately at the bottom, and retain each tooltip.
+        result.compactGrid = true;
+        for (int i = 0; i < 6; ++i)
+            result.routes[i] = at(4 + 36 * (i % 2), 4 + 40 * (i / 2), 32, 36);
+        const int settingsTop = railHeight - 40;
+        result.bottomDivider = at(18, settingsTop - 2, 40, 1);
+        result.settings = at(10, settingsTop, 56, 36);
+        return result;
+    }
+
+    // The existing one-column layout is unchanged when its hit areas fit.
+    if (branded)
+    {
+        result.railBrand = at(0, 12, 76, 26);
+        result.divider = at(18, 48, 40, 1);
+    }
+    for (int i = 0; i < 6; ++i)
+    {
+        const int top = start + i * step;
+        result.routes[i] = at(10, top, 56, buttonHeight);
+        if (labels) result.labels[i] = at(0, top + buttonHeight, 76, 16);
+    }
+    const int settingsTop = railHeight - step;
+    result.bottomDivider = at(18, settingsTop - 2, 40, 1);
+    result.settings = at(10, settingsTop, 56, std::min(44, step - 4));
+    return result;
 }
 
 // Login art is decorative: reserve a separate lane to the left of the

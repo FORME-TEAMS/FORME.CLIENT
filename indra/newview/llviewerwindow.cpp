@@ -2930,61 +2930,58 @@ void MainPanel::draw()
     LLPanel::draw();
 }
 
+static void layoutForMeWorkspaceChrome(MainPanel* root, S32 width, S32 height)
+{
+    const auto layout = ForMeHUD::workspaceChrome(width, height);
+    const auto shape = [](LLView* view, const ForMeHUD::WorkspaceChromeRect& rect)
+    {
+        if (view) view->setShape(LLRect(rect.left, rect.top, rect.right, rect.bottom));
+    };
+    const auto child = [&shape](LLView* parent, const std::string& name, const ForMeHUD::WorkspaceChromeRect& rect)
+    {
+        if (auto* view = parent->findChildView(name, false))
+        {
+            view->setVisible(rect.visible);
+            shape(view, rect);
+        }
+    };
+
+    // Do not change the parent visibility: navigateTo owns the current route.
+    // Empty unsupported chrome cannot leave an invisible mouse-opaque area.
+    if (auto* top = root->findChild<LLPanel>("forme_workspace_topbar", false))
+    {
+        shape(top, layout.topbar);
+        child(top, "forme_workspace_brand", layout.topBrand);
+        child(top, "forme_workspace_world", layout.worldButton);
+    }
+
+    if (auto* sidebar = root->findChild<LLPanel>("forme_workspace_sidebar", false))
+    {
+        shape(sidebar, layout.rail);
+        auto* nav = sidebar->findChild<LLPanel>("forme_sidebar", false);
+        if (nav) nav->setShape(sidebar->getLocalRect());
+        else nav = sidebar;
+
+        child(nav, "forme_sidebar_brand", layout.railBrand);
+        child(nav, "forme_sidebar_divider", layout.divider);
+        const char* routes[] = {"world", "people", "inventory", "fitting_room", "community", "market"};
+        for (S32 i = 0; i < 6; ++i)
+        {
+            const std::string name = std::string("forme_sidebar_") + routes[i];
+            child(nav, name, layout.routes[i]);
+            child(nav, name + "_label", layout.labels[i]);
+        }
+        child(nav, "forme_sidebar_bottom_divider", layout.bottomDivider);
+        child(nav, "forme_sidebar_preferences", layout.settings);
+    }
+}
+
 void MainPanel::reshape(S32 width, S32 height, bool called_from_parent)
 {
     LLPanel::reshape(width, height, called_from_parent);
     layoutWorldPanels(findChild<LLPanel>("forme_inworld_hud", false), width, height);
 
-    LLPanel* top_bar = getChild<LLPanel>("forme_workspace_topbar", false);
-    if (top_bar)
-    {
-        const bool compact_nav = width < 600;
-        if (LLView* brand = top_bar->getChildView("forme_workspace_brand", false))
-            brand->setVisible(!compact_nav);
-        const S32 nav_width = compact_nav
-            ? std::min<S32>(116, std::max<S32>(64, (width - 48) / 2)) : 116;
-        const S32 world_left = compact_nav ? 16 : 260;
-        if (LLView* world = top_bar->getChildView("forme_workspace_world", false))
-            world->setShape(LLRect(world_left, 47, world_left + nav_width, 7));
-    }
-
-    LLPanel* sidebar = getChild<LLPanel>("forme_workspace_sidebar", false);
-    if (sidebar)
-    {
-        const S32 rail_height = std::max<S32>(1, height - 112);
-        sidebar->setShape(LLRect(12, height - 100, 88, 12));
-        LLPanel* nav = sidebar->findChild<LLPanel>("forme_sidebar", false);
-        if (nav) nav->setShape(sidebar->getLocalRect());
-        else nav = sidebar;
-
-        const bool branded = rail_height >= 520;
-        const S32 start = branded ? 60 : 4;
-        const S32 step = std::min<S32>(70, (rail_height - start - 4) / 8);
-        const bool labels = width >= 720 && step >= 56;
-        const S32 button_height = std::min<S32>(44, step - (labels ? 18 : 4));
-        auto position = [nav, rail_height](const std::string& name, S32 x, S32 top,
-                                           S32 w, S32 h, bool visible)
-        {
-            if (LLView* view = nav->findChildView(name, false))
-            {
-                view->setVisible(visible);
-                if (visible) view->setShape(LLRect(x, rail_height - top, x + w, rail_height - top - h));
-            }
-        };
-        position("forme_sidebar_brand", 0, 12, 76, 26, branded);
-        position("forme_sidebar_divider", 18, 48, 40, 1, branded);
-        const char* routes[] = {"world", "people", "inventory", "fitting_room", "community", "market"};
-        for (S32 i = 0; i < 6; ++i)
-        {
-            const std::string name = std::string("forme_sidebar_") + routes[i];
-            const S32 top = start + i * step;
-            position(name, 10, top, 56, button_height, true);
-            position(name + "_label", 0, top + button_height, 76, 16, labels);
-        }
-        const S32 settings_top = rail_height - step;
-        position("forme_sidebar_bottom_divider", 18, settings_top - 2, 40, 1, true);
-        position("forme_sidebar_preferences", 10, settings_top, 56, std::min<S32>(44, step - 4), true);
-    }
+    layoutForMeWorkspaceChrome(this, width, height);
 
     LLPanel* content_host = getChild<LLPanel>("workspace_content_host", false);
     if (!content_host)
