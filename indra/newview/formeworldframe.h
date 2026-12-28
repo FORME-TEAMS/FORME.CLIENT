@@ -128,6 +128,16 @@ public:
     {
         return selected(attachment,sequence,pin.tile_id) && mTerrain.field(pin)!=nullptr;
     }
+    // Synchronous full-resolution source query for a caller-supplied tile
+    // pin. The exact current owner+sequence is checked; no cache copy or
+    // auto-tile ownership. A returned value is not a live/authoritative hit.
+    std::optional<ForMeWorldTerrain::SurfaceSample> sampleTerrainSurface(
+        const Attachment& attachment,std::uint64_t sequence,const TerrainPin& pin,double x,double y) const
+    {
+        if (!selected(attachment,sequence,pin.tile_id)) return std::nullopt;
+        const auto* field=mTerrain.field(pin);
+        return field ? field->surfaceAt(x,y) : std::nullopt;
+    }
     bool terrainSourcesShareBorder(const Attachment& attachment,std::uint64_t sequence,
         const TerrainPin& center,const TerrainPin& neighbor,ForMeWorldTerrainLod::Edge edge) const
     {

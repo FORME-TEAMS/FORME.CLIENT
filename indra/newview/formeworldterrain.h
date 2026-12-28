@@ -16,6 +16,16 @@ constexpr std::size_t MIN_RESOLUTION=256, MAX_RESOLUTION=4096;
 constexpr std::size_t MAX_MESH_VERTICES=1048576, MAX_MESH_INDICES=6291456;
 constexpr double TILE_METRES=1024.0; // current OAR RAW32 generator profile only
 
+// Full-resolution source-triangle result (global metres), not rendered LOD,
+// collider, or authority. A grid edge chooses the positive-side cell except
+// at the terminal border; the SW-SE-NW triangle owns the shared diagonal.
+struct SurfaceSample
+{
+    GlobalPosition position{},normal{};
+    std::size_t row=0,column=0;
+    bool upper_triangle=false;
+};
+
 struct Mesh
 {
     std::string tile_id;
@@ -69,6 +79,53 @@ public:
             result.mSamples.push_back(height);
         }
         return result;
+    }
+
+    // Query the explicit field, with inclusive borders. No implicit logical
+    // tile lookup or sample/mesh allocation. Uses the same computed XY lattice
+    // and SW-SE-NW / SE-NE-NW split as mesh(1).
+    std::optional<SurfaceSample> surfaceAt(double x,double y) const
+    {
+        if (mResolution<MIN_RESOLUTION || mSamples.size()!=mResolution*mResolution ||
+            !std::isfinite(x) || !std::isfinite(y) || x<mTile.bounds[0] || x>mTile.bounds[2] ||
+            y<mTile.bounds[1] || y>mTile.bounds[3]) return std::nullopt;
+        const auto last=mResolution-1;
+        const double step=TILE_METRES/static_cast<double>(last);
+        // Binary search the actual binary64 lattice instead of rounding
+        // (query-origin)/step, which can misclassify represented boundaries.
+        const auto coordinate=[&](std::size_t axis,std::size_t n)
+        {return n==last ? mTile.bounds[axis+2] : mTile.bounds[axis]+static_cast<double>(n)*step;};
+        const auto cell=[&](std::size_t axis,double query)
+        {
+            std::size_t low=0,high=last;
+            while(high-low>1)
+            {
+                const auto mid=low+(high-low)/2;
+                if (coordinate(axis,mid)<=query) low=mid; else high=mid;
+            }
+            return low;
+        };
+        const auto c=cell(0,x),r=cell(1,y);
+        const double x0=coordinate(0,c),x1=coordinate(0,c+1);
+        const double y0=coordinate(1,r),y1=coordinate(1,r+1);
+        const double u=(x-x0)/(x1-x0),v=(y-y0)/(y1-y0);
+        const double a=mSamples[r*mResolution+c],b=mSamples[r*mResolution+c+1];
+        const double n=mSamples[(r+1)*mResolution+c],d=mSamples[(r+1)*mResolution+c+1];
+        const bool upper=u>1-v;
+        const double sx=(upper?d-n:b-a)/(x1-x0);
+        const double sy=(upper?d-b:n-a)/(y1-y0);
+        // Preserve exact shared-border interpolation in both adjacent cells.
+        double z;
+        if (u==0) z=std::lerp(a,n,v);
+        else if (u==1) z=std::lerp(b,d,v);
+        else if (v==0) z=std::lerp(a,b,u);
+        else if (v==1) z=std::lerp(n,d,u);
+        else if (u==1-v) z=std::lerp(b,n,v);
+        else if (upper) z=(1-v)*b+(u-(1-v))*d+(1-u)*n;
+        else z=((1-v)-u)*a+u*b+v*n;
+        const double length=std::hypot(sx,sy,1.0);
+        if (!std::isfinite(z) || !std::isfinite(length) || length<=0) return std::nullopt;
+        return SurfaceSample{{x,y,z},{-sx/length,-sy/length,1.0/length},r,c,upper};
     }
 
     // Uniform source-index stride with the final N-1 border always retained.
