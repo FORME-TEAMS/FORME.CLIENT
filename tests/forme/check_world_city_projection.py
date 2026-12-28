@@ -7,18 +7,21 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import struct
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
 parser.add_argument('--materials', type=Path)
 parser.add_argument('--promenades', type=Path)
 parser.add_argument('--pavement',type=Path)
+parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 args = parser.parse_args()
+if bool(args.facade_dir)!=bool(args.facade_binding) or (args.facade_dir and (not args.city or not args.details or args.materials or args.promenades)): parser.error('--facade-dir and --facade-binding require --city and --details, run separately from other optional fixtures')
 if args.pavement and not args.promenades: parser.error('--pavement requires --promenades, --city and --details')
 if args.promenades and (not args.city or not args.details): parser.error('--promenades requires --city and --details')
 if args.promenades and args.materials: parser.error('run material and promenade fixtures separately')
@@ -27,6 +30,7 @@ if args.details and not args.city: parser.error('--details requires --city')
 
 fixture = r'''
 #include "formeworldcitymesh.h"
+#include "formeworldlicensedfacade.h"
 #include "formeworldpedestrianprojection.h"
 #include "formeworldpedestrianpavement.h"
 #include "formeworldpavementmips.h"
@@ -555,12 +559,98 @@ void checkActualPavement(const City& input,const Details::Source& details,const 
         !PM::matchesFrame(*mips,*packet,rebased) && PM::matchesFrame(*mips,*next,rebased));
     std::cout << "PASS exact pavement 25 IDs / 16794 UV / 28848 CCW tris / 25 seams / 182 samples, original geometry and rebase parity\n";
 }
+namespace Fac=ForMeWorldLicensedFacade;
+struct FacadeFixture
+{
+    std::array<Fac::Primitive,Fac::PRIMITIVES> primitives{};
+    std::array<std::vector<RenderPosition>,Fac::PRIMITIVES> positions,normals;
+    std::array<std::vector<Fac::UV>,Fac::PRIMITIVES> uv;
+    std::array<std::vector<std::uint16_t>,Fac::PRIMITIVES> indices;
+    Fac::Geometry geometry()
+    {
+        return {Fac::ASSET,"CC0-1.0",Fac::MANIFEST_SHA,Fac::GLTF_SHA,Fac::BUFFER_SHA,primitives};
+    }
+    void wire(std::size_t i)
+    {
+        const auto m=Fac::MATERIAL_ORDER[i%3];primitives[i]={m,m==1?Fac::AlphaMode::Blend:Fac::AlphaMode::Opaque,true,positions[i],normals[i],uv[i],indices[i]};
+    }
+    void read()
+    {
+        for (std::size_t i=0;i<Fac::PRIMITIVES;++i)
+        {
+            positions[i].resize(Fac::VCOUNTS[i]);normals[i].resize(Fac::VCOUNTS[i]);uv[i].resize(Fac::VCOUNTS[i]);indices[i].resize(3*Fac::TCOUNTS[i]);
+            for (auto& v:positions[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& v:normals[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& v:uv[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& k:indices[i]) {unsigned n=0;assert(std::cin>>n && n<65536);k=static_cast<std::uint16_t>(n);}
+            wire(i);
+        }
+        std::string extra;assert(!(std::cin>>extra));
+    }
+    void synthetic()
+    {
+        for (std::size_t i=0;i<Fac::PRIMITIVES;++i)
+        {
+            const auto& b=Fac::BOUNDS[i];
+            const RenderPosition a{float(b[0]),float(b[2]),-float(b[1])},c{float(b[3]),float(b[2]),-float(b[1])},d{float(b[0]),float(b[5]),-float(b[4])};
+            positions[i].resize(Fac::VCOUNTS[i],a);positions[i][1]=c;positions[i][2]=d;
+            normals[i].resize(Fac::VCOUNTS[i],{0,1,0});uv[i].resize(Fac::VCOUNTS[i],{0,0});uv[i][1]={1,0};uv[i][2]={0,1};
+            for (std::size_t k=0;k<Fac::TCOUNTS[i];++k) indices[i].insert(indices[i].end(),{0,1,2});
+            wire(i);
+        }
+    }
+};
+void checkSyntheticFacade()
+{
+    FacadeFixture fixture;fixture.synthetic();const auto source=fixture.geometry();auto mesh=Fac::Detail::meshes(source,Fac::MANIFEST_SHA);assert(mesh);
+    for (std::size_t i=0;i<Fac::PRIMITIVES;++i) assert((*mesh)[i].indices==fixture.indices[i] && (*mesh)[i].uv==fixture.uv[i]);
+    fixture.primitives[0].material_index=0;assert(!Fac::Detail::meshes(source,Fac::MANIFEST_SHA));fixture.wire(0);
+    fixture.uv[0][0][0]=-.01f;assert(!Fac::Detail::meshes(source,Fac::MANIFEST_SHA));fixture.uv[0][0][0]=0;
+    fixture.indices[0][0]=65535;assert(!Fac::Detail::meshes(source,Fac::MANIFEST_SHA));fixture.indices[0][0]=0;
+    assert(!Fac::Detail::meshes(source,DIGEST));
+    std::cout << "PASS synthetic facade module bounds, primitive order and malformed source rejection\n";
+}
+void checkActualFacade(const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame)
+{
+    const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
+    const auto packet=Fac::project(asset,input,details,b,pins,frame);assert(packet && Fac::matchesFrame(*packet,frame) && !packet->runtimeReady());
+    std::size_t nv=0,nt=0,fb=0;
+    for (std::size_t i=0;i<Fac::PRIMITIVES;++i)
+    {
+        const auto& p=asset.primitives[i];const auto& m=packet->meshes[i];nv+=m.positions.size();nt+=m.indices.size()/3;
+        assert(m.material_index==p.material_index && m.alpha==p.alpha && m.double_sided==p.double_sided &&
+            std::equal(m.indices.begin(),m.indices.end(),p.indices.begin()) && std::equal(m.uv.begin(),m.uv.end(),p.uv.begin()));
+        for (std::size_t j=0;j<m.positions.size();++j)
+        {
+            assert((m.positions[j]==RenderPosition{p.positions[j][0],-p.positions[j][2],p.positions[j][1]}));
+            assert((m.normals[j]==RenderPosition{p.normals[j][0],-p.normals[j][2],p.normals[j][1]}));
+        }
+    }
+    for (std::size_t i=0;i<Fac::BAYS;++i)
+    {
+        const auto& p=b.bays[i];const auto& q=packet->instances[i];
+        assert(q.id==p.bay_id && q.global_origin==p.origin && q.global_bounds==p.world_bounds && q.parent_instance_id==p.parent_instance_id &&
+            Fac::MODULE_IDS[q.module_index]==p.module_asset_id && std::equal(q.projected_fallback_ids.begin(),q.projected_fallback_ids.end(),p.projected_fallback_component_ids.begin()));
+    }
+    for (const auto& s:packet->sections) fb+=s.projected_fallback_ids.size();
+    assert(nv==7432 && nt==9261 && fb==21 && packet->instances.size()==27);
+    auto bad=b;bad.wall_plane_standoff_m=0;assert(!Fac::project(asset,input,details,bad,pins,frame));
+    bad=b;bad.source_details_sha256=DIGEST;assert(!Fac::project(asset,input,details,bad,pins,frame));
+    std::vector<Fac::Bay> bays(b.bays.begin(),b.bays.end());bad=b;bad.bays=bays;
+    bays[0].origin[0]+=.001;assert(!Fac::project(asset,input,details,bad,pins,frame));bays[0]=b.bays[0];
+    bays[0].projected_fallback_component_ids={};assert(!Fac::project(asset,input,details,bad,pins,frame));
+    auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    const auto next=Fac::project(asset,input,details,b,pins,rebased);assert(next && Fac::matchesFrame(*next,rebased) && !Fac::matchesFrame(*packet,rebased));
+    for (std::size_t i=0;i<Fac::PRIMITIVES;++i) assert(packet->meshes[i].positions==next->meshes[i].positions && packet->meshes[i].uv==next->meshes[i].uv);
+    std::cout << "PASS exact facade two local modules / 7432v / 9261 tri / 27 bays / 21 fallback IDs, rebase\n";
+}
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
     Inputs request{{3400,4400,200},{0,0},0,0,0,1,{}};
     assert(controller.update(*owner,1,request));auto frame=controller.snapshot();assert(frame);
     checkSyntheticPedestrian(*frame);
+    checkSyntheticFacade();
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
         "FORME-BUILDING-CENTRAL-B01-BLOCKOUT@T0403:B01",{3300,4400,3320,4420}),
         building("B02","FORME-BUILDING-CENTRAL-B02-BLOCKOUT","FORME-BUILDING-CENTRAL-B02-BLOCKOUT@T0403:B02",{3330,4400,3350,4420})}};
@@ -649,6 +739,51 @@ if args.city:
             assignments.append(f'actualDetails.{name}={cpp(detail[name])};')
         assignments.append('actualDetails.buildings=detailGroups;')
         assignments.append('checkActualDetails(generated,actualDetails,' + cpp(hashlib.sha256(data).hexdigest()) + ',*frame);')
+        if args.facade_dir:
+            fa=args.facade_dir
+            fm=(fa/'asset.manifest.json').read_bytes();fg=(fa/'urban_facade_subset.gltf').read_bytes();fb=(fa/'urban_facade_subset.bin').read_bytes();fq=args.facade_binding.read_bytes()
+            assert hashlib.sha256(fm).hexdigest()=='da6321e914674419df9f30c5fc0966e81b92acc3b808a1e94ef6f4e28bb4b8f8'
+            assert hashlib.sha256(fg).hexdigest()=='24a8d680747b74015bb512f2e90a9f104f219dded31e4222cb07a3b922f5c238'
+            assert hashlib.sha256(fb).hexdigest()=='d0a145e0ebd767104905d4b553110a4da195267c87ae76f9d84a942b26641f4d'
+            assert hashlib.sha256(fq).hexdigest()=='872755c8f16cef57ace35009a5ecaf5c0521c178885e80fe772580c328cf4b05'
+            manifest=json.loads(fm);model=json.loads(fg);bind=json.loads(fq)
+            assert manifest['asset_id']=='FORME-FACADE-POLYHAVEN-URBAN-SUBSET-01' and manifest['license']=='CC0-1.0'
+            assert model['buffers']==[{'byteLength':len(fb),'uri':'urban_facade_subset.bin'}] and len(model['meshes'])==2
+            def facade_accessor(index,ctype,typename,fmt,count):
+                ac=model['accessors'][index];view=model['bufferViews'][ac['bufferView']]
+                assert ac['componentType']==ctype and ac['type']==typename and ac['count']==count and not ac.get('sparse') and not ac.get('normalized')
+                assert view['buffer']==0 and 'byteStride' not in view
+                start=view.get('byteOffset',0)+ac.get('byteOffset',0);size=struct.calcsize('<'+fmt)*count
+                assert start>=view.get('byteOffset',0) and start+size<=view.get('byteOffset',0)+view['byteLength']<=len(fb)
+                for row in struct.iter_unpack('<'+fmt,fb[start:start+size]): material_tokens.extend(map(repr,row))
+            vcounts=(2036,1212,28,1676,2424,56);tcounts=(3776,833,14,2944,1666,28)
+            for i,mesh in enumerate(model['meshes']):
+                assert mesh['name']==manifest['modules'][i]['asset_id'] and len(mesh['primitives'])==3
+                for j,prim in enumerate(mesh['primitives']):
+                    n=3*i+j;mi=(2,0,1)[j];assert prim['material']==mi and prim.get('mode',4)==4
+                    mat=model['materials'][mi];assert mat['doubleSided'] and mat.get('alphaMode','OPAQUE')==('BLEND' if mi==1 else 'OPAQUE')
+                    for name,typename,fmt in (('POSITION','VEC3','3f'),('NORMAL','VEC3','3f'),('TEXCOORD_0','VEC2','2f')):
+                        facade_accessor(prim['attributes'][name],5126,typename,fmt,vcounts[n])
+                    facade_accessor(prim['indices'],5123,'SCALAR','H',3*tcounts[n])
+            assignments.append('FacadeFixture facadeFixture;facadeFixture.read();Fac::Binding actualFac{};')
+            for name in ('schema_version','classification','world_id','tile_id','coordinate_system','source_asset_manifest_path','source_scope','source_asset_manifest_sha256','source_mass_sha256','source_details_sha256','source_promenades_sha256','source_street_sha256','source_inventory_sha256','terrain_sha256','scale','wall_plane_standoff_m','bay_width_m','bay_height_m','section_count','bay_count','expanded_vertex_count','expanded_triangle_count','projected_fallback_component_count'):
+                assignments.append(f'actualFac.{name}={cpp(bind[name])};')
+            assignments.append('actualFac.source_to_local_enu_transform_row_major={'+cpp(bind['source_to_local_enu_transform_row_major'])+'};')
+            assignments.append('std::array<Fac::Section,3> facSections{};std::array<std::vector<std::string_view>,3> sectionBays,sectionFallbacks;')
+            for n,s in enumerate(bind['sections']):
+                for name in ('parent_key','parent_instance_id','fallback_mass_asset_id','anchor_face'):
+                    assignments.append(f'facSections[{n}].{name}={cpp(s[name])};')
+                assignments.append(f'sectionBays[{n}]={cpp(s["replacement_bay_ids"])};sectionFallbacks[{n}]={cpp(s["projected_fallback_visual_component_ids"])};')
+                assignments.append(f'facSections[{n}].replacement_bay_ids=sectionBays[{n}];facSections[{n}].projected_fallback_visual_component_ids=sectionFallbacks[{n}];')
+            assignments.append('std::array<Fac::Bay,27> facBays{};std::array<std::vector<std::string_view>,27> bayFallbacks;')
+            for n,q in enumerate(bind['bays']):
+                for name in ('bay_id','parent_instance_id','module_asset_id','anchor_face','row','column','quarter_turns_ccw'):
+                    assignments.append(f'facBays[{n}].{name}={cpp(q[name])};')
+                for name,field in (('origin','origin_m'),('world_bounds','world_bounds_m'),('expanded_building_clearance','expanded_building_clearance_m'),('promenade_clearance','promenade_clearance_m'),('street_furniture_clearance','street_furniture_clearance_m'),('draft_exclusion_clearance','draft_exclusion_clearance_m')):
+                    assignments.append(f'facBays[{n}].{name}={cpp(q[field])};')
+                assignments.append(f'bayFallbacks[{n}]={cpp(q["projected_fallback_component_ids"])};facBays[{n}].projected_fallback_component_ids=bayFallbacks[{n}];')
+            assignments.append('actualFac.sections=facSections;actualFac.bays=facBays;')
+            assignments.append('checkActualFacade(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame);')
         if args.materials:
             raw_materials = args.materials.read_bytes()
             assert hashlib.sha256(raw_materials).hexdigest() == 'e5ba17660b307527c3fd9e1b1e3b19c18a580a43473073426451008ec39ca15b'
