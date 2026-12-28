@@ -9,6 +9,7 @@
 #include "../formeworldcoastaltangents.h"
 #include "../formeworldcoastalupload.h"
 #include "../formeworldcoastalselectedupload.h"
+#include "../formeworldcoastalgltf.h"
 #include "../formeworldcoastalgpusmoke.h"
 #include "../formeworldcoastalstartup.h"
 #include <cstring>
@@ -425,6 +426,95 @@ void coastal_native_object_t::test<1>()
     ensure("selected startup refuses failed state restoration",cleanupStartup.status==S::Status::GpuAttempted&&cleanupStartup.mode==S::Mode::SelectedGap&&
         cleanupStartup.gpu.status==G::Status::CleanupFailed&&!cleanupStartup.mayContinue()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
     FakeGL::reset();gGLManager.mInited=false;
+#endif
+    // Viewer glTF material layout requires packed RGB occlusion/roughness/
+    // metallic. Metadata stays unbound; use saved matching immutable source
+    // frames to check CPU conversion, not as proof of a current live frame.
+    namespace GLTF=ForMeWorldCoastalGltf;
+    using Material=LLGLTFMaterial;
+    const auto* originalBase=movedFull.source()->image(0,0,0);
+    const auto* originalNormal=movedFull.source()->image(1,1,0);
+    const auto* originalPaint=movedFull.source()->road().paintImages()->level(0);
+    ensure("wrong frame refuses glTF ownership transfer",!GLTF::Stage::build(std::move(movedFull),*splitFrame)&&movedFull.matchesFrame(*selectedFullFrame));
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    auto ormAlloc=FakeNative::allocations;
+    FakeNative::fail_after=0;ensure("invalid first ORM image refuses transfer",!GLTF::Stage::build(std::move(movedFull),*selectedFullFrame)&&movedFull.matchesFrame(*selectedFullFrame)&&FakeNative::allocations==ormAlloc+1);
+    ormAlloc=FakeNative::allocations;
+    FakeNative::fail_after=15;ensure("invalid second material ORM refuses transfer",!GLTF::Stage::build(std::move(movedFull),*selectedFullFrame)&&movedFull.matchesFrame(*selectedFullFrame)&&FakeNative::allocations==ormAlloc+16);
+    FakeNative::fail_after=-1;ormAlloc=FakeNative::allocations;
+#endif
+    auto gltfFull=GLTF::Stage::build(std::move(movedFull),*selectedFullFrame);
+    ensure("full selected glTF material CPU stage",gltfFull.has_value()&&!movedFull.matchesFrame(*selectedFullFrame));
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    ensure("only 22 new ORM images allocated",FakeNative::allocations==ormAlloc+22);
+#endif
+    auto checkGltf=[&](const GLTF::Stage& stage,const ForMeWorldFrame::Snapshot& sourceFrame,std::size_t intervalCount)
+    {
+        ensure("glTF metadata and frame association",stage.matchesFrame(sourceFrame)&&!stage.runtimeReady()&&stage.source()&&stage.source()->intervals()==intervalCount);
+        const auto* original=stage.source()->source();std::size_t bytes=0;
+        for(std::size_t n=0;n<intervalCount;++n)
+            for(std::size_t s=0;s<3;++s)
+                ensure("ribbon and shoulders material assignment",stage.materialIndex(n,s)==std::optional<std::size_t>{s?1u:0u});
+        ensure("invalid material mapping rejected",!stage.materialIndex(intervalCount,0)&&!stage.materialIndex(0,3)&&!stage.material(2));
+        for(std::size_t m=0;m<2;++m)
+        {
+            const auto* metadata=stage.material(m);
+            if(!intervalCount)
+            {
+                ensure("empty has no material or images",!metadata&&!stage.image(m,Material::GLTF_TEXTURE_INFO_BASE_COLOR,0)&&
+                    !stage.image(m,Material::GLTF_TEXTURE_INFO_NORMAL,0)&&!stage.image(m,Material::GLTF_TEXTURE_INFO_METALLIC_ROUGHNESS,0));
+                continue;
+            }
+            ensure("exact opaque dielectric factors",metadata&&metadata->mAlphaMode==Material::ALPHA_MODE_OPAQUE&&!metadata->mDoubleSided&&
+                metadata->mMetallicFactor==0.f&&metadata->mRoughnessFactor==1.f&&metadata->mLocalTexDataDigest==0);
+            for(std::size_t k=0;k<4;++k)ensure("white base factor",metadata->mBaseColor.mV[k]==1.f);
+            for(std::size_t k=0;k<3;++k)ensure("zero emissive factor",metadata->mEmissiveColor.mV[k]==0.f);
+            for(std::size_t k=0;k<Material::GLTF_TEXTURE_INFO_COUNT;++k)
+            {
+                const auto& t=metadata->mTextureTransform[k];
+                ensure("no UUID or extra UV transform",metadata->mTextureId[k].isNull()&&t.mOffset.mV[0]==0&&t.mOffset.mV[1]==0&&
+                    t.mScale.mV[0]==1&&t.mScale.mV[1]==1&&t.mRotation==0);
+            }
+            for(std::size_t l=0;l<11;++l)
+            {
+                const auto* rough=original->image(m,2,l);const auto* orm=stage.image(m,Material::GLTF_TEXTURE_INFO_METALLIC_ROUGHNESS,l);
+                ensure("base and normal images shared without copy",stage.image(m,Material::GLTF_TEXTURE_INFO_BASE_COLOR,l)==original->image(m,0,l)&&
+                    stage.image(m,Material::GLTF_TEXTURE_INFO_NORMAL,l)==original->image(m,1,l));
+                ensure("packed ORM dimensions and source retention",rough&&orm&&orm!=rough&&orm->getWidth()==rough->getWidth()&&
+                    orm->getHeight()==rough->getHeight()&&orm->getComponents()==3&&rough->getComponents()==1&&orm->getDataSize()==3*rough->getDataSize());
+                std::vector<std::uint8_t> grey;
+                {
+                    LLImageDataSharedLock lock(rough);ensure("exact roughness data retained",rough->getData()!=nullptr);
+                    grey.assign(rough->getData(),rough->getData()+rough->getDataSize());
+                }
+                {
+                    LLImageDataSharedLock lock(orm);const auto* data=orm->getData();ensure("packed ORM pixels present",data!=nullptr);
+                    for(std::size_t i=0;i<grey.size();++i)ensure("ORM neutral AO/exact roughness/dielectric",data[3*i]==255&&data[3*i+1]==grey[i]&&data[3*i+2]==0);
+                    bytes+=static_cast<std::size_t>(orm->getDataSize());
+                }
+            }
+            ensure("no emissive and no extra mip",!stage.image(m,Material::GLTF_TEXTURE_INFO_EMISSIVE,0)&&!stage.image(m,Material::GLTF_TEXTURE_INFO_METALLIC_ROUGHNESS,11));
+        }
+        ensure("one two-material packed ORM chain or empty",bytes==(intervalCount?GLTF::Stage::ORM_BYTES:0));
+        if(intervalCount)ensure("original marking chain remains separate",original->road().paintImages()&&original->road().paintImages()->levels()==7);
+    };
+    checkGltf(*gltfFull,*selectedFullFrame,1);
+    ensure("exact shared image identities",gltfFull->image(0,Material::GLTF_TEXTURE_INFO_BASE_COLOR,0)==originalBase&&
+        gltfFull->image(1,Material::GLTF_TEXTURE_INFO_NORMAL,0)==originalNormal&&gltfFull->source()->source()->road().paintImages()->level(0)==originalPaint);
+    auto gltfMoved=std::move(*gltfFull);
+    ensure("glTF move invalidation",!gltfFull->source()&&!gltfFull->material(0)&&!gltfFull->image(0,Material::GLTF_TEXTURE_INFO_BASE_COLOR,0)&&!gltfFull->matchesFrame(*selectedFullFrame));
+    checkGltf(gltfMoved,*selectedFullFrame,1);
+    auto gltfSplit=GLTF::Stage::build(std::move(*splitUpload),*splitFrame);ensure("split selected glTF material stage",gltfSplit.has_value()&&!gltfMoved.matchesFrame(*splitFrame));
+    checkGltf(*gltfSplit,*splitFrame,2);
+    auto gltfPartial=GLTF::Stage::build(std::move(*oneUpload),*oneFrame);ensure("partial selected glTF material stage",gltfPartial.has_value());
+    checkGltf(*gltfPartial,*oneFrame,1);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    ormAlloc=FakeNative::allocations;
+#endif
+    auto gltfEmpty=GLTF::Stage::build(std::move(movedEmpty),*emptyFrame);ensure("empty selected glTF material stage",gltfEmpty.has_value());
+    checkGltf(*gltfEmpty,*emptyFrame,0);
+#ifdef FORME_COASTAL_FAKE_GL_TEST
+    ensure("empty has zero ORM allocations",FakeNative::allocations==ormAlloc);
 #endif
     ensure("selected stream detached",stream.detach(*streamOwner));
     ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());
