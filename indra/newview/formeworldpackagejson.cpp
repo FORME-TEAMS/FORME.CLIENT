@@ -4,6 +4,7 @@
 #include "formeworldpackagejson.h"
 #include "formeworldroadjson.h"
 #include "formeworldcityjson.h"
+#include "formeworldlicensedfacadejson.h"
 #include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
@@ -942,5 +943,99 @@ std::optional<MaterialsDocument> decodeMaterials(std::string_view text,const Mas
         return std::optional<MaterialsDocument>{std::move(result)};
     }
     catch (const strict::Invalid&) { return std::nullopt; }
+}
+}
+
+namespace ForMeWorldLicensedFacadeJson
+{
+namespace
+{
+namespace strict=ForMeWorldPackageJson;
+namespace json=boost::json;
+void require(bool condition) {if (!condition) throw strict::Invalid{};}
+template<std::size_t N> std::array<double,N> numbers(const json::value& value)
+{
+    const auto& a=strict::array(value,N);require(a.size()==N);
+    std::array<double,N> result{};for (std::size_t i=0;i<N;++i) result[i]=strict::number(a[i]);return result;
+}
+}
+std::optional<BindingDocument> decode(const Source::Bundle& source,const City::MassDocument& mass,
+    const City::DetailsDocument& details,const Fac::Snapshot& frame)
+{
+    const auto mass_pin=mass.verifiedSourceSha256(),details_pin=details.verifiedSourceSha256();
+    const auto file=source.bindingBytes();
+    if (!mass_pin || *mass_pin!=Fac::MASS_SHA || !details_pin || *details_pin!=Fac::DETAILS_SHA ||
+        details.view().source_parent_sha256!=*mass_pin || !file || file->name!=Source::BINDING_PATH ||
+        file->bytes.size()!=Source::FILES[3].size) return std::nullopt;
+    try
+    {
+        const std::array<Source::Integrity::DeclaredFile,1> expected{{{Source::BINDING_PATH,Source::BINDING_SHA}}};
+        const std::array<Source::Integrity::SuppliedFile,1> supplied{{*file}};
+        require(Source::Integrity::contentsMatch(expected,supplied));
+        const auto document=strict::parseStrict({reinterpret_cast<const char*>(file->bytes.data()),file->bytes.size()});
+        const auto& root=strict::object(document,{"schema_version","classification","world_id","tile_id","coordinate_system",
+            "source_asset_manifest_path","source_scope","source_asset_manifest_sha256","source_mass_sha256","source_details_sha256",
+            "source_promenades_sha256","source_street_sha256","source_inventory_sha256","terrain_sha256",
+            "source_to_local_enu_transform_row_major","scale","wall_plane_standoff_m","bay_width_m","bay_height_m",
+            "section_count","bay_count","expanded_vertex_count","expanded_triangle_count","projected_fallback_component_count","sections","bays"});
+        BindingDocument result;auto& storage=*result.mStorage;auto& meta=storage.metadata;
+        const auto owned=[&](const json::value& v){return storage.own(strict::string(v));};
+        const auto ids=[&](const json::value& v,std::size_t limit,std::vector<std::string_view>& out)
+        {
+            for (const auto& entry:strict::array(v,limit)) out.push_back(owned(entry));
+        };
+        meta.schema_version=static_cast<int>(strict::integer(root.at("schema_version"),1));
+        meta.classification=owned(root.at("classification"));meta.world_id=owned(root.at("world_id"));
+        meta.tile_id=owned(root.at("tile_id"));meta.coordinate_system=owned(root.at("coordinate_system"));
+        meta.source_asset_manifest_path=owned(root.at("source_asset_manifest_path"));meta.source_scope=owned(root.at("source_scope"));
+        meta.source_asset_manifest_sha256=owned(root.at("source_asset_manifest_sha256"));meta.source_mass_sha256=owned(root.at("source_mass_sha256"));
+        meta.source_details_sha256=owned(root.at("source_details_sha256"));meta.source_promenades_sha256=owned(root.at("source_promenades_sha256"));
+        meta.source_street_sha256=owned(root.at("source_street_sha256"));meta.source_inventory_sha256=owned(root.at("source_inventory_sha256"));
+        meta.terrain_sha256=owned(root.at("terrain_sha256"));
+        const auto& transform=strict::array(root.at("source_to_local_enu_transform_row_major"),3);require(transform.size()==3);
+        for (std::size_t i=0;i<3;++i)
+        {
+            const auto& row=strict::array(transform[i],3);require(row.size()==3);
+            for (std::size_t j=0;j<3;++j)
+            {
+                const auto& v=row[j];require(v.is_int64() || v.is_uint64());
+                require(strict::number(v)==Fac::Lamp::ENU[i][j]);meta.source_to_local_enu_transform_row_major[i][j]=Fac::Lamp::ENU[i][j];
+            }
+        }
+        meta.scale=strict::number(root.at("scale"));meta.wall_plane_standoff_m=strict::number(root.at("wall_plane_standoff_m"));
+        meta.bay_width_m=strict::number(root.at("bay_width_m"));meta.bay_height_m=strict::number(root.at("bay_height_m"));
+        meta.section_count=strict::integer(root.at("section_count"),Fac::SECTIONS);meta.bay_count=strict::integer(root.at("bay_count"),Fac::BAYS);
+        meta.expanded_vertex_count=strict::integer(root.at("expanded_vertex_count"),99012);
+        meta.expanded_triangle_count=strict::integer(root.at("expanded_triangle_count"),125001);
+        meta.projected_fallback_component_count=strict::integer(root.at("projected_fallback_component_count"),Fac::FALLBACKS);
+        const auto& sections=strict::array(root.at("sections"),Fac::SECTIONS);const auto& bays=strict::array(root.at("bays"),Fac::BAYS);
+        require(sections.size()==Fac::SECTIONS && bays.size()==Fac::BAYS);
+        for (std::size_t i=0;i<sections.size();++i)
+        {
+            const auto& row=strict::object(sections[i],{"parent_key","parent_instance_id","fallback_mass_asset_id","anchor_face",
+                "replacement_bay_ids","projected_fallback_visual_component_ids"});
+            auto& s=storage.sections[i];s.parent_key=owned(row.at("parent_key"));s.parent_instance_id=owned(row.at("parent_instance_id"));
+            s.fallback_mass_asset_id=owned(row.at("fallback_mass_asset_id"));s.anchor_face=owned(row.at("anchor_face"));
+            ids(row.at("replacement_bay_ids"),9,storage.section_bays[i]);ids(row.at("projected_fallback_visual_component_ids"),Fac::FALLBACKS,storage.section_fallbacks[i]);
+            s.replacement_bay_ids=storage.section_bays[i];s.projected_fallback_visual_component_ids=storage.section_fallbacks[i];
+        }
+        for (std::size_t i=0;i<bays.size();++i)
+        {
+            const auto& row=strict::object(bays[i],{"bay_id","parent_instance_id","module_asset_id","anchor_face","row","column","origin_m",
+                "quarter_turns_ccw","world_bounds_m","projected_fallback_component_ids","expanded_building_clearance_m","promenade_clearance_m",
+                "street_furniture_clearance_m","draft_exclusion_clearance_m"});
+            auto& q=storage.bays[i];q.bay_id=owned(row.at("bay_id"));q.parent_instance_id=owned(row.at("parent_instance_id"));
+            q.module_asset_id=owned(row.at("module_asset_id"));q.anchor_face=owned(row.at("anchor_face"));
+            q.row=strict::integer(row.at("row"),3);q.column=strict::integer(row.at("column"),3);q.origin=numbers<3>(row.at("origin_m"));
+            q.quarter_turns_ccw=static_cast<int>(strict::integer(row.at("quarter_turns_ccw"),3));q.world_bounds=numbers<6>(row.at("world_bounds_m"));
+            ids(row.at("projected_fallback_component_ids"),Fac::FALLBACKS,storage.bay_fallbacks[i]);q.projected_fallback_component_ids=storage.bay_fallbacks[i];
+            q.expanded_building_clearance=strict::number(row.at("expanded_building_clearance_m"));q.promenade_clearance=strict::number(row.at("promenade_clearance_m"));
+            q.street_furniture_clearance=strict::number(row.at("street_furniture_clearance_m"));q.draft_exclusion_clearance=strict::number(row.at("draft_exclusion_clearance_m"));
+        }
+        require(Fac::project(source.geometry(),mass.view(),details.view(),result.view(),PINS,frame).has_value());
+        return std::optional<BindingDocument>{std::move(result)};
+    }
+    catch (const strict::Invalid&) {return std::nullopt;}
+    catch (const std::bad_alloc&) {return std::nullopt;}
 }
 }

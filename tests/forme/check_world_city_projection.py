@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadesource.h','formeworldlicensedfacadesource.cpp','formeworldlicensedfacadetexturedecode.h','formeworldlicensedfacadetexturedecode.cpp','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedfacadegpusmoke.h','formeworldlicensedfacadegpusmoke.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadesource.h','formeworldlicensedfacadesource.cpp','formeworldlicensedfacadejson.h','formeworldlicensedfacadeverifiedmaterial.cpp','formeworldlicensedfacadetexturedecode.h','formeworldlicensedfacadetexturedecode.cpp','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedfacadegpusmoke.h','formeworldlicensedfacadegpusmoke.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -22,6 +22,7 @@ parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 parser.add_argument('--facade-materials',action='store_true')
 parser.add_argument('--facade-source-bundle',action='store_true')
+parser.add_argument('--facade-boost-prefix',type=Path)
 parser.add_argument('--facade-codec-surrogate',action='store_true')
 parser.add_argument('--facade-codec-arm-gate',action='store_true')
 parser.add_argument('--facade-native-surrogate',action='store_true')
@@ -30,6 +31,7 @@ parser.add_argument('--facade-gpu-smoke-surrogate',action='store_true')
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_boost_prefix and not args.facade_source_bundle: parser.error("--facade-boost-prefix requires exact source bundle")
 if args.facade_codec_surrogate and not args.facade_source_bundle: parser.error("--facade-codec-surrogate requires exact source bundle")
 if args.facade_codec_arm_gate and not args.facade_codec_surrogate: parser.error("--facade-codec-arm-gate requires codec surrogate")
 if args.facade_source_bundle and not (args.facade_dir and args.facade_binding and not args.facade_materials and not args.entrance_dir): parser.error("--facade-source-bundle requires exact separate facade source")
@@ -51,6 +53,12 @@ fixture = r'''
 #include "formeworldlicensedfacade.h"
 #ifdef FORME_FACADE_SOURCE_BUNDLE
 #include "formeworldlicensedfacadesource.h"
+#ifdef FORME_FACADE_JSON_REAL
+#include "formeworldlicensedfacadejson.h"
+#include <boost/version.hpp>
+#include <iterator>
+static_assert(BOOST_VERSION==109000);
+#endif
 #ifdef FORME_FACADE_CODEC_SURROGATE
 #include "formeworldlicensedfacadetexturedecode.h"
 #include "llimage.h"
@@ -1281,11 +1289,37 @@ void checkActualFacadeMaterial(const City& input,const Details::Source& details,
 }
 #ifdef FORME_FACADE_SOURCE_BUNDLE
 namespace FSB=ForMeWorldLicensedFacadeSource;
+#ifdef FORME_FACADE_JSON_REAL
+namespace FJ=ForMeWorldLicensedFacadeJson;
+constexpr int json_args=2;
+std::string jsonFile(const char* path){std::ifstream file(path,std::ios::binary);assert(file);return {std::istreambuf_iterator<char>(file),std::istreambuf_iterator<char>()};}
+void checkActualFacadeJson(const FSB::Bundle& source,const Fac::Binding& independent,const Snapshot& frame,int argc,char** argv){
+ auto mass_text=jsonFile(argv[argc-2]),details_text=jsonFile(argv[argc-1]);
+ auto mass=FJ::City::decodeMass(mass_text,Fac::MASS_SHA);assert(mass);
+ auto details=FJ::City::decodeDetails(details_text,*mass,Fac::DETAILS_SHA,frame);assert(details);
+ mass_text[0]^=1;details_text[0]^=1;assert(!FJ::City::decodeMass(mass_text,Fac::MASS_SHA)&&!FJ::City::decodeDetails(details_text,*mass,Fac::DETAILS_SHA,frame));
+ auto doc=FJ::decode(source,*mass,*details,frame);assert(doc&&doc->verifiedSourceSha256()==FSB::BINDING_SHA&&!doc->runtimeReady());
+ auto moved=std::move(*doc);assert(!doc->verifiedSourceSha256()&&doc->view().bays.empty());
+ const auto parsed=moved.view();assert(parsed.bays.size()==27&&parsed.sections.size()==3&&parsed.projected_fallback_component_count==21);
+ const auto same=[](auto a,auto b){return a.size()==b.size()&&std::equal(a.begin(),a.end(),b.begin());};
+ for (std::size_t i=0;i<27;++i){const auto& a=parsed.bays[i];const auto& b=independent.bays[i];assert(a.bay_id==b.bay_id&&a.parent_instance_id==b.parent_instance_id&&a.module_asset_id==b.module_asset_id&&a.anchor_face==b.anchor_face&&a.row==b.row&&a.column==b.column&&a.origin==b.origin&&a.quarter_turns_ccw==b.quarter_turns_ccw&&a.world_bounds==b.world_bounds&&same(a.projected_fallback_component_ids,b.projected_fallback_component_ids)&&a.expanded_building_clearance==b.expanded_building_clearance&&a.promenade_clearance==b.promenade_clearance&&a.street_furniture_clearance==b.street_furniture_clearance&&a.draft_exclusion_clearance==b.draft_exclusion_clearance);}
+ for (std::size_t i=0;i<3;++i){const auto& a=parsed.sections[i];const auto& b=independent.sections[i];assert(a.parent_key==b.parent_key&&a.parent_instance_id==b.parent_instance_id&&a.fallback_mass_asset_id==b.fallback_mass_asset_id&&a.anchor_face==b.anchor_face&&same(a.replacement_bay_ids,b.replacement_bay_ids)&&same(a.projected_fallback_visual_component_ids,b.projected_fallback_visual_component_ids));}
+ auto wrong=frame;wrong.identity.world_id="FORME-WORLD-OTHER";assert(!FJ::decode(source,*mass,*details,wrong));
+ wrong=frame;wrong.origin.render_origin={1e20,1e20,1e20};assert(!FJ::decode(source,*mass,*details,wrong));
+ const auto retained_mass=std::move(*mass);const auto retained_details=std::move(*details);
+ assert(!FJ::decode(source,*mass,retained_details,frame)&&!FJ::decode(source,retained_mass,*details,frame));
+ assert(Fac::project(source.geometry(),retained_mass.view(),retained_details.view(),moved.view(),FJ::PINS,frame));
+ std::cout<<"PASS real strict Boost.JSON exact binding/parents / 27 bays 3 sections 21 fallbacks / typed numeric and ID parity / moved owners and bad frame or parent rejection\n";
+}
+#else
+constexpr int json_args=0;
+#endif
+
 #ifdef FORME_FACADE_CODEC_SURROGATE
 namespace FSD=ForMeWorldLicensedFacadeTextureDecode;
 void checkActualFacadeTextureDecode(FSB::Bundle&& source,const City& mass,const Details::Source& details,const Fac::Binding& binding,const Snapshot& frame,int argc,char** argv)
 {
-    assert(argc==26);
+    assert(argc==26+json_args);
     (void)mass;(void)details;(void)binding;(void)frame;(void)argv;
 #if LL_ARM64
     assert(!FSD::Owner::supported() && !FSD::Owner::decode(std::move(source)) && source.verified() && FakeCodec::calls==0);
@@ -1323,7 +1357,15 @@ void checkActualFacadeTextureDecode(FSB::Bundle&& source,const City& mass,const 
     auto moved=std::move(*decoded);assert(moved.decoded() && !decoded->decoded() && !decoded->source() && !decoded->input());
     const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
     auto bad=binding;bad.wall_plane_standoff_m=0;assert(!moved.consumeRowsToMaterial(mass,details,bad,pins,frame) && moved.decoded());
+#ifdef FORME_FACADE_JSON_REAL
+    const auto verified_mass=FJ::City::decodeMass(jsonFile(argv[argc-2]),Fac::MASS_SHA);assert(verified_mass);
+    const auto verified_details=FJ::City::decodeDetails(jsonFile(argv[argc-1]),*verified_mass,Fac::DETAILS_SHA,frame);assert(verified_details);
+    auto wrong_frame=frame;wrong_frame.identity.world_id="FORME-WORLD-OTHER";
+    assert(!moved.consumeVerifiedRowsToMaterial(*verified_mass,*verified_details,wrong_frame)&&moved.decoded());
+    const auto stage=moved.consumeVerifiedRowsToMaterial(*verified_mass,*verified_details,frame);
+#else
     const auto stage=moved.consumeRowsToMaterial(mass,details,binding,pins,frame);
+#endif
     assert(stage && stage->matchesFrame(frame) && !moved.decoded() && !moved.input() && moved.source()->verified() && moved.source()->bindingBytes());
     for (std::size_t i=0;i<3;++i) assert(FakeCodec::digest(stage->base()[i].pixels.data(),stage->base()[i].pixels.size())==hashes[i]);
     for (std::size_t i=0;i<2;++i)
@@ -1331,7 +1373,11 @@ void checkActualFacadeTextureDecode(FSB::Bundle&& source,const City& mass,const 
         assert(FakeCodec::digest(stage->normals()[i].pixels.data(),stage->normals()[i].pixels.size())==hashes[3+i]);
         assert(FakeCodec::digest(stage->roughMetal()[i].pixels.data(),stage->roughMetal()[i].pixels.size())==hashes[5+i]);
     }
+#ifdef FORME_FACADE_JSON_REAL
+    assert(!moved.consumeVerifiedRowsToMaterial(*verified_mass,*verified_details,frame));
+#else
     assert(!moved.consumeRowsToMaterial(mass,details,binding,pins,frame));
+#endif
     std::cout << "PASS native codec API test-only surrogate / 7 genuine Pillow-decoded originals / 92274688 top-down source bytes (whole-map SHA parity) / 7 injected failure cases retain encoded owner; successful material stage consumes rows only\n";
 #endif
 }
@@ -1339,9 +1385,9 @@ void checkActualFacadeTextureDecode(FSB::Bundle&& source,const City& mass,const 
 void checkActualFacadeSourceBundle(const City& input,const Details::Source& details,const Fac::Geometry& independent,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
 {
 #ifdef FORME_FACADE_CODEC_SURROGATE
-    assert(argc==26);
+    assert(argc==26+json_args);
 #else
-    assert(argc==12);
+    assert(argc==12+json_args);
 #endif
     using File=FSB::Integrity::SuppliedFile;
     std::array<std::vector<std::byte>,11> bytes;
@@ -1393,6 +1439,9 @@ void checkActualFacadeSourceBundle(const City& input,const Details::Source& deta
     for (std::size_t i=0;i<6;++i) assert(projected->meshes[i].positions==reference->meshes[i].positions && projected->meshes[i].normals==reference->meshes[i].normals && projected->meshes[i].uv==reference->meshes[i].uv && projected->meshes[i].indices==reference->meshes[i].indices);
     for (std::size_t i=0;i<27;++i) assert(projected->instances[i].id==reference->instances[i].id && projected->instances[i].projected_fallback_ids==reference->instances[i].projected_fallback_ids);
     std::cout << "PASS fixed source bundle exact 11 file SHA pins / 21227484 bytes / 7432v 9261tri / 59456 bit-exact scalars, all file mutation negatives, owning encoded maps and binding bytes; typed facade projection unchanged\n";
+#ifdef FORME_FACADE_JSON_REAL
+    checkActualFacadeJson(moved,b,frame,argc,argv);
+#endif
 #ifdef FORME_FACADE_CODEC_SURROGATE
     checkActualFacadeTextureDecode(std::move(moved),input,details,b,frame,argc,argv);
 #endif
@@ -1767,7 +1816,15 @@ public:
     if args.facade_source_bundle: compiler.extend(['-DFORME_FACADE_SOURCE_BUNDLE',str(VIEW/'formeworldlicensedfacadesource.cpp'),str(VIEW/'formeworldpackageintegrity.cpp')])
     if args.facade_codec_surrogate:
         compiler.extend(['-DFORME_FACADE_CODEC_SURROGATE','-DLL_ARM64='+('1' if args.facade_codec_arm_gate else '0'),'-I',str(ROOT/'tests/forme/facade_codec_surrogate'),str(VIEW/'formeworldlicensedfacadetexturedecode.cpp')])
+    if args.facade_boost_prefix:
+        boost=args.facade_boost_prefix.resolve()
+        library=boost/'lib/release/libboost_json.a'
+        assert hashlib.sha256(library.read_bytes()).hexdigest()=='077cf3d136235e6c6a6324bbda5c9c15d27d4dfe99872514af2253fff7e32702'
+        assert hashlib.sha256((boost/'include/boost/json.hpp').read_bytes()).hexdigest()=='6615d6bc8171fa99bab1110c8d99decc5f6f3d15506d312becd9883df2e88372'
+        compiler.extend(['-DFORME_FACADE_JSON_REAL','-isystem',str(boost/'include'),str(VIEW/'formeworldpackagejson.cpp')])
+        if args.facade_codec_surrogate: compiler.append(str(VIEW/'formeworldlicensedfacadeverifiedmaterial.cpp'))
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
+    if args.facade_boost_prefix: compiler.extend([str(library),'-pthread'])
     if args.facade_source_bundle: compiler.append('-lcrypto')
     subprocess.run(compiler,check=True)
     raw_paths=[]
@@ -1819,4 +1876,5 @@ public:
             row=2048*(4 if i==1 else 3);bottom=b''.join(top[y*row:(y+1)*row] for y in range(2047,-1,-1))
             out=work/f'codec-bottom-up-{i}.raw';out.write_bytes(bottom);bottom_paths.append(str(out));top_hashes.append(hashlib.sha256(top).hexdigest())
         raw_paths.extend(bottom_paths+top_hashes)
+    if args.facade_boost_prefix: raw_paths.extend([str(args.city.resolve()),str(args.details.resolve())])
     subprocess.run([str(executable),*raw_paths],input=' '.join(material_tokens),text=True,check=True)

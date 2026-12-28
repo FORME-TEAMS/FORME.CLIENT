@@ -3,6 +3,7 @@
  */
 #pragma once
 #include "formeworldlicensedfacadesource.h"
+#include "formeworldlicensedfacadejson.h"
 
 namespace ForMeWorldLicensedFacadeTextureDecode
 {
@@ -36,6 +37,8 @@ public:
     // Only successful construction releases decoded rows; encoded source is retained.
     std::optional<Material::Stage> consumeRowsToMaterial(const Mass::City& mass,const Details::Source& details,
         const Fac::Binding& binding,const Fac::ExpectedPins& pins,const Snapshot& frame);
+    std::optional<Material::Stage> consumeVerifiedRowsToMaterial(const ForMeWorldCityJson::MassDocument& mass,
+        const ForMeWorldCityJson::DetailsDocument& details,const Snapshot& frame);
 private:
     Owner()=default;
     std::optional<Source::Bundle> mSource;

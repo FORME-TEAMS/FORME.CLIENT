@@ -517,6 +517,7 @@ set(viewer_SOURCE_FILES
     formeworldcitysource.cpp
     formeworldlicensedfacadesource.cpp
     formeworldlicensedfacadetexturedecode.cpp
+    formeworldlicensedfacadeverifiedmaterial.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1222,6 +1223,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedseating.h
     formeworldlicensedfacade.h
     formeworldlicensedfacadesource.h
+    formeworldlicensedfacadejson.h
     formeworldlicensedfacadetexturedecode.h
     formeworldlicensedfacadematerial.h
     formeworldlicensedfacademips.h
