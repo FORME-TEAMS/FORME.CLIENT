@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedfacadegpusmoke.h','formeworldlicensedfacadegpusmoke.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -23,9 +23,11 @@ parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-bin
 parser.add_argument('--facade-materials',action='store_true')
 parser.add_argument('--facade-native-surrogate',action='store_true')
 parser.add_argument('--facade-mikk-archive',type=Path)
+parser.add_argument('--facade-gpu-smoke-surrogate',action='store_true')
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_gpu_smoke_surrogate and not args.facade_mikk_archive: parser.error('--facade-gpu-smoke-surrogate requires exact facade Mikk fixture')
 if args.facade_mikk_archive and not args.facade_native_surrogate: parser.error('--facade-mikk-archive requires exact facade native surrogate fixture')
 if args.facade_native_surrogate and not args.facade_materials: parser.error('--facade-native-surrogate requires exact facade materials fixture')
 if args.facade_materials and (not args.facade_dir or args.entrance_dir): parser.error('--facade-materials requires exact facade source only')
@@ -51,6 +53,10 @@ fixture = r'''
 #include "formeworldlicensedfacadetangents.h"
 #include <cfloat>
 #include <mikktspace/mikktspace.hh>
+#ifdef FORME_FACADE_GPU_SMOKE_SURROGATE
+#include "formeworldlicensedfacadegpusmoke.h"
+#include "llgl.h"
+#endif
 #endif
 #endif
 #include <set>
@@ -946,6 +952,58 @@ struct ReferenceMikk
     void SetTangentSpace(std::uint32_t face,std::uint32_t vertex,mikk::float3 t,bool orientation)
     {assert(face<GetNumFaces() && vertex<3);values[3*face+vertex]={t.x,t.y,t.z,orientation?1.f:-1.f};++written;}
 };
+#ifdef FORME_FACADE_GPU_SMOKE_SURROGATE
+namespace FMG=ForMeWorldLicensedFacadeGpuSmoke;
+void checkActualFacadeGpuSmoke(const FMT::Stage& stage,const Snapshot& frame)
+{
+    using Status=FMG::Status;
+    FakeGL::reset();const auto initial=FakeGL::state;
+    const auto run=[&](bool enabled=true){return FMG::run(stage,frame,enabled);};
+    assert(run(false).status==Status::NotOptedIn && FakeGL::calls==0);
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    assert(FMG::run(stage,stale,true).status==Status::InvalidSource && FakeGL::calls==0);
+    FakeGL::mainThread=false;assert(run().status==Status::InvalidContext && FakeGL::calls==0);FakeGL::mainThread=true;
+    gGLManager.mIsDisabled=true;assert(run().status==Status::InvalidContext && FakeGL::calls==0);gGLManager.mIsDisabled=false;
+    FakeGL::error=GL_INVALID_OPERATION;assert(run().status==Status::PreexistingError && FakeGL::error==GL_NO_ERROR && FakeGL::clean() && FakeGL::state==initial);
+    FakeGL::context=false;assert(run().status==Status::InvalidContext && FakeGL::clean() && FakeGL::state==initial);
+    for(auto fault:{FakeGL::Fault::PartialTextures,FakeGL::Fault::PartialBuffers,FakeGL::Fault::WrongFormat,FakeGL::Fault::WrongDimensions,
+        FakeGL::Fault::WrongBufferSize,FakeGL::Fault::UploadError,FakeGL::Fault::ThrowBuffer})
+    {
+        FakeGL::reset();FakeGL::fault=fault;
+        assert(run().status==Status::UploadFailed && FakeGL::clean() && FakeGL::state==initial && stage.matchesFrame(frame));
+    }
+    FakeGL::reset();FakeGL::fault=FakeGL::Fault::Restore;
+    assert(run().status==Status::CleanupFailed && FakeGL::clean() && FakeGL::state!=initial && stage.matchesFrame(frame));
+    FakeGL::reset();const auto result=run();
+    assert(result.status==Status::Passed && result.texture_levels==84 && result.vertex_buffers==3 && result.index_buffers==3 &&
+        result.texture_bytes==FMG::TEXTURE_BYTES && result.vertex_bytes==FMG::VERTEX_BYTES && result.index_bytes==FMG::INDEX_BYTES &&
+        FakeGL::clean() && FakeGL::state==initial && stage.matchesFrame(frame));
+    assert(FakeGL::textureUploads.size()==84 && FakeGL::bufferUploads.size()==6);
+    const auto* upload=stage.source();assert(upload);
+    const std::array<std::size_t,7> draws{1,2,0,1,0,1,0};
+    const std::array<FMU::Channel,7> channels{FMU::Channel::BaseSrgb,FMU::Channel::BaseSrgb,FMU::Channel::BaseSrgb,
+        FMU::Channel::NormalLinear,FMU::Channel::NormalLinear,FMU::Channel::NeutralRoughMetalRGB,FMU::Channel::NeutralRoughMetalRGB};
+    const std::array<GLint,7> formats{GL_SRGB8,GL_SRGB8_ALPHA8,GL_SRGB8,GL_RGB8,GL_RGB8,GL_RGB8,GL_RGB8};
+    for(std::size_t i=0;i<7;++i) for(std::size_t l=0;l<12;++l)
+    {
+        const auto* src=upload->image(draws[i],channels[i],l);const auto& t=FakeGL::textureUploads[12*i+l];LLImageDataLock lock(src);
+        assert(t.level==static_cast<GLint>(l) && t.w==static_cast<GLint>(2048u>>l) && t.h==t.w && t.internal==formats[i] && t.external==(i==1?GL_RGBA:GL_RGB));
+        assert(t.digest==nativeDigest(src->getData(),static_cast<std::size_t>(src->getDataSize())));
+        assert(FakeGL::params.at({t.id,GL_TEXTURE_BASE_LEVEL})==0 && FakeGL::params.at({t.id,GL_TEXTURE_MAX_LEVEL})==11);
+    }
+    for(std::size_t i=0;i<3;++i)
+    {
+        const auto* c=upload->corners(i);const auto t=stage.tangents(i);std::vector<std::uint8_t> v;
+        const auto append=[&](const void* ptr,std::size_t n){const auto* p=static_cast<const std::uint8_t*>(ptr);v.insert(v.end(),p,p+n);v.resize((v.size()+15)&~std::size_t(15),0);};
+        append(c->positions.data(),c->positions.size()*sizeof(LLVector4a));append(c->normals.data(),c->normals.size()*sizeof(LLVector4a));
+        append(c->uv.data(),c->uv.size()*sizeof(LLVector2));append(t.data(),t.size()*sizeof(LLVector4a));
+        const auto& vb=FakeGL::bufferUploads[2*i];const auto& ib=FakeGL::bufferUploads[2*i+1];
+        assert(vb.size==v.size() && vb.digest==nativeDigest(v.data(),v.size()));
+        assert(ib.size==c->local_indices.size()*sizeof(U16) && ib.digest==nativeDigest(reinterpret_cast<const std::uint8_t*>(c->local_indices.data()),ib.size));
+    }
+    std::cout << "PASS test-only GL state mock genuine diagnostic API: 84 uploaded mip data digests / 6 buffer digests / 123837320 logical bytes; 7 injected upload failures + restore failure + dirty error/thread/context gates; all mock names deleted, raw state restored on success\n";
+}
+#endif
 void checkActualFacadeTangents(FMU::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)
 {
     const auto* p=source.corners(0)->positions.data();const auto* image=source.image(1,FMU::Channel::BaseSrgb,0);
@@ -975,6 +1033,9 @@ void checkActualFacadeTangents(FMU::Stage&& source,const Fac::Geometry& asset,co
     assert(count==FMT::TANGENTS && pos+neg==count && maxLengthError<=5e-4 && maxDot<=5e-4 && stage->tangents(3).empty());
     auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && !stage->tangentReady() && !stage->source() && stage->tangents(0).empty());
     std::cout << "PASS genuine pinned MikkTSpace callback / " << count << " corner tangents / " << neg << " negative and " << pos << " positive signs; max unit error " << maxLengthError << ", max orthogonality error " << maxDot << "; independent source callback exact, LL types test-only surrogate\n";
+#ifdef FORME_FACADE_GPU_SMOKE_SURROGATE
+    checkActualFacadeGpuSmoke(moved,frame);
+#endif
 }
 #endif
 void checkActualFacadeUploadPrep(FMD::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)
@@ -1557,6 +1618,8 @@ public:
             assert hashlib.sha256(header).hexdigest()==pin
             (dest/name).write_bytes(header)
         compiler.extend(['-DFORME_FACADE_MIKK_REAL','-isystem',str(include),str(VIEW/'formeworldlicensedfacadetangents.cpp')])
+    if args.facade_gpu_smoke_surrogate:
+        compiler.extend(['-DFORME_FACADE_GPU_SMOKE_SURROGATE','-I',str(ROOT/'tests/forme/gpu_smoke_surrogate'),str(VIEW/'formeworldlicensedfacadegpusmoke.cpp')])
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
     subprocess.run(compiler,check=True)
     raw_paths=[]

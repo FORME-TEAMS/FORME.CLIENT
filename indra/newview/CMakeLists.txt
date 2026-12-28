@@ -513,6 +513,7 @@ set(viewer_SOURCE_FILES
     formeworldlicensedfacadematerialnative.cpp
     formeworldlicensedfacadeuploadprep.cpp
     formeworldlicensedfacadetangents.cpp
+    formeworldlicensedfacadegpusmoke.cpp
     formeworldcitysource.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
@@ -1239,6 +1240,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedfacadedraw.h
     formeworldlicensedfacadeuploadprep.h
     formeworldlicensedfacadetangents.h
+    formeworldlicensedfacadegpusmoke.h
     formeworldpbrnativeimage.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
