@@ -5,6 +5,7 @@
 #include "../formeworldcoastalnative.h"
 #include "../formeworldcoastaltangents.h"
 #include "../formeworldcoastalupload.h"
+#include "../formeworldcoastalgpusmoke.h"
 #include <cstring>
 #include <cmath>
 #include "lltut.h"
@@ -18,6 +19,7 @@ namespace tut
 namespace N=ForMeWorldCoastalNative;
 namespace T=ForMeWorldCoastalTangents;
 namespace U=ForMeWorldCoastalUpload;
+namespace G=ForMeWorldCoastalGpuSmoke;
 namespace M=ForMeWorldCoastalMaterials;
 namespace C=ForMeWorldCoastalArchive;
 namespace D=ForMeWorldCoastalTextureDecode;
@@ -134,10 +136,18 @@ void coastal_native_object_t::test<1>()
     ensure("exact renderer byte budget",vbBytes==U::MAX_VERTEX_BYTES && ibBytes==U::MAX_INDEX_BYTES && !upload->packet(3));
     auto uploadOwner=std::move(*upload);
     ensure("renderer move invalidates old owner",!upload->matchesFrame(*frame) && uploadOwner.matchesFrame(*frame));
+    const auto notOpted=G::run(uploadOwner,*frame,false);
+    ensure("GPU diagnostic defaults to no calls",notOpted.status==G::Status::NotOptedIn && !notOpted.context_generation && !notOpted.texture_levels && !notOpted.vertex_buffers && !notOpted.index_buffers);
+    // This standalone CPU acceptance test never creates a GL context.
+    const auto absentContext=G::run(uploadOwner,*frame,true);
+    ensure("GPU diagnostic refuses absent context",absentContext.status==G::Status::InvalidContext && !absentContext.texture_levels && !absentContext.vertex_buffers && !absentContext.index_buffers);
+    ensure("GPU refusal retains CPU source",uploadOwner.matchesFrame(*frame));
     // Deliberate diagnostic rebase outside authored world, not a game camera.
     ForMeWorldFrame::Inputs rebase{{-6000,13000,200},{0,0},0,30000,30000,10,{}};
     ensure("rebase accepted",controller.update(*attachment,2,rebase));const auto rebased=controller.snapshot();
     ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !uploadOwner.matchesFrame(*rebased));
+    const auto staleGpu=G::run(uploadOwner,*rebased,true);
+    ensure("GPU diagnostic rejects stale source before GL",staleGpu.status==G::Status::InvalidSource && !staleGpu.context_generation && !staleGpu.texture_levels);
     ensure("same ten tiles after rebase",rebased->plan.selected.size()==10);
     const auto retained=road->terrain("T0705");
     ensure("rebase retains selected terrain under new sequence",retained.has_value() && controller.copyTerrainSource(*attachment,2,retained->tile,retained->resolution,retained->sha256).has_value() && !controller.copyTerrainSource(*attachment,1,retained->tile,retained->resolution,retained->sha256));
