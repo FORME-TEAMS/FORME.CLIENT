@@ -3,6 +3,7 @@
  */
 #include "linden_common.h"
 #include "../formeworldroadnative.h"
+#include "../formeworldasphaltnative.h"
 #include "lltut.h"
 #include <cstdint>
 #include <type_traits>
@@ -256,5 +257,89 @@ void world_road_native_object_t::test<1>()
         ensure("native mip rebase identical bytes",a->getDataSize()==b->getDataSize() &&
             std::equal(a->getData(),a->getData()+a->getDataSize(),b->getData()));
     }
+}
+
+template<> template<>
+void world_road_native_object_t::test<2>()
+{
+    namespace Native=ForMeWorldAsphaltNative;
+    namespace M=ForMeWorldAsphaltMips;
+    namespace A=ForMeWorldRoadAsphalt;
+    static_assert(!std::is_copy_constructible_v<Native::Stage> && std::is_move_constructible_v<Native::Stage>);
+    const auto index=nativeRoadIndex();ensure("asphalt index",index.has_value());
+    Controller controller,other;
+    const auto owner=controller.attach("asphalt-native",index->identity(),*index);
+    const auto foreign=other.attach("asphalt-native",index->identity(),*index);
+    ensure("asphalt owner",owner.has_value() && foreign.has_value());
+    Inputs input{{512,512,50},{0,0},0,8192,8192,2,{}};
+    ensure("asphalt frames",controller.update(*owner,1,input) && other.update(*foreign,1,input));
+    const auto frame=controller.snapshot(),foreign_frame=other.snapshot();
+    ensure("asphalt frame",frame.has_value() && foreign_frame.has_value());
+    const std::vector<Vertex> vertices{{{1000,100,10},{0,0}},{{1022,100,10},{1,0}},
+        {{1000,110,11},{0,10}},{{1022,110,11},{1,10}},{{1000,120,12},{0,20}},{{1022,120,12},{1,20}}};
+    const std::vector<Triangle> triangles{{0,1,2},{1,3,2},{2,3,4},{3,5,4}};
+    const Strip source{1,"ROAD-COAST-01","draft-road-ribbon-source-geometry",
+        "FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP","U 0 left / 1 right; V horizontal chainage metres",vertices,triangles};
+    constexpr std::string_view sha="bb181101753bbb3f24f3308098d5759c695035f607649705df58ae87de328d7d";
+    std::vector<A::Pair> uv;
+    for (std::size_t n=0;n<vertices.size();n+=2)
+    {
+        const double u=22./(2*A::REPEAT_METRES),v=vertices[n].uv[1]/A::REPEAT_METRES;
+        uv.push_back({-u,v});uv.push_back({u,v});
+    }
+    const A::Binding binding{1,"licensed-road-visual-material-source-binding",source.road_id,source.coordinate_system,
+        A::MATERIAL_ID,A::MANIFEST_PATH,A::UV_CONVENTION,sha,A::MANIFEST_SHA,{2.1,2.1},vertices.size(),triangles.size(),22,22,uv};
+    auto road=A::build(source,binding,sha,A::MANIFEST_SHA,*frame,0,2);
+    ensure("typed road",road.has_value());
+    std::vector<std::uint8_t> base(3*M::PIXELS),normal(3*M::PIXELS),rough(M::PIXELS);
+    for (std::size_t i=0;i<M::PIXELS;++i)
+    {
+        const std::uint8_t value=i%2?255:0;
+        for (std::size_t k=0;k<3;++k) base[3*i+k]=value;
+        normal[3*i]=i%2?204:51;normal[3*i+1]=128;normal[3*i+2]=230;rough[i]=value;
+    }
+    const M::Input pixels{A::MATERIAL_ID,A::MANIFEST_SHA,M::BASE_PNG_SHA,M::NORMAL_PNG_SHA,M::ROUGHNESS_PNG_SHA,
+        M::SIDE,M::SIDE,base,normal,rough};
+    const auto reference=M::build(pixels,A::MANIFEST_SHA);auto stage=Native::Stage::build(pixels,*road,*frame);
+    ensure("native asphalt CPU stage",reference.has_value() && stage.has_value());
+    ensure("native association",stage->matchesRoad(*road,*frame) && stage->matchesFrame(*frame) &&
+        !stage->matchesFrame(*foreign_frame) && !stage->runtimeReady() && stage->levels()==11 &&
+        stage->firstSection()==0 && stage->sectionCount()==2 && stage->sourcePins().road_sha256==sha &&
+        stage->sourcePins().normal_png_sha256==M::NORMAL_PNG_SHA);
+    ensure("native invalid selector",!stage->image(Native::Map::BaseSrgb,11) && !stage->image(static_cast<Native::Map>(99),0));
+    const auto original_road=*road;
+    std::fill(base.begin(),base.end(),17);std::fill(normal.begin(),normal.end(),128);std::fill(rough.begin(),rough.end(),19);
+    std::size_t total=0;
+    constexpr std::array maps{Native::Map::BaseSrgb,Native::Map::NormalGl,Native::Map::RoughnessLinear};
+    for (std::size_t i=0;i<stage->levels();++i)
+    {
+        const auto& level=reference->levels[i];
+        const std::array<const std::vector<std::uint8_t>*,3> expected{&level.base_srgb,&level.normal_gl,&level.roughness_linear};
+        for (std::size_t k=0;k<maps.size();++k)
+        {
+            const auto* image=stage->image(maps[k],i);ensure("native owned image",image!=nullptr);
+            LLImageDataSharedLock lock(image);
+            ensure("native exact RGB/RGB/L bytes",image->getWidth()==level.width && image->getHeight()==level.height &&
+                image->getComponents()==(k==2?1:3) && image->getDataSize()==static_cast<S32>(expected[k]->size()) &&
+                image->getData() && std::equal(expected[k]->begin(),expected[k]->end(),image->getData()));
+            total+=static_cast<std::size_t>(image->getDataSize());
+        }
+    }
+    ensure("native byte budget and untouched road",total==Native::Stage::MAX_NATIVE_BYTES &&
+        original_road.ribbon.positions==road->ribbon.positions && original_road.ribbon.uv==road->ribbon.uv &&
+        original_road.texture_uv==road->texture_uv && original_road.ribbon.indices==road->ribbon.indices &&
+        original_road.ribbon.normals==road->ribbon.normals && original_road.ribbon.tangents==road->ribbon.tangents);
+    ensure("invalid normal source",!Native::Stage::build(pixels,*road,*frame));
+    auto bad=*road;bad.ribbon.first_section=A::MAX_STATIONS;
+    ensure("invalid road interval",!Native::Stage::build(pixels,bad,*frame) && !stage->matchesRoad(bad,*frame));
+    bad=*road;bad.source_road_sha256=std::string(64,'a');ensure("mismatched road identity",!stage->matchesRoad(bad,*frame));
+    const auto part=A::build(source,binding,sha,A::MANIFEST_SHA,*frame,1,1);
+    ensure("different valid interval",part.has_value() && !stage->matchesRoad(*part,*frame));
+    const auto* first=stage->image(Native::Map::BaseSrgb,0);Native::Stage moved(std::move(*stage));
+    ensure("move ownership",!stage->levels() && !stage->image(Native::Map::BaseSrgb,0) && !stage->matchesFrame(*frame) &&
+        moved.image(Native::Map::BaseSrgb,0)==first && first->getNumRefs()==1 && moved.matchesRoad(*road,*frame));
+    input.camera={13000,512,50};input.enter_radius=26000;input.exit_radius=26000;input.max_tiles=2;
+    ensure("asphalt rebase",controller.update(*owner,2,input));
+    const auto rebased=controller.snapshot();ensure("stale asphalt rejected",rebased.has_value() && !moved.matchesFrame(*rebased));
 }
 }
