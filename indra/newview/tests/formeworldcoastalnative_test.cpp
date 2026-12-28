@@ -6,6 +6,7 @@
 #include "../formeworldcoastaltangents.h"
 #include "../formeworldcoastalupload.h"
 #include "../formeworldcoastalgpusmoke.h"
+#include "../formeworldcoastalstartup.h"
 #include <cstring>
 #include <cmath>
 #include "lltut.h"
@@ -20,6 +21,7 @@ namespace N=ForMeWorldCoastalNative;
 namespace T=ForMeWorldCoastalTangents;
 namespace U=ForMeWorldCoastalUpload;
 namespace G=ForMeWorldCoastalGpuSmoke;
+namespace S=ForMeWorldCoastalStartup;
 namespace M=ForMeWorldCoastalMaterials;
 namespace C=ForMeWorldCoastalArchive;
 namespace D=ForMeWorldCoastalTextureDecode;
@@ -35,7 +37,11 @@ void coastal_native_object_t::test<1>()
     // This test target is explicitly configured with a user-supplied path.
     // No implicit discovery or pass/skip when absent. Never enters a viewer
     // session, installs files, starts GL or changes the live region mapping.
-    const char* configured=std::getenv("FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE");
+#if LL_WINDOWS
+    const auto* configured=_wgetenv(L"FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE");
+#else
+    const auto* configured=std::getenv("FORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE");
+#endif
     ensure("explicit archive environment is required",configured && *configured);
     const std::filesystem::path path(configured);
     std::ifstream input(path,std::ios::binary);
@@ -141,6 +147,14 @@ void coastal_native_object_t::test<1>()
     // This standalone CPU acceptance test never creates a GL context.
     const auto absentContext=G::run(uploadOwner,*frame,true);
     ensure("GPU diagnostic refuses absent context",absentContext.status==G::Status::InvalidContext && !absentContext.texture_levels && !absentContext.vertex_buffers && !absentContext.index_buffers);
+    const auto notRequested=S::run(nullptr);
+    ensure("startup diagnostic absent opt-in",notRequested.status==S::Status::NotRequested && notRequested.mayContinue());
+    const auto startupNoContext=S::run(configured);
+    ensure("startup refuses absent context before archive",startupNoContext.status==S::Status::InvalidContext && startupNoContext.mayContinue());
+    S::Result badLifecycle;badLifecycle.status=S::Status::ContextChanged;
+    ensure("startup cannot continue after context change",!badLifecycle.mayContinue());
+    S::Result badCleanup;badCleanup.gpu.status=G::Status::CleanupFailed;
+    ensure("startup cannot continue after cleanup failure",!badCleanup.mayContinue());
     ensure("GPU refusal retains CPU source",uploadOwner.matchesFrame(*frame));
     // Deliberate diagnostic rebase outside authored world, not a game camera.
     ForMeWorldFrame::Inputs rebase{{-6000,13000,200},{0,0},0,30000,30000,10,{}};

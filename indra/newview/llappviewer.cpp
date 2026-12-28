@@ -29,6 +29,8 @@
 #include "fsmarketplacelistings.h"
 #include "fscreatoraccess.h"
 #include "fsworldentities.h"
+#include "formeworldcoastalstartup.h"
+#include <cstdlib>
 
 #include "llappviewer.h"
 
@@ -1241,6 +1243,37 @@ bool LLAppViewer::init()
         return false;
     }
 #endif
+
+    // Explicit local startup diagnostic only; normal launches do not read a fixture.
+#if LL_WINDOWS
+    const auto* requested=_wgetenv(L"FORME_COASTAL_STARTUP_GL_SMOKE_ARCHIVE");
+#else
+    const auto* requested=std::getenv("FORME_COASTAL_STARTUP_GL_SMOKE_ARCHIVE");
+#endif
+    if (requested && *requested)
+    {
+        if (gHeadlessClient)
+        {
+            LL_WARNS("ForMeCoastalStartup") << "Skipped: desktop GL context required." << LL_ENDL;
+        }
+        else
+        {
+            const auto result=ForMeWorldCoastalStartup::run(requested);
+            LL_INFOS("ForMeCoastalStartup") << "status=" << ForMeWorldCoastalStartup::statusName(result.status)
+                << " gpu=" << ForMeWorldCoastalStartup::gpuStatusName(result.gpu.status)
+                << " context=" << result.gpu.context_generation
+                << " texture_levels=" << result.gpu.texture_levels << " texture_bytes=" << result.gpu.texture_bytes
+                << " vertex_buffers=" << result.gpu.vertex_buffers << " vertex_bytes=" << result.gpu.vertex_bytes
+                << " index_buffers=" << result.gpu.index_buffers << " index_bytes=" << result.gpu.index_bytes
+                << LL_ENDL;
+            if (!result.mayContinue())
+            {
+                LL_WARNS("ForMeCoastalStartup") << "GL lifecycle or cleanup failed; refusing to continue startup." << LL_ENDL;
+                LL_PROFILER_FRAME_END;
+                return false;
+            }
+        }
+    }
 
     // alert the user if they are using unsupported hardware
     if (gSavedSettings.getBOOL("FSUseLegacyUnsupportedHardwareChecks") && !gSavedSettings.getBOOL("AlertedUnsupportedHardware"))

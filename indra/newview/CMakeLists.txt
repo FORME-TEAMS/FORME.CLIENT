@@ -526,6 +526,7 @@ set(viewer_SOURCE_FILES
     formeworldcoastaltangents.cpp
     formeworldcoastalupload.cpp
     formeworldcoastalgpusmoke.cpp
+    formeworldcoastalstartup.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1240,6 +1241,7 @@ set(viewer_HEADER_FILES
     formeworldcoastaltangents.h
     formeworldcoastalupload.h
     formeworldcoastalgpusmoke.h
+    formeworldcoastalstartup.h
     formeworldfixedarchive.h
     formeworldlicensedfacadetexturedecode.h
     formeworldlicensedfacadematerial.h
@@ -3091,7 +3093,7 @@ if (LL_TESTS)
       message(FATAL_ERROR "FORME coastal native acceptance requires exact v0.1.1 FWP size")
     endif()
     LL_ADD_INTEGRATION_TEST(formeworldcoastalnative
-      "formeworldcoastalgpusmoke.cpp;formeworldcoastalupload.cpp;formeworldcoastaltangents.cpp;formeworldcoastalnative.cpp;formeworldroadnative.cpp;formeworldroadsource.cpp;formeworldcoastaltexturedecode.cpp;formeworldcoastalmaterials.cpp;formeworldcoastalarchive.cpp;formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldlicensedfacadesource.cpp"
+      "formeworldcoastalstartup.cpp;formeworldcoastalgpusmoke.cpp;formeworldcoastalupload.cpp;formeworldcoastaltangents.cpp;formeworldcoastalnative.cpp;formeworldroadnative.cpp;formeworldroadsource.cpp;formeworldcoastaltexturedecode.cpp;formeworldcoastalmaterials.cpp;formeworldcoastalarchive.cpp;formeworldpackagejson.cpp;formeworldpackageintegrity.cpp;formeworldlicensedfacadesource.cpp"
       "llrender;llimage;llmath;llcommon;ll::boost;ll::openssl;ll::libpng;ll::zlib-ng"
       "-DFORME_COASTAL_NATIVE_ACCEPTANCE_ARCHIVE=${_forme_coastal_archive}"
       )
