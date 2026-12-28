@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -44,6 +44,7 @@ fixture = r'''
 #ifdef FORME_FACADE_NATIVE_SURROGATE
 #include "formeworldlicensedfacadematerialnative.h"
 #include "formeworldlicensedfacadedraw.h"
+#include "formeworldlicensedfacadeuploadprep.h"
 #endif
 #include <set>
 #include <fstream>
@@ -913,6 +914,57 @@ std::uint64_t nativeDigest(const std::uint8_t* p,std::size_t n)
     return h;
 }
 namespace FMD=ForMeWorldLicensedFacadeDraw;
+namespace FMU=ForMeWorldLicensedFacadeUploadPrep;
+void checkActualFacadeUploadPrep(FMD::Stage&& source,const Fac::Geometry& asset,const Snapshot& frame)
+{
+    std::array<std::array<std::uint64_t,12>,2> hashes{};
+    for (std::size_t map=0;map<2;++map) for (std::size_t l=0;l<12;++l)
+    {
+        const auto* src=source.image(map==0?1:0,FMD::Channel::RoughMetalRG,l);assert(src && src->getComponents()==2);
+        LLImageDataLock lock(src);const auto* p=src->getData();std::uint64_t h=14695981039346656037ull;
+        for (std::size_t i=0;i<static_cast<std::size_t>(src->getDataSize())/2;++i)
+            for (const auto b:{std::uint8_t(255),p[2*i],p[2*i+1]}) {h^=b;h*=1099511628211ull;}
+        hashes[map][l]=h;
+    }
+    const auto* base=source.image(1,FMD::Channel::BaseSrgb,0);const auto* normal=source.image(2,FMD::Channel::NormalGL,0);
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    const auto allocations=LLImageRaw::allocations;
+    assert(!FMU::Stage::build(std::move(source),stale) && source.matchesFrame(frame) && LLImageRaw::allocations==allocations);
+    LLImageRaw::failAt=LLImageRaw::allocations+1;assert(!FMU::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==FMD::Stage::MAX_NATIVE_IMAGE_BYTES);
+    LLImageRaw::failAt=LLImageRaw::allocations+5;assert(!FMU::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==FMD::Stage::MAX_NATIVE_IMAGE_BYTES);
+    LLImageRaw::throwAt=LLImageRaw::allocations+3;assert(!FMU::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==FMD::Stage::MAX_NATIVE_IMAGE_BYTES);
+    const auto start=LLImageRaw::allocations;auto out=FMU::Stage::build(std::move(source),frame);
+    assert(out && out->matchesFrame(frame) && !out->matchesFrame(stale) && !source.matchesFrame(frame) && !out->runtimeReady() && !out->tangentReady());
+    assert(out->draws().size()==3 && out->instance()->id==FM::BAY && out->instance()->projected_fallback_ids==std::vector<std::string>{std::string(FM::FALLBACK)});
+    assert(out->image(1,FMU::Channel::BaseSrgb,0)==base && out->image(2,FMU::Channel::NormalLinear,0)==normal && LLImageRaw::allocations-start==24);
+    assert(out->encoding(0,FMU::Channel::BaseSrgb)==FMU::Encoding::SrgbRGB && out->encoding(2,FMU::Channel::BaseSrgb)==FMU::Encoding::SrgbRGBWithStraightLinearAlpha);
+    assert(!out->encoding(3,FMU::Channel::BaseSrgb) && !out->encoding(0,static_cast<FMU::Channel>(99)));
+    std::size_t corners=0,bytes=0;
+    for (std::size_t m=0;m<3;++m)
+    {
+        const auto* c=out->corners(m);const auto& p=asset.primitives[m];assert(c && c->source_indices.size()==p.indices.size());corners+=c->source_indices.size();
+        for (std::size_t j=0;j<c->source_indices.size();++j)
+        {
+            const auto idx=p.indices[j];assert(c->source_indices[j]==idx && c->local_indices[j]==j);
+            const auto v=ForMeWorldLicensedLamp::Detail::toEnu(p.positions[idx]),n=ForMeWorldLicensedLamp::Detail::toEnu(p.normals[idx]);
+            for (S32 k=0;k<3;++k) assert(c->positions[j][k]==v[k] && c->normals[j][k]==n[k]);
+            assert(c->positions[j][3]==0.f && c->normals[j][3]==0.f && c->uv[j].mV[0]==p.uv[idx][0] && c->uv[j].mV[1]==p.uv[idx][1]);
+        }
+        for (std::size_t l=0;l<12;++l)
+        {
+            const auto* image=out->image(m,FMU::Channel::NeutralRoughMetalRGB,l);assert(image && image->getComponents()==3);
+            LLImageDataLock lock(image);const auto n=static_cast<std::size_t>(image->getDataSize());const auto* p=image->getData();
+            assert(nativeDigest(p,n)==hashes[m==0?1:0][l]);
+            for (std::size_t j=0;j<n;j+=3) {assert(p[j]==255);if (m==0) assert(p[j+2]==0);}
+            if(m<2) bytes+=n;
+        }
+    }
+    for(std::size_t l=0;l<12;++l) assert(out->image(1,FMU::Channel::NeutralRoughMetalRGB,l)==out->image(2,FMU::Channel::NeutralRoughMetalRGB,l));
+    assert(corners==FMU::CORNERS && bytes==FMU::REPACKED_IMAGE_BYTES && LLImageRaw::liveBytes==FMU::TOTAL_IMAGE_BYTES);
+    assert(!out->corners(3) && !out->image(0,FMU::Channel::NeutralRoughMetalRGB,12) && !out->image(3,FMU::Channel::NeutralRoughMetalRGB,0));
+    auto moved=std::move(*out);assert(moved.matchesFrame(frame) && !out->matchesFrame(frame) && out->draws().empty() && !out->corners(0) && !out->image(0,FMU::Channel::BaseSrgb,0));
+    std::cout << "PASS test-only CPU upload prep 13869 triangle corners / 610236 B payload; 24 RGB rough/metal images / " << bytes << " B, neutral R, shared objects/glass; source intact on returned failures, no tangents/GL\n";
+}
 void checkActualFacadeDraw(FMN::Stage&& material,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame)
 {
     const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
@@ -962,6 +1014,7 @@ void checkActualFacadeDraw(FMN::Stage&& material,const City& input,const Details
     auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && stage->draws().empty() && !stage->instance() && !stage->mesh(0) && !stage->material(0) && !stage->image(0,FMD::Channel::BaseSrgb,0));
     assert(moved.image(1,FMD::Channel::BaseSrgb,0)==image0 && LLImageRaw::allocations==allocations && LLImageRaw::liveBytes==FMN::Stage::MAX_NATIVE_BYTES);
     std::cout << "PASS test-only native draw preparation B01 3 meshes / 3276 local vertices / 13869 indices / 2 opaque + 1 BLEND; 84 images moved without copy, shared normal/RG, fallback retained\n";
+    checkActualFacadeUploadPrep(std::move(moved),asset,frame);
 }
 void checkActualFacadeNative(FMM::Stage&& source,const Snapshot& frame,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b)
 {
@@ -1422,7 +1475,7 @@ public:
     LLVector2(float x,float y):mV{x,y}{}
 };
 ''')
-        compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp'),str(VIEW/'formeworldlicensedfacadenative.cpp')])
+        compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp'),str(VIEW/'formeworldlicensedfacadenative.cpp'),str(VIEW/'formeworldlicensedfacadeuploadprep.cpp')])
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
     subprocess.run(compiler,check=True)
     raw_paths=[]
