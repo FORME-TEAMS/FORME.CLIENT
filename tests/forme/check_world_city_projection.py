@@ -29,6 +29,7 @@ fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldpedestrianprojection.h"
 #include "formeworldpedestrianpavement.h"
+#include "formeworldpavementmips.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -545,6 +546,13 @@ void checkActualPavement(const City& input,const Details::Source& details,const 
     auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
     const auto next=build(b,rebased);assert(next && Pav::matchesFrame(*next,rebased) && !Pav::matchesFrame(*packet,rebased));
     for (std::size_t i=0;i<Ped::PIECES;++i) assert(packet->pieces[i].texture_uv==next->pieces[i].texture_uv && packet->geometry.pieces[i].indices==next->geometry.pieces[i].indices);
+    namespace PM=ForMeWorldPavementMips;
+    std::vector<std::uint8_t> rgb(3*PM::PIXELS,128),nrm(3*PM::PIXELS,128),rough(PM::PIXELS,80);
+    for (std::size_t n=2;n<nrm.size();n+=3) nrm[n]=255;
+    const PM::Input syntheticPixels{Pav::MATERIAL_ID,Pav::MANIFEST_SHA,PM::BASE_PNG_SHA,PM::NORMAL_PNG_SHA,PM::ROUGHNESS_PNG_SHA,
+        PM::SIDE,PM::SIDE,rgb,nrm,rough};
+    const auto mips=PM::build(syntheticPixels,Pav::MANIFEST_SHA);assert(mips && PM::matchesFrame(*mips,*packet,frame) &&
+        !PM::matchesFrame(*mips,*packet,rebased) && PM::matchesFrame(*mips,*next,rebased));
     std::cout << "PASS exact pavement 25 IDs / 16794 UV / 28848 CCW tris / 25 seams / 182 samples, original geometry and rebase parity\n";
 }
 int main()

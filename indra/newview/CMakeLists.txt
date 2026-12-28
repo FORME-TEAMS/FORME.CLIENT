@@ -1211,6 +1211,7 @@ set(viewer_HEADER_FILES
     formeworldroadpaint.h
     formeworldroadasphalt.h
     formeworldasphaltmips.h
+    formeworldpavementmips.h
     formeworldasphaltnative.h
     formeworldterrainattributes.h
     formeworldterrainnative.h

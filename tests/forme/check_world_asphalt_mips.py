@@ -12,18 +12,24 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parents[2]
 VIEW=ROOT/'indra/newview'
-assert 'formeworldasphaltmips.h' in (VIEW/'CMakeLists.txt').read_text()
-p=argparse.ArgumentParser();p.add_argument('--asphalt-dir',type=Path);args=p.parse_args()
+assert all(name in (VIEW/'CMakeLists.txt').read_text() for name in ('formeworldasphaltmips.h','formeworldpavementmips.h'))
+p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group();g.add_argument('--asphalt-dir',type=Path);g.add_argument('--pavement-dir',type=Path);args=p.parse_args()
 fixture=r'''
 #include "formeworldasphaltmips.h"
+#include "formeworldpavementmips.h"
 #include <cassert>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 using namespace ForMeWorldAsphaltMips;
+namespace PM=ForMeWorldPavementMips;
 Input input(const std::vector<std::uint8_t>& base,const std::vector<std::uint8_t>& normals,const std::vector<std::uint8_t>& rough)
 {
     return {Asphalt::MATERIAL_ID,Asphalt::MANIFEST_SHA,BASE_PNG_SHA,NORMAL_PNG_SHA,ROUGHNESS_PNG_SHA,SIDE,SIDE,base,normals,rough};
+}
+PM::Input pavementInput(const std::vector<std::uint8_t>& base,const std::vector<std::uint8_t>& normals,const std::vector<std::uint8_t>& rough)
+{
+    return {PM::Pavement::MATERIAL_ID,PM::Pavement::MANIFEST_SHA,PM::BASE_PNG_SHA,PM::NORMAL_PNG_SHA,PM::ROUGHNESS_PNG_SHA,SIDE,SIDE,base,normals,rough};
 }
 void checkShape(const Chain& chain)
 {
@@ -49,7 +55,7 @@ void write(std::ofstream& out,const std::vector<std::uint8_t>& pixels)
 }
 int main(int argc,char** argv)
 {
-    assert(argc==1 || argc==5);
+    assert(argc==1 || argc==6);
     {
         std::vector<std::uint8_t> base(3*PIXELS),normal(3*PIXELS),rough(PIXELS);
         for (std::size_t i=0;i<PIXELS;++i)
@@ -68,6 +74,23 @@ int main(int argc,char** argv)
         }
         Asphalt::Packet road{};road.material_id=Asphalt::MATERIAL_ID;road.material_manifest_path=Asphalt::MANIFEST_PATH;
         road.source_material_manifest_sha256=Asphalt::MANIFEST_SHA;assert(matchesMaterial(*chain,road));
+        const auto ps=pavementInput(base,normal,rough);auto pc=PM::build(ps,PM::Pavement::MANIFEST_SHA);assert(pc);checkShape(*pc);
+        assert(!build(ps,Asphalt::MANIFEST_SHA) && !PM::build(src,PM::Pavement::MANIFEST_SHA) && !PM::build(ps,Asphalt::MANIFEST_SHA));
+        for (std::size_t i=0;i<LEVEL_COUNT;++i)
+            assert(pc->levels[i].base_srgb==chain->levels[i].base_srgb && pc->levels[i].normal_gl==chain->levels[i].normal_gl &&
+                pc->levels[i].roughness_linear==chain->levels[i].roughness_linear);
+        PM::Pavement::Packet p{};p.material_id=PM::Pavement::MATERIAL_ID;p.material_manifest_path=PM::Pavement::MANIFEST_PATH;
+        p.source_promenade_sha256=PM::Pavement::PROMENADE_SHA;p.source_material_manifest_sha256=PM::Pavement::MANIFEST_SHA;
+        p.texture_repeat_m={PM::Pavement::REPEAT,PM::Pavement::REPEAT};p.uv_anchor_xy_m=PM::Pavement::ANCHOR;
+        assert(PM::matchesMaterial(*pc,p) && !PM::matchesMaterial(*chain,p) && !matchesMaterial(*pc,road));
+        pc->levels.back().roughness_linear.push_back(0);assert(!PM::matchesMaterial(*pc,p));pc->levels.back().roughness_linear.pop_back();
+        p.uv_anchor_xy_m[0]++;assert(!PM::matchesMaterial(*pc,p));p.uv_anchor_xy_m=PM::Pavement::ANCHOR;
+        p.source_promenade_sha256="wrong";assert(!PM::matchesMaterial(*pc,p));
+        auto badp=ps;badp.base_png_sha256=BASE_PNG_SHA;assert(!PM::build(badp,PM::Pavement::MANIFEST_SHA));
+        badp=ps;badp.height=0;assert(!PM::build(badp,PM::Pavement::MANIFEST_SHA));
+        badp=ps;badp.roughness_linear={};assert(!PM::build(badp,PM::Pavement::MANIFEST_SHA));
+        std::cout << "PASS shared numeric asphalt/pavement parity and cross-pin/metadata refusal\n";
+
         chain->levels[1].width++;assert(!matchesMaterial(*chain,road));chain->levels[1].width--;
         chain->levels.back().roughness_linear.push_back(0);assert(!matchesMaterial(*chain,road));chain->levels.back().roughness_linear.pop_back();
         road.source_material_manifest_sha256="wrong";assert(!matchesMaterial(*chain,road));
@@ -83,10 +106,12 @@ int main(int argc,char** argv)
         const auto cancel=Detail::normalByte({0,0,0});assert(!cancel);
         std::cout << "PASS synthetic 11 levels, linear-light sRGB 188 vs byte average128, roughness128, GL normal normalization and malformed rejection\n";
     }
-    if (argc==5)
+    if (argc==6)
     {
         const auto base=read(argv[1]),normal=read(argv[2]),rough=read(argv[3]);
-        const auto chain=build(input(base,normal,rough),Asphalt::MANIFEST_SHA);assert(chain);checkShape(*chain);
+        const std::string_view kind=argv[5];assert(kind=="asphalt" || kind=="pavement");
+        const auto chain=kind=="pavement"?PM::build(pavementInput(base,normal,rough),PM::Pavement::MANIFEST_SHA):
+            build(input(base,normal,rough),Asphalt::MANIFEST_SHA);assert(chain);checkShape(*chain);
         assert(chain->levels[0].base_srgb==base && chain->levels[0].normal_gl==normal && chain->levels[0].roughness_linear==rough);
         std::ofstream out(argv[4],std::ios::binary);assert(out);
         for (const auto& level:chain->levels) {write(out,level.base_srgb);write(out,level.normal_gl);write(out,level.roughness_linear);}
@@ -98,25 +123,32 @@ int main(int argc,char** argv)
 with tempfile.TemporaryDirectory() as work:
     work=Path(work);cpp=work/'asphalt.cpp';binary=work/'asphalt';cpp.write_text(fixture,encoding='utf-8')
     subprocess.run(['c++','-std=c++20','-O2','-Wall','-Wextra','-Werror','-I',str(VIEW),str(cpp),'-o',str(binary)],check=True)
-    if not args.asphalt_dir:
+    if not (args.asphalt_dir or args.pavement_dir):
         subprocess.run([str(binary)],check=True)
     else:
         from PIL import Image
-        root=args.asphalt_dir
+        root=args.pavement_dir or args.asphalt_dir
         manifest_bytes=(root/'material.manifest.json').read_bytes()
-        assert hashlib.sha256(manifest_bytes).hexdigest()=='0edf6556b27238e48406a61e106887304d40eabcedb2eba04c8ca7b4e488671f'
-        manifest=json.loads(manifest_bytes);assert manifest['asset_id']=='FORME-MAT-POLYHAVEN-ASPHALT-01' and manifest['license']=='CC0-1.0'
-        pins=(('base_color','base-color-1k.png','RGB','106b286e2b6dcff33e74e1f6ab60c243a2d935c0cd6ee903cf70d7b9c6f600d4'),
-              ('normal_gl','normal-gl-1k.png','RGB','72c296befb1c074f48d08da421a5793b3931deca62421069beee250df48fb2c1'),
-              ('roughness','roughness-1k.png','L','ba3d14f68c2da963077de404802627aeab600d1a01235d9a3c994a773e2a5bd8'))
+        if args.pavement_dir:
+            kind='pavement';asset='FORME-MAT-POLYHAVEN-PAVEMENT-04';manifest_sha='51d8b8f10bec5a63c0de75cdde3eeada9fce209b0b93807bacbf426a6b1fc249'
+            pins=(('base_color','base-color-1k.png','RGB','5900a8081625c9abdea15ffc880c6c4da0c6f597a0bf3bb022d9d8c1c1760d2e'),
+                  ('normal_gl','normal-gl-1k.png','RGB','3818f0eeb2221c77cff6ee1323932e8d4ab20e1b5d66193c697cd0d7237bf3da'),
+                  ('roughness','roughness-1k.png','L','bd311325b28d86395d77e3416f24a89ea529078311943c3a11758df73a74b51b'))
+        else:
+            kind='asphalt';asset='FORME-MAT-POLYHAVEN-ASPHALT-01';manifest_sha='0edf6556b27238e48406a61e106887304d40eabcedb2eba04c8ca7b4e488671f'
+            pins=(('base_color','base-color-1k.png','RGB','106b286e2b6dcff33e74e1f6ab60c243a2d935c0cd6ee903cf70d7b9c6f600d4'),
+                  ('normal_gl','normal-gl-1k.png','RGB','72c296befb1c074f48d08da421a5793b3931deca62421069beee250df48fb2c1'),
+                  ('roughness','roughness-1k.png','L','ba3d14f68c2da963077de404802627aeab600d1a01235d9a3c994a773e2a5bd8'))
+        assert hashlib.sha256(manifest_bytes).hexdigest()==manifest_sha
+        manifest=json.loads(manifest_bytes);assert manifest['asset_id']==asset and manifest['license']=='CC0-1.0'
         raw=[];paths=[]
-        for kind,name,mode,pin in pins:
-            record=manifest['maps'][kind]['derivative'];filename=root/name;data=filename.read_bytes()
+        for role,name,mode,pin in pins:
+            record=manifest['maps'][role]['derivative'];filename=root/name;data=filename.read_bytes()
             assert record['file']==name and record['mode']==mode and record['sha256']==pin==hashlib.sha256(data).hexdigest() and record['size_bytes']==len(data)
             with Image.open(filename) as im:
                 assert im.format=='PNG' and im.mode==mode and im.size==(1024,1024);im.load();raw.append(im.tobytes())
-            path=work/(kind+'.raw');path.write_bytes(raw[-1]);paths.append(path)
-        output=work/'mips.raw';subprocess.run([str(binary),*(str(x) for x in paths),str(output)],check=True)
+            path=work/(role+'.raw');path.write_bytes(raw[-1]);paths.append(path)
+        output=work/'mips.raw';subprocess.run([str(binary),*(str(x) for x in paths),str(output),kind],check=True)
         data=output.read_bytes();assert len(data)==9786707
         base,normal,rough=raw;offset=0;side=1024;checked=0
         def lin(x):

@@ -67,15 +67,12 @@ inline std::optional<std::array<std::uint8_t,3>> normalByte(const Vec& v)
     if (!std::isfinite(length) || length<=1e-12 || v[2]<=0) return std::nullopt;
     return std::array<std::uint8_t,3>{unitByte((v[0]/length+1)/2),unitByte((v[1]/length+1)/2),unitByte((v[2]/length+1)/2)};
 }
-}
-// Caller supplies already-decoded raw rows and declared exact approved source
-// PNG/manifest pins. These text comparisons do not verify encoded bytes,
-// provenance, decoding or package trust. No image IO, GL or shader behavior.
-inline std::optional<Chain> build(const Input& input,std::string_view expected_manifest_digest)
+// Shared bounded numeric core; approved-material wrappers must validate all
+// declared digest/identity labels first. No encoded-byte proof or IO here.
+inline std::optional<Chain> buildPixels(const Input& input)
 {
-    if (input.material_id!=Asphalt::MATERIAL_ID || expected_manifest_digest!=Asphalt::MANIFEST_SHA ||
-        input.manifest_sha256!=expected_manifest_digest || input.base_png_sha256!=BASE_PNG_SHA ||
-        input.normal_png_sha256!=NORMAL_PNG_SHA || input.roughness_png_sha256!=ROUGHNESS_PNG_SHA ||
+    if (input.material_id.empty() || input.material_id.size()>64 || input.manifest_sha256.size()!=64 ||
+        input.base_png_sha256.size()!=64 || input.normal_png_sha256.size()!=64 || input.roughness_png_sha256.size()!=64 ||
         input.width!=SIDE || input.height!=SIDE || input.base_srgb.size()!=3*PIXELS ||
         input.normal_gl.size()!=3*PIXELS || input.roughness_linear.size()!=PIXELS) return std::nullopt;
     std::array<double,256> linear{};
@@ -126,14 +123,9 @@ inline std::optional<Chain> build(const Input& input,std::string_view expected_m
     }
     return out;
 }
-// Metadata and shape compatibility only; no texture binding or activation.
-inline bool matchesMaterial(const Chain& chain,const Asphalt::Packet& road)
+inline bool chainShape(const Chain& chain)
 {
-    if (chain.material_id!=Asphalt::MATERIAL_ID || road.material_id!=chain.material_id ||
-        road.material_manifest_path!=Asphalt::MANIFEST_PATH || chain.manifest_sha256!=Asphalt::MANIFEST_SHA ||
-        road.source_material_manifest_sha256!=chain.manifest_sha256 || chain.base_png_sha256!=BASE_PNG_SHA ||
-        chain.normal_png_sha256!=NORMAL_PNG_SHA || chain.roughness_png_sha256!=ROUGHNESS_PNG_SHA || chain.levels.size()!=LEVEL_COUNT)
-        return false;
+    if (chain.levels.size()!=LEVEL_COUNT) return false;
     for (std::size_t i=0;i<LEVEL_COUNT;++i)
     {
         const auto side=SIDE>>i,pixels=side*side;
@@ -142,5 +134,24 @@ inline bool matchesMaterial(const Chain& chain,const Asphalt::Packet& road)
             level.normal_gl.size()!=3*pixels || level.roughness_linear.size()!=pixels) return false;
     }
     return true;
+}
+}
+// Caller supplies already-decoded raw rows and declared exact approved source
+// PNG/manifest pins. These text comparisons do not verify encoded bytes,
+// provenance, decoding or package trust. No image IO, GL or shader behavior.
+inline std::optional<Chain> build(const Input& input,std::string_view expected_manifest_digest)
+{
+    if (input.material_id!=Asphalt::MATERIAL_ID || expected_manifest_digest!=Asphalt::MANIFEST_SHA ||
+        input.manifest_sha256!=expected_manifest_digest || input.base_png_sha256!=BASE_PNG_SHA ||
+        input.normal_png_sha256!=NORMAL_PNG_SHA || input.roughness_png_sha256!=ROUGHNESS_PNG_SHA) return std::nullopt;
+    return Detail::buildPixels(input);
+}
+// Metadata and shape compatibility only; no texture binding or activation.
+inline bool matchesMaterial(const Chain& chain,const Asphalt::Packet& road)
+{
+    return chain.material_id==Asphalt::MATERIAL_ID && road.material_id==chain.material_id &&
+        road.material_manifest_path==Asphalt::MANIFEST_PATH && chain.manifest_sha256==Asphalt::MANIFEST_SHA &&
+        road.source_material_manifest_sha256==chain.manifest_sha256 && chain.base_png_sha256==BASE_PNG_SHA &&
+        chain.normal_png_sha256==NORMAL_PNG_SHA && chain.roughness_png_sha256==ROUGHNESS_PNG_SHA && Detail::chainShape(chain);
 }
 }
