@@ -123,6 +123,8 @@ public:
     Stage(Stage&&)=default;
     Stage& operator=(Stage&&)=default;
     static constexpr bool runtimeReady() {return false;}
+    // Explicit transfer completion; invalidates all borrowed image views.
+    void discard() && noexcept {mSource.reset();mBase={};mNormals={};mRoughMetal={};}
     const Source::Stage* source() const {return mSource?&*mSource:nullptr;}
     const Image* base(std::size_t map,std::size_t level) const {return image(mBase,mSource?&mSource->base():nullptr,map,level);}
     const Image* normals(std::size_t map,std::size_t level) const {return image(mNormals,mSource?&mSource->normals():nullptr,map,level);}

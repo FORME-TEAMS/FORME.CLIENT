@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -21,9 +21,11 @@ parser.add_argument('--promenades', type=Path)
 parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 parser.add_argument('--facade-materials',action='store_true')
+parser.add_argument('--facade-native-surrogate',action='store_true')
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_native_surrogate and not args.facade_materials: parser.error('--facade-native-surrogate requires exact facade materials fixture')
 if args.facade_materials and (not args.facade_dir or args.entrance_dir): parser.error('--facade-materials requires exact facade source only')
 if bool(args.roofline_dir)!=bool(args.roofline_binding) or (args.roofline_dir and not args.entrance_dir): parser.error('--roofline-dir and --roofline-binding require exact previous entrance parents')
 if bool(args.entrance_dir)!=bool(args.entrance_binding) or (args.entrance_dir and not args.facade_dir): parser.error('--entrance-dir and --entrance-binding require the exact --facade-dir and --facade-binding parents')
@@ -39,6 +41,9 @@ fixture = r'''
 #include "formeworldlicensedfacade.h"
 #include "formeworldlicensedfacadematerial.h"
 #include "formeworldlicensedfacademips.h"
+#ifdef FORME_FACADE_NATIVE_SURROGATE
+#include "formeworldlicensedfacadematerialnative.h"
+#endif
 #include <set>
 #include <fstream>
 #include "formeworldlicensedentrance.h"
@@ -898,6 +903,43 @@ std::array<long double,4> directFacadeMip(const FM::Image& base,std::size_t mode
     sum[3]*=255;
     return sum;
 }
+#ifdef FORME_FACADE_NATIVE_SURROGATE
+namespace FMN=ForMeWorldLicensedFacadeMaterialNative;
+std::uint64_t nativeDigest(const std::uint8_t* p,std::size_t n)
+{
+    std::uint64_t h=14695981039346656037ull;
+    for (std::size_t i=0;i<n;++i) {h^=p[i];h*=1099511628211ull;}
+    return h;
+}
+void checkActualFacadeNative(FMM::Stage&& source,const Snapshot& frame)
+{
+    std::array<std::array<std::uint64_t,7>,FMM::LEVEL_COUNT> hashes{};
+    for (std::size_t l=0;l<FMM::LEVEL_COUNT;++l) for (std::size_t i=0;i<7;++i)
+    {
+        const auto* img=i<3?source.base(i,l):i<5?source.normals(i-3,l):source.roughMetal(i-5,l);
+        assert(img);hashes[l][i]=nativeDigest(img->pixels.data(),img->pixels.size());
+    }
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    assert(!FMN::Stage::build(std::move(source),stale) && source.matchesFrame(frame) && LLImageRaw::allocations==0);
+    LLImageRaw::failAt=LLImageRaw::allocations+1;assert(!FMN::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==0);
+    LLImageRaw::failAt=LLImageRaw::allocations+5;assert(!FMN::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==0);
+    LLImageRaw::throwAt=LLImageRaw::allocations+3;assert(!FMN::Stage::build(std::move(source),frame) && source.matchesFrame(frame) && LLImageRaw::liveBytes==0);
+    auto stage=FMN::Stage::build(std::move(source),frame);
+    assert(stage && stage->matchesFrame(frame) && !stage->matchesFrame(stale) && !stage->runtimeReady() && !source.source() && !source.matchesFrame(frame));
+    assert(stage->levels()==12 && stage->bay()==FM::BAY && stage->parent()==FM::PARENT && stage->fallbacks()[0]==FM::FALLBACK && LLImageRaw::liveBytes==FMN::Stage::MAX_NATIVE_BYTES);
+    assert(stage->image(static_cast<FMN::Map>(7),0)==nullptr && stage->image(FMN::Map::ObjectsBaseSrgb,12)==nullptr);
+    std::size_t bytes=0;
+    for (std::size_t l=0;l<12;++l) for (std::size_t i=0;i<7;++i)
+    {
+        const auto* image=stage->image(static_cast<FMN::Map>(i),l);assert(image && image->getComponents()==FMN::COMPONENTS[i]);
+        LLImageDataLock lock(image);const auto n=static_cast<std::size_t>(image->getDataSize());bytes+=n;
+        assert(nativeDigest(image->getData(),n)==hashes[l][i]);
+    }
+    assert(bytes==FMN::Stage::MAX_NATIVE_BYTES);
+    auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && stage->levels()==0 && stage->image(FMN::Map::ObjectsBaseSrgb,0)==nullptr);
+    std::cout << "PASS test-only LLImageRaw surrogate 84 exact byte digests / " << bytes << " bytes; stale & returned allocation failures preserve typed owner, successful transfer discards source\n";
+}
+#endif
 void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame)
 {
     const auto* original=source.base()[0].pixels.data();
@@ -937,6 +979,9 @@ void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame)
     assert(bytes==FMM::MAX_OUTPUT_BYTES);
     auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame));
     std::cout << "PASS actual facade 12 levels / " << bytes << " bytes; " << comparisons << " direct numerical comparisons / " << ties << " half-byte tie differences\n";
+#ifdef FORME_FACADE_NATIVE_SURROGATE
+    checkActualFacadeNative(std::move(moved),frame);
+#endif
 }
 void checkActualFacadeMaterial(const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
 {
@@ -1249,7 +1294,62 @@ with tempfile.TemporaryDirectory() as work:
     source = work / 'city.cpp'
     executable = work / 'city'
     source.write_text(fixture, encoding='utf-8')
-    subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror','-I',str(VIEW),str(source),'-o',str(executable)],check=True)
+    compiler=['c++','-std=c++20','-Wall','-Wextra','-Werror']
+    if args.facade_native_surrogate:
+        surrogate=work/'surrogate';surrogate.mkdir()
+        (surrogate/'linden_common.h').write_text(r'''
+#pragma once
+#include <cstdint>
+using U8=std::uint8_t;using U16=std::uint16_t;using S8=std::int8_t;using S32=std::int32_t;
+''')
+        (surrogate/'llimage.h').write_text(r'''
+#pragma once
+#include "linden_common.h"
+#include <vector>
+#include <memory>
+#include <new>
+#include <limits>
+#include <cstddef>
+template<class T> class LLPointer
+{
+    std::shared_ptr<T> value;
+public:
+    LLPointer()=default;
+    LLPointer(T* p):value(p){}
+    T* get() const{return value.get();}
+    T* operator->() const{return value.get();}
+    explicit operator bool() const{return bool(value);}
+};
+class LLImageRaw
+{
+    U16 w,h;S8 c;std::vector<U8> bytes;
+public:
+    inline static std::size_t allocations=0,liveBytes=0,failAt=std::numeric_limits<std::size_t>::max(),throwAt=std::numeric_limits<std::size_t>::max();
+    LLImageRaw(U16 width,U16 height,S8 components):w(width),h(height),c(components)
+    {
+        ++allocations;
+        if(allocations==throwAt) throw std::bad_alloc();
+        if(allocations!=failAt) {bytes.resize(std::size_t(w)*h*c);liveBytes+=bytes.size();}
+    }
+    ~LLImageRaw(){liveBytes-=bytes.size();}
+    U16 getWidth() const{return w;}
+    U16 getHeight() const{return h;}
+    S8 getComponents() const{return c;}
+    S32 getDataSize() const{return static_cast<S32>(bytes.size());}
+    bool isBufferInvalid() const{return bytes.empty();}
+    U8* getData(){return bytes.data();}
+    const U8* getData() const{return bytes.data();}
+};
+class LLImageDataLock
+{
+public:
+    explicit LLImageDataLock(const LLImageRaw*){}
+    ~LLImageDataLock(){}
+};
+''')
+        compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp')])
+    compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
+    subprocess.run(compiler,check=True)
     raw_paths=[]
     if args.facade_materials:
         from io import BytesIO
