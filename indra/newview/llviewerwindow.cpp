@@ -33,12 +33,15 @@
 #include <iostream>
 #include <fstream>
 #include <algorithm>
+#include <map>
 #include <boost/filesystem.hpp>
 #include <boost/regex.hpp>
 
 #include "llagent.h"
 #include "llbutton.h"
 #include "llscrolllistctrl.h"
+#include "llscrolllistitem.h"
+#include "llscrolllistcell.h"
 #include "llinventorymodel.h"
 #include "llagentcamera.h"
 #include "llcommandhandler.h"
@@ -2693,6 +2696,163 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     }
 }
 
+// Gesture HUD uses the existing active inventory map; no activation or asset
+// fetch is performed by this read-only refresh. The native manager still owns
+// the actual play/stop and animation lifecycle.
+static bool formeHudGesturesLive()
+{
+    return !gDisconnected && LLStartUp::getStartupState() == STATE_STARTED && isAgentAvatarValid();
+}
+
+static LLPanel* formeHudGesturePage(MainPanel* root)
+{
+    auto* hud = root ? root->findChild<LLPanel>("forme_inworld_hud", false) : nullptr;
+    auto* drawer = hud ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
+    auto* page = drawer ? drawer->findChild<LLPanel>("forme_hud_page_emotes", false) : nullptr;
+    return page && page->isInVisibleChain() ? page : nullptr;
+}
+
+static bool formeHudCanPlayGesture()
+{
+    // Match the native manager's existing per-account switch and RLV rule.
+    static LLCachedControl<bool> enabled(gSavedPerAccountSettings, "FSGesturesEnabled", true);
+    return enabled && RlvActions::canPlayGestures();
+}
+
+static void setForMeHudGestureButton(LLButton* button, bool enabled, bool playing)
+{
+    if (!button) return;
+    const std::string label = playing ? "Стоп" : "Играть";
+    if (button->getLabelUnselected() != label) button->setLabel(label);
+    if (button->getEnabled() != enabled) button->setEnabled(enabled);
+}
+
+static void updateForMeGesturePage(MainPanel* root, bool force)
+{
+    static LLFrameTimer refresh;
+    static LLHandle<LLView> active_list;
+    auto* page = formeHudGesturePage(root);
+    auto* list = page ? page->findChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
+    if (!list || !list->isInVisibleChain())
+    {
+        active_list = LLHandle<LLView>();
+        return;
+    }
+
+    auto* play = page->findChild<LLButton>("forme_hud_gesture_play", false);
+    auto* reload = page->findChild<LLButton>("forme_hud_gesture_refresh", false);
+    const bool live = formeHudGesturesLive();
+    if (reload && reload->getEnabled() != live) reload->setEnabled(live);
+    if (!live)
+    {
+        active_list = LLHandle<LLView>();
+        if (list->getItemCount()) list->deleteAllItems();
+        setForMeHudGestureButton(play, false, false);
+        return;
+    }
+    if (gFocusMgr.childHasMouseCapture(list)) return; // Preserve list/scrollbar interaction.
+
+    const F32 elapsed = refresh.getElapsedTimeF32();
+    if (!force && active_list.get() == list && std::isfinite(elapsed) && elapsed >= 0.f && elapsed < 0.25f)
+        return;
+    active_list = list->getHandle();
+    refresh.reset();
+
+    auto& mgr = LLGestureMgr::instance();
+    const auto& active = mgr.getActiveGestures();
+    using Row = std::pair<std::string, std::string>;
+    std::map<LLUUID, Row> rows;
+    const auto maximum = static_cast<size_t>(std::max<S32>(0, list->getMaxItemCount()));
+    for (const auto& entry : active)
+    {
+        if (rows.size() >= maximum) break;
+        LLInventoryItem* item = gInventory.getItem(entry.first);
+        if (!item) continue;
+        rows.emplace(entry.first, Row{item->getName(), !entry.second ? "Загрузка…" :
+            mgr.isGesturePlaying(entry.first) ? "Играет" : "Готов"});
+    }
+
+    const LLUUID selected = list->getCurrentID();
+    const auto displayed = list->getAllData();
+    bool changed = displayed.size() != rows.size();
+    // Row order may differ because the native list is sorted by the user.
+    // Compare IDs/content, not positions. Keep the sort configuration intact.
+    if (!changed)
+    {
+        for (auto* item : displayed)
+        {
+            if (!item) { changed = true; break; }
+            const auto found = rows.find(item->getUUID());
+            auto* name = item->getColumn(0);
+            auto* status = item->getColumn(1);
+            if (found == rows.end() || !name || !status ||
+                name->getValue().asString() != found->second.first ||
+                status->getValue().asString() != found->second.second)
+            {
+                changed = true;
+                break;
+            }
+        }
+    }
+    if (changed)
+    {
+        const S32 scroll = list->getScrollPos();
+        list->deleteAllItems();
+        for (const auto& entry : rows)
+        {
+            LLSD row;
+            row["id"] = entry.first;
+            row["columns"][0]["column"] = "name";
+            row["columns"][0]["value"] = entry.second.first;
+            row["columns"][1]["column"] = "status";
+            row["columns"][1]["value"] = entry.second.second;
+            list->addElement(row, ADD_BOTTOM);
+        }
+        if (selected.notNull() && rows.count(selected))
+            list->selectByID(selected);
+        list->setScrollPos(scroll);
+    }
+
+    const LLUUID current = list->getCurrentID();
+    const auto chosen = active.find(current);
+    const bool loaded = current.notNull() && rows.count(current) && chosen != active.end() && chosen->second;
+    const bool playing = loaded && mgr.isGesturePlaying(current);
+    // Stopping a running gesture stays possible even if playing is forbidden.
+    setForMeHudGestureButton(play, loaded && (playing || formeHudCanPlayGesture()), playing);
+}
+
+static void invokeForMeHudGestureAction(LLUICtrl* ctrl, MainPanel* root, const std::string& action)
+{
+    auto* page = formeHudGesturePage(root);
+    auto* list = page ? page->findChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
+    const char* name = action == "toggle" ? "forme_hud_gesture_play" :
+                       action == "refresh" ? "forme_hud_gesture_refresh" : nullptr;
+    if (!name || !ctrl || !list || !ctrl->isInVisibleChain() || !ctrl->isInEnabledChain() ||
+        !list->isInVisibleChain() || !list->isInEnabledChain() ||
+        page->findChildView(name, false) != ctrl || !formeHudGesturesLive())
+        return;
+
+    if (action == "toggle")
+    {
+        auto& mgr = LLGestureMgr::instance();
+        const LLUUID id = list->getCurrentID();
+        const auto& active = mgr.getActiveGestures();
+        const auto chosen = active.find(id);
+        auto* button = page->findChild<LLButton>(name, false);
+        if (id.notNull() && chosen != active.end() && chosen->second && gInventory.getItem(id) && button)
+        {
+            const bool playing = mgr.isGesturePlaying(id);
+            // Do not invert a stale visible Play/Stop command if the gesture
+            // finished or started externally between refresh and click.
+            if (playing && button->getLabelUnselected() == "Стоп")
+                mgr.stopGesture(id);
+            else if (!playing && button->getLabelUnselected() == "Играть" && formeHudCanPlayGesture())
+                mgr.playGesture(id);
+        }
+    }
+    updateForMeGesturePage(root, true);
+}
+
 // A personal animation/gesture inventory shortcut, not an animation command.
 static void openForMeAnimationInventory(LLUICtrl* ctrl, const LLSD& param)
 {
@@ -2766,6 +2926,7 @@ void MainPanel::draw()
         }
     }
     updateForMeMap(this, {});
+    updateForMeGesturePage(this, false);
     LLPanel::draw();
 }
 
@@ -3075,28 +3236,7 @@ void LLViewerWindow::initBase()
             drawer->setVisible(true);
             layoutWorldPanels(hud, hud->getRect().getWidth(), hud->getRect().getHeight());
             if (action == "emotes")
-            {
-                LLPanel* page = drawer->getChild<LLPanel>("forme_hud_page_emotes", false);
-                LLScrollListCtrl* list = page ? page->getChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
-                if (list)
-                {
-                    list->deleteAllItems();
-                    const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
-                    for (const auto& entry : active)
-                    {
-                        LLInventoryItem* item = gInventory.getItem(entry.first);
-                        if (!item) continue;
-                        LLSD row;
-                        row["id"] = entry.first;
-                        row["columns"][0]["column"] = "name";
-                        row["columns"][0]["value"] = item->getName();
-                        row["columns"][1]["column"] = "status";
-                        row["columns"][1]["value"] =
-                            LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
-                        list->addElement(row, ADD_BOTTOM);
-                    }
-                }
-            }
+                updateForMeGesturePage(main_view, true);
         });
 
     LLUICtrl::CommitCallbackRegistry::defaultRegistrar().add(
@@ -3128,72 +3268,8 @@ void LLViewerWindow::initBase()
         "ForMe.GestureAction",
         [](LLUICtrl* ctrl, const LLSD& param)
         {
-            MainPanel* main_view = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
-            LLPanel* hud = main_view ? main_view->getChild<LLPanel>("forme_inworld_hud", false) : nullptr;
-            LLPanel* drawer = hud ? hud->getChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
-            LLPanel* page = drawer ? drawer->getChild<LLPanel>("forme_hud_page_emotes", false) : nullptr;
-            LLScrollListCtrl* list = page ? page->getChild<LLScrollListCtrl>("forme_hud_gesture_list", false) : nullptr;
-            if (!list)
-            {
-                return;
-            }
-
-            const std::string action = param.asString();
-            if (action == "refresh")
-            {
-                list->deleteAllItems();
-                const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
-                for (const auto& entry : active)
-                {
-                    LLInventoryItem* item = gInventory.getItem(entry.first);
-                    if (!item)
-                    {
-                        continue;
-                    }
-                    LLSD row;
-                    row["id"] = entry.first;
-                    row["columns"][0]["column"] = "name";
-                    row["columns"][0]["value"] = item->getName();
-                    row["columns"][1]["column"] = "status";
-                    row["columns"][1]["value"] =
-                        LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
-                    list->addElement(row, ADD_BOTTOM);
-                }
-                return;
-            }
-
-            if (action == "toggle")
-            {
-                const LLUUID item_id = list->getCurrentID();
-                if (item_id.isNull() || !LLGestureMgr::instance().isGestureActive(item_id))
-                {
-                    return;
-                }
-                if (LLGestureMgr::instance().isGesturePlaying(item_id))
-                {
-                    LLGestureMgr::instance().stopGesture(item_id);
-                }
-                else
-                {
-                    LLGestureMgr::instance().playGesture(item_id);
-                }
-                // Refresh the visible list after the gesture manager changes state.
-                list->deleteAllItems();
-                const LLGestureMgr::item_map_t& active = LLGestureMgr::instance().getActiveGestures();
-                for (const auto& entry : active)
-                {
-                    LLInventoryItem* item = gInventory.getItem(entry.first);
-                    if (!item) continue;
-                    LLSD row;
-                    row["id"] = entry.first;
-                    row["columns"][0]["column"] = "name";
-                    row["columns"][0]["value"] = item->getName();
-                    row["columns"][1]["column"] = "status";
-                    row["columns"][1]["value"] =
-                        LLGestureMgr::instance().isGesturePlaying(entry.first) ? "Играет" : "Готов";
-                    list->addElement(row, ADD_BOTTOM);
-                }
-            }
+            MainPanel* root = ctrl ? ctrl->getParentByType<MainPanel>() : nullptr;
+            invokeForMeHudGestureAction(ctrl, root, param.asString());
         });
 
     // Create the floater view at the start so that other views can add children to it.

@@ -117,7 +117,7 @@
         <scroll_list.columns label="Статус" name="status" width="-1" />
       </scroll_list>
       <button name="forme_hud_gesture_play" layout="topleft" left="342" top="60" width="126" height="28"
-              label="Играть" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
+              label="Играть" enabled="false" image_unselected="Forme_Round_Field" image_hover_unselected="Forme_Round_Accent">
         <button.commit_callback function="ForMe.GestureAction" parameter="toggle" />
       </button>
       <button name="forme_hud_gesture_refresh" layout="topleft" left="342" top="94" width="126" height="28"
