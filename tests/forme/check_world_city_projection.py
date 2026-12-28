@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -43,6 +43,7 @@ fixture = r'''
 #include "formeworldlicensedfacademips.h"
 #ifdef FORME_FACADE_NATIVE_SURROGATE
 #include "formeworldlicensedfacadematerialnative.h"
+#include "formeworldlicensedfacadedraw.h"
 #endif
 #include <set>
 #include <fstream>
@@ -911,7 +912,58 @@ std::uint64_t nativeDigest(const std::uint8_t* p,std::size_t n)
     for (std::size_t i=0;i<n;++i) {h^=p[i];h*=1099511628211ull;}
     return h;
 }
-void checkActualFacadeNative(FMM::Stage&& source,const Snapshot& frame)
+namespace FMD=ForMeWorldLicensedFacadeDraw;
+void checkActualFacadeDraw(FMN::Stage&& material,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame)
+{
+    const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
+    auto geometry=FMD::Geo::Stage::build(asset,input,details,b,pins,frame);assert(geometry && geometry->matchesFrame(frame));
+    const auto* image0=material.image(FMN::Map::ObjectsBaseSrgb,0);
+    const auto* mesh0=geometry->meshes()[0].local_positions.data();
+    const auto allocations=LLImageRaw::allocations;
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    assert(!FMD::Stage::build(std::move(*geometry),std::move(material),stale) && geometry->matchesFrame(frame) && material.matchesFrame(frame));
+    auto stage=FMD::Stage::build(std::move(*geometry),std::move(material),frame);
+    assert(stage && stage->matchesFrame(frame) && !stage->matchesFrame(stale) && !stage->runtimeReady() && !geometry->matchesFrame(frame) && !material.matchesFrame(frame));
+    assert(stage->draws().size()==3 && stage->instance() && stage->instance()->id==FM::BAY && stage->instance()->parent_instance_id==FM::PARENT &&
+        stage->instance()->projected_fallback_ids==std::vector<std::string>{std::string(FM::FALLBACK)});
+    assert(stage->geometryPins()->manifest_sha256==Fac::MANIFEST_SHA && stage->materialPins()->manifest_sha256==Fac::MANIFEST_SHA);
+    assert(stage->instance()->global_origin==b.bays[0].origin && stage->instance()->global_bounds==b.bays[0].world_bounds);
+    const auto local=ForMeWorldCoordinates::toRenderLocal(b.bays[0].origin,frame.origin.render_origin);assert(local);
+    for (std::size_t k=0;k<3;++k) assert(stage->instance()->render_origin[static_cast<S32>(k)]==(*local)[k]);
+    assert(stage->instance()->render_origin[3]==0.f);
+    assert(stage->mesh(0)->local_positions.data()==mesh0 && stage->image(1,FMD::Channel::BaseSrgb,0)==image0 && LLImageRaw::allocations==allocations);
+    std::size_t vertices=0,indices=0,opaque=0,blend=0;
+    for (std::size_t i=0;i<3;++i)
+    {
+        const auto& d=stage->draws()[i];const auto* mesh=stage->mesh(i);const auto* mp=stage->material(i);const auto& p=asset.primitives[i];
+        assert(mesh && mp && d.primitive_index==i && d.material_index==p.material_index && d.vertex_count==p.positions.size() && d.index_count==p.indices.size());
+        vertices+=d.vertex_count;indices+=d.index_count;opaque+=d.pass==FMD::Pass::Opaque;blend+=d.pass==FMD::Pass::Blend;
+        assert(std::equal(mesh->indices.begin(),mesh->indices.end(),p.indices.begin()) && mp->double_sided && mp->neutral_occlusion==255);
+        for (std::size_t j=0;j<p.positions.size();++j)
+        {
+            const auto v=Fac::Lamp::Detail::toEnu(p.positions[j]),n=Fac::Lamp::Detail::toEnu(p.normals[j]);
+            for (std::size_t k=0;k<3;++k) {assert(mesh->local_positions[j][static_cast<S32>(k)]==v[k]);assert(mesh->local_normals[j][static_cast<S32>(k)]==n[k]);}
+            assert(mesh->local_positions[j][3]==0.f && mesh->local_normals[j][3]==0.f && mesh->uv[j].mV[0]==p.uv[j][0] && mesh->uv[j].mV[1]==p.uv[j][1]);
+        }
+        for (std::size_t l=0;l<12;++l)
+        {
+            const auto* base=stage->image(i,FMD::Channel::BaseSrgb,l);const auto* normal=stage->image(i,FMD::Channel::NormalGL,l);const auto* rg=stage->image(i,FMD::Channel::RoughMetalRG,l);
+            assert(base && normal && rg && base->getComponents()==(i==2?4:3) && normal->getComponents()==3 && rg->getComponents()==2);
+        }
+    }
+    assert(vertices==3276 && indices==13869 && opaque==2 && blend==1);
+    for (std::size_t l=0;l<12;++l)
+    {
+        assert(stage->image(1,FMD::Channel::NormalGL,l)==stage->image(2,FMD::Channel::NormalGL,l));
+        assert(stage->image(1,FMD::Channel::RoughMetalRG,l)==stage->image(2,FMD::Channel::RoughMetalRG,l));
+        assert(stage->image(1,FMD::Channel::BaseSrgb,l)!=stage->image(2,FMD::Channel::BaseSrgb,l));
+    }
+    assert(stage->mesh(3)==nullptr && stage->material(3)==nullptr && stage->image(3,FMD::Channel::BaseSrgb,0)==nullptr && stage->image(0,static_cast<FMD::Channel>(99),0)==nullptr && stage->image(0,FMD::Channel::BaseSrgb,12)==nullptr);
+    auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && stage->draws().empty() && !stage->instance() && !stage->mesh(0) && !stage->material(0) && !stage->image(0,FMD::Channel::BaseSrgb,0));
+    assert(moved.image(1,FMD::Channel::BaseSrgb,0)==image0 && LLImageRaw::allocations==allocations && LLImageRaw::liveBytes==FMN::Stage::MAX_NATIVE_BYTES);
+    std::cout << "PASS test-only native draw preparation B01 3 meshes / 3276 local vertices / 13869 indices / 2 opaque + 1 BLEND; 84 images moved without copy, shared normal/RG, fallback retained\n";
+}
+void checkActualFacadeNative(FMM::Stage&& source,const Snapshot& frame,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b)
 {
     std::array<std::array<std::uint64_t,7>,FMM::LEVEL_COUNT> hashes{};
     for (std::size_t l=0;l<FMM::LEVEL_COUNT;++l) for (std::size_t i=0;i<7;++i)
@@ -938,10 +990,12 @@ void checkActualFacadeNative(FMM::Stage&& source,const Snapshot& frame)
     assert(bytes==FMN::Stage::MAX_NATIVE_BYTES);
     auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame) && stage->levels()==0 && stage->image(FMN::Map::ObjectsBaseSrgb,0)==nullptr);
     std::cout << "PASS test-only LLImageRaw surrogate 84 exact byte digests / " << bytes << " bytes; stale & returned allocation failures preserve typed owner, successful transfer discards source\n";
+    checkActualFacadeDraw(std::move(moved),input,details,asset,b,frame);
 }
 #endif
-void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame)
+void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame,const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b)
 {
+    (void)input;(void)details;(void)asset;(void)b;
     const auto* original=source.base()[0].pixels.data();
     auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
     assert(!FMM::Stage::build(std::move(source),stale) && source.matchesFrame(frame));
@@ -980,7 +1034,7 @@ void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame)
     auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame));
     std::cout << "PASS actual facade 12 levels / " << bytes << " bytes; " << comparisons << " direct numerical comparisons / " << ties << " half-byte tie differences\n";
 #ifdef FORME_FACADE_NATIVE_SURROGATE
-    checkActualFacadeNative(std::move(moved),frame);
+    checkActualFacadeNative(std::move(moved),frame,input,details,asset,b);
 #endif
 }
 void checkActualFacadeMaterial(const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
@@ -1020,7 +1074,7 @@ void checkActualFacadeMaterial(const City& input,const Details::Source& details,
     auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
     assert(!moved.matchesFrame(rebased));
     std::cout << "PASS exact facade material source 7 maps / 83886080 owned bytes / 109035 partially transparent glass texels; one B01 bay and fallback retained\n";
-    checkActualFacadeMips(std::move(moved),frame);
+    checkActualFacadeMips(std::move(moved),frame,input,details,asset,b);
 }
 int main(int argc,char** argv)
 {
@@ -1347,7 +1401,28 @@ public:
     ~LLImageDataLock(){}
 };
 ''')
-        compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp')])
+        (surrogate/'llmath.h').write_text('#pragma once\n#include "linden_common.h"\n')
+        (surrogate/'llsimdmath.h').write_text(r'''#pragma once
+#include "linden_common.h"
+class alignas(16) LLVector4a
+{
+    float v[4]{};
+public:
+    LLVector4a()=default;
+    LLVector4a(float x,float y,float z,float w):v{x,y,z,w}{}
+    float operator[](S32 i) const{return v[i];}
+};
+''')
+        (surrogate/'v2math.h').write_text(r'''#pragma once
+class LLVector2
+{
+public:
+    float mV[2]{};
+    LLVector2()=default;
+    LLVector2(float x,float y):mV{x,y}{}
+};
+''')
+        compiler.extend(['-DFORME_FACADE_NATIVE_SURROGATE','-I',str(surrogate),str(VIEW/'formeworldlicensedfacadematerialnative.cpp'),str(VIEW/'formeworldlicensedfacadenative.cpp')])
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
     subprocess.run(compiler,check=True)
     raw_paths=[]

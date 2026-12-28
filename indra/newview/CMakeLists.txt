@@ -1229,6 +1229,7 @@ set(viewer_HEADER_FILES
     formeworldasphaltnative.h
     formeworldpavementnative.h
     formeworldlicensedfacadematerialnative.h
+    formeworldlicensedfacadedraw.h
     formeworldpbrnativeimage.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
