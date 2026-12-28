@@ -3,6 +3,8 @@
  */
 #include "linden_common.h"
 #include "../formeworldcoastalnative.h"
+#include "../formeworldcoastaltangents.h"
+#include <cmath>
 #include "lltut.h"
 #include <cstdlib>
 #include <filesystem>
@@ -12,6 +14,7 @@
 namespace tut
 {
 namespace N=ForMeWorldCoastalNative;
+namespace T=ForMeWorldCoastalTangents;
 namespace M=ForMeWorldCoastalMaterials;
 namespace C=ForMeWorldCoastalArchive;
 namespace D=ForMeWorldCoastalTextureDecode;
@@ -79,17 +82,40 @@ void coastal_native_object_t::test<1>()
     }
     ensure("66 native PBR images total logical bytes",pixels==N::Stage::PBR_BYTES);
     auto moved=std::move(*stage);ensure("moved owner invalid",!stage->matchesFrame(*frame) && moved.matchesFrame(*frame));
+    auto basis=T::Stage::build(std::move(moved),*frame);
+    ensure("all PBR tangent corners",basis.has_value() && basis->matchesFrame(*frame) && !moved.matchesFrame(*frame));
+    std::size_t corners=0;
+    for(std::size_t s=0;s<3;++s)
+    {
+        const auto& original=basis->source()->road().surfaces()[s];
+        const auto tangents=basis->tangents(s);
+        ensure("original indexed corner order retained",tangents.size()==original.indices().size() && tangents.size()==4614);
+        for(std::size_t i=0;i<tangents.size();++i)
+        {
+            const auto& v=tangents[i];const auto& n=original.normals()[original.indices()[i]];
+            const double length=std::hypot(double(v[0]),double(v[1]),double(v[2]));
+            const double dot=double(v[0])*n[0]+double(v[1])*n[1]+double(v[2])*n[2];
+            ensure("unit orthogonal PBR tangent and handedness",std::abs(length-1)<5e-4 && std::abs(dot)<5e-4 && (v[3]==1.f||v[3]==-1.f));
+        }
+        corners+=tangents.size();
+    }
+    ensure("13842 corners exactly",corners==T::Stage::MAX_CORNERS);
+    auto tangentOwner=std::move(*basis);
+    ensure("tangent owner move",!basis->matchesFrame(*frame) && tangentOwner.matchesFrame(*frame));
     // Deliberate diagnostic rebase outside authored world, not a game camera.
     ForMeWorldFrame::Inputs rebase{{-6000,13000,200},{0,0},0,30000,30000,10,{}};
     ensure("rebase accepted",controller.update(*attachment,2,rebase));const auto rebased=controller.snapshot();
-    ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !moved.matchesFrame(*rebased));
+    ensure("stale stage rejected",rebased.has_value() && rebased->origin.origin_generation>frame->origin.origin_generation && !tangentOwner.matchesFrame(*rebased));
     ensure("same ten tiles after rebase",rebased->plan.selected.size()==10);
     const auto retained=road->terrain("T0705");
     ensure("rebase retains selected terrain under new sequence",retained.has_value() && controller.copyTerrainSource(*attachment,2,retained->tile,retained->resolution,retained->sha256).has_value() && !controller.copyTerrainSource(*attachment,1,retained->tile,retained->resolution,retained->sha256));
     auto rebuilt=N::Stage::build(*road,*materials,*rows,*rebased,0,1,16,16);ensure("one native section after rebase",rebuilt.has_value() && rebuilt->matchesFrame(*rebased));
+    ensure("stale frame refuses tangent transfer",!T::Stage::build(std::move(*rebuilt),*frame) && rebuilt->matchesFrame(*rebased));
+    auto partialBasis=T::Stage::build(std::move(*rebuilt),*rebased);
+    ensure("rebased one-section tangent stage",partialBasis.has_value() && partialBasis->matchesFrame(*rebased) && partialBasis->tangents(0).size()==6 && partialBasis->tangents(1).size()==6 && partialBasis->tangents(2).size()==6);
     ForMeWorldFrame::Inputs partial{{6042,410,20},{0,0},0,0,0,1,{}};
     ensure("one tile selection",controller.update(*attachment,3,partial));const auto next=controller.snapshot();
-    ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !rebuilt->matchesFrame(*next));
+    ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !partialBasis->matchesFrame(*next));
     const auto t=road->terrain("T0705");ensure("evicted terrain inaccessible",t.has_value() && !controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
     ensure("full road refused on partial selection",!N::Stage::build(*road,*materials,*rows,*next,0,769,64,32));
     ensure("detach native frame owner",controller.detach(*attachment) && !controller.snapshot());
