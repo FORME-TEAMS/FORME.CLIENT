@@ -36,6 +36,10 @@ settings_map={node.text:settings[i+1] for i,node in enumerate(settings) if node.
 setting=settings_map['ForMeGameLookSensitivity']
 fields={node.text:setting[i+1].text for i,node in enumerate(setting) if node.tag=='key'}
 assert fields['Type']=='F32' and fields['Persist']=='1' and float(fields['Value'])==1.0
+for name,kind,value in [('ForMeGameLookVerticalScale','F32',1.0),('ForMeGameLookInvertVertical','Boolean',0.0)]:
+    setting=settings_map[name]
+    fields={node.text:setting[i+1].text for i,node in enumerate(setting) if node.tag=='key'}
+    assert fields['Type']==kind and fields['Persist']=='1' and float(fields['Value'])==value
 pref_root=ET.parse(VIEW/'skins/default/xui/en/panel_preferences_move.xml').getroot()
 view_tab=pref_root.find(".//panel[@name='tab-view']")
 slider=view_tab.find("slider[@name='game_look_sensitivity']")
@@ -43,10 +47,21 @@ reset=view_tab.find("button[@name='Def_ForMeGameLookSensitivity']")
 assert slider.get('control_name')=='ForMeGameLookSensitivity'
 assert tuple(float(slider.get(key)) for key in ('min_val','max_val','initial_value','increment'))==(0.25,3.,1.,0.05)
 assert reset.find("button.commit_callback[@function='ResetControl'][@parameter='ForMeGameLookSensitivity']") is not None
+vertical=view_tab.find("slider[@name='game_look_vertical_scale']")
+vertical_reset=view_tab.find("button[@name='Def_ForMeGameLookVerticalScale']")
+invert=view_tab.find("check_box[@name='game_look_invert_vertical']")
+assert vertical.get('control_name')=='ForMeGameLookVerticalScale'
+assert tuple(float(vertical.get(key)) for key in ('min_val','max_val','initial_value','increment'))==(0.25,2.,1.,0.05)
+assert vertical_reset.find("button.commit_callback[@function='ResetControl'][@parameter='ForMeGameLookVerticalScale']") is not None
+assert invert.get('control_name')=='ForMeGameLookInvertVertical'
+assert pref_root.find(".//panel[@name='tab-mouselook']/check_box[@name='invert_mouse']").get('control_name')=='InvertMouse'
 assert pref_root.find(".//panel[@name='tab-mouselook']/slider[@control_name='MouseSensitivity']") is not None
 ru=ET.parse(VIEW/'skins/default/xui/ru/panel_preferences_move.xml').getroot().find(".//panel[@name='tab-view']")
 assert ru.find("slider[@name='game_look_sensitivity']").get('label')=='Чувствительность обзора Q'
 assert ru.find("button[@name='Def_ForMeGameLookSensitivity']").get('tool_tip')
+assert ru.find("slider[@name='game_look_vertical_scale']").get('label')=='Вертикальная скорость Q'
+assert ru.find("button[@name='Def_ForMeGameLookVerticalScale']").get('tool_tip')
+assert ru.find("check_box[@name='game_look_invert_vertical']").get('label')=='Инвертировать вертикаль обзора Q'
 # Native LLView::createRect top-left placement rules (top_pad, top_delta,
 # same bottom for left_pad and VPAD=4 by default), on existing explicit sizes.
 layout_source=(ROOT/'indra/llui/llview.cpp').read_text()
@@ -67,10 +82,13 @@ for node in view_tab:
 assert rects['mouse_warp_combo']==(110,331,100,23)
 assert rects['game_look_sensitivity']==(20,366,400,20)
 assert rects['Def_ForMeGameLookSensitivity']==(424,366,20,20)
+assert rects['game_look_vertical_scale']==(20,392,400,20)
+assert rects['Def_ForMeGameLookVerticalScale']==(424,392,20,20)
+assert rects['game_look_invert_vertical']==(20,418,400,16)
 body=pref_root.find(".//panel[@name='compact_preferences_body']")
 # Conservative: reserve top/bottom/panel boundaries plus tab header; existing
 # parent is scrollable, not clipped by the smaller viewport.
-assert 386 < int(body.get('height'))-21-20 and 444 < int(body.get('width'))-20
+assert 434 < int(body.get('height'))-21-20 and 444 < int(body.get('width'))-20
 reset_source=(VIEW/'llviewermenu.cpp').read_text();assert 'gSavedSettings.getControl(callback_data)->resetToDefault(true);' in reset_source
 prefs_source=(VIEW/'llfloaterpreference.cpp').read_text();assert 'mSavedValues[control] = control->getValue();' in prefs_source and 'control->set(ctrl_value);' in prefs_source
 
@@ -185,9 +203,9 @@ struct LLAgentCamera{bool initialized=true,third=true,focus=true,first=false,mCa
  void handleScrollWheel(S32);void cameraOrbitIn(F32);void changeCameraToMouselook(bool);
 }gAgentCamera;
 View morph,*gMorphView=&morph;
-struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true;int warp=1,writes=0;float sensitivity=1.f;
- bool getBOOL(const char* key){std::string k(key);return k=="EnableMouselook"?enable_mouselook:k=="FSDisableMouseWheelCameraZoom"?disable_wheel:freeze;}
- float getF32(const char* key){assert(std::string(key)=="ForMeGameLookSensitivity");return sensitivity;}int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
+struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true,invert_vertical=false;int warp=1,writes=0;float sensitivity=1.f,vertical=1.f;
+ bool getBOOL(const char* key){std::string k(key);return k=="EnableMouselook"?enable_mouselook:k=="FSDisableMouseWheelCameraZoom"?disable_wheel:k=="ForMeGameLookInvertVertical"?invert_vertical:freeze;}
+ float getF32(const char* key){std::string k(key);assert(k=="ForMeGameLookSensitivity"||k=="ForMeGameLookVerticalScale");return k=="ForMeGameLookVerticalScale"?vertical:sensitivity;}int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
  void setVector3d(const char*,LLVector3d){++writes;}void setVector3(const char*,LLVector3){++writes;}}gSavedSettings;
 template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{if constexpr(std::is_same_v<T,F32>)return gSavedSettings.getF32(key);else return gSavedSettings.getBOOL(key);}};
 struct Keyboard{MASK mask=MASK_NONE;MASK currentMask(bool){return mask;}}keyboard,*gKeyboard=&keyboard;
@@ -250,9 +268,24 @@ int main(){
         assert(std::isnan(c.raw)?std::isnan(gSavedSettings.sensitivity):gSavedSettings.sensitivity==c.raw);
     }
  }
- viewer.width=640;gSavedSettings.sensitivity=3.f;viewer.dx=std::numeric_limits<int>::min();viewer.dy=std::numeric_limits<int>::max();
+ const std::vector<Case> verticals{{.25f,.25f},{.5f,.5f},{1.f,1.f},{1.55f,1.55f},{2.f,2.f},{0.f,.25f},{-8.f,.25f},{300.f,2.f},{inf,1.f},{-inf,1.f},{nan,1.f}};
+ for(int width:{320,640,1920}){viewer.width=width;
+    for(auto base:sensitivities)for(auto scale:verticals)for(bool invert:{false,true})for(int dy:{-8,8}){
+        gSavedSettings.sensitivity=base.raw;gSavedSettings.vertical=scale.raw;gSavedSettings.invert_vertical=invert;
+        viewer.dx=16;viewer.dy=dy;assert(look->handleHover(0,0,0)&&look->hasMouseCapture());
+        const float native=360.f*DEG_TO_RAD/width,rad=native*base.effective;
+        assert(gAgentCamera.a==(-16.f*rad)&&gAgentCamera.b==(float(invert?dy:-dy)*(rad*scale.effective)));
+        assert(std::isfinite(gAgentCamera.a)&&std::isfinite(gAgentCamera.b)&&gSavedSettings.writes==writes_before);
+        assert(std::isnan(scale.raw)?std::isnan(gSavedSettings.vertical):gSavedSettings.vertical==scale.raw);
+        assert(gSavedSettings.invert_vertical==invert);
+    }
+ }
+ const int around_before=gAgentCamera.around,over_before=gAgentCamera.over;
+ viewer.dx=0;viewer.dy=0;assert(look->handleHover(0,0,0)&&gAgentCamera.around==around_before&&gAgentCamera.over==over_before);
+ viewer.width=640;gSavedSettings.sensitivity=3.f;gSavedSettings.vertical=2.f;gSavedSettings.invert_vertical=true;
+ viewer.dx=std::numeric_limits<int>::min();viewer.dy=std::numeric_limits<int>::max();
  assert(look->handleHover(0,0,0)&&std::isfinite(gAgentCamera.a)&&std::isfinite(gAgentCamera.b));
- gSavedSettings.sensitivity=1.f;
+ gSavedSettings.sensitivity=1.f;gSavedSettings.vertical=1.f;gSavedSettings.invert_vertical=false;
 
  assert(viewer.dx==0&&viewer.dy==0&&viewer.window.hidden);
  assert(key(0,true,false,false,false));assert(!look->hasMouseCapture()&&!viewer.window.hidden);

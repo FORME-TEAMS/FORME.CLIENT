@@ -152,13 +152,20 @@ bool LLToolGameLook::handleHover(S32, S32, MASK)
     }
     const S32 dx = gViewerWindow->getCurrentMouseDX(), dy = gViewerWindow->getCurrentMouseDY();
     static LLCachedControl<F32> sensitivity_setting(gSavedSettings, "ForMeGameLookSensitivity");
-    const F32 raw_sensitivity = sensitivity_setting;
+    static LLCachedControl<F32> vertical_setting(gSavedSettings, "ForMeGameLookVerticalScale");
+    static LLCachedControl<bool> invert_vertical(gSavedSettings, "ForMeGameLookInvertVertical");
+    const F32 raw_sensitivity = sensitivity_setting, raw_vertical = vertical_setting;
     const F32 sensitivity = std::isfinite(raw_sensitivity) ? llclamp(raw_sensitivity, 0.25f, 3.f) : 1.f;
+    const F32 vertical = std::isfinite(raw_vertical) ? llclamp(raw_vertical, 0.25f, 2.f) : 1.f;
     const F32 radians_per_pixel = (360.f * DEG_TO_RAD / gViewerWindow->getWorldViewWidthScaled()) * sensitivity;
     // Reuse the native orbit factor at 1.0 and native orientation operations.
     // A malformed saved value is bounded for this calculation, not rewritten.
     if (dx) gAgentCamera.cameraOrbitAround(-static_cast<F32>(dx) * radians_per_pixel);
-    if (dy) gAgentCamera.cameraOrbitOver(-static_cast<F32>(dy) * radians_per_pixel);
+    if (dy)
+    {
+        const F32 pitch_pixels = invert_vertical ? static_cast<F32>(dy) : -static_cast<F32>(dy);
+        gAgentCamera.cameraOrbitOver(pitch_pixels * (radians_per_pixel * vertical));
+    }
     gViewerWindow->moveCursorToCenter();
     return true;
 }

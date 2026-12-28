@@ -31,6 +31,9 @@
 			<check_box label="Повторный рендеринг временно скрытых объектов после телепорта" name="FSTempDerenderUntilTeleport" tool_tip="Если включено, временно скрытые объекты будут сохраняться до телепорта. Если отключено, они остаются скрытые до конца сеанса или до удаления вручную из черного списка активов." />
           <slider label="Чувствительность обзора Q" name="game_look_sensitivity" tool_tip="Только свободный обзор Q от третьего лица. 1.0 сохраняет исходную чувствительность." />
           <button name="Def_ForMeGameLookSensitivity" label="С" tool_tip="Сбросить чувствительность Q до 1.0." />
+          <slider label="Вертикальная скорость Q" name="game_look_vertical_scale" tool_tip="Скорость вертикального обзора Q относительно общей чувствительности Q. 1.0 сохраняет равную скорость осей." />
+          <button name="Def_ForMeGameLookVerticalScale" label="С" tool_tip="Сбросить вертикальный множитель Q до 1.0." />
+          <check_box label="Инвертировать вертикаль обзора Q" name="game_look_invert_vertical" tool_tip="Инвертировать только вертикальную ось свободного обзора Q от третьего лица." />
 		</panel>
 		<panel label="От первого лица" name="tab-mouselook">
           <check_box label="Включить функциональность вида от первого лица (Mouselook)" name="EnableMouselook" tool_tip="Разрешить вид от первого лица и контроль камеры мышью" />

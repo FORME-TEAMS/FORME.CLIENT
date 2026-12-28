@@ -50,6 +50,11 @@
           <button follows="left|top" name="Def_ForMeGameLookSensitivity" height="20" label="D" layout="topleft" left_pad="4" top_delta="0" width="20" tool_tip="Reset Q sensitivity to 1.0.">
             <button.commit_callback function="ResetControl" parameter="ForMeGameLookSensitivity" />
           </button>
+          <slider can_edit_text="true" control_name="ForMeGameLookVerticalScale" decimal_digits="2" follows="left|top" height="20" increment="0.05" initial_value="1.0" layout="topleft" label="Q vertical scale" label_width="210" left="20" top_pad="6" max_val="2" min_val="0.25" name="game_look_vertical_scale" show_text="true" width="400" tool_tip="Vertical Q look speed relative to Q sensitivity. 1.0 keeps both axes equal." />
+          <button follows="left|top" name="Def_ForMeGameLookVerticalScale" height="20" label="D" layout="topleft" left_pad="4" top_delta="0" width="20" tool_tip="Reset Q vertical scale to 1.0.">
+            <button.commit_callback function="ResetControl" parameter="ForMeGameLookVerticalScale" />
+          </button>
+          <check_box control_name="ForMeGameLookInvertVertical" follows="left|top" height="16" label="Invert Q vertical look" layout="topleft" left="20" top_pad="6" name="game_look_invert_vertical" width="400" tool_tip="Reverse only the vertical axis during third-person Q look." />
     </panel>
         <panel top_pad="5" bottom="-1" left="1" right="-1" follows="all" label="Mouselook" name="tab-mouselook">
           <icon follows="left|top" height="18" image_name="Move_Walk_Off" layout="topleft" name="avatar_icon" mouse_opaque="false" visible="true" width="18" top="10" left="20" />

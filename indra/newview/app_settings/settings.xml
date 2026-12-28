@@ -8550,6 +8550,28 @@
       <key>Value</key>
       <real>1.0</real>
     </map>
+    <key>ForMeGameLookVerticalScale</key>
+    <map>
+      <key>Comment</key>
+      <string>Local Q third-person vertical sensitivity relative to the Q base multiplier (0.25 to 2; 1 preserves equal axes).</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>F32</string>
+      <key>Value</key>
+      <real>1.0</real>
+    </map>
+    <key>ForMeGameLookInvertVertical</key>
+    <map>
+      <key>Comment</key>
+      <string>Invert only the vertical third-person Q look axis.</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
     <key>MouseSmooth</key>
     <map>
       <key>Comment</key>
