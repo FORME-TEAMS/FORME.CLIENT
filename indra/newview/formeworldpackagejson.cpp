@@ -7,6 +7,7 @@
 #include "formeworldlicensedfacadejson.h"
 #include "formeworldt0403archive.h"
 #include "formeworldcoastalarchive.h"
+#include "formeworldcoastalmaterials.h"
 #include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
@@ -1122,6 +1123,106 @@ std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spat
                 (member.name!=SPATIAL && std::find(m.package_files.begin(),m.package_files.end(),member.name)==m.package_files.end())) return std::nullopt;
         }
         return Index::build(m,s);
+    }
+    catch (const strict::Invalid&) {return std::nullopt;}
+    catch (const std::bad_alloc&) {return std::nullopt;}
+}
+}
+
+namespace ForMeWorldCoastalMaterials::Detail
+{
+namespace
+{
+namespace strict=ForMeWorldPackageJson;
+namespace json=boost::json;
+void require(bool b){if(!b)throw strict::Invalid{};}
+std::string_view text(const std::vector<std::byte>& b){return {reinterpret_cast<const char*>(b.data()),b.size()};}
+Pair pair(const json::value& v)
+{
+    const auto& a=strict::array(v,2);require(a.size()==2);return {strict::number(a[0]),strict::number(a[1])};
+}
+void readUvs(const json::value& v,std::vector<Pair>& out)
+{
+    const auto& a=strict::array(v,1540);require(a.size()==1540);out.reserve(a.size());for (const auto& uv:a) out.push_back(pair(uv));
+}
+void inventory(std::string_view text)
+{
+    const auto doc=strict::parseStrict(text);const auto m=strict::manifestFrom(doc);
+    require(m.package_id=="forme.world.coastal-source" && m.version=="0.1.1" && m.scope=="source-bootstrap" && m.package_files.size()==57);
+    const auto& integrity=doc.as_object().at("integrity").as_object();
+    require(strict::string(integrity.at("manifest_hash"))=="212f755e8a42d976869684cc5e109cea7ad8ccf0c1f6ad65cce6e9cf2e50b0a2");
+    const auto& hashes=strict::array(integrity.at("content_hashes"),60);require(hashes.size()==60);
+    std::map<std::string,std::string> claims;
+    for (const auto& v:hashes) {const auto& r=strict::object(v,{"path","sha256"});require(claims.emplace(strict::string(r.at("path")),strict::string(r.at("sha256"))).second);}
+    for (const auto& f:FILES)
+    {
+        const auto it=claims.find(std::string(f.path));require(it!=claims.end() && it->second==f.sha && std::find(m.package_files.begin(),m.package_files.end(),f.path)!=m.package_files.end());
+    }
+}
+void manifest(const std::array<std::vector<std::byte>,10>& bytes,std::size_t i,std::string_view asset)
+{
+    const auto doc=strict::parseStrict(text(bytes[i]));
+    const auto& m=strict::object(doc,{"acquired_utc_date","asset_id","authors","classification","derivation","derivative_resolution","license","license_uri","maps","metallic_factor","nominal_texture_repeat_m","normal_convention","original_resolution","provenance_note","provider","provider_asset_id","provider_license","scale_note","schema_version","source_page"},{"official_files_url","provider_dimensions_mm"});
+    require(strict::integer(m.at("schema_version"),1)==1 && strict::string(m.at("asset_id"))==asset && strict::string(m.at("classification"))=="licensed-source-pbr-texture-set" && strict::string(m.at("license"))=="CC0-1.0" && strict::string(m.at("provider"))=="Poly Haven" && strict::number(m.at("metallic_factor"))==0 && pair(m.at("derivative_resolution"))==Pair{1024,1024} && pair(m.at("nominal_texture_repeat_m"))==Pair{2.1,2.1});
+    const auto& maps=strict::object(m.at("maps"),{"base_color","normal_gl","roughness"});
+    constexpr std::array<const char*,3> keys{"base_color","normal_gl","roughness"},names{"base-color-1k.png","normal-gl-1k.png","roughness-1k.png"},space{"srgb","linear-vector-xyz-positive-y","linear-scalar"},mode{"RGB","RGB","L"};
+    for (std::size_t k=0;k<3;++k)
+    {
+        const auto& map=strict::object(maps.at(keys[k]),{"derivative","source"});require(map.at("source").is_object());
+        const auto& r=strict::object(map.at("derivative"),{"color_space","file","max_value","min_value","mode","sha256","size_bytes"},{"unit_vector_check"});
+        const auto& file=FILES[i+1+k];require(strict::string(r.at("file"))==names[k] && strict::string(r.at("color_space"))==space[k] && strict::string(r.at("mode"))==mode[k] && strict::string(r.at("sha256"))==file.sha && strict::integer(r.at("size_bytes"),file.size)==file.size);
+    }
+}
+}
+std::optional<Uvs> parse(std::string_view world_manifest,const std::array<std::vector<std::byte>,10>& bytes,const Json::Ribbon& ribbon,const Json::ShoulderPair& shoulders)
+{
+    try
+    {
+        if(ribbon.verifiedSourceSha256()!=Coast::RIBBON_SHA || shoulders.verifiedSourceSha256()!=Coast::SHOULDERS_SHA) return std::nullopt;
+        std::array<Coast::Integrity::DeclaredFile,FILES.size()> expected{};std::array<Coast::Integrity::SuppliedFile,FILES.size()> supplied{};
+        for (std::size_t i=0;i<FILES.size();++i)
+        {
+            require(bytes[i].size()==FILES[i].size);expected[i]={FILES[i].path,FILES[i].sha};supplied[i]={FILES[i].path,bytes[i]};
+        }
+        require(Coast::Integrity::contentsMatch(expected,supplied));inventory(world_manifest);manifest(bytes,2,Asphalt::MATERIAL_ID);manifest(bytes,6,GRAVEL_ID);
+        Uvs out;const auto a_doc=strict::parseStrict(text(bytes[0]));
+        const auto& a=strict::object(a_doc,{"classification","coordinate_system","material_id","material_manifest_path","parent_triangle_count","parent_vertex_count","road_id","schema_version","source_material_manifest_sha256","source_road_sha256","source_vertex_uv","texture_repeat_m","transverse_width_max_m","transverse_width_min_m","uv_convention"});
+        require(strict::integer(a.at("schema_version"),1)==1 && strict::string(a.at("classification"))=="licensed-road-visual-material-source-binding" && strict::string(a.at("coordinate_system"))==Json::COORDINATES && strict::string(a.at("material_id"))==Asphalt::MATERIAL_ID && strict::string(a.at("material_manifest_path"))==Asphalt::MANIFEST_PATH && strict::integer(a.at("parent_triangle_count"),1538)==1538 && strict::integer(a.at("parent_vertex_count"),1540)==1540 && strict::string(a.at("road_id"))==Json::ROAD_ID && strict::string(a.at("source_material_manifest_sha256"))==Asphalt::MANIFEST_SHA && strict::string(a.at("source_road_sha256"))==Coast::RIBBON_SHA && pair(a.at("texture_repeat_m"))==Pair{2.1,2.1} && strict::string(a.at("uv_convention"))==Asphalt::UV_CONVENTION);
+        readUvs(a.at("source_vertex_uv"),out.value[0]);out.min_width=strict::number(a.at("transverse_width_min_m"));out.max_width=strict::number(a.at("transverse_width_max_m"));
+        require(Asphalt::valid(ribbon.view(),out.asphaltView(),Coast::RIBBON_SHA,Asphalt::MANIFEST_SHA));
+        const auto g_doc=strict::parseStrict(text(bytes[1]));
+        const auto& g=strict::object(g_doc,{"classification","coordinate_system","cross_slope_metric_comparisons","material_id","material_manifest_path","nominal_shoulder_width_m","parent_triangle_count","parent_vertex_count","road_id","road_inner_identity_comparisons","schema_version","scope","sides","source_asphalt_binding_sha256","source_inventory_sha256","source_markings_sha256","source_material_manifest_sha256","source_road_sha256","source_shoulders_sha256","station_count","texture_repeat_m","uv_convention","verified_consumed_tiles"});
+        require(strict::integer(g.at("schema_version"),1)==1 && strict::string(g.at("classification"))=="licensed-road-shoulder-visual-material-source-binding" && strict::string(g.at("coordinate_system"))==Json::COORDINATES && strict::string(g.at("material_id"))==GRAVEL_ID && strict::string(g.at("material_manifest_path"))==GRAVEL_MANIFEST && strict::number(g.at("nominal_shoulder_width_m"))==3 && strict::integer(g.at("parent_triangle_count"),3076)==3076 && strict::integer(g.at("parent_vertex_count"),3080)==3080 && strict::string(g.at("road_id"))==Json::ROAD_ID && strict::integer(g.at("station_count"),770)==770 && pair(g.at("texture_repeat_m"))==Pair{2.1,2.1});
+        for (const auto* key:{"cross_slope_metric_comparisons","road_inner_identity_comparisons"}) require(strict::integer(g.at(key),1540)==1540);
+        require(strict::string(g.at("source_asphalt_binding_sha256"))==ASPHALT_BINDING && strict::string(g.at("source_inventory_sha256"))=="9fb49d1956669e107ab6cc8051b788511e0679f044be370f3c330d128be06be0" && strict::string(g.at("source_markings_sha256"))==Coast::PAINT_SHA && strict::string(g.at("source_material_manifest_sha256"))==GRAVEL_SHA && strict::string(g.at("source_road_sha256"))==Coast::RIBBON_SHA && strict::string(g.at("source_shoulders_sha256"))==Coast::SHOULDERS_SHA);
+        require(strict::string(g.at("scope"))=="Visual material candidate only; original road ribbon and marking surfaces, both shoulders, outer RAW32 bindings and geometry/layout/fallback unchanged. No road deformation, collision, drainage, LOD, displacement, runtime rendering or texture activation." && strict::string(g.at("uv_convention"))=="U signed actual 3D cross-section distance from original road inner edge divided by repeat (left negative, right positive); V existing horizontal centreline chainage divided by repeat, unwrapped. Metric across slope; lengthwise not isometric on curves/grades. Repeat sampling required. No claim of source-material seam blending or runtime tangent basis.");
+        const auto& consumed=strict::array(g.at("verified_consumed_tiles"),Coast::TILES.size());require(consumed.size()==Coast::TILES.size());
+        for (std::size_t i=0;i<consumed.size();++i)
+        {
+            const auto& t=strict::object(consumed[i],{"id","sha256"});require(strict::string(t.at("id"))==Coast::TILES[i] && strict::string(t.at("sha256"))==Coast::TERRAIN_SHA[i]);
+        }
+        const auto& sides=strict::object(g.at("sides"),{"left","right"});const auto source=shoulders.view();const auto road=ribbon.view();
+        require(Road::validShoulders(road,source,Coast::RIBBON_SHA));
+        for (std::size_t s=0;s<2;++s)
+        {
+            const auto* name=s==0?"left":"right";const auto& side=strict::object(sides.at(name),{"cross_slope_metric_comparisons","cross_slope_width_max_m","cross_slope_width_min_m","horizontal_width_max_m","horizontal_width_min_m","max_cross_slope_metric_error_m","parent_triangle_count","parent_vertex_count","road_inner_identity_comparisons","side","source_vertex_uv"});
+            require(strict::string(side.at("side"))==name && strict::integer(side.at("parent_triangle_count"),1538)==1538 && strict::integer(side.at("parent_vertex_count"),1540)==1540);
+            for (const auto* key:{"cross_slope_metric_comparisons","road_inner_identity_comparisons"}) require(strict::integer(side.at(key),770)==770);
+            readUvs(side.at("source_vertex_uv"),out.value[1+s]);const auto& uv=out.value[1+s];const auto& geom=s==0?source.left:source.right;
+            double min_h=std::numeric_limits<double>::infinity(),max_h=0,min_w=min_h,max_w=0;
+            for (std::size_t i=0;i<1540;i+=2)
+            {
+                const auto& l=geom.vertices[i].position;const auto& r=geom.vertices[i+1].position;
+                const double h=std::hypot(r[0]-l[0],r[1]-l[1]),w=std::hypot(h,r[2]-l[2]);
+                require(h>0 && std::isfinite(w));min_h=std::min(min_h,h);max_h=std::max(max_h,h);min_w=std::min(min_w,w);max_w=std::max(max_w,w);
+                const auto inner=i+(s==0?1:0),outer=i+(s==0?0:1);const double v=road.vertices[i].uv[1]/2.1;
+                require(uv[inner]==Pair{0,v} && uv[outer][1]==v && Asphalt::Detail::close(uv[outer][0],(s==0?-1:1)*w/2.1));
+            }
+            require(Asphalt::Detail::close(strict::number(side.at("horizontal_width_min_m")),min_h) && Asphalt::Detail::close(strict::number(side.at("horizontal_width_max_m")),max_h) && Asphalt::Detail::close(strict::number(side.at("cross_slope_width_min_m")),min_w) && Asphalt::Detail::close(strict::number(side.at("cross_slope_width_max_m")),max_w));
+            const double error=strict::number(side.at("max_cross_slope_metric_error_m"));require(error>=0 && error<=1e-10);
+            for (const auto& t:geom.triangles) require(Road::Detail::positive(uv[t[0]],uv[t[1]],uv[t[2]]));
+        }
+        return out;
     }
     catch (const strict::Invalid&) {return std::nullopt;}
     catch (const std::bad_alloc&) {return std::nullopt;}
