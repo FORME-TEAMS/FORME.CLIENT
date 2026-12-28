@@ -1220,6 +1220,7 @@ set(viewer_HEADER_FILES
     formeworldterrain.h
     formeworldterrainsources.h
     formeworldterrainlod.h
+    formeworldterrainstream.h
     formeworldterrainprojection.h
     formeworldroadprojection.h
     formeworldcityprojection.h

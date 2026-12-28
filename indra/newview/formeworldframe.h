@@ -5,6 +5,7 @@
 #include "formeworldorigin.h"
 #include "formeworldtileplan.h"
 #include "formeworldterrainsources.h"
+#include "formeworldterrainlod.h"
 
 namespace ForMeWorldFrame
 {
@@ -120,6 +121,20 @@ public:
         for (const auto& source:inputs)
             if (!selected(attachment,sequence,source.tile_id)) return false;
         return mTerrain.retainBatch(*mIndex,inputs);
+    }
+    // Inspect matching resident sources without copying height samples.
+    // These are current-frame checks, not borrowed pointers or trust claims.
+    bool hasTerrainSource(const Attachment& attachment,std::uint64_t sequence,const TerrainPin& pin) const
+    {
+        return selected(attachment,sequence,pin.tile_id) && mTerrain.field(pin)!=nullptr;
+    }
+    bool terrainSourcesShareBorder(const Attachment& attachment,std::uint64_t sequence,
+        const TerrainPin& center,const TerrainPin& neighbor,ForMeWorldTerrainLod::Edge edge) const
+    {
+        if (!selected(attachment,sequence,center.tile_id) || !selected(attachment,sequence,neighbor.tile_id))
+            return false;
+        const auto* a=mTerrain.field(center);const auto* b=mTerrain.field(neighbor);
+        return a && b && ForMeWorldTerrainLod::Detail::sharedBorder(*a,*b,edge);
     }
     std::optional<ForMeWorldTerrain::Heightfield> copyTerrainSource(const Attachment& attachment,
         std::uint64_t sequence,std::string_view tile_id,std::size_t resolution,

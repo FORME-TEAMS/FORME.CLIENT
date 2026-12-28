@@ -10,6 +10,11 @@
 namespace ForMeWorldFrame
 {
 class Controller;
+struct TerrainPin
+{
+    std::string_view tile_id,expected_digest;
+    std::size_t resolution;
+};
 struct TerrainInput
 {
     std::string_view tile_id;
@@ -100,13 +105,19 @@ class TerrainSources
         const std::array<TerrainInput,1> input{{{tile_id,resolution,digest,bytes}}};
         return retainBatch(index,input);
     }
+    const ForMeWorldTerrain::Heightfield* field(const TerrainPin& pin) const
+    {
+        const auto found=mEntries.find(pin.tile_id);
+        if (found==mEntries.end() || found->second.resolution!=pin.resolution ||
+            found->second.digest!=pin.expected_digest || !found->second.field)
+            return nullptr;
+        return &*found->second.field;
+    }
     std::optional<ForMeWorldTerrain::Heightfield> copy(std::string_view tile_id,
         std::size_t resolution,std::string_view digest) const
     {
-        const auto found=mEntries.find(tile_id);
-        if (found==mEntries.end() || found->second.resolution!=resolution || found->second.digest!=digest)
-            return std::nullopt;
-        return found->second.field;
+        const auto* resident=field({tile_id,digest,resolution});
+        return resident?std::optional<ForMeWorldTerrain::Heightfield>{*resident}:std::nullopt;
     }
     void retainSelected(const ForMeWorldTilePlan::Plan& plan) noexcept
     {
