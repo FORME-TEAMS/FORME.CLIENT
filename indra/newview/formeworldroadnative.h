@@ -16,6 +16,7 @@ using ForMeWorldRoadProjection::Shoulders;
 using ForMeWorldRoadProjection::SurfaceKind;
 using ForMeWorldFrame::Snapshot;
 class Stage;
+class SelectedStage;
 
 // Explicit transient input; the caller owns these byte/digest views for the
 // duration of buildSourcePaintMipCorridor only.
@@ -145,6 +146,7 @@ public:
     bool matchesFrame(const Snapshot& frame) const;
     static constexpr bool runtimeReady() { return false; }
 private:
+    friend class SelectedStage;
     Stage()=default;
     // Internal validated project/projectShoulders outputs only.
     static std::optional<Stage> fromPackets(std::vector<ForMeWorldRoadProjection::Packet>&& packets,

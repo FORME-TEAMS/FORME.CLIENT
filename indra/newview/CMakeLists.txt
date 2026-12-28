@@ -503,6 +503,7 @@ set(viewer_SOURCE_FILES
     formeworldpackagedirectory.cpp
     formeworldterrainnative.cpp
     formeworldroadnative.cpp
+    formeworldroadnativeselected.cpp
     formeworldcitynative.cpp
     formeworldlicensedlampnative.cpp
     formeworldlicensedseatingnative.cpp
@@ -1271,6 +1272,7 @@ set(viewer_HEADER_FILES
     formeworldterrainattributes.h
     formeworldterrainnative.h
     formeworldroadnative.h
+    formeworldroadnativeselected.h
     formeinventorysort.h
     formemarketpolicy.h
     formesystemfolders.h
