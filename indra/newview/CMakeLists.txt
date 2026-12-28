@@ -501,6 +501,7 @@ set(viewer_SOURCE_FILES
     formeworldcitynative.cpp
     formeworldlicensedlampnative.cpp
     formeworldlicensedfacadenative.cpp
+    formeworldlicensedentrancenative.cpp
     formeworldasphaltnative.cpp
     formeworldpavementnative.cpp
     formeworldcitysource.cpp
@@ -1210,6 +1211,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedentrance.h
     formeworldlicensedlampnative.h
     formeworldlicensedfacadenative.h
+    formeworldlicensedentrancenative.h
     formeworldcitynative.h
     formeworldcityjson.h
     formeworldroadjson.h
@@ -3024,7 +3026,7 @@ if (LL_TESTS)
     )
 
   LL_ADD_INTEGRATION_TEST(formeworldlicensedfacadenative
-    formeworldlicensedfacadenative.cpp
+    "formeworldlicensedfacadenative.cpp;formeworldlicensedentrancenative.cpp"
     "llmath;llcommon"
     )
 

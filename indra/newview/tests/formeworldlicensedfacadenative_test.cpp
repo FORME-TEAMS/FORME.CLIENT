@@ -3,6 +3,7 @@
  */
 #include "linden_common.h"
 #include "../formeworldlicensedfacadenative.h"
+#include "../formeworldlicensedentrancenative.h"
 #include "lltut.h"
 #include <cstdint>
 #include <type_traits>
@@ -194,5 +195,105 @@ void world_facade_native_object_t::test<1>()
     ensure("native rebase",next.has_value() && next->matchesFrame(rebased) && !moved.matchesFrame(rebased));
     for (std::size_t i=0;i<Fac::PRIMITIVES;++i) for (std::size_t j=0;j<next->meshes()[i].local_positions.size();++j)
         for (S32 k=0;k<4;++k) ensure("local reusable geometry independent of origin",next->meshes()[i].local_positions[j][k]==moved.meshes()[i].local_positions[j][k]);
+}
+
+template<> template<>
+void world_facade_native_object_t::test<2>()
+{
+    namespace EN=ForMeWorldLicensedEntranceNative;
+    namespace E=ForMeWorldLicensedEntrance;
+    static_assert(!std::is_copy_constructible_v<EN::Stage> && std::is_move_constructible_v<EN::Stage>);
+    const auto index=grid();ensure("entrance grid",index.has_value());
+    Controller controller,other;
+    const auto owner=controller.attach("entrance-native",index->identity(),*index),foreign=other.attach("entrance-native",index->identity(),*index);
+    ensure("entrance owner",owner.has_value() && foreign.has_value());
+    Inputs request{{3400,4400,200},{0,0},0,0,0,1,{}};
+    ensure("entrance frame",controller.update(*owner,1,request) && other.update(*foreign,1,request));
+    const auto frame=controller.snapshot(),foreign_frame=other.snapshot();ensure("entrance snapshots",frame.has_value() && foreign_frame.has_value());
+    Fixture fixture; // synthetic valid mass, details and earlier facade source
+    std::array<E::Primitive,E::PRIMITIVES> primitives{};
+    std::array<std::vector<Mass::RenderPosition>,E::PRIMITIVES> positions,normals;
+    std::array<std::vector<E::UV>,E::PRIMITIVES> uv;
+    std::array<std::vector<std::uint16_t>,E::PRIMITIVES> indices;
+    for (std::size_t i=0;i<E::PRIMITIVES;++i)
+    {
+        const auto& b=E::BOUNDS[i];
+        const Mass::RenderPosition a{float(b[0]),float(b[2]),-float(b[1])},c{float(b[3]),float(b[2]),-float(b[1])},d{float(b[0]),float(b[5]),-float(b[4])};
+        positions[i].resize(E::VCOUNTS[i],a);positions[i][1]=c;positions[i][2]=d;
+        normals[i].resize(E::VCOUNTS[i],{0,1,0});uv[i].resize(E::VCOUNTS[i],{0,0});uv[i][1]={1+0x1p-23f,0};uv[i][2]={0,1};
+        for (std::size_t k=0;k<E::TCOUNTS[i];++k) indices[i].insert(indices[i].end(),{0,1,2});
+        const auto m=E::MATERIAL_ORDER[i];primitives[i]={m,m==1?E::AlphaMode::Blend:E::AlphaMode::Opaque,true,positions[i],normals[i],uv[i],indices[i]};
+    }
+    const E::Geometry asset{E::ASSET,"CC0-1.0",E::MANIFEST_SHA,E::GLTF_SHA,E::BUFFER_SHA,E::SHARED_TEXTURE_MANIFEST,Fac::MANIFEST_SHA,primitives};
+    const E::ExpectedPins pins{E::MANIFEST_SHA,E::PRIOR_SHA,fixture.pins};
+    std::array<E::Placement,E::INSTANCES> placements{};
+    std::array<std::string,E::INSTANCES> ids;
+    std::array<std::vector<std::string_view>,E::INSTANCES> fallback;
+    constexpr std::array<std::size_t,3> targets{0,2,6};
+    for (std::size_t g=0;g<targets.size();++g)
+    {
+        const auto idx=targets[g];const auto& building=fixture.buildings[idx];const auto& p=building.bounds_xy_m;const double cy=(p[1]+p[3])/2;
+        for (std::size_t module=0;module<2;++module)
+        {
+            const auto n=2*g+module;const std::string_view face=module?"west":"east";const int turn=module?3:1;
+            // Five synthetic side panels moved along the existing wall into
+            // the candidate projected entrance footprint; no new component or
+            // changed expanded wall bounds, previous south panels untouched.
+            if (n)
+            {
+                auto& comps=fixture.components[idx];auto it=std::find_if(comps.begin(),comps.end(),[&](const auto& c){return c.anchor_face==face;});
+                ensure("synthetic side panel exists",it!=comps.end());it->bounds[1]=cy-.5;it->bounds[4]=cy+.5;it->vertices=vertices(it->bounds);
+                fallback[n].push_back(it->id);
+            }
+            const auto& local=E::LOCAL[module];const double mid=(local[0]+local[3])/2,high=102;
+            const E::GlobalPosition origin{module?p[0]-E::STANDOFF:p[2]+E::STANDOFF,cy-(module?-mid:mid),high-local[2]+.03};
+            const auto offset=E::Detail::rotated(local,turn);E::Box world{};for (std::size_t k=0;k<6;++k) world[k]=offset[k]+origin[k%3];
+            double gap=std::numeric_limits<double>::infinity();
+            for (const auto& otherGroup:fixture.groups) gap=std::min(gap,E::Lamp::Detail::clearance(Details::Detail::xy(world),otherGroup.expanded_bounds));
+            ids[n]=std::string(E::PREFIX)+fixture.keys[idx]+(module?"-WEST":"-EAST");
+            placements[n]={ids[n],fixture.instances[idx],fixture.assets[idx],E::MODULE_IDS[module],face,turn,origin,world,101.9,high,10,fallback[n],gap,10,10,10};
+        }
+    }
+    const E::Binding binding{1,"licensed-static-entrance-source-visual-replacements",Mass::WORLD,Mass::TILE,"FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",E::MANIFEST_PATH,E::PRIOR_PATH,
+        "visual-only static entrance facades outside original mass, preserve fallback; not usable doors, ground paths, openings, interiors, collision, runtime or LOD",
+        E::MANIFEST_SHA,E::PRIOR_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA,Fac::TERRAIN_SHA,1,E::STANDOFF,6,19380,26802,placements};
+    const auto reference=E::project(asset,fixture.mass,fixture.details,fixture.geometry,fixture.binding,binding,pins,*frame);
+    auto stage=EN::Stage::build(asset,fixture.mass,fixture.details,fixture.geometry,fixture.binding,binding,pins,*frame);
+    ensure("native synthetic entrance stage",reference.has_value() && stage.has_value());
+    ensure("native frame and source labels",stage->matchesFrame(*frame) && !stage->matchesFrame(*foreign_frame) && !stage->runtimeReady() &&
+        stage->sourcePins().prior_facade_binding_sha256==E::PRIOR_SHA && stage->sourcePins().shared_texture_manifest_sha256==Fac::MANIFEST_SHA);
+    std::size_t nv=0,nt=0,fb=0;
+    for (std::size_t i=0;i<E::PRIMITIVES;++i)
+    {
+        const auto& m=stage->meshes()[i];const auto& p=reference->meshes[i];nv+=m.local_positions.size();nt+=m.indices.size()/3;
+        ensure("native entrance shape",m.material_index==p.material_index && m.alpha==p.alpha && m.double_sided==p.double_sided &&
+            m.local_positions.size()==p.positions.size() && m.local_normals.size()==p.normals.size() && m.uv.size()==p.uv.size() && m.indices==p.indices);
+        for (std::size_t j=0;j<p.positions.size();++j)
+        {
+            ensure("native entrance aligned vectors",reinterpret_cast<std::uintptr_t>(&m.local_positions[j])%alignof(LLVector4a)==0 &&
+                reinterpret_cast<std::uintptr_t>(&m.local_normals[j])%alignof(LLVector4a)==0);
+            for (S32 k=0;k<3;++k) ensure("native local XYZ parity",m.local_positions[j][k]==p.positions[j][k] && m.local_normals[j][k]==p.normals[j][k]);
+            ensure("native W and original UV",m.local_positions[j][3]==0 && m.local_normals[j][3]==0 && m.uv[j].mV[0]==p.uv[j][0] && m.uv[j].mV[1]==p.uv[j][1]);
+        }
+    }
+    for (std::size_t i=0;i<stage->instances().size();++i)
+    {
+        const auto& a=stage->instances()[i];const auto& b=reference->instances[i];fb+=a.projected_fallback_ids.size();
+        ensure("native distinct translation/yaw/fallback",a.id==b.id && a.parent_instance_id==b.parent_instance_id && a.fallback_mass_asset_id==b.fallback_mass_asset_id && a.anchor_face==b.anchor_face &&
+            a.module_index==b.module_index && a.quarter_turns_ccw==b.quarter_turns_ccw && a.global_origin==b.global_origin && a.global_bounds==b.global_bounds &&
+            a.render_bounds==b.render_bounds && a.projected_fallback_ids==b.projected_fallback_ids && a.render_origin[3]==0);
+        for (S32 k=0;k<3;++k) ensure("native translation lanes",a.render_origin[k]==b.render_origin[k]);
+    }
+    ensure("native shared entrance counts",nv==6460 && nt==8934 && fb==5 && stage->instances().size()==6);
+    auto prior=fixture.binding;prior.wall_plane_standoff_m=0;
+    ensure("reject malformed prior facade",!EN::Stage::build(asset,fixture.mass,fixture.details,fixture.geometry,prior,binding,pins,*frame));
+    const auto* first=stage->meshes()[0].local_positions.data();EN::Stage moved(std::move(*stage));
+    ensure("native entrance move",stage->instances().empty() && stage->meshes()[0].local_positions.empty() && !stage->matchesFrame(*frame) &&
+        moved.meshes()[0].local_positions.data()==first && moved.matchesFrame(*frame));
+    auto rebased=*frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    const auto next=EN::Stage::build(asset,fixture.mass,fixture.details,fixture.geometry,fixture.binding,binding,pins,rebased);
+    ensure("native entrance rebase",next.has_value() && next->matchesFrame(rebased) && !moved.matchesFrame(rebased));
+    for (std::size_t i=0;i<E::PRIMITIVES;++i) for (std::size_t j=0;j<next->meshes()[i].local_positions.size();++j)
+        for (S32 k=0;k<4;++k) ensure("model-local entrance geometry independent of origin",next->meshes()[i].local_positions[j][k]==moved.meshes()[i].local_positions[j][k]);
 }
 }
