@@ -499,6 +499,7 @@ set(viewer_SOURCE_FILES
     formeworldterrainnative.cpp
     formeworldroadnative.cpp
     formeworldcitynative.cpp
+    formeworldlicensedlampnative.cpp
     formeworldcitysource.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
@@ -1201,6 +1202,7 @@ set(viewer_HEADER_FILES
     formeworldcitymesh.h
     formeworldpedestrianprojection.h
     formeworldlicensedlamp.h
+    formeworldlicensedlampnative.h
     formeworldcitynative.h
     formeworldcityjson.h
     formeworldroadjson.h
@@ -2997,6 +2999,11 @@ if (LL_TESTS)
 
   LL_ADD_INTEGRATION_TEST(formeworldcitynative
     formeworldcitynative.cpp
+    "llmath;llcommon"
+    )
+
+  LL_ADD_INTEGRATION_TEST(formeworldlicensedlampnative
+    formeworldlicensedlampnative.cpp
     "llmath;llcommon"
     )
 
