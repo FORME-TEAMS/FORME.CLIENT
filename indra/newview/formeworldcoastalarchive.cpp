@@ -86,6 +86,30 @@ std::optional<TerrainSource> Owner::terrain(std::string_view tile) const &
     const auto at=std::find(tiles.begin(),tiles.end(),tile);if (at==tiles.end()) return std::nullopt;
     const auto i=static_cast<std::size_t>(at-tiles.begin());return TerrainSource{*at,pins[i],1024,mStorage->sources[3+i]};
 }
+bool Owner::retainSelectedTerrain(ForMeWorldFrame::Controller& controller,
+    const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence) const
+{
+    if (!mStorage) return false;
+    const auto frame=controller.snapshot();
+    if (!frame || frame->identity!=mStorage->index.identity() ||
+        frame->origin.attachment!=attachment || frame->origin.frame_sequence!=sequence ||
+        frame->plan.selected.empty() || frame->plan.selected.size()>tilesFor(mStorage->revision).size())
+        return false;
+    const auto known=mStorage->index.tiles();
+    std::array<ForMeWorldFrame::TerrainInput,TILES_V011.size()> input{};
+    std::size_t count=0;
+    for (const auto& selected:frame->plan.selected)
+    {
+        const auto& wanted=selected.tile;
+        const auto actual=std::find_if(known.begin(),known.end(),[&](const auto& tile)
+            {return tile.id==wanted.id && tile.x==wanted.x && tile.y==wanted.y &&
+                tile.bounds==wanted.bounds && tile.status==wanted.status;});
+        const auto source=terrain(wanted.id);
+        if (actual==known.end() || !source) return false;
+        input[count++]={source->tile,source->resolution,source->sha256,source->bytes};
+    }
+    return controller.retainTerrainSources(attachment,sequence,std::span<const ForMeWorldFrame::TerrainInput>(input).first(count));
+}
 std::optional<Corridor> Owner::project(const Snapshot& frame,std::size_t first_section,std::size_t section_count,
     std::size_t width,std::size_t height) const
 {

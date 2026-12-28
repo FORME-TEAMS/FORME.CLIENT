@@ -58,10 +58,13 @@ void coastal_native_object_t::test<1>()
     ForMeWorldFrame::Inputs full{{6000,4096,100},{0,0},0,8192,8192,10,{}};
     ensure("frame selection",controller.update(*attachment,1,full));
     const auto frame=controller.snapshot();ensure("ten selected source tiles",frame.has_value() && frame->plan.selected.size()==10);
-    for (auto tile:C::TILES_V011)
+    ensure("wrong archive batch sequence refused",!road->retainSelectedTerrain(controller,*attachment,2));
+    ensure("selected archive terrain batch",road->retainSelectedTerrain(controller,*attachment,1));
+    for (const auto& selected:frame->plan.selected)
     {
-        const auto terrain=road->terrain(tile);ensure("exact tile bytes",terrain.has_value());
-        ensure("verified selected terrain retained",controller.retainTerrainSource(*attachment,1,tile,terrain->resolution,terrain->sha256,terrain->bytes));
+        const auto terrain=road->terrain(selected.tile.id);
+        ensure("verified selected archive terrain retained",terrain.has_value() &&
+            controller.copyTerrainSource(*attachment,1,terrain->tile,terrain->resolution,terrain->sha256).has_value());
     }
     const auto source=materials->project(*road,*frame,0,769,64,32);ensure("all road material sections",source.has_value());
     const auto chains=rows->buildMips(*source,*frame);ensure("reference CPU mips",chains.has_value());
@@ -163,6 +166,8 @@ void coastal_native_object_t::test<1>()
     const auto staleGpu=G::run(uploadOwner,*rebased,true);
     ensure("GPU diagnostic rejects stale source before GL",staleGpu.status==G::Status::InvalidSource && !staleGpu.context_generation && !staleGpu.texture_levels);
     ensure("same ten tiles after rebase",rebased->plan.selected.size()==10);
+    ensure("stale archive batch refused after rebase",!road->retainSelectedTerrain(controller,*attachment,1));
+    ensure("current retained batch is idempotent",road->retainSelectedTerrain(controller,*attachment,2));
     const auto retained=road->terrain("T0705");
     ensure("rebase retains selected terrain under new sequence",retained.has_value() && controller.copyTerrainSource(*attachment,2,retained->tile,retained->resolution,retained->sha256).has_value() && !controller.copyTerrainSource(*attachment,1,retained->tile,retained->resolution,retained->sha256));
     auto rebuilt=N::Stage::build(*road,*materials,*rows,*rebased,0,1,16,16);ensure("one native section after rebase",rebuilt.has_value() && rebuilt->matchesFrame(*rebased));
@@ -177,6 +182,11 @@ void coastal_native_object_t::test<1>()
     ensure("one tile selection",controller.update(*attachment,3,partial));const auto next=controller.snapshot();
     ensure("stale native stage after tile eviction",next.has_value() && next->plan.selected.size()==1 && !partialUpload->matchesFrame(*next));
     const auto t=road->terrain("T0705");ensure("evicted terrain inaccessible",t.has_value() && !controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
+    ensure("partial frame hydrates only selected archive terrain",road->retainSelectedTerrain(controller,*attachment,3));
+    const auto selectedTerrain=road->terrain(next->plan.selected.front().tile.id);
+    ensure("partial selected terrain available",selectedTerrain.has_value() &&
+        controller.copyTerrainSource(*attachment,3,selectedTerrain->tile,selectedTerrain->resolution,selectedTerrain->sha256).has_value());
+    ensure("partial frame does not resurrect evicted terrain",!controller.copyTerrainSource(*attachment,3,t->tile,t->resolution,t->sha256));
     ensure("full road refused on partial selection",!N::Stage::build(*road,*materials,*rows,*next,0,769,64,32));
     ensure("detach native frame owner",controller.detach(*attachment) && !controller.snapshot());
     ensure("encoded and decoded sources preserved",materials->encodedMap(1,2).has_value() && rows->decoded());

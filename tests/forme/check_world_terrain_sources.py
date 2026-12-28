@@ -54,6 +54,42 @@ int main()
     const auto wrong=other.attach("scene",index.identity(),index);
     assert(session && wrong);
     const auto zero=data(256), one=data(256,0x3f800000), nan=data(256,0x7fc00000);
+    {
+        Controller batch;
+        const auto token=batch.attach("batch",index.identity(),index);assert(token);
+        Inputs first{{512,512,100},{0,0},0,512,512,4,{}};
+        const std::array<TerrainInput,2> pair{{{"T0000",256,zero_hash,zero},{"T0001",256,zero_hash,zero}}};
+        assert(!batch.retainTerrainSources(*token,1,pair));
+        assert(batch.update(*token,1,first));
+        assert(!batch.retainTerrainSources(*wrong,1,pair) && !batch.retainTerrainSources(*token,2,pair));
+        assert(!batch.retainTerrainSources(*token,1,{}));
+        auto bad=pair;bad[1].tile_id="T0002";
+        assert(!batch.retainTerrainSources(*token,1,bad));
+        bad=pair;bad[1]=bad[0];assert(!batch.retainTerrainSources(*token,1,bad));
+        bad=pair;bad[1].expected_digest=one_hash;assert(!batch.retainTerrainSources(*token,1,bad));
+        bad=pair;bad[1]={"T0001",256,nan_hash,nan};assert(!batch.retainTerrainSources(*token,1,bad));
+        assert(!batch.copyTerrainSource(*token,1,"T0000",256,zero_hash));
+        assert(!batch.copyTerrainSource(*token,1,"T0001",256,zero_hash));
+        // A failed batch must not have pinned the first tile to zero_hash.
+        auto admitted=pair;admitted[0]={"T0000",256,one_hash,one};
+        assert(batch.retainTerrainSources(*token,1,admitted));
+        assert(batch.retainTerrainSources(*token,1,admitted));
+        assert(batch.copyTerrainSource(*token,1,"T0000",256,one_hash)->sample(0,0)==1);
+        assert(batch.copyTerrainSource(*token,1,"T0001",256,zero_hash)->sample(0,0)==0);
+        assert(!batch.retainTerrainSources(*token,1,pair)); // incompatible resident pin
+        bad=admitted;bad[1].bytes=one;assert(!batch.retainTerrainSources(*token,1,bad));
+        first.camera={13000,512,100};first.enter_radius=15000;first.exit_radius=15000;first.max_tiles=20;
+        assert(batch.update(*token,2,first));
+        assert(!batch.retainTerrainSources(*token,1,admitted) && batch.retainTerrainSources(*token,2,admitted));
+        first.camera={2560,512,100};first.enter_radius=0;first.exit_radius=0;first.max_tiles=1;
+        assert(batch.update(*token,3,first));
+        first.camera={512,512,100};first.enter_radius=512;first.exit_radius=512;first.max_tiles=4;
+        assert(batch.update(*token,4,first));
+        assert(!batch.copyTerrainSource(*token,4,"T0000",256,one_hash));
+        assert(!batch.retainTerrainSources(*token,4,pair)); // immutable evicted pin
+        assert(batch.retainTerrainSources(*token,4,admitted));
+        assert(batch.detach(*token));
+    }
     auto retain=[&](std::uint64_t seq,std::string_view tile,std::string_view digest=zero_hash)
     {return controller.retainTerrainSource(*session,seq,tile,256,digest,zero);};
     auto copy=[&](std::uint64_t seq,std::string_view tile,std::string_view digest=zero_hash)
@@ -166,11 +202,15 @@ int main()
     assert(!copy(1,"T0000"));
     assert(!controller.copyTerrainSource(*next,1,"T0000",256,zero_hash));
     assert(controller.retainTerrainSource(*next,1,"T0000",256,one_hash,one));
-    for (int x=1;x<16;++x)
+    for (int x=1;x<15;++x)
     {
         std::string id="T0000"; id[3]=static_cast<char>('0'+x/10); id[4]=static_cast<char>('0'+x%10);
         assert(controller.retainTerrainSource(*next,1,id,256,zero_hash,zero));
     }
+    const std::array<TerrainInput,2> count_overflow{{{"T0015",256,zero_hash,zero},{"T0016",256,zero_hash,zero}}};
+    assert(!controller.retainTerrainSources(*next,1,count_overflow));
+    assert(!controller.copyTerrainSource(*next,1,"T0015",256,zero_hash));
+    assert(controller.retainTerrainSource(*next,1,"T0015",256,zero_hash,zero));
     assert(!controller.retainTerrainSource(*next,1,"T0016",256,zero_hash,zero));
     const CachedSource mismatched_center{"T0000",one_hash,256,16};
     assert(!buildCachedRawLod(controller,*next,1,mismatched_center,{{0,0},16},cache_neighbors));
@@ -188,6 +228,10 @@ int main()
     input.camera={512,512,100}; input.enter_radius=20000; input.exit_radius=20000; input.max_tiles=20;
     assert(controller.update(*sized,1,input));
     const auto large=data(2816);
+    const std::array<TerrainInput,3> bytes_overflow{{{"T0000",2816,large_hash,large},{"T0001",2816,large_hash,large},{"T0002",2816,large_hash,large}}};
+    assert(!controller.retainTerrainSources(*sized,1,bytes_overflow));
+    assert(!controller.copyTerrainSource(*sized,1,"T0000",2816,large_hash));
+    assert(!controller.copyTerrainSource(*sized,1,"T0001",2816,large_hash));
     assert(controller.retainTerrainSource(*sized,1,"T0000",2816,large_hash,large));
     assert(controller.retainTerrainSource(*sized,1,"T0001",2816,large_hash,large));
     assert(!controller.retainTerrainSource(*sized,1,"T0002",2816,large_hash,large));

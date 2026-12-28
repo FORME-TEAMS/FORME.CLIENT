@@ -111,6 +111,16 @@ public:
         return selected(attachment,sequence,tile_id) &&
             mTerrain.retain(*mIndex,tile_id,resolution,expected_digest,bytes);
     }
+    // One selected-frame batch, all-or-none source retention. Existing pins and
+    // resident fields survive a refused batch. No IO or background work here.
+    bool retainTerrainSources(const Attachment& attachment,std::uint64_t sequence,
+        std::span<const TerrainInput> inputs)
+    {
+        if (inputs.empty() || inputs.size()>detail::MAX_RESIDENT_TERRAIN_TILES) return false;
+        for (const auto& source:inputs)
+            if (!selected(attachment,sequence,source.tile_id)) return false;
+        return mTerrain.retainBatch(*mIndex,inputs);
+    }
     std::optional<ForMeWorldTerrain::Heightfield> copyTerrainSource(const Attachment& attachment,
         std::uint64_t sequence,std::string_view tile_id,std::size_t resolution,
         std::string_view expected_digest) const

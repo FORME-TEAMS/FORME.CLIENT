@@ -61,12 +61,7 @@ Result run(const std::filesystem::path::value_type* archivePath)
         if(!attached||!controller.update(*attached,1,full))return finish(Status::StageRejected);
         auto frame=controller.snapshot();
         if(!frame||frame->plan.selected.size()!=10)return finish(Status::StageRejected);
-        for(auto tile:C::TILES_V011)
-        {
-            auto terrain=road->terrain(tile);
-            if(!terrain||!controller.retainTerrainSource(*attached,1,tile,terrain->resolution,terrain->sha256,terrain->bytes))
-                return finish(Status::SourceRejected);
-        }
+        if(!road->retainSelectedTerrain(controller,*attached,1))return finish(Status::SourceRejected);
         auto native=N::Stage::build(*road,*materials,*rows,*frame,0,769,64,32);
         if(!native)return finish(Status::StageRejected);
         auto tangents=T::Stage::build(std::move(*native),*frame);

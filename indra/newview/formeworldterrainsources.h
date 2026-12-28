@@ -7,7 +7,17 @@
 #include "formeworldtileplan.h"
 #include <type_traits>
 
-namespace ForMeWorldFrame { class Controller; }
+namespace ForMeWorldFrame
+{
+class Controller;
+struct TerrainInput
+{
+    std::string_view tile_id;
+    std::size_t resolution;
+    std::string_view expected_digest;
+    std::span<const std::byte> bytes;
+};
+}
 namespace ForMeWorldFrame::detail
 {
 // Logical decoded sample budget. Container overhead, caller-owned supplied
@@ -31,40 +41,64 @@ class TerrainSources
     // a selected tile cannot silently change its source within an attachment.
     std::map<std::string,Entry,std::less<>> mEntries;
     std::size_t mBytes=0, mCount=0;
-    bool retain(const ForMeWorldPackageIndex::Index& index,std::string_view tile_id,
-        std::size_t resolution,std::string_view digest,std::span<const std::byte> bytes)
+    // Stage only missing decoded fields, never copy the resident cache.
+    // The total logical sample footprint of resident + pending fields stays
+    // inside the existing retention budget throughout successful staging.
+    bool retainBatch(const ForMeWorldPackageIndex::Index& index,std::span<const TerrainInput> inputs)
     {
         using namespace ForMeWorldTerrain;
         using namespace ForMeWorldPackageIntegrity;
-        if (resolution<MIN_RESOLUTION || resolution>MAX_RESOLUTION || resolution%256 ||
-            bytes.size()!=resolution*resolution*sizeof(float) || bytes.size()>MAX_FILE_BYTES)
-            return false;
-        auto found=mEntries.find(tile_id);
-        if (found!=mEntries.end() &&
-            (found->second.resolution!=resolution || found->second.digest!=digest)) return false;
-        const bool resident=found!=mEntries.end() && found->second.field.has_value();
-        if (!resident && (mCount>=MAX_RESIDENT_TERRAIN_TILES ||
-            bytes.size()>MAX_RESIDENT_TERRAIN_BYTES-mBytes ||
-            (found==mEntries.end() && mEntries.size()>=ForMeWorldPackageIndex::MAX_TILES)))
-            return false;
-        // An inert label for the shared one-file digest check, not a path
-        // resolver or a claim that the generated RAW32 belongs to a manifest.
-        const std::array<DeclaredFile,1> expected{{{tile_id,digest}}};
-        const std::array<SuppliedFile,1> supplied{{{tile_id,bytes}}};
-        if (!contentsMatch(expected,supplied)) return false;
-        if (resident) return true;
-        auto field=Heightfield::decode(index,tile_id,resolution,bytes);
-        if (!field) return false;
+        if (inputs.empty() || inputs.size()>MAX_RESIDENT_TERRAIN_TILES) return false;
+        std::map<std::string,Entry,std::less<>> pending;
+        std::set<std::string_view> ids;
+        auto nextBytes=mBytes,nextCount=mCount,nextPins=mEntries.size();
+        for (const auto& source:inputs)
+        {
+            const auto tile_id=source.tile_id;
+            const auto resolution=source.resolution;
+            const auto digest=source.expected_digest;
+            const auto bytes=source.bytes;
+            if (!ids.insert(tile_id).second ||
+                resolution<MIN_RESOLUTION || resolution>MAX_RESOLUTION || resolution%256 ||
+                bytes.size()!=resolution*resolution*sizeof(float) || bytes.size()>MAX_FILE_BYTES)
+                return false;
+            const auto found=mEntries.find(tile_id);
+            const bool fresh=found==mEntries.end();
+            if (!fresh && (found->second.resolution!=resolution || found->second.digest!=digest))
+                return false;
+            const bool resident=!fresh && found->second.field.has_value();
+            if (!resident && (nextCount>=MAX_RESIDENT_TERRAIN_TILES ||
+                bytes.size()>MAX_RESIDENT_TERRAIN_BYTES-nextBytes ||
+                (fresh && nextPins>=ForMeWorldPackageIndex::MAX_TILES)))
+                return false;
+            // Inert label for verified-by-caller RAW32, not a path or trust claim.
+            const std::array<DeclaredFile,1> expected{{{tile_id,digest}}};
+            const std::array<SuppliedFile,1> supplied{{{tile_id,bytes}}};
+            if (!contentsMatch(expected,supplied)) return false;
+            if (resident) continue;
+            auto field=Heightfield::decode(index,tile_id,resolution,bytes);
+            if (!field) return false;
+            pending.emplace(std::string(tile_id),Entry{std::string(digest),resolution,std::move(field)});
+            nextBytes+=bytes.size();
+            ++nextCount;
+            if (fresh) ++nextPins;
+        }
+        // All admission, allocation and decode have finished. Transfer preallocated
+        // map nodes (same std::allocator; nonthrowing string comparisons). Nodes
+        // left in pending are evicted pins that already exist in mEntries.
+        mEntries.merge(pending);
         static_assert(std::is_nothrow_move_constructible_v<Heightfield>);
-        // All potentially throwing work precedes counter updates. An unsuccessful
-        // first load never pins its digest. Reload preserves the original pin.
-        if (found==mEntries.end())
-            mEntries.emplace(std::string(tile_id),Entry{std::string(digest),resolution,std::move(field)});
-        else
-            found->second.field.emplace(std::move(*field));
-        mBytes+=bytes.size();
-        ++mCount;
+        for (auto& [id,entry]:pending)
+            mEntries.find(id)->second.field.emplace(std::move(*entry.field));
+        mBytes=nextBytes;
+        mCount=nextCount;
         return true;
+    }
+    bool retain(const ForMeWorldPackageIndex::Index& index,std::string_view tile_id,
+        std::size_t resolution,std::string_view digest,std::span<const std::byte> bytes)
+    {
+        const std::array<TerrainInput,1> input{{{tile_id,resolution,digest,bytes}}};
+        return retainBatch(index,input);
     }
     std::optional<ForMeWorldTerrain::Heightfield> copy(std::string_view tile_id,
         std::size_t resolution,std::string_view digest) const

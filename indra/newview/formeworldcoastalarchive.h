@@ -83,6 +83,10 @@ public:
     std::optional<std::array<TextSource,3>> sources() const &&=delete;
     std::optional<TerrainSource> terrain(std::string_view tile) const &;
     std::optional<TerrainSource> terrain(std::string_view) const &&=delete;
+    // Retain every terrain source selected by the current frame as one batch.
+    // Requires exact selected tile metadata and this archive's pinned sources.
+    bool retainSelectedTerrain(ForMeWorldFrame::Controller& controller,
+        const ForMeWorldFrame::Attachment& attachment,std::uint64_t sequence) const;
     std::optional<Corridor> project(const Snapshot& frame,std::size_t first_section,std::size_t section_count,
         std::size_t width,std::size_t height) const;
     static constexpr bool runtimeReady() {return false;}
