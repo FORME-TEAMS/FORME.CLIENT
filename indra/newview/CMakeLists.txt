@@ -1211,6 +1211,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedseating.h
     formeworldlicensedfacade.h
     formeworldlicensedfacadematerial.h
+    formeworldlicensedfacademips.h
     formeworldlicensedentrance.h
     formeworldlicensedroofline.h
     formeworldlicensedlampnative.h

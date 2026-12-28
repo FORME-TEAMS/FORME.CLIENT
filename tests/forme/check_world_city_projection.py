@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -38,6 +38,8 @@ fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldlicensedfacade.h"
 #include "formeworldlicensedfacadematerial.h"
+#include "formeworldlicensedfacademips.h"
+#include <set>
 #include <fstream>
 #include "formeworldlicensedentrance.h"
 #include "formeworldlicensedroofline.h"
@@ -835,6 +837,107 @@ void checkSyntheticFacadeMaterial()
     for (const auto& m:FM::MATERIALS) assert(m.neutral_occlusion==255 && m.double_sided);
     std::cout << "PASS synthetic facade-material exact slots and malformed source shape\n";
 }
+namespace FMM=ForMeWorldLicensedFacadeMips;
+void checkSyntheticFacadeMips()
+{
+    using FMM::Detail::Mode;
+    std::array<double,256> linear{};for (std::size_t i=0;i<256;++i) linear[i]=FMM::Color::srgbLinear(static_cast<std::uint8_t>(i));
+    const std::array<std::uint8_t,4> red{255,0,0,255},clear{0,255,0,0};
+    auto a=FMM::Detail::decode(red.data(),Mode::Glass,linear),b=FMM::Detail::decode(clear.data(),Mode::Glass,linear);
+    FMM::Detail::Sample mean{};for (std::size_t k=0;k<4;++k) mean[k]=(a[k]+b[k])/2;
+    std::vector<std::uint8_t> out;FMM::Detail::emit(mean,Mode::Glass,out);assert((out==std::vector<std::uint8_t>{255,0,0,128}));
+    out.clear();FMM::Detail::emit(b,Mode::Glass,out);assert((out==std::vector<std::uint8_t>{0,0,0,0}));
+    out.clear();FMM::Detail::emit({.001,0,0,.001},Mode::Glass,out);assert((out==std::vector<std::uint8_t>{0,0,0,0}));
+    out.clear();FMM::Detail::emit({0,0,0,0},Mode::Normal,out);assert((out==std::vector<std::uint8_t>{128,128,255}));
+    out.clear();FMM::Detail::emit({0,0,-1,0},Mode::Normal,out);assert((out==std::vector<std::uint8_t>{128,128,0}));
+    out.clear();FMM::Detail::emit({.5,.5,.5,1},Mode::Srgb,out);assert((out==std::vector<std::uint8_t>{188,188,188}));
+    out.clear();FMM::Detail::emit({127.5,0,0,0},Mode::LinearRG,out);assert((out==std::vector<std::uint8_t>{128,0}));
+    FM::Image malformed{2048,2048,3,{}};assert(!FMM::Detail::reduce(malformed,Mode::Normal));
+    std::cout << "PASS facade mip numeric policy: premultiplied straight result, transparent zero, normal cancellation and linear byte mean\n";
+}
+// Independent direct original-pixel box oracle, no production reduction state
+// or quantized intermediate. Long double limits summation-order differences.
+std::array<long double,4> directFacadeMip(const FM::Image& base,std::size_t mode,std::size_t level,std::size_t x,std::size_t y)
+{
+    const auto block=std::size_t(1)<<level,c=base.components;
+    std::array<long double,4> sum{};
+    std::array<long double,256> linear{};
+    for (std::size_t i=0;i<256;++i) {const auto v=i/255.L;linear[i]=v<=.04045L?v/12.92L:std::pow((v+.055L)/1.055L,2.4L);}
+    for (std::size_t j=0;j<block;++j) for (std::size_t i=0;i<block;++i)
+    {
+        const auto* p=base.pixels.data()+c*((y*block+j)*base.width+x*block+i);
+        if (mode==3) {sum[0]+=p[0];sum[1]+=p[1];continue;}
+        if (mode==2)
+        {
+            std::array<long double,3> n{};long double len=0;
+            for (std::size_t k=0;k<3;++k) {n[k]=2.L*p[k]/255-1;len+=n[k]*n[k];}
+            len=std::sqrt(len);
+            for (std::size_t k=0;k<3;++k) sum[k]+=len>1e-12L?n[k]/len:(k==2?1:0);
+        }
+        else
+        {
+            const long double alpha=mode==1?p[3]/255.L:1.L;
+            for (std::size_t k=0;k<3;++k) sum[k]+=linear[p[k]]*alpha;
+            sum[3]+=alpha;
+        }
+    }
+    const long double count=block*block;
+    for (auto& s:sum) s/=count;
+    if (mode==3) return sum;
+    if (mode==2)
+    {
+        const long double len=std::sqrt(sum[0]*sum[0]+sum[1]*sum[1]+sum[2]*sum[2]);
+        for (std::size_t k=0;k<3;++k) sum[k]=255*((len>1e-12L?sum[k]/len:(k==2?1:0))+1)/2;
+        return sum;
+    }
+    for (std::size_t k=0;k<3;++k)
+    {
+        const auto v=mode==1?(std::floor(sum[3]*255+.5L)>0?sum[k]/sum[3]:0):sum[k];
+        sum[k]=255*(v<=.0031308L?12.92L*v:1.055L*std::pow(v,1/2.4L)-.055L);
+    }
+    sum[3]*=255;
+    return sum;
+}
+void checkActualFacadeMips(FM::Stage&& source,const Snapshot& frame)
+{
+    const auto* original=source.base()[0].pixels.data();
+    auto stale=frame;stale.origin.frame_sequence++;stale.origin.origin_generation++;stale.origin.render_origin={-6000,13000,200};
+    assert(!FMM::Stage::build(std::move(source),stale) && source.matchesFrame(frame));
+    auto stage=FMM::Stage::build(std::move(source),frame);
+    assert(stage && stage->matchesFrame(frame) && !source.matchesFrame(frame) && !stage->matchesFrame(stale) && !stage->runtimeReady());
+    assert(stage->base(0,0)->pixels.data()==original && stage->source()->bay()==FM::BAY && stage->source()->fallbacks()[0]==FM::FALLBACK);
+    assert(stage->base(3,0)==nullptr && stage->normals(0,12)==nullptr && stage->roughMetal(2,0)==nullptr);
+    std::size_t bytes=0,comparisons=0,ties=0;
+    for (std::size_t m=0;m<7;++m)
+    {
+        auto get=[&](std::size_t l){return m<3?stage->base(m,l):m<5?stage->normals(m-3,l):stage->roughMetal(m-5,l);};
+        const auto& base=*get(0);const auto mode=m<3?(m==1?1u:0u):m<5?2u:3u;
+        for (std::size_t l=0;l<FMM::LEVEL_COUNT;++l)
+        {
+            const auto& q=*get(l);const auto side=FMM::SIDE>>l;
+            assert(q.width==side && q.height==side && q.components==base.components && q.pixels.size()==side*side*q.components);
+            bytes+=q.pixels.size();
+            if (l==0) continue;
+            const std::set<std::pair<std::size_t,std::size_t>> coords{{0,0},{side/2,side/2},{side-1,side-1}};
+            for (const auto& [x,y]:coords)
+            {
+                const auto expected=directFacadeMip(base,mode,l,x,y);
+                for (std::size_t k=0;k<q.components;++k)
+                {
+                    const auto v=std::clamp(expected[k],0.L,255.L);
+                    const auto got=static_cast<int>(q.pixels[q.components*(y*side+x)+k]);
+                    const auto rounded=static_cast<int>(std::floor(v+.5L));
+                    if (got!=rounded) {assert(std::abs(got-rounded)==1 && std::abs(v-std::floor(v)-.5L)<1e-8L);++ties;}
+                    ++comparisons;
+                }
+            }
+            if (m==6) for (std::size_t i=1;i<q.pixels.size();i+=2) assert(q.pixels[i]==0);
+        }
+    }
+    assert(bytes==FMM::MAX_OUTPUT_BYTES);
+    auto moved=std::move(*stage);assert(moved.matchesFrame(frame) && !stage->matchesFrame(frame));
+    std::cout << "PASS actual facade 12 levels / " << bytes << " bytes; " << comparisons << " direct numerical comparisons / " << ties << " half-byte tie differences\n";
+}
 void checkActualFacadeMaterial(const City& input,const Details::Source& details,const Fac::Geometry& asset,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
 {
     assert(argc==8);
@@ -872,6 +975,7 @@ void checkActualFacadeMaterial(const City& input,const Details::Source& details,
     auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
     assert(!moved.matchesFrame(rebased));
     std::cout << "PASS exact facade material source 7 maps / 83886080 owned bytes / 109035 partially transparent glass texels; one B01 bay and fallback retained\n";
+    checkActualFacadeMips(std::move(moved),frame);
 }
 int main(int argc,char** argv)
 {
@@ -882,6 +986,7 @@ int main(int argc,char** argv)
     checkSyntheticPedestrian(*frame);
     checkSyntheticFacade();
     checkSyntheticFacadeMaterial();
+    checkSyntheticFacadeMips();
     checkSyntheticEntrance();
     checkSyntheticRoof();
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
