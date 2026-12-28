@@ -2387,18 +2387,61 @@ static void layoutWorldPanels(LLPanel* hud, S32 width, S32 height)
     }
 }
 
+enum class ForMeHudRegionState { Hidden, Disconnected, Connecting, Teleporting, Waiting, Ready };
+
+struct ForMeHudRegionContext
+{
+    ForMeHudRegionState state;
+    LLViewerRegion* region = nullptr;
+};
+
+static ForMeHudRegionContext formeHudRegionContext(bool show_location)
+{
+    if (!show_location) return {ForMeHudRegionState::Hidden};
+    if (gDisconnected) return {ForMeHudRegionState::Disconnected};
+    if (LLStartUp::getStartupState() != STATE_STARTED) return {ForMeHudRegionState::Connecting};
+    if (gAgent.getTeleportState() != LLAgent::TELEPORT_NONE) return {ForMeHudRegionState::Teleporting};
+    auto* region = gAgent.getRegion();
+    if (region && !region->isAlive()) return {ForMeHudRegionState::Disconnected};
+    if (!region || region->getName().empty()) return {ForMeHudRegionState::Waiting};
+    return {ForMeHudRegionState::Ready, region};
+}
+
+static const char* formeHudRegionStatus(ForMeHudRegionState state)
+{
+    switch (state)
+    {
+        case ForMeHudRegionState::Hidden: return "Местоположение скрыто";
+        case ForMeHudRegionState::Disconnected: return "Нет соединения";
+        case ForMeHudRegionState::Connecting: return "Подключение…";
+        case ForMeHudRegionState::Teleporting: return "Переход…";
+        case ForMeHudRegionState::Waiting: return "Ожидание региона";
+        case ForMeHudRegionState::Ready: return "";
+    }
+    return "";
+}
+
+static bool canShowForMeMapLocation()
+{
+    return RlvActions::canShowLocation()
+        && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
+        && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
+}
+
 static bool canShowForMeMapPreview(LLPanel* page)
 {
-    if (!page || !page->isInVisibleChain() || page->getRect().getWidth() < 460 ||
-        gDisconnected || LLStartUp::getStartupState() != STATE_STARTED ||
-        gAgent.getTeleportState() != LLAgent::TELEPORT_NONE ||
-        !RlvActions::canShowLocation() ||
-        gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP) ||
-        gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP) ||
-        !LLWorld::instanceExists() || !LLWorld::getInstance()->getAllowMinimap())
-        return false;
-    const auto* region = gAgent.getRegion();
-    return region && region->isAlive() && !region->getName().empty();
+    return page && page->isInVisibleChain() && page->getRect().getWidth() >= 460 &&
+        formeHudRegionContext(canShowForMeMapLocation()).region &&
+        LLWorld::instanceExists() && LLWorld::getInstance()->getAllowMinimap();
+}
+
+static bool canInvokeForMeMapAction(LLUICtrl* ctrl, LLPanel* page, const std::string& action)
+{
+    const char* button = action == "region_find" ? "forme_region_find" :
+                         action == "region_go" ? "forme_region_go" : nullptr;
+    return button && ctrl && page && ctrl->isInVisibleChain() && ctrl->isInEnabledChain() &&
+        page->isInVisibleChain() && page->findChildView(button, false) == ctrl &&
+        !gFocusMgr.focusLocked() && formeHudRegionContext(canShowForMeMapLocation()).region;
 }
 
 static void refreshForMeMapPreview(LLPanel* page)
@@ -2520,20 +2563,20 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
 {
     auto* hud = root->findChild<LLPanel>("forme_inworld_hud", false);
     updateForMeWorldFps(hud);
-    auto* drawer = hud && hud->getVisible()
+    auto* drawer = hud && hud->isInVisibleChain()
         ? hud->findChild<LLPanel>("forme_hud_action_panel", false) : nullptr;
-    auto* page = drawer && drawer->getVisible()
+    auto* page = drawer && drawer->isInVisibleChain()
         ? drawer->findChild<LLPanel>("forme_hud_page_map", false) : nullptr;
     refreshForMeMapPreview(page);
-    if (hud && hud->getVisible())
+    if (hud && hud->isInVisibleChain())
     {
         auto* strip = hud->findChild<LLPanel>("forme_hud_region_strip", false);
-        auto* title = strip && strip->getVisible() ? strip->findChild<LLTextBox>("forme_hud_region_name", false) : nullptr;
+        auto* title = strip && strip->isInVisibleChain() ? strip->findChild<LLTextBox>("forme_hud_region_name", false) : nullptr;
         if (title)
         {
-            auto* current = gAgent.getRegion();
-            const std::string name = current && RlvActions::canShowLocation() && !current->getName().empty()
-                ? current->getName() : "ForMe.World";
+            const auto context = formeHudRegionContext(RlvActions::canShowLocation());
+            const std::string name = context.region ? context.region->getName() :
+                context.state == ForMeHudRegionState::Hidden ? "ForMe.World" : formeHudRegionStatus(context.state);
             if (title->getText() != name) title->setText(name);
         }
     }
@@ -2541,17 +2584,11 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
     {
         const auto bounds = hud->getRect();
         const auto approved = ForMeHUD::approvedWorldDock(bounds.getWidth(), bounds.getHeight());
-        const bool allowed = hud->isInVisibleChain() && approved.wide && !gDisconnected
+        const bool ready = hud->isInVisibleChain() && approved.wide
             && (!drawer || !drawer->getVisible())
-            && LLStartUp::getStartupState() == STATE_STARTED
-            && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE
-            && RlvActions::canShowLocation()
-            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
-            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP)
+            && formeHudRegionContext(canShowForMeMapLocation()).region
             && LLWorld::instanceExists() && LLWorld::getInstance()->getAllowMinimap()
             && LLViewerCamera::getInstance() && gMenuHolder;
-        const auto* current = allowed ? gAgent.getRegion() : nullptr;
-        const bool ready = current && current->isAlive() && !current->getName().empty();
         auto* host = mini->findChild<LLPanel>("forme_hud_minimap_host", false);
         if (ready && host && !host->findChildView("forme_hud_minimap_live", false))
         {
@@ -2566,19 +2603,19 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
         mini->setVisible(ready && host && host->findChildView("forme_hud_minimap_live", false));
     }
     auto& search = formeRegionSearch();
-    if (page && page->getVisible())
+    if (page && page->isInVisibleChain())
     {
-        const bool allowed = RlvActions::canShowLocation()
-            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWMINIMAP)
-            && !gRlvHandler.hasBehaviour(RLV_BHVR_SHOWWORLDMAP);
-        auto* region = allowed ? gAgent.getRegion() : nullptr;
-        const bool ready = allowed && region && !region->getName().empty();
-        std::string location = allowed ? "Ожидание региона" : "Местоположение скрыто";
-        if (ready)
+        const bool allowed = canShowForMeMapLocation();
+        const auto context = formeHudRegionContext(allowed);
+        auto* region = context.region;
+        const bool active = region != nullptr;
+        std::string location = formeHudRegionStatus(context.state);
+        if (active)
         {
             const LLVector3 pos = gAgent.getPositionAgent();
-            location = region->getName() + llformat("\nX %.0f    Y %.0f    Z %.0f м",
-                pos.mV[0], pos.mV[1], pos.mV[2]);
+            location = region->getName() + (pos.isFinite()
+                ? llformat("\nX %.0f    Y %.0f    Z %.0f м", pos.mV[0], pos.mV[1], pos.mV[2])
+                : std::string("\nПозиция уточняется"));
         }
         auto* label = page->findChild<LLTextBox>("forme_hud_page_description", false);
         if (label && label->getText() != location)
@@ -2588,13 +2625,21 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
 
         auto* field = page->findChild<LLLineEditor>("forme_region_name", false);
         auto* result = page->findChild<LLTextBox>("forme_region_result", false);
-        if (!field || !result) return;
-        const bool active = ready && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE;
+        auto* card = page->findChild<LLPanel>("forme_region_card", false);
+        if (!field || !result)
+        {
+            search = {};
+            page->childSetEnabled("forme_region_find", false);
+            page->childSetEnabled("forme_region_go", false);
+            if (card) card->setVisible(false);
+            return;
+        }
         if (!active) search = {};
         field->setVisible(allowed);
+        field->setEnabled(active);
         std::string name = field->getText();
         LLStringUtil::trim(name);
-        const U64 origin = ready ? region->getHandle() : 0;
+        const U64 origin = active ? region->getHandle() : 0;
         bool found = search.ready(name, origin);
         const bool valid = active && utf8str_to_wstring(name).size() >= 3 &&
             name.size() <= 254 && name.find_first_of(":/#") == std::string::npos;
@@ -2617,11 +2662,10 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
             gAgent.teleportViaLocation(destination);
             return;
         }
-        auto* card = page->findChild<LLPanel>("forme_region_card", false);
+        result->setVisible(!can_go || !card);
         if (card)
         {
             card->setVisible(can_go);
-            result->setVisible(!can_go);
             if (can_go)
             {
                 auto* title = card->getChild<LLTextBox>("region_title");
@@ -2637,8 +2681,10 @@ static void updateForMeMap(MainPanel* root, const std::string& action)
         }
         page->childSetEnabled("forme_region_find", valid && !search.pending);
         page->childSetEnabled("forme_region_go", can_go);
-        const std::string status = found && !can_go ? "Регион недоступен" :
-            active && !valid ? "Полное имя от 3 символов" : search.status;
+        const std::string status = !active ? "Недоступно" :
+            found && !can_go ? "Регион недоступен" :
+            !valid ? "Имя от 3 символов" :
+            search.status.empty() ? "Нажмите «Найти»" : search.status;
         if (result->getText() != status) result->setText(status);
     }
     else
@@ -2990,7 +3036,9 @@ void LLViewerWindow::initBase()
             const std::string action = param.asString();
             if (action == "region_find" || action == "region_go")
             {
-                updateForMeMap(main_view, action);
+                auto* page = drawer->findChild<LLPanel>("forme_hud_page_map", false);
+                if (canInvokeForMeMapAction(ctrl, page, action))
+                    updateForMeMap(main_view, action);
                 return;
             }
             if (action == "photo")

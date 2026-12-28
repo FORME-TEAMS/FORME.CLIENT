@@ -277,6 +277,7 @@ FORME.CLIENT должен стать нативным игровым клиен�
 - Синхронизировать seat/vehicle poses, animations, gestures и interaction events.
 - Сохранить creator permissions и FORME Shop/Marketplace.
 - UI после login сразу открывает world HUD.
+- **Native World HUD map lifecycle:** существующие title/coordinates/preview/minimap и Find/Go теперь используют один live region context (STATE_STARTED, connected, no teleport, alive named region). Короткие видимые RU-статусы подключения/нет связи/перехода/ожидания и ограничения location заменяют устаревшие координаты; нечисловая позиция не выводится. Поиск/карточка/кнопки Find/Go недоступны при отсутствии live context, введённое имя сохраняется; отдельный существующий маршрут catalog не изменён; старые три RLV-проверки карты сохранены, native minimap policy/width не блокируют обычный разрешённый поиск. Find/Go принимают только точную видимую и enabled кнопку своей карты с повторной live проверкой в callback; прежний named map request и точный результат/центр телепортации не изменены. Это не новый world navigation/packet correlation. `python3 -B tests/forme/check_world_hud_map_lifecycle.py` использует точные native helpers/update/callback branch, real layout/search headers и явно синтетические UI/region/network recorder. Фактический C++ recorder EXIT0/PASS, 65 536 модельных комбинаций проверены. Полная viewer-сборка, реальные XUI шрифты/DPI, live search/teleport не подтверждены.
 
 ### C7 — Environment Engine
 - Атмосфера, sky, clouds, sun/moon.
