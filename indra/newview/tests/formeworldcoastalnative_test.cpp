@@ -158,6 +158,29 @@ void coastal_native_object_t::test<1>()
     ensure("startup diagnostic absent opt-in",notRequested.status==S::Status::NotRequested && notRequested.mayContinue());
     const auto startupNoContext=S::run(configured);
     ensure("startup refuses absent context before archive",startupNoContext.status==S::Status::InvalidContext && startupNoContext.mayContinue());
+    // Native-character flag values on both Windows and POSIX. No archive
+    // path means off even if a selection flag is present.
+    const std::filesystem::path selectGap("1"),selectLegacy("0"),selectEmpty;
+    const std::array<std::filesystem::path,4> badSelections{
+        std::filesystem::path("yes"),std::filesystem::path("01"),std::filesystem::path("2"),std::filesystem::path("1 ")};
+    const auto selectedOff=S::run(nullptr,selectGap.c_str());
+    ensure("selected startup alone remains off",selectedOff.status==S::Status::NotRequested&&selectedOff.gpu.status==G::Status::NotOptedIn&&selectedOff.mayContinue());
+    for(const auto& flag:badSelections)
+    {
+        const auto bad=S::run(configured,flag.c_str());
+        ensure("invalid selection refused before context or archive",bad.status==S::Status::InvalidSelection&&bad.mode==S::Mode::Invalid&&
+            bad.gpu.status==G::Status::NotOptedIn&&bad.mayContinue());
+    }
+    const auto startupSelectedNoContext=S::run(configured,selectGap.c_str());
+    ensure("selected startup needs actual desktop context",startupSelectedNoContext.status==S::Status::InvalidContext&&
+        startupSelectedNoContext.mode==S::Mode::SelectedGap&&startupSelectedNoContext.mayContinue());
+    for(const auto* flag:{selectLegacy.c_str(),selectEmpty.c_str()})
+    {
+        const auto legacy=S::run(configured,flag);
+        ensure("zero and empty flag preserve legacy startup",legacy.status==S::Status::InvalidContext&&legacy.mode==S::Mode::LegacyFull);
+    }
+    ensure("startup mode/status names",std::string_view(S::modeName(S::Mode::SelectedGap))=="SelectedGap"&&
+        std::string_view(S::modeName(S::Mode::LegacyFull))=="LegacyFull"&&std::string_view(S::statusName(S::Status::InvalidSelection))=="InvalidSelection");
     S::Result badLifecycle;badLifecycle.status=S::Status::ContextChanged;
     ensure("startup cannot continue after context change",!badLifecycle.mayContinue());
     S::Result badCleanup;badCleanup.gpu.status=G::Status::CleanupFailed;
@@ -369,6 +392,38 @@ void coastal_native_object_t::test<1>()
     ensure("empty selected GL zero calls, no resources",emptyOff.status==G::Status::NotOptedIn&&emptyOn.status==G::Status::InvalidSource&&
         !emptyOn.context_generation&&!emptyOn.texture_levels&&!emptyOn.vertex_buffers&&FakeGL::calls==0&&FakeGL::clean()&&FakeGL::state==beforeEmpty&&
         FakeGL::generatedBufferCounts.empty()&&FakeGL::generatedTextureCounts.empty());
+    // Exact local archive to chosen startup mode, without touching any
+    // viewer scene. Fake GL verifies the upload and state lifecycle.
+    FakeGL::reset();const auto initialState=FakeGL::state;
+    for(const auto& flag:badSelections)
+    {
+        const auto bad=S::run(configured,flag.c_str());
+        ensure("invalid flag zero GL calls",bad.status==S::Status::InvalidSelection&&bad.mode==S::Mode::Invalid&&FakeGL::calls==0&&FakeGL::state==initialState);
+    }
+    const std::filesystem::path relative("relative.fwp");
+    ensure("selected relative path refused before GL",S::run(relative.c_str(),selectGap.c_str()).status==S::Status::FileRefused&&FakeGL::calls==0);
+    ensure("selected flag alone still zero calls",S::run(nullptr,selectGap.c_str()).status==S::Status::NotRequested&&FakeGL::calls==0);
+    const auto selectedStartup=S::run(configured,selectGap.c_str());
+    ensure("selected startup exact archive to shared GPU fixture",selectedStartup.passed()&&selectedStartup.mayContinue()&&selectedStartup.mode==S::Mode::SelectedGap&&
+        selectedStartup.gpu.texture_levels==73&&selectedStartup.gpu.texture_bytes==19584338&&selectedStartup.gpu.vertex_buffers==6&&selectedStartup.gpu.index_buffers==6&&
+        selectedStartup.gpu.vertex_bytes==884736&&selectedStartup.gpu.index_bytes==27648&&FakeGL::clean()&&FakeGL::state==initialState&&
+        FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12}&&
+        FakeGL::generatedTextureCounts==std::vector<GLsizei>{7}&&FakeGL::deletedTextureCounts==std::vector<GLsizei>{7});
+    ensure("selected startup exact first and second interval vertex sizes",FakeGL::bufferUploads.at(0).size==23424&&FakeGL::bufferUploads.at(6).size==271488);
+    FakeGL::reset();const auto legacyState=FakeGL::state;const auto legacyStartup=S::run(configured);
+    ensure("one-argument startup retains legacy full route",legacyStartup.passed()&&legacyStartup.mode==S::Mode::LegacyFull&&legacyStartup.gpu.texture_levels==73&&
+        legacyStartup.gpu.vertex_bytes==885888&&legacyStartup.gpu.index_bytes==27684&&FakeGL::clean()&&FakeGL::state==legacyState&&
+        FakeGL::generatedBufferCounts==std::vector<GLsizei>{6}&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{6});
+    for(auto fault:{FakeGL::Fault::RetireDuringBuffer,FakeGL::Fault::ReplaceDuringBuffer})
+    {
+        FakeGL::reset();FakeGL::fault=fault;const auto retired=S::run(configured,selectGap.c_str());
+        ensure("selected startup refuses context retirement",retired.status==S::Status::ContextChanged&&retired.mode==S::Mode::SelectedGap&&
+            retired.gpu.status==G::Status::ContextRetired&&!retired.mayContinue()&&FakeGL::calls==FakeGL::retiredAt&&
+            FakeGL::generatedBufferCounts==std::vector<GLsizei>{12}&&FakeGL::deletedBufferCounts.empty()&&FakeGL::deletedTextureCounts.empty());
+    }
+    FakeGL::reset();FakeGL::fault=FakeGL::Fault::Restore;const auto cleanupStartup=S::run(configured,selectGap.c_str());
+    ensure("selected startup refuses failed state restoration",cleanupStartup.status==S::Status::GpuAttempted&&cleanupStartup.mode==S::Mode::SelectedGap&&
+        cleanupStartup.gpu.status==G::Status::CleanupFailed&&!cleanupStartup.mayContinue()&&FakeGL::deletedBufferCounts==std::vector<GLsizei>{12});
     FakeGL::reset();gGLManager.mInited=false;
 #endif
     ensure("selected stream detached",stream.detach(*streamOwner));

@@ -25,8 +25,18 @@ bool contextReady()
 }
 Result run(const std::filesystem::path::value_type* archivePath)
 {
+    return run(archivePath,nullptr);
+}
+Result run(const std::filesystem::path::value_type* archivePath,const std::filesystem::path::value_type* selectedFlag)
+{
     Result result;
     if(!archivePath||!*archivePath)return result;
+    if(selectedFlag&&*selectedFlag)
+    {
+        if(selectedFlag[0]=='1'&&selectedFlag[1]==0)result.mode=Mode::SelectedGap;
+        else if(selectedFlag[0]!='0'||selectedFlag[1]!=0)
+        {result.mode=Mode::Invalid;result.status=Status::InvalidSelection;return result;}
+    }
     if(!contextReady()){result.status=Status::InvalidContext;return result;}
     const auto epoch=gGLManager.renderContextGeneration();
     const auto finish=[&](Status status)
@@ -57,11 +67,30 @@ Result run(const std::filesystem::path::value_type* archivePath)
         // not an agent location, simulator region or viewer camera.
         ForMeWorldFrame::Controller controller;
         auto attached=controller.attach("coastal-startup-gl-smoke",road->index()->identity(),*road->index());
-        ForMeWorldFrame::Inputs full{{6000,4096,100},{0,0},0,8192,8192,10,{}};
-        if(!attached||!controller.update(*attached,1,full))return finish(Status::StageRejected);
+        const bool selected=result.mode==Mode::SelectedGap;
+        ForMeWorldFrame::Inputs inputFrame{{6000,4096,100},{0,0},0,8192,8192,10,{}};
+        if(selected)inputFrame={{0,4096,100},{0,0},0,8192,8192,9,{}};
+        if(!attached||!controller.update(*attached,1,inputFrame))return finish(Status::StageRejected);
         auto frame=controller.snapshot();
-        if(!frame||frame->plan.selected.size()!=10)return finish(Status::StageRejected);
+        if(!frame||frame->plan.selected.size()!=(selected?9u:10u))return finish(Status::StageRejected);
         if(!road->retainSelectedTerrain(controller,*attached,1))return finish(Status::SourceRejected);
+        if(selected)
+        {
+            // Fixed source-only diagnostic: deliberately omit T0006 to
+            // exercise both disconnected intervals, not a viewer camera.
+            if(ForMeWorldTerrainProjection::selectedTile(*frame,"T0006"))return finish(Status::StageRejected);
+            auto native=N::SelectedStage::build(*road,*materials,*rows,controller,*attached,1,768,2,64,32);
+            if(!native||!native->matchesFrame(*frame)||native->road().intervals().size()!=2)return finish(Status::StageRejected);
+            const auto& intervals=native->road().intervals();
+            if(intervals[0].surfaces()[0].firstSection()!=0||intervals[0].surfaces()[0].sectionCount()!=61||
+                intervals[1].surfaces()[0].firstSection()!=62||intervals[1].surfaces()[0].sectionCount()!=707)
+                return finish(Status::StageRejected);
+            auto upload=U::SelectedStage::build(std::move(*native),*frame);
+            if(!upload||!upload->matchesFrame(*frame))return finish(Status::StageRejected);
+            if(!contextReady()||gGLManager.renderContextGeneration()!=epoch)return finish(Status::ContextChanged);
+            result.gpu=Gpu::run(*upload,*frame,true);
+            return finish(Status::GpuAttempted);
+        }
         auto native=N::Stage::build(*road,*materials,*rows,*frame,0,769,64,32);
         if(!native)return finish(Status::StageRejected);
         auto tangents=T::Stage::build(std::move(*native),*frame);
@@ -74,11 +103,22 @@ Result run(const std::filesystem::path::value_type* archivePath)
     }
     catch(...) {return finish(Status::Exception);}
 }
+const char* modeName(Mode mode) noexcept
+{
+    switch(mode)
+    {
+        case Mode::LegacyFull:return "LegacyFull";
+        case Mode::SelectedGap:return "SelectedGap";
+        case Mode::Invalid:return "Invalid";
+    }
+    return "Unknown";
+}
 const char* statusName(Status status) noexcept
 {
     switch(status)
     {
         case Status::NotRequested:return "NotRequested";
+        case Status::InvalidSelection:return "InvalidSelection";
         case Status::InvalidContext:return "InvalidContext";
         case Status::FileRefused:return "FileRefused";
         case Status::ArchiveRejected:return "ArchiveRejected";

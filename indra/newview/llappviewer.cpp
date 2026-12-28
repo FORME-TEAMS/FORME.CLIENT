@@ -1258,8 +1258,14 @@ bool LLAppViewer::init()
         }
         else
         {
-            const auto result=ForMeWorldCoastalStartup::run(requested);
+#if LL_WINDOWS
+            const auto* selected=_wgetenv(L"FORME_COASTAL_STARTUP_GL_SMOKE_SELECTED");
+#else
+            const auto* selected=std::getenv("FORME_COASTAL_STARTUP_GL_SMOKE_SELECTED");
+#endif
+            const auto result=ForMeWorldCoastalStartup::run(requested,selected);
             LL_INFOS("ForMeCoastalStartup") << "status=" << ForMeWorldCoastalStartup::statusName(result.status)
+                << " mode=" << ForMeWorldCoastalStartup::modeName(result.mode)
                 << " gpu=" << ForMeWorldCoastalStartup::gpuStatusName(result.gpu.status)
                 << " context=" << result.gpu.context_generation
                 << " texture_levels=" << result.gpu.texture_levels << " texture_bytes=" << result.gpu.texture_bytes
