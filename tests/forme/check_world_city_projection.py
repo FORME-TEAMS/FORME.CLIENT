@@ -11,17 +11,21 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
 parser.add_argument('--materials', type=Path)
+parser.add_argument('--promenades', type=Path)
 args = parser.parse_args()
+if args.promenades and (not args.city or not args.details): parser.error('--promenades requires --city and --details')
+if args.promenades and args.materials: parser.error('run material and promenade fixtures separately')
 if args.materials and (not args.city or not args.details): parser.error('--materials requires --city and --details')
 if args.details and not args.city: parser.error('--details requires --city')
 
 fixture = r'''
 #include "formeworldcitymesh.h"
+#include "formeworldpedestrianprojection.h"
 #include <cassert>
 #include <iostream>
 using namespace ForMeWorldCityProjection;
@@ -391,11 +395,99 @@ struct MaterialFixture
         std::string extra;assert(!(std::cin >> extra));
     }
 };
+namespace Ped=ForMeWorldPedestrianProjection;
+void checkSyntheticPedestrian(const Snapshot& frame)
+{
+    const Rect bounds{3300,4400,3301,4401};const std::set<double> extrasX{3300,3300.5,3301},extrasY{4400,4400.5,4401};
+    const auto xx=Ped::Detail::axisPoints(3300,3301,extrasX,3072),yy=Ped::Detail::axisPoints(4400,4401,extrasY,4096);
+    std::vector<GlobalPosition> vertices;std::vector<Triangle> triangles;
+    for (double y:yy) for (double x:xx) vertices.push_back({x,y,100.025});
+    for (std::size_t y=0;y+1<yy.size();++y) for (std::size_t x=0;x+1<xx.size();++x)
+    {
+        const auto a=static_cast<std::uint32_t>(y*xx.size()+x),b=a+1,c=a+static_cast<std::uint32_t>(xx.size()),d=c+1;
+        triangles.push_back({a,b,d});triangles.push_back({a,d,c});
+    }
+    Ped::Piece p{"FORME-PED-T0403-H01-01","promenade",bounds,10,10,{},{},{},{},{xx.size(),yy.size()},0,0,1,vertices,triangles};
+    auto projected=Ped::Detail::projectPiece(p,frame,extrasX,extrasY,.025);assert(projected && projected->positions.size()==vertices.size());
+    auto bad=p;auto broken=triangles;std::swap(broken[0][1],broken[0][2]);bad.triangles=broken;assert(!Ped::Detail::projectPiece(bad,frame,extrasX,extrasY,.025));
+    bad=p;auto displaced=vertices;displaced[1][0]+=.001;bad.vertices=displaced;assert(!Ped::Detail::projectPiece(bad,frame,extrasX,extrasY,.025));
+    auto collapsed=frame;collapsed.origin.render_origin={1e20,1e20,1e20};assert(!Ped::Detail::projectPiece(p,collapsed,extrasX,extrasY,.025));
+    std::cout << "PASS synthetic pedestrian lattice, exact topology and F32 collapse rejection\n";
+}
+struct PedestrianFixture
+{
+    std::vector<std::string> tokens;
+    std::array<Ped::Piece,Ped::PIECES> pieces{};
+    std::array<std::vector<std::string_view>,Ped::PIECES> routes,neighbours;
+    std::array<std::vector<GlobalPosition>,Ped::PIECES> vertices;
+    std::array<std::vector<Triangle>,Ped::PIECES> triangles;
+    std::string_view token() {tokens.emplace_back();assert(std::cin>>tokens.back());return tokens.back();}
+    void read()
+    {
+        tokens.reserve(Ped::PIECES*32);
+        std::size_t totalV=0,totalT=0;
+        for (std::size_t i=0;i<Ped::PIECES;++i)
+        {
+            auto& p=pieces[i];p.id=token();p.kind=token();auto dest=token();if (dest!="-")p.destination_parent_instance_id=dest;
+            double standoff=0;assert(std::cin>>standoff);if (standoff!=0)p.facade_standoff=standoff;
+            for (auto& v:p.bounds) assert(std::cin>>v);
+            assert(std::cin>>p.building_clearance>>p.draft_exclusion_clearance>>p.grid_shape[0]>>p.grid_shape[1]>>p.max_grade>>p.max_interpolation_error>>p.xy_area);
+            std::size_t n=0;assert(std::cin>>n && n<=2);for (std::size_t j=0;j<n;++j)routes[i].push_back(token());p.routes=routes[i];
+            assert(std::cin>>n && n<Ped::PIECES);for (std::size_t j=0;j<n;++j)neighbours[i].push_back(token());p.neighbours=neighbours[i];
+            assert(std::cin>>n && n<=Ped::MAX_PIECE_VERTICES && n<=Ped::MAX_VERTICES-totalV);totalV+=n;vertices[i].resize(n);
+            for (auto& v:vertices[i]) for (auto& k:v) assert(std::cin>>k);
+            p.vertices=vertices[i];
+            assert(std::cin>>n && n<=Ped::MAX_TRIANGLES-totalT);totalT+=n;triangles[i].resize(n);
+            for (auto& t:triangles[i]) for (auto& k:t) assert(std::cin>>k);
+            p.triangles=triangles[i];
+        }
+        std::string extra;assert(!(std::cin>>extra));
+    }
+};
+void checkActualPedestrian(const City& input,const Details::Source& details,const Ped::Source& source,
+    std::string_view massPin,std::string_view detailsPin,const Snapshot& frame)
+{
+    auto packet=Ped::project(input,details,source,massPin,detailsPin,frame);
+    assert(packet && Ped::matchesFrame(*packet,frame) && !packet->runtimeReady() && packet->binding.buildings.empty());
+    std::size_t vertices=0,triangles=0;
+    for (std::size_t i=0;i<packet->pieces.size();++i)
+    {
+        const auto& a=source.pieces[i];const auto& b=packet->pieces[i];
+        assert(a.id==b.id && a.kind==b.kind && a.destination_parent_instance_id==b.destination_parent_instance_id && a.grid_shape==b.grid_shape && a.bounds==b.global_bounds);
+        assert(a.routes.size()==b.routes.size() && a.neighbours.size()==b.neighbours.size());
+        for (std::size_t j=0;j<a.routes.size();++j) assert(a.routes[j]==b.routes[j]);
+        for (std::size_t j=0;j<a.neighbours.size();++j) assert(a.neighbours[j]==b.neighbours[j]);
+        vertices+=b.positions.size();triangles+=b.indices.size()/3;
+        for (std::size_t j=0;j<a.vertices.size();++j)
+        {
+            for (std::size_t k=0;k<3;++k) assert(b.positions[j][k]==static_cast<float>(a.vertices[j][k]-frame.origin.render_origin[k]));
+            for (std::size_t k=0;k<2;++k) assert(b.tile_uv_m[j][k]==static_cast<float>(a.vertices[j][k]-BOUNDS[k]));
+        }
+        for (std::size_t j=0;j<a.triangles.size();++j)
+        {
+            const auto& p=b.positions[b.indices[3*j]],&q=b.positions[b.indices[3*j+1]],&r=b.positions[b.indices[3*j+2]];
+            assert((double(q[0])-p[0])*(double(r[1])-p[1])-(double(q[1])-p[1])*(double(r[0])-p[0])>0);
+            for (std::size_t k=0;k<3;++k) assert(b.indices[3*j+k]==a.triangles[j][k]);
+        }
+    }
+    assert(vertices==16794 && triangles==28848 && packet->pieces.size()==25);
+    auto bad=source;bad.shared_edge_count++;assert(!Ped::project(input,details,bad,massPin,detailsPin,frame));
+    bad=source;bad.source_details_sha256=DIGEST;assert(!Ped::project(input,details,bad,massPin,detailsPin,frame));
+    std::vector<Ped::Piece> tampered(source.pieces.begin(),source.pieces.end());bad=source;bad.pieces=tampered;
+    tampered.front().neighbours={};assert(!Ped::project(input,details,bad,massPin,detailsPin,frame));
+    auto stale=frame;stale.origin.frame_sequence++;assert(!Ped::matchesFrame(*packet,stale));
+    auto rebased=stale;rebased.origin.render_origin={-6000,13000,200};rebased.origin.origin_generation++;
+    auto next=Ped::project(input,details,source,massPin,detailsPin,rebased);assert(next && Ped::matchesFrame(*next,rebased) && !Ped::matchesFrame(*packet,rebased));
+    for (std::size_t i=0;i<packet->pieces.size();++i) assert(packet->pieces[i].tile_uv_m==next->pieces[i].tile_uv_m && packet->pieces[i].indices==next->pieces[i].indices);
+    std::cout << "PASS exact OAR promenade 25 pieces / 16794 vertices / 28848 CCW triangles, exact seams, derived UV and frame/rebase checks\n";
+}
+
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
     Inputs request{{3400,4400,200},{0,0},0,0,0,1,{}};
     assert(controller.update(*owner,1,request));auto frame=controller.snapshot();assert(frame);
+    checkSyntheticPedestrian(*frame);
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
         "FORME-BUILDING-CENTRAL-B01-BLOCKOUT@T0403:B01",{3300,4400,3320,4420}),
         building("B02","FORME-BUILDING-CENTRAL-B02-BLOCKOUT","FORME-BUILDING-CENTRAL-B02-BLOCKOUT@T0403:B02",{3330,4400,3350,4420})}};
@@ -502,6 +594,25 @@ if args.city:
                 assignments.append(f'actualMaterials.{name}={cpp(mat[name])};')
             assignments.append('actualMaterials.materials=materialFixture.palette;actualMaterials.solids=materialFixture.solids;')
             assignments.append('checkActualMaterials(generated,actualDetails,actualMaterials,'+cpp(hashlib.sha256(data).hexdigest())+','+cpp(hashlib.sha256(raw).hexdigest())+',*frame);')
+        if args.promenades:
+            raw_ped=args.promenades.read_bytes()
+            assert hashlib.sha256(raw_ped).hexdigest()=='5ce8f5a8b2748e2526b3ff97e9042c328e0b2bc6efa52d954dcde001ed99518a'
+            ped=json.loads(raw_ped)
+            for p in ped['pieces']:
+                material_tokens.extend([p['piece_id'],p['kind'],p.get('destination_parent_instance_id') or '-',repr(p.get('facade_standoff_m') or 0),
+                    *map(repr,p['bounds_xy_m']),repr(p['building_clearance_m']),repr(p['draft_exclusion_clearance_m']),*map(str,p['grid_shape']),
+                    repr(p['max_triangle_grade_percent']),repr(p['max_bilinear_interpolation_difference_m']),repr(p['xy_area_m2']),str(len(p['route_keys'])),*p['route_keys'],
+                    str(len(p['neighbours'])),*p['neighbours'],str(len(p['vertices']))])
+                for v in p['vertices']: material_tokens.extend(map(repr,v))
+                material_tokens.append(str(len(p['triangles'])))
+                for t in p['triangles']: material_tokens.extend(map(str,t))
+            assignments.append('PedestrianFixture pedestrianFixture;pedestrianFixture.read();Ped::Source actualPed{};')
+            for name in ('schema_version','classification','world_id','tile_id','coordinate_system','provenance','piece_count','vertex_count','triangle_count','shared_edge_count','shared_edge_vertex_comparisons','source_spec_sha256','source_mass_sha256','source_details_sha256','source_inventory_sha256','terrain_sha256'):
+                assignments.append(f'actualPed.{name}={cpp(ped[name])};')
+            for name,key in (('terrain_visual_offset','terrain_visual_offset_m'),('xy_area','xy_area_m2'),('max_grade','max_triangle_grade_percent'),('max_interpolation_error','max_bilinear_interpolation_difference_m')):
+                assignments.append(f'actualPed.{name}={cpp(ped[key])};')
+            assignments.append('actualPed.pieces=pedestrianFixture.pieces;')
+            assignments.append('checkActualPedestrian(generated,actualDetails,actualPed,'+cpp(hashlib.sha256(data).hexdigest())+','+cpp(hashlib.sha256(raw).hexdigest())+',*frame);')
     fixture = fixture.replace('// EXTERNAL_FIXTURE', '\n'.join(assignments))
 
 with tempfile.TemporaryDirectory() as work:
