@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedfacadegpusmoke.h','formeworldlicensedfacadegpusmoke.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedfacadesource.h','formeworldlicensedfacadesource.cpp','formeworldlicensedfacadematerial.h','formeworldlicensedfacademips.h','formeworldlicensedfacadematerialnative.h','formeworldlicensedfacadematerialnative.cpp','formeworldlicensedfacadedraw.h','formeworldlicensedfacadeuploadprep.h','formeworldlicensedfacadeuploadprep.cpp','formeworldlicensedfacadetangents.h','formeworldlicensedfacadetangents.cpp','formeworldlicensedfacadegpusmoke.h','formeworldlicensedfacadegpusmoke.cpp','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -21,12 +21,14 @@ parser.add_argument('--promenades', type=Path)
 parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 parser.add_argument('--facade-materials',action='store_true')
+parser.add_argument('--facade-source-bundle',action='store_true')
 parser.add_argument('--facade-native-surrogate',action='store_true')
 parser.add_argument('--facade-mikk-archive',type=Path)
 parser.add_argument('--facade-gpu-smoke-surrogate',action='store_true')
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
 parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if args.facade_source_bundle and not (args.facade_dir and args.facade_binding and not args.facade_materials and not args.entrance_dir): parser.error("--facade-source-bundle requires exact separate facade source")
 if args.facade_gpu_smoke_surrogate and not args.facade_mikk_archive: parser.error('--facade-gpu-smoke-surrogate requires exact facade Mikk fixture')
 if args.facade_mikk_archive and not args.facade_native_surrogate: parser.error('--facade-mikk-archive requires exact facade native surrogate fixture')
 if args.facade_native_surrogate and not args.facade_materials: parser.error('--facade-native-surrogate requires exact facade materials fixture')
@@ -43,6 +45,11 @@ if args.details and not args.city: parser.error('--details requires --city')
 fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldlicensedfacade.h"
+#ifdef FORME_FACADE_SOURCE_BUNDLE
+#include "formeworldlicensedfacadesource.h"
+#include <bit>
+#include <fstream>
+#endif
 #include "formeworldlicensedfacadematerial.h"
 #include "formeworldlicensedfacademips.h"
 #ifdef FORME_FACADE_NATIVE_SURROGATE
@@ -1264,6 +1271,63 @@ void checkActualFacadeMaterial(const City& input,const Details::Source& details,
     std::cout << "PASS exact facade material source 7 maps / 83886080 owned bytes / 109035 partially transparent glass texels; one B01 bay and fallback retained\n";
     checkActualFacadeMips(std::move(moved),frame,input,details,asset,b);
 }
+#ifdef FORME_FACADE_SOURCE_BUNDLE
+namespace FSB=ForMeWorldLicensedFacadeSource;
+void checkActualFacadeSourceBundle(const City& input,const Details::Source& details,const Fac::Geometry& independent,const Fac::Binding& b,const Snapshot& frame,int argc,char** argv)
+{
+    assert(argc==12);
+    using File=FSB::Integrity::SuppliedFile;
+    std::array<std::vector<std::byte>,11> bytes;
+    std::array<File,11> supplied{};
+    for (std::size_t i=0;i<bytes.size();++i)
+    {
+        bytes[i].resize(FSB::FILES[i].size);
+        std::ifstream file(argv[i+1],std::ios::binary);assert(file.read(reinterpret_cast<char*>(bytes[i].data()),static_cast<std::streamsize>(bytes[i].size())));
+        assert(file.peek()==std::char_traits<char>::eof());supplied[i]={FSB::FILES[i].path,bytes[i]};
+    }
+    auto bad=supplied;bad[0].name="../asset.manifest.json";assert(!FSB::Bundle::decode(bad));
+    bad=supplied;bad[1]=bad[0];assert(!FSB::Bundle::decode(bad));
+    assert(!FSB::Bundle::decode(std::span<const File>(supplied).first(10)));
+    bad=supplied;bad[2].bytes=bad[2].bytes.first(bad[2].bytes.size()-1);assert(!FSB::Bundle::decode(bad));
+    for (std::size_t i=0;i<bytes.size();++i)
+    {
+        bytes[i][bytes[i].size()/2]^=std::byte{1};assert(!FSB::Bundle::decode(supplied));bytes[i][bytes[i].size()/2]^=std::byte{1};
+    }
+    std::reverse(supplied.begin(),supplied.end());auto bundle=FSB::Bundle::decode(supplied);
+    assert(bundle && bundle->verified() && !bundle->runtimeReady() && bundle->bindingBytes());
+    assert(std::equal(bundle->bindingBytes()->bytes.begin(),bundle->bindingBytes()->bytes.end(),bytes[3].begin()));
+    for (std::size_t i=0;i<7;++i)
+    {
+        const auto texture=bundle->encodedTexture(i);assert(texture && texture->name==FSB::FILES[4+i].path && texture->bytes.size()==bytes[4+i].size());
+        assert(texture->bytes.data()!=bytes[4+i].data() && std::equal(texture->bytes.begin(),texture->bytes.end(),bytes[4+i].begin()));
+    }
+    const auto asset=bundle->geometry();assert(asset.primitives.size()==6 && !bundle->encodedTexture(7));
+    std::size_t vertices=0,triangles=0,scalars=0;
+    const auto equalBits=[&](float a,float b){assert(std::bit_cast<std::uint32_t>(a)==std::bit_cast<std::uint32_t>(b));++scalars;};
+    for (std::size_t i=0;i<6;++i)
+    {
+        const auto& a=asset.primitives[i];const auto& p=independent.primitives[i];
+        assert(a.material_index==p.material_index && a.alpha==p.alpha && a.double_sided==p.double_sided && a.positions.size()==p.positions.size());
+        assert(std::equal(a.indices.begin(),a.indices.end(),p.indices.begin(),p.indices.end()));
+        vertices+=a.positions.size();triangles+=a.indices.size()/3;
+        for (std::size_t j=0;j<a.positions.size();++j)
+        {
+            for (std::size_t k=0;k<3;++k) {equalBits(a.positions[j][k],p.positions[j][k]);equalBits(a.normals[j][k],p.normals[j][k]);}
+            for (std::size_t k=0;k<2;++k) equalBits(a.uv[j][k],p.uv[j][k]);
+        }
+    }
+    assert(vertices==7432 && triangles==9261 && scalars==59456);
+    const auto before=bundle->encodedTexture(0)->bytes.front();bytes[4].front()^=std::byte{1};assert(bundle->encodedTexture(0)->bytes.front()==before);
+    bytes[2].front()^=std::byte{1};bytes[3].front()^=std::byte{1};assert(bundle->bindingBytes()->bytes.front()!=bytes[3].front());
+    auto moved=std::move(*bundle);assert(moved.verified() && !bundle->verified() && bundle->geometry().primitives.empty() && !bundle->bindingBytes() && !bundle->encodedTexture(0));
+    const Fac::ExpectedPins pins{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA};
+    const auto projected=Fac::project(moved.geometry(),input,details,b,pins,frame); // independently supplied typed binding, not owner raw-JSON proof
+    const auto reference=Fac::project(independent,input,details,b,pins,frame);assert(projected && reference && Fac::matchesFrame(*projected,frame));
+    for (std::size_t i=0;i<6;++i) assert(projected->meshes[i].positions==reference->meshes[i].positions && projected->meshes[i].normals==reference->meshes[i].normals && projected->meshes[i].uv==reference->meshes[i].uv && projected->meshes[i].indices==reference->meshes[i].indices);
+    for (std::size_t i=0;i<27;++i) assert(projected->instances[i].id==reference->instances[i].id && projected->instances[i].projected_fallback_ids==reference->instances[i].projected_fallback_ids);
+    std::cout << "PASS fixed source bundle exact 11 file SHA pins / 21227484 bytes / 7432v 9261tri / 59456 bit-exact scalars, all file mutation negatives, owning encoded maps and binding bytes; typed facade projection unchanged\n";
+}
+#endif
 int main(int argc,char** argv)
 {
     (void)argc;(void)argv;
@@ -1409,6 +1473,7 @@ if args.city:
                 assignments.append(f'bayFallbacks[{n}]={cpp(q["projected_fallback_component_ids"])};facBays[{n}].projected_fallback_component_ids=bayFallbacks[{n}];')
             assignments.append('actualFac.sections=facSections;actualFac.bays=facBays;')
             assignments.append('checkActualFacade(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame);')
+            if args.facade_source_bundle: assignments.append('checkActualFacadeSourceBundle(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame,argc,argv);')
             if args.facade_materials: assignments.append('checkActualFacadeMaterial(generated,actualDetails,facadeFixture.geometry(),actualFac,*frame,argc,argv);')
             if args.entrance_dir:
                 ea=args.entrance_dir
@@ -1629,7 +1694,9 @@ public:
         compiler.extend(['-DFORME_FACADE_MIKK_REAL','-isystem',str(include),str(VIEW/'formeworldlicensedfacadetangents.cpp')])
     if args.facade_gpu_smoke_surrogate:
         compiler.extend(['-DFORME_FACADE_GPU_SMOKE_SURROGATE','-I',str(ROOT/'tests/forme/gpu_smoke_surrogate'),str(VIEW/'formeworldlicensedfacadegpusmoke.cpp')])
+    if args.facade_source_bundle: compiler.extend(['-DFORME_FACADE_SOURCE_BUNDLE',str(VIEW/'formeworldlicensedfacadesource.cpp'),str(VIEW/'formeworldpackageintegrity.cpp')])
     compiler.extend(['-I',str(VIEW),str(source),'-o',str(executable)])
+    if args.facade_source_bundle: compiler.append('-lcrypto')
     subprocess.run(compiler,check=True)
     raw_paths=[]
     if args.facade_materials:
@@ -1653,4 +1720,11 @@ public:
                 assert image.size==(2048,2048) and image.mode==('RGBA' if i==1 else 'RGB')
                 decoded=image.tobytes()
             target=work/f'facade-map-{i}.raw';target.write_bytes(decoded);raw_paths.append(str(target))
+    if args.facade_source_bundle:
+        names=('asset.manifest.json','urban_facade_subset.gltf','urban_facade_subset.bin')
+        textures=('textures/modular_urban_apartments_facade_objects_diff_2k.jpg','textures/objects_glass_rgba_2k.png',
+            'textures/modular_urban_apartments_facade_plaster_diff_2k.jpg','textures/modular_urban_apartments_facade_objects_nor_gl_2k.jpg',
+            'textures/modular_urban_apartments_facade_plaster_nor_gl_2k.jpg','textures/modular_urban_apartments_facade_objects_arm_2k.jpg',
+            'textures/modular_urban_apartments_facade_plaster_arm_2k.jpg')
+        raw_paths=[str(args.facade_dir/name) for name in names]+[str(args.facade_binding)]+[str(args.facade_dir/name) for name in textures]
     subprocess.run([str(executable),*raw_paths],input=' '.join(material_tokens),text=True,check=True)
