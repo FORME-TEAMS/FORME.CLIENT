@@ -3,6 +3,7 @@
  */
 #include "linden_common.h"
 #include "../formeworldlicensedlampnative.h"
+#include "../formeworldlicensedseatingnative.h"
 #include "lltut.h"
 #include <cstdint>
 #include <type_traits>
@@ -158,5 +159,126 @@ void world_lamp_native_object_t::test<1>()
             ensure("no UV rebase",a.uv[j].mV[0]==b.uv[j].mV[0] && a.uv[j].mV[1]==b.uv[j].mV[1]);
         }
     }
+}
+
+template<> template<>
+void world_lamp_native_object_t::test<2>()
+{
+    namespace SN=ForMeWorldLicensedSeatingNative;
+    namespace S=ForMeWorldLicensedSeating;
+    namespace F=ForMeWorldLicensedFacade;
+    static_assert(!std::is_copy_constructible_v<SN::Stage> && std::is_move_constructible_v<SN::Stage>);
+    Fixture source; // synthetic prior lamp source; adapt labels/bench envelope for this fixture only
+    source.parent.source_mass_sha256=source.binding.source_mass_sha256=F::MASS_SHA;
+    source.parent.source_details_sha256=source.binding.source_details_sha256=F::DETAILS_SHA;
+    source.parent.source_promenades_sha256=source.binding.source_promenades_sha256=F::PROMENADE_SHA;
+    source.parent.source_inventory_sha256=source.binding.source_inventory_sha256=F::INVENTORY_SHA;
+    source.parent.terrain_sha256=source.binding.terrain_sha256=F::TERRAIN_SHA;
+    std::array<S::Replacement,S::REPLACEMENTS> replacements{};
+    std::array<std::array<Lamp::Rect,2>,Lamp::PLACEMENTS> variants{};
+    std::array<std::size_t,Lamp::PLACEMENTS> counts{};
+    std::array<Lamp::Rect,Lamp::PLACEMENTS> prior_expanded{};
+    for (std::size_t i=0;i<Lamp::PLACEMENTS;++i)
+    {
+        auto& p=source.placements[i];counts[i]=1;
+        if (p.asset_id==S::FALLBACK)
+        {
+            const auto o=S::Detail::rotated(S::FALLBACK_LOCAL,p.quarter_turns_ccw);
+            p.bounds={p.origin[0]+o[0],p.origin[1]+o[1],p.origin[0]+o[2],p.origin[1]+o[3]};
+        }
+        variants[i][0]=p.bounds;prior_expanded[i]=p.bounds;
+        if (i>=12 && i<24)
+        {
+            variants[i][1]=source.replacements[i-12].replacement_bounds;prior_expanded[i]=variants[i][1];counts[i]=2;
+        }
+        if (i<12)
+        {
+            const auto r=S::Detail::rotated(S::LOCAL,p.quarter_turns_ccw);
+            const Lamp::Rect box{p.origin[0]+r[0],p.origin[1]+r[1],p.origin[0]+r[2],p.origin[1]+r[3]};
+            variants[i][1]=box;counts[i]=2;
+            replacements[i]={p.id,p.source_piece_id,S::FALLBACK,S::ASSET,p.quarter_turns_ccw,p.origin,{p.origin[0],p.origin[1],100.01},box,
+                100.01-100,100.01,100.02,4,2,2,2};
+        }
+    }
+    double minimum=std::numeric_limits<double>::infinity(),prior_min=minimum;std::size_t comparisons=0;
+    for (std::size_t i=0;i<Lamp::PLACEMENTS;++i) for (std::size_t j=0;j<i;++j)
+    {
+        prior_min=std::min(prior_min,Lamp::Detail::clearance(prior_expanded[i],prior_expanded[j]));
+        for (std::size_t a=0;a<counts[i];++a) for (std::size_t b=0;b<counts[j];++b)
+        {++comparisons;minimum=std::min(minimum,Lamp::Detail::clearance(variants[i][a],variants[j][b]));}
+    }
+    source.binding.minimum_all_instance_pair_clearance=prior_min;
+    const S::Binding binding{1,"licensed-street-seating-visual-source-replacements",Mass::WORLD,Mass::TILE,"FORME_WORLD_GLOBAL_METRES_X_EAST_Y_NORTH_Z_UP",S::MANIFEST_PATH,S::ASSET,
+        "Visual authoring only; original bench assets and IDs retained as fallback, no runtime substitution, collisions, or usable seat interaction; original yaw preserved and source front oriented toward local +Y.",
+        S::MANIFEST_SHA,S::LAMP_BINDING_SHA,Lamp::STREET_SHA,F::PROMENADE_SHA,F::DETAILS_SHA,F::MASS_SHA,F::INVENTORY_SHA,F::TERRAIN_SHA,S::ENU_MATRIX,1,{1,1,1},
+        S::VERTICES,S::TRIANGLES,S::REPLACEMENTS,Lamp::PLACEMENTS-S::REPLACEMENTS,S::VERTICES*S::REPLACEMENTS,S::TRIANGLES*S::REPLACEMENTS,comparisons,minimum,replacements};
+    const S::ExpectedPins pins{S::MANIFEST_SHA,Lamp::STREET_SHA,S::LAMP_BINDING_SHA,Lamp::MANIFEST_SHA};
+    std::array<S::Part,S::PARTS> parts{};
+    std::array<std::vector<Lamp::RenderPosition>,S::PARTS> positions,normals;
+    std::array<std::vector<Lamp::UV>,S::PARTS> uv,uv1;
+    std::array<std::vector<std::uint16_t>,S::PARTS> indices;
+    for (std::size_t i=0;i<S::PARTS;++i)
+    {
+        const auto& b=S::BOUNDS[i];
+        const Lamp::RenderPosition a{float(b[0]),float(b[2]),-float(b[1])},c{float(b[3]),float(b[2]),-float(b[1])},d{float(b[0]),float(b[5]),-float(b[4])};
+        positions[i].resize(S::VCOUNTS[i],a);positions[i][1]=c;positions[i][2]=d;
+        normals[i].resize(S::VCOUNTS[i],{0,1,0});uv[i].resize(S::VCOUNTS[i],{0,0});uv[i][1]={1,0};uv[i][2]={0,1};
+        if (i==8) uv1[i].resize(S::VCOUNTS[i],{.5f,.5f}); // valid preserved auxiliary degenerate UV1
+        for (std::size_t k=0;k<S::TCOUNTS[i];++k) indices[i].insert(indices[i].end(),{0,1,2});
+        parts[i]={S::NAMES[i],{S::MATERIAL_ORDER[i],Lamp::AlphaMode::Opaque,true,positions[i],normals[i],uv[i],indices[i]},uv1[i]};
+    }
+    const S::Geometry asset{S::ASSET,"CC0-1.0",S::MANIFEST_SHA,S::GLTF_SHA,S::BUFFER_SHA,parts};
+    const auto index=grid();ensure("seat index",index.has_value());
+    Controller controller,other;
+    const auto owner=controller.attach("seat-native",index->identity(),*index),foreign=other.attach("seat-native",index->identity(),*index);
+    ensure("seat owner",owner.has_value() && foreign.has_value());
+    Inputs request{{3400,4400,200},{0,0},0,0,0,1,{}};
+    ensure("seat frame",controller.update(*owner,1,request) && other.update(*foreign,1,request));
+    const auto frame=controller.snapshot(),foreign_frame=other.snapshot();ensure("seat snapshots",frame.has_value() && foreign_frame.has_value());
+    const auto reference=S::project(asset,source.parent,source.geometry,source.binding,binding,pins,*frame);
+    auto stage=SN::Stage::build(asset,source.parent,source.geometry,source.binding,binding,pins,*frame);
+    ensure("native synthetic seat stage",reference.has_value() && stage.has_value());
+    ensure("native seat current frame",stage->matchesFrame(*frame) && !stage->matchesFrame(*foreign_frame) && !stage->runtimeReady() &&
+        stage->sourcePins().lamp_binding_sha256==S::LAMP_BINDING_SHA);
+    std::size_t nv=0,nt=0,aux=0;
+    for (std::size_t i=0;i<S::PARTS;++i)
+    {
+        const auto& p=reference->parts[i];const auto& a=stage->parts()[i];const auto& m=a.primary;const auto& b=p.primary;
+        nv+=m.local_positions.size();nt+=m.indices.size()/3;aux+=a.uv_secondary.size();
+        ensure("native part shape",a.name==p.name && m.material_index==b.material_index && m.alpha==b.alpha && m.double_sided==b.double_sided &&
+            m.local_positions.size()==b.positions.size() && m.local_normals.size()==b.normals.size() && m.uv.size()==b.uv.size() && m.indices==b.indices && a.uv_secondary.size()==p.uv_secondary.size());
+        for (std::size_t j=0;j<b.positions.size();++j)
+        {
+            ensure("native aligned local part",reinterpret_cast<std::uintptr_t>(&m.local_positions[j])%alignof(LLVector4a)==0 &&
+                reinterpret_cast<std::uintptr_t>(&m.local_normals[j])%alignof(LLVector4a)==0);
+            for (S32 k=0;k<3;++k) ensure("native local XYZ",m.local_positions[j][k]==b.positions[j][k] && m.local_normals[j][k]==b.normals[j][k]);
+            ensure("native W and original UV0",m.local_positions[j][3]==0 && m.local_normals[j][3]==0 && m.uv[j].mV[0]==b.uv[j][0] && m.uv[j].mV[1]==b.uv[j][1]);
+        }
+        for (std::size_t j=0;j<a.uv_secondary.size();++j)
+            ensure("native unused original UV1",a.uv_secondary[j].mV[0]==p.uv_secondary[j][0] && a.uv_secondary[j].mV[1]==p.uv_secondary[j][1]);
+    }
+    ensure("native seat counts",nv==9929 && nt==12498 && aux==708 && stage->instances().size()==12 && stage->fallbacks().size()==28);
+    for (std::size_t i=0;i<stage->instances().size();++i)
+    {
+        const auto& a=stage->instances()[i];const auto& b=reference->instances[i];
+        ensure("native separate translation/cardinal yaw",a.id==b.id && a.source_piece_id==b.source_piece_id && a.global_origin==b.global_origin && a.quarter_turns_ccw==b.quarter_turns_ccw &&
+            a.global_bounds==b.global_bounds && a.render_bounds==b.render_bounds && a.render_origin[3]==0);
+        for (S32 k=0;k<3;++k) ensure("native translation lanes",a.render_origin[k]==b.render_origin[k]);
+    }
+    for (std::size_t i=0;i<stage->fallbacks().size();++i)
+    {
+        const auto& a=stage->fallbacks()[i];const auto& b=reference->fallbacks[i];
+        ensure("native original fallback retained",a.id==b.id && a.asset_id==b.asset_id && a.source_piece_id==b.source_piece_id && a.origin==b.origin && a.quarter_turns_ccw==b.quarter_turns_ccw && a.bounds==b.bounds);
+    }
+    auto bad=source.binding;bad.source_asset_manifest_sha256="bad";
+    ensure("native invalid prior lamp",!SN::Stage::build(asset,source.parent,source.geometry,bad,binding,pins,*frame));
+    const auto* first=stage->parts()[0].primary.local_positions.data();SN::Stage moved(std::move(*stage));
+    ensure("native seat move",stage->instances().empty() && stage->fallbacks().empty() && stage->parts()[0].primary.local_positions.empty() && stage->parts()[8].uv_secondary.empty() &&
+        !stage->matchesFrame(*frame) && moved.parts()[0].primary.local_positions.data()==first && moved.matchesFrame(*frame));
+    auto rebased=*frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    const auto next=SN::Stage::build(asset,source.parent,source.geometry,source.binding,binding,pins,rebased);
+    ensure("native seat rebase",next.has_value() && next->matchesFrame(rebased) && !moved.matchesFrame(rebased));
+    for (std::size_t i=0;i<S::PARTS;++i) for (std::size_t j=0;j<next->parts()[i].primary.local_positions.size();++j)
+        for (S32 k=0;k<4;++k) ensure("native no coordinate bake",next->parts()[i].primary.local_positions[j][k]==moved.parts()[i].primary.local_positions[j][k]);
 }
 }
