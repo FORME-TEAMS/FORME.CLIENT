@@ -95,6 +95,25 @@ bool LLToolGameLook::permitted() const
         LLToolMgr::getInstance()->getCurrentTool() == LLToolPie::getInstance();
 }
 
+bool LLToolGameLook::activeAndPermitted()
+{
+    return mOwnCursor && hasMouseCapture() && permitted() &&
+        gViewerWindow->getCursorHidden() && gViewerWindow->getWindow()->isCursorHidden();
+}
+
+bool LLToolGameLook::refreshViewport()
+{
+    const LLRect scaled = gViewerWindow->getWorldViewRectScaled();
+    const LLRect raw = gViewerWindow->getWorldViewRectRaw();
+    const LLVector2 scale = gViewerWindow->getDisplayScale();
+    const bool changed = scaled != mCaptureWorldScaled || raw != mCaptureWorldRaw ||
+        scale != mCaptureScale;
+    mCaptureWorldScaled = scaled;
+    mCaptureWorldRaw = raw;
+    mCaptureScale = scale;
+    return changed;
+}
+
 bool LLToolGameLook::start()
 {
     if (!permitted() || gFocusMgr.getMouseCapture() || gViewerWindow->getCursorHidden() ||
@@ -105,6 +124,12 @@ bool LLToolGameLook::start()
     if (!hasMouseCapture()) return false;
     mOwnCursor = true;
     gViewerWindow->hideCursor();
+    if (!activeAndPermitted())
+    {
+        cancel();
+        return false;
+    }
+    refreshViewport();
     gViewerWindow->moveCursorToCenter();
     return true;
 }
@@ -128,7 +153,7 @@ void LLToolGameLook::validateActive(bool ui_enabled)
     // A swallowed down still owns its matching up after a disconnect or
     // teleport. Only a new physical down, focus loss or teardown retires it.
     if (instanceExists() && getInstance()->hasMouseCapture() &&
-        (!ui_enabled || !getInstance()->permitted()))
+        (!ui_enabled || !getInstance()->activeAndPermitted()))
         cancel();
 }
 
@@ -145,10 +170,17 @@ void LLToolGameLook::onMouseCaptureLost()
 
 bool LLToolGameLook::handleHover(S32, S32, MASK)
 {
-    if (!hasMouseCapture() || !permitted())
+    if (!activeAndPermitted())
     {
         cancel();
         return false;
+    }
+    // updateUI updates the viewport before hover. Old-origin motion is not
+    // valid for a resized/repositioned or newly scaled viewport.
+    if (refreshViewport())
+    {
+        gViewerWindow->moveCursorToCenter();
+        return true;
     }
     const S32 dx = gViewerWindow->getCurrentMouseDX(), dy = gViewerWindow->getCurrentMouseDY();
     static LLCachedControl<F32> sensitivity_setting(gSavedSettings, "ForMeGameLookSensitivity");
@@ -195,7 +227,7 @@ bool LLToolGameLook::consumeExitClick(EMouseClickType clicktype, bool down)
         // becomes invalid before the captor is dispatched, the captor rechecks.
         const bool suppressed_double = clicktype == CLICK_DOUBLELEFT && look->mSuppressNextDoubleLeft;
         *pending = suppressed_double || (look->hasMouseCapture() &&
-            (clicktype != CLICK_RIGHT || !look->permitted()));
+            (clicktype != CLICK_RIGHT || !look->activeAndPermitted()));
         // A platform double-click may follow a swallowed left down/up even
         // after capture has ended. Retire that click sequence once; a real
         // new left down starts a fresh sequence and removes this suppression.
@@ -214,7 +246,7 @@ bool LLToolGameLook::handleAnyMouseClick(S32, S32, MASK, EMouseClickType clickty
     // ViewerWindow normally consumes the matching exit-click pair before
     // dispatch. Recheck RMB eligibility in case state changed since that gate.
     if (consumeExitClick(clicktype, down)) return true;
-    const bool allowed = hasMouseCapture() && permitted();
+    const bool allowed = activeAndPermitted();
     cancel();
     if (down && clicktype == CLICK_RIGHT)
     {
@@ -227,8 +259,7 @@ bool LLToolGameLook::handleAnyMouseClick(S32, S32, MASK, EMouseClickType clickty
 
 bool LLToolGameLook::handleScrollWheel(S32, S32, S32 clicks)
 {
-    if (!mOwnCursor || !hasMouseCapture() || !permitted() || !gKeyboard ||
-        !gViewerWindow->getCursorHidden() || !gViewerWindow->getWindow()->isCursorHidden())
+    if (!activeAndPermitted() || !gKeyboard)
     {
         cancel();
         return true;
@@ -251,8 +282,7 @@ bool LLToolGameLook::handleScrollWheel(S32, S32, S32 clicks)
     // Its accepted mouselook transition releases our cursor before changing mode.
     // No UI redispatch: the hidden cursor must not scroll an underlying panel.
     gAgentCamera.handleScrollWheel(clicks);
-    if (hasMouseCapture() && (!mOwnCursor || !permitted() ||
-        !gViewerWindow->getCursorHidden() || !gViewerWindow->getWindow()->isCursorHidden())) cancel();
+    if (hasMouseCapture() && !activeAndPermitted()) cancel();
     return true;
 }
 

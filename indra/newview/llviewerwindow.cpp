@@ -4758,8 +4758,10 @@ void LLViewerWindow::moveCursorToCenter()
 
     if (mouse_warp)
     {
-        S32 x = getWorldViewWidthScaled() / 2;
-        S32 y = getWorldViewHeightScaled() / 2;
+        // LLUI expects scaled screen coordinates, not viewport-local offsets.
+        const LLRect world = getWorldViewRectScaled();
+        const S32 x = world.mLeft + world.getWidth() / 2;
+        const S32 y = world.mBottom + world.getHeight() / 2;
 
         LLUI::getInstance()->setMousePositionScreen(x, y);
 
@@ -5495,15 +5497,22 @@ void LLViewerWindow::updateWorldViewRect(bool use_full_window)
         new_world_rect.mTop = ll_round((F32)new_world_rect.mTop * mDisplayScale.mV[VY]);
     }
 
-    if (mWorldViewRectRaw != new_world_rect)
+    const bool raw_changed = mWorldViewRectRaw != new_world_rect;
+    const LLRect new_scaled = calcScaledRect(new_world_rect, mDisplayScale);
+    if (raw_changed || mWorldViewRectScaled != new_scaled)
     {
-        mWorldViewRectRaw = new_world_rect;
-        gResizeScreenTexture = true;
-        LLViewerCamera::getInstance()->setViewHeightInPixels( mWorldViewRectRaw.getHeight() );
-        LLViewerCamera::getInstance()->setAspect( getWorldViewAspectRatio() );
+        if (raw_changed)
+        {
+            mWorldViewRectRaw = new_world_rect;
+            gResizeScreenTexture = true;
+            LLViewerCamera::getInstance()->setViewHeightInPixels( mWorldViewRectRaw.getHeight() );
+            LLViewerCamera::getInstance()->setAspect( getWorldViewAspectRatio() );
+        }
 
+        // A DPI/UI-scale change can leave raw GL bounds untouched.
+        // Refresh logical coordinates even when no render target resize is needed.
         LLRect old_world_rect_scaled = mWorldViewRectScaled;
-        mWorldViewRectScaled = calcScaledRect(mWorldViewRectRaw, mDisplayScale);
+        mWorldViewRectScaled = new_scaled;
 
         // sending a signal with a new WorldView rect
         mOnWorldViewRectUpdated(old_world_rect_scaled, mWorldViewRectScaled);

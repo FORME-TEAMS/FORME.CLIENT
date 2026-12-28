@@ -111,6 +111,19 @@ assert 'typedef LLSafeHandle<LLObjectSelection> LLObjectSelectionHandle;' in sel
 assert 'S32 getObjectCount();' in select_header
 assert 'ESelectType getSelectType() const' in select_header
 
+# Native center and viewport refresh execute verbatim in the recorder.
+# LLUI scales absolute screen coordinates; platform GL/window conversion is
+# an explicit fixture identity (real OS cursor/DPI acceptance remains pending).
+center_start=window.index('void LLViewerWindow::moveCursorToCenter()')
+native_center=window[center_start:window.index('//////////////////////////////////////////////////////////////////////',center_start)]
+native_update=window[window.index('void LLViewerWindow::updateWorldViewRect('):window.index('void LLViewerWindow::saveLastMouse(')]
+native_scale=window[window.index('LLRect  LLViewerWindow::calcScaledRect('):window.index('S32 LLViewerWindow::getChatConsoleBottomPad()')]
+ui_source=(ROOT/'indra/llui/llui.cpp').read_text()
+native_screen=ui_source[ui_source.index('void LLUI::setMousePositionScreen('):ui_source.index('void LLUI::getMousePositionScreen(')]
+assert 'mWindow->getCursorDelta(&delta)' in window
+assert 'mWorldViewPlaceholder.get()->calcScreenRect()' in native_update
+assert 'updateWorldViewRect(world_view_uses_full_window);' in window
+assert 'LLCoordGL(screen_x, screen_y).convert()' in native_screen
 actual=source[source.index('LLToolGameLook::LLToolGameLook()'):source.index('// Globals')]
 assert 'pickAsync' not in actual and 'agent_push_forward' not in actual and 'LLTool::handleMouse' not in actual
 class_decl=header[header.index('class LLToolGameLook :'):header.index('extern bool gCameraBtnOrbit;')]
@@ -146,7 +159,13 @@ enum EMouseClickType{CLICK_LEFT,CLICK_RIGHT,CLICK_MIDDLE,CLICK_DOUBLELEFT,CLICK_
 enum{STATE_STARTED=2,RLV_BHVR_SETCAM_UNLOCK=1,VX=0,VY=1,VZ=2,MASK_NONE=0,MASK_SHIFT=1,MASK_CONTROL=2,SELECT_TYPE_HUD=3,CAMERA_MODE_THIRD_PERSON=4,CAMERA_MODE_FOLLOW=5,CAMERA_MODE_MOUSELOOK=6};
 constexpr float F_SQRT2=1.4142135623730950488016887242097f,MIN_ZOOM_FRACTION=0.25f,MAX_ZOOM_FRACTION=8.f;
 float llmax(float a,float b){return std::max(a,b);} float llclamp(float v,float a,float b){return std::clamp(v,a,b);}
-struct LLCoordGL{int mX=0,mY=0;}; int ll_round(float x){return static_cast<int>(x);}
+struct LLRect{int mLeft=0,mTop=0,mRight=0,mBottom=0;int getWidth()const{return mRight-mLeft;}int getHeight()const{return mTop-mBottom;}bool operator==(const LLRect&)const=default;};
+struct LLVector2{float mV[2]={1.f,1.f};bool operator==(const LLVector2&)const=default;};
+struct LLCoordGL{int mX=0,mY=0;void set(int x,int y){mX=x;mY=y;}LLCoordGL convert()const{return *this;}bool operator==(const LLCoordGL&)const=default;};
+int ll_round(float x){return static_cast<int>(std::floor(x+.5f));} int llmax(int a,int b){return std::max(a,b);}
+#define LL_RECORD_BLOCK_TIME(x) ((void)0)
+bool gResizeScreenTexture=false;
+struct LLViewerCamera{int heights=0,aspects=0;static LLViewerCamera* getInstance(){static LLViewerCamera t;return &t;}void setViewHeightInPixels(int){++heights;}void setAspect(float){++aspects;}};
 #define LL_INFOS() std::cerr
 #define LL_DEBUGS(x) std::cerr
 #define LL_ENDL std::endl
@@ -171,22 +190,34 @@ struct LLToolCamera:LLTool {LLToolCamera():LLTool("native"){}static LLToolCamera
 struct LLToolPie:LLTool {LLToolPie():LLTool("pie"){}static LLToolPie* getInstance(){static LLToolPie t;return &t;}};
 struct LLToolMgr {LLTool* base=LLToolPie::getInstance(),*current=base;static LLToolMgr* getInstance(){static LLToolMgr t;return &t;} LLTool* getBaseTool(){return base;}LLTool* getCurrentTool(){return current;}};
 using LLMouseHandler=LLTool;
-struct LLView {static inline bool sDebugMouseHandling=false; static inline std::string sMouseHandlerMessage;};
+struct Window;
+struct LLView {static inline bool sDebugMouseHandling=false; static inline std::string sMouseHandlerMessage;static Window* getWindow();};
 struct Menu {void resetMenuTrigger(){}}; Menu* gMenuBarView=nullptr;
-struct LLUI{static LLUI* getInstance(){static LLUI t;return &t;}void resetMouseIdleTimer(){}};
+struct LLUI{static inline LLVector2 scale;static LLUI* getInstance(){static LLUI t;return &t;}static const LLVector2& getScaleFactor(){return scale;}void resetMouseIdleTimer(){}void setMousePositionScreen(int,int);};
 struct LLViewerEventRecorder {static LLViewerEventRecorder& instance(){static LLViewerEventRecorder t;return t;} void setMouseGlobalCoords(int,int){} void logMouseEvent(std::string,std::string){}};
 struct View {bool visible=true;bool isInVisibleChain()const{return visible;}bool getVisible()const{return visible;}};
 struct Main {View* hud=nullptr;View* findChildView(const char*,bool){return hud;}};
-struct Window {bool shown=true,minimized=false,hidden=false,wrap=false;int capture=0,release=0;bool clipped=false;void captureMouse(){++capture;}void releaseMouse(){++release;}void setMouseClipping(bool v){clipped=v;}bool getVisible(){return shown;}bool getMinimized(){return minimized;}bool isCursorHidden(){return hidden;}bool isWrapMouse()const{return wrap;}};
+struct Window {bool shown=true,minimized=false,hidden=false,wrap=false;int capture=0,release=0,warps=0;LLCoordGL pos;void setCursorPosition(LLCoordGL p){pos=p;++warps;}bool clipped=false;void captureMouse(){++capture;}void releaseMouse(){++release;}void setMouseClipping(bool v){clipped=v;}bool getVisible(){return shown;}bool getMinimized(){return minimized;}bool isCursorHidden(){return hidden;}bool isWrapMouse()const{return wrap;}};
 using LLWindow=Window;
-struct LLViewerWindow {Main main;Window window;Window* mWindow=&window;struct {float mV[2]={1.f,1.f};}mDisplayScale;int ordinary=0,pies=0;LLTool* replace_on_show=nullptr;
- bool handleAnyMouseClick(LLWindow*,LLCoordGL,MASK,EMouseClickType,bool,bool&);void handlePieMenu(int,int,MASK){++pies;}int width=640,height=480,dx=0,dy=0,hides=0,shows=0,centres=0,wheel=0;bool left=false,right=false,middle=false,root=true;bool &mLeftMouseDown=left,&mRightMouseDown=right,&mMiddleMouseDown=middle;
+struct Placeholder{LLRect rect;LLRect calcScreenRect()const{return rect;}};
+struct PlaceholderHandle{Placeholder* value=nullptr;Placeholder* get()const{return value;}};
+struct LLViewerWindow {Main main;Window window;Window* mWindow=&window;LLVector2 mDisplayScale;int ordinary=0,pies=0;LLTool* replace_on_show=nullptr;
+ LLRect mWindowRectRaw{0,480,640,0},mWorldViewRectRaw{0,480,640,0},mWorldViewRectScaled{0,480,640,0};
+ PlaceholderHandle mWorldViewPlaceholder;LLRect old_signal,new_signal;int signals=0;
+ void mOnWorldViewRectUpdated(LLRect old_rect,LLRect new_rect){old_signal=old_rect;new_signal=new_rect;++signals;}
+ static LLRect calcScaledRect(const LLRect&,const LLVector2&);void updateWorldViewRect(bool);
+ float getWorldViewAspectRatio()const{return float(mWorldViewRectRaw.getWidth())/mWorldViewRectRaw.getHeight();}
+ LLCoordGL mCurrentMousePoint,mLastMousePoint,mCurrentMouseDelta;
+ bool handleAnyMouseClick(LLWindow*,LLCoordGL,MASK,EMouseClickType,bool,bool&);void handlePieMenu(int,int,MASK){++pies;}int &width=mWorldViewRectScaled.mRight,&height=mWorldViewRectScaled.mTop,&dx=mCurrentMouseDelta.mX,&dy=mCurrentMouseDelta.mY;
+ int hides=0,shows=0,wheel=0;bool left=false,right=false,middle=false,root=true;bool &mLeftMouseDown=left,&mRightMouseDown=right,&mMiddleMouseDown=middle;
  Window* getWindow(){return &window;}Main* getMainView(){return root?&main:nullptr;}
  bool getCursorHidden(){return window.hidden;}bool getLeftMouseDown(){return left;}bool getMiddleMouseDown(){return middle;}bool getRightMouseDown(){return right;}
- int getWorldViewWidthScaled(){return width;}int getWorldViewHeightScaled(){return height;}int getCurrentMouseDX(){return dx;}int getCurrentMouseDY(){return dy;}
+ LLRect getWorldViewRectScaled()const{return mWorldViewRectScaled;}LLRect getWorldViewRectRaw()const{return mWorldViewRectRaw;}const LLVector2& getDisplayScale()const{return mDisplayScale;}
+ int getWorldViewWidthScaled(){return mWorldViewRectScaled.getWidth();}int getWorldViewHeightScaled(){return mWorldViewRectScaled.getHeight();}int getCurrentMouseDX(){return dx;}int getCurrentMouseDY(){return dy;}
  void hideCursor(){window.hidden=true;++hides;}void showCursor(){window.hidden=false;++shows;if(replace_on_show){gFocusMgr.setMouseCapture(replace_on_show);replace_on_show=nullptr;}}
- void moveCursorToCenter(){dx=dy=0;++centres;}void handleScrollWheel(int n){assert(gFocusMgr.capture==nullptr);wheel+=n;}
+ void moveCursorToCenter();void handleScrollWheel(int n){assert(gFocusMgr.capture==nullptr);wheel+=n;}
 } viewer,*gViewerWindow=&viewer;
+Window* LLView::getWindow(){return &viewer.window;}
 struct LLStartUp {static inline int state=STATE_STARTED;static int getStartupState(){return state;}};
 bool gDisconnected=false;struct LLAgent{enum{TELEPORT_NONE=0};bool init=true;int teleport=0;bool isInitialized(){return init;}int getTeleportState(){return teleport;}}gAgent;
 struct Avatar{bool sitting=false;bool isSitting(){return sitting;}}avatar,*gAgentAvatarp=&avatar;bool isAgentAvatarValid(){return gAgentAvatarp!=nullptr;}
@@ -207,7 +238,7 @@ struct Saved{bool freeze=false,disable_wheel=false,enable_mouselook=true,invert_
  bool getBOOL(const char* key){std::string k(key);return k=="EnableMouselook"?enable_mouselook:k=="FSDisableMouseWheelCameraZoom"?disable_wheel:k=="ForMeGameLookInvertVertical"?invert_vertical:freeze;}
  float getF32(const char* key){std::string k(key);assert(k=="ForMeGameLookSensitivity"||k=="ForMeGameLookVerticalScale");return k=="ForMeGameLookVerticalScale"?vertical:sensitivity;}int getS32(const char*){return warp;}LLVector3d getVector3d(const char*){return {};}LLVector3 getVector3(const char*){return {};}
  void setVector3d(const char*,LLVector3d){++writes;}void setVector3(const char*,LLVector3){++writes;}}gSavedSettings;
-template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k):key(k){}operator T()const{if constexpr(std::is_same_v<T,F32>)return gSavedSettings.getF32(key);else return gSavedSettings.getBOOL(key);}};
+template<class T>struct LLCachedControl{const char* key;LLCachedControl(Saved&,const char* k,T = T{}):key(k){}operator T()const{if constexpr(std::is_same_v<T,F32>)return gSavedSettings.getF32(key);else if constexpr(std::is_same_v<T,S32>)return gSavedSettings.getS32(key);else return gSavedSettings.getBOOL(key);}T operator()()const{return static_cast<T>(*this);}};
 struct Keyboard{MASK mask=MASK_NONE;MASK currentMask(bool){return mask;}}keyboard,*gKeyboard=&keyboard;
 struct Selection{int count=0,type=0;int getObjectCount(){return count;}int getSelectType()const{return type;}}selection;
 struct LLObjectSelectionHandle{
@@ -228,6 +259,28 @@ struct LLViewerInput{int globals=0;std::function<void()> global_hook;void handle
 scenarios=r'''
 int main(){
  View hud;viewer.main.hud=&hud;morph.visible=false;
+ // Native scaled viewport signal, raw-only resize, DPI-only change,
+ // placeholder absolute origin and shared native mouse recenter.
+ auto* vc=LLViewerCamera::getInstance();
+ auto centre_is=[&](int x,int y,int rx,int ry){assert(viewer.mCurrentMousePoint==(LLCoordGL{x,y}));assert(viewer.mLastMousePoint==(LLCoordGL{x,y}));assert(viewer.window.pos==(LLCoordGL{rx,ry}));assert(viewer.dx==0&&viewer.dy==0);};
+ viewer.updateWorldViewRect(true);assert(viewer.signals==0&&!gResizeScreenTexture);
+ viewer.dx=2;viewer.dy=-7;viewer.moveCursorToCenter();centre_is(320,240,320,240);
+ viewer.mDisplayScale={{2.f,1.5f}};LLUI::scale=viewer.mDisplayScale;
+ viewer.updateWorldViewRect(true);assert(viewer.signals==1&&!gResizeScreenTexture&&vc->heights==0&&vc->aspects==0);
+ assert(viewer.old_signal==(LLRect{0,480,640,0})&&viewer.new_signal==(LLRect{0,320,320,0}));
+ viewer.moveCursorToCenter();centre_is(160,160,320,240);
+ viewer.updateWorldViewRect(true);assert(viewer.signals==1);
+ Placeholder ph{{31,137,132,22}};viewer.mWorldViewPlaceholder.value=&ph;
+ viewer.updateWorldViewRect(false);
+ assert(gResizeScreenTexture&&vc->heights==1&&vc->aspects==1&&viewer.signals==2);
+ assert(viewer.mWorldViewRectRaw==(LLRect{62,206,264,33})&&viewer.mWorldViewRectScaled==(LLRect{31,137,132,22}));
+ viewer.moveCursorToCenter();centre_is(81,79,162,119);
+ // Existing MouseWarpMode policy: disabled and wrap-dependent.
+ int warps=viewer.window.warps;gSavedSettings.warp=2;viewer.dx=5;viewer.moveCursorToCenter();assert(viewer.window.warps==warps&&viewer.dx==5);
+ gSavedSettings.warp=0;viewer.moveCursorToCenter();assert(viewer.window.warps==warps);
+ viewer.window.wrap=true;viewer.moveCursorToCenter();assert(viewer.window.warps==warps+1);centre_is(81,79,162,119);
+ viewer.window.wrap=false;gSavedSettings.warp=1;viewer.mDisplayScale={{1.f,1.f}};LLUI::scale=viewer.mDisplayScale;
+ viewer.updateWorldViewRect(true);assert(viewer.mWorldViewRectScaled==(LLRect{0,480,640,0}));
  LLTool other("other");auto* look=LLToolGameLook::getInstance();
  auto denied=[&]{int h=viewer.hides;assert(!LLToolGameLook::toggle());assert(viewer.hides==h&&!look->hasMouseCapture());};
  gDisconnected=true;denied();gDisconnected=false;LLStartUp::state=0;denied();LLStartUp::state=STATE_STARTED;
@@ -254,12 +307,25 @@ int main(){
  key(0,true,false,true,true);key(0,false,false,true,false);key(0,false,true,false,false);assert(look->hasMouseCapture());
  viewer.dx=16;viewer.dy=-8;assert(look->handleHover(0,0,0));assert(gAgentCamera.around==1&&gAgentCamera.over==1);
  assert(std::fabs(gAgentCamera.a+16*360.f*DEG_TO_RAD/640)<1e-5f&&std::fabs(gAgentCamera.b-8*360.f*DEG_TO_RAD/640)<1e-5f);
+ // Changed origin, dimensions and display scale each discard current motion
+ // once while retaining hidden Q capture. The next unchanged hover orbits.
+ auto stale=[&]{int a=gAgentCamera.around,b=gAgentCamera.over,w=viewer.window.warps;viewer.dx=123;viewer.dy=-234;
+   assert(look->handleHover(0,0,0)&&look->hasMouseCapture()&&viewer.window.hidden);
+   assert(gAgentCamera.around==a&&gAgentCamera.over==b&&viewer.window.warps==w+1&&viewer.dx==0&&viewer.dy==0);
+   viewer.dx=1;viewer.dy=1;assert(look->handleHover(0,0,0)&&gAgentCamera.around==a+1&&gAgentCamera.over==b+1);
+ };
+ viewer.mWorldViewRectScaled={17,501,657,21};stale();
+ viewer.mWorldViewRectScaled={17,500,656,21};stale();
+ viewer.mWorldViewRectRaw={34,750,1312,32};stale();
+ viewer.mDisplayScale={{2.f,1.5f}};LLUI::scale=viewer.mDisplayScale;stale();
+ viewer.mWorldViewRectScaled={0,480,640,0};viewer.mWorldViewRectRaw=viewer.mWorldViewRectScaled;
+ viewer.mDisplayScale={{1.f,1.f}};LLUI::scale=viewer.mDisplayScale;stale();
  // Exact default parity and finite, bounded local-only setting reads across
  // native viewport sizes. Nonfinite/saved out-of-range values are not rewritten.
  struct Case {float raw,effective;};const float inf=std::numeric_limits<float>::infinity(),nan=std::numeric_limits<float>::quiet_NaN();
  const std::vector<Case> sensitivities{{.25f,.25f},{.5f,.5f},{1.f,1.f},{1.55f,1.55f},{3.f,3.f},{0.f,.25f},{-8.f,.25f},{300.f,3.f},{inf,1.f},{-inf,1.f},{nan,1.f}};
  int writes_before=gSavedSettings.writes;
- for(int width:{320,640,1920}){viewer.width=width;
+ for(int width:{320,640,1920}){viewer.width=width;stale();
     for(auto c:sensitivities){gSavedSettings.sensitivity=c.raw;viewer.dx=16;viewer.dy=-8;
         assert(look->handleHover(0,0,0)&&look->hasMouseCapture());
         const float native=360.f*DEG_TO_RAD/width;
@@ -269,7 +335,7 @@ int main(){
     }
  }
  const std::vector<Case> verticals{{.25f,.25f},{.5f,.5f},{1.f,1.f},{1.55f,1.55f},{2.f,2.f},{0.f,.25f},{-8.f,.25f},{300.f,2.f},{inf,1.f},{-inf,1.f},{nan,1.f}};
- for(int width:{320,640,1920}){viewer.width=width;
+ for(int width:{320,640,1920}){viewer.width=width;stale();
     for(auto base:sensitivities)for(auto scale:verticals)for(bool invert:{false,true})for(int dy:{-8,8}){
         gSavedSettings.sensitivity=base.raw;gSavedSettings.vertical=scale.raw;gSavedSettings.invert_vertical=invert;
         viewer.dx=16;viewer.dy=dy;assert(look->handleHover(0,0,0)&&look->hasMouseCapture());
@@ -282,7 +348,7 @@ int main(){
  }
  const int around_before=gAgentCamera.around,over_before=gAgentCamera.over;
  viewer.dx=0;viewer.dy=0;assert(look->handleHover(0,0,0)&&gAgentCamera.around==around_before&&gAgentCamera.over==over_before);
- viewer.width=640;gSavedSettings.sensitivity=3.f;gSavedSettings.vertical=2.f;gSavedSettings.invert_vertical=true;
+ viewer.width=640;stale();gSavedSettings.sensitivity=3.f;gSavedSettings.vertical=2.f;gSavedSettings.invert_vertical=true;
  viewer.dx=std::numeric_limits<int>::min();viewer.dy=std::numeric_limits<int>::max();
  assert(look->handleHover(0,0,0)&&std::isfinite(gAgentCamera.a)&&std::isfinite(gAgentCamera.b));
  gSavedSettings.sensitivity=1.f;gSavedSettings.vertical=1.f;gSavedSettings.invert_vertical=false;
@@ -297,6 +363,10 @@ int main(){
  start();gAgent.teleport=2;LLToolGameLook::validateActive(true);released();gAgent.teleport=0;
  start();gFocusMgr.app=false;gFocusMgr.setMouseCapture(nullptr);released();gFocusMgr.app=true;
  start();LLToolGameLook::validateActive(false);released();
+ start();viewer.showCursor();LLToolGameLook::validateActive(true);released();
+ start();viewer.showCursor();int a_hidden=gAgentCamera.around,b_hidden=gAgentCamera.over,w_hidden=viewer.window.warps;
+ viewer.dx=1;viewer.dy=1;assert(!look->handleHover(0,0,0));released();
+ assert(gAgentCamera.around==a_hidden&&gAgentCamera.over==b_hidden&&viewer.window.warps==w_hidden);
  start();gFocusMgr.setMouseCapture(&other);released();assert(gFocusMgr.capture==&other&&!LLToolGameLook::cancel());gFocusMgr.setMouseCapture(nullptr);
  start();gFocusMgr.setMouseCapture(LLToolCamera::getInstance());assert(!look->hasMouseCapture()&&viewer.window.hidden);gFocusMgr.setMouseCapture(nullptr);viewer.showCursor();
  start();gAgentCamera.first=true;gFocusMgr.setMouseCapture(nullptr);assert(!look->hasMouseCapture()&&viewer.window.hidden);gAgentCamera.first=false;viewer.showCursor();
@@ -373,6 +443,6 @@ int main(){
 }
 '''
 with tempfile.TemporaryDirectory() as d:
-    cpp=Path(d)/'look.cpp';exe=Path(d)/'look';cpp.write_text(fixture+class_decl+actual+native_wheel+native_orbit+transition+action+scan+dispatch+scenarios)
+    cpp=Path(d)/'look.cpp';exe=Path(d)/'look';cpp.write_text(fixture+class_decl+actual+native_scale+native_update+native_center+native_screen+native_wheel+native_orbit+transition+action+scan+dispatch+scenarios)
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)

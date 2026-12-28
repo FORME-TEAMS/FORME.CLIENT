@@ -28,6 +28,8 @@
 #define LL_LLTOOLFOCUS_H
 
 #include "lltool.h"
+#include "llrect.h"
+#include "v2math.h"
 
 class LLPickInfo;
 
@@ -94,7 +96,12 @@ public:
     void onMouseCaptureLost() override;
 private:
     bool permitted() const;
+    bool activeAndPermitted();
     bool start();
+    bool refreshViewport();
+    LLRect mCaptureWorldScaled;
+    LLRect mCaptureWorldRaw;
+    LLVector2 mCaptureScale;
     bool mOwnCursor = false;
     bool mPendingLeft = false;
     bool mPendingMiddle = false;

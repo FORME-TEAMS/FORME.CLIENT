@@ -265,6 +265,7 @@ FORME.CLIENT должен стать нативным игровым клиен�
 ### C5 — транспорт и дорожная сцена
 - Управление автомобилем, камера, посадка/высадка.
 - [Отдельная вертикальная чувствительность и инверсия Q](FORME_CAMERA_CONTROLS_RU.md): реальные локальные настройки и EN/RU controls в существующем third-person обзоре; старые значения по умолчанию, first-person, capture/Alt/колесо сохранены. Расширенный source recorder 1 452 комбинации PASS, семантический UI digest панели сверён; Windows/macOS visual и runtime acceptance pending. Это не готовое автомобильное управление.
+- [Центр фактического viewport и DPI](FORME_CAMERA_CONTROLS_RU.md): исправлена передача абсолютных логических координат центра в native cursor warp; масштабированный world rect обновляется при DPI-only без лишнего raw resize/signal на неизменных bounds. Активный Q отбрасывает текущие дельты при reposition/resize/DPI и прекращается при утрате скрытого cursor capture. Расширенный исходный C++ recorder EXIT0 (синтетические viewer/OS/cursor callbacks), 57 600 модельных комбинаций PASS; native Windows/macOS cursor/DPI acceptance pending.
 - Vehicle interpolation и prediction согласно серверному контракту.
 - Road graph, junctions, bridges, tunnels, signs, street lighting.
 - Динамические объекты и трафик.
