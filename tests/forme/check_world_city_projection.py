@@ -12,7 +12,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
-assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedentrance.h'))
+assert all(name in (VIEW / 'CMakeLists.txt').read_text() for name in ('formeworldcityprojection.h','formeworldcitydetails.h','formeworldcitymaterials.h','formeworldcitymesh.h','formeworldcitynative.h','formeworldpedestrianprojection.h','formeworldpedestrianpavement.h','formeworldlicensedfacade.h','formeworldlicensedentrance.h','formeworldlicensedroofline.h'))
 parser = argparse.ArgumentParser()
 parser.add_argument('--city', type=Path)
 parser.add_argument('--details', type=Path)
@@ -21,7 +21,9 @@ parser.add_argument('--promenades', type=Path)
 parser.add_argument('--pavement',type=Path)
 parser.add_argument('--facade-dir',type=Path); parser.add_argument('--facade-binding',type=Path)
 parser.add_argument('--entrance-dir',type=Path); parser.add_argument('--entrance-binding',type=Path)
+parser.add_argument('--roofline-dir',type=Path); parser.add_argument('--roofline-binding',type=Path)
 args = parser.parse_args()
+if bool(args.roofline_dir)!=bool(args.roofline_binding) or (args.roofline_dir and not args.entrance_dir): parser.error('--roofline-dir and --roofline-binding require exact previous entrance parents')
 if bool(args.entrance_dir)!=bool(args.entrance_binding) or (args.entrance_dir and not args.facade_dir): parser.error('--entrance-dir and --entrance-binding require the exact --facade-dir and --facade-binding parents')
 if bool(args.facade_dir)!=bool(args.facade_binding) or (args.facade_dir and (not args.city or not args.details or args.materials or args.promenades)): parser.error('--facade-dir and --facade-binding require --city and --details, run separately from other optional fixtures')
 if args.pavement and not args.promenades: parser.error('--pavement requires --promenades, --city and --details')
@@ -34,6 +36,7 @@ fixture = r'''
 #include "formeworldcitymesh.h"
 #include "formeworldlicensedfacade.h"
 #include "formeworldlicensedentrance.h"
+#include "formeworldlicensedroofline.h"
 #include "formeworldpedestrianprojection.h"
 #include "formeworldpedestrianpavement.h"
 #include "formeworldpavementmips.h"
@@ -662,7 +665,7 @@ struct EntranceFixture
     {
         const auto m=Ent::MATERIAL_ORDER[i];primitives[i]={m,m==1?Ent::AlphaMode::Blend:Ent::AlphaMode::Opaque,true,positions[i],normals[i],uv[i],indices[i]};
     }
-    void read()
+    void read(bool terminal=true)
     {
         for (std::size_t i=0;i<Ent::PRIMITIVES;++i)
         {
@@ -673,7 +676,7 @@ struct EntranceFixture
             for (auto& k:indices[i]) {unsigned n=0;assert(std::cin>>n && n<65536);k=static_cast<std::uint16_t>(n);}
             wire(i);
         }
-        std::string extra;assert(!(std::cin>>extra));
+        if(terminal){std::string extra;assert(!(std::cin>>extra));}
     }
     void synthetic()
     {
@@ -737,6 +740,85 @@ void checkActualEntrance(const City& input,const Details::Source& details,const 
     for (std::size_t i=0;i<Ent::PRIMITIVES;++i) assert(packet->meshes[i].positions==next->meshes[i].positions && packet->meshes[i].uv==next->meshes[i].uv);
     std::cout << "PASS exact entrance two local modules / 6460v / 8934 tri / 6 cardinal placements / 5 fallback panels; earlier facade revalidated\n";
 }
+namespace Roof=ForMeWorldLicensedRoofline;
+struct RoofFixture
+{
+    std::array<Roof::Primitive,3> primitives{};
+    std::array<std::vector<RenderPosition>,3> positions,normals;
+    std::array<std::vector<ForMeWorldLicensedLamp::UV>,3> uv;
+    std::array<std::vector<std::uint16_t>,3> indices;
+    Roof::Geometry geometry() {return {Roof::ASSET,"CC0-1.0",Roof::MANIFEST_SHA,Roof::GLTF_SHA,Roof::BUFFER_SHA,primitives};}
+    void wire(std::size_t i) {primitives[i]={0,Roof::AlphaMode::Opaque,true,positions[i],normals[i],uv[i],indices[i]};}
+    void read()
+    {
+        for (std::size_t i=0;i<3;++i)
+        {
+            positions[i].resize(Roof::VCOUNTS[i]);normals[i].resize(Roof::VCOUNTS[i]);uv[i].resize(Roof::VCOUNTS[i]);indices[i].resize(3*Roof::TCOUNTS[i]);
+            for (auto& v:positions[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& v:normals[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& v:uv[i]) for (auto& k:v) assert(std::cin>>k);
+            for (auto& k:indices[i]) {unsigned n=0;assert(std::cin>>n && n<65536);k=static_cast<std::uint16_t>(n);}
+            wire(i);
+        }
+        std::string extra;assert(!(std::cin>>extra));
+    }
+    void synthetic()
+    {
+        for (std::size_t i=0;i<3;++i)
+        {
+            const auto& b=Roof::BOUNDS[i];
+            const RenderPosition a{float(b[0]),float(b[2]),-float(b[1])},c{float(b[3]),float(b[2]),-float(b[1])},d{float(b[0]),float(b[5]),-float(b[4])};
+            positions[i].resize(Roof::VCOUNTS[i],a);positions[i][1]=c;positions[i][2]=d;
+            normals[i].resize(Roof::VCOUNTS[i],{0,1,0});uv[i].resize(Roof::VCOUNTS[i],{0,0});uv[i][1]={1+0x1p-19f,0};uv[i][2]={0,1};
+            for (std::size_t k=0;k<Roof::TCOUNTS[i];++k) indices[i].insert(indices[i].end(),{0,1,2});
+            wire(i);
+        }
+    }
+};
+void checkSyntheticRoof()
+{
+    RoofFixture f;f.synthetic();const auto asset=f.geometry();const auto m=Roof::Detail::meshes(asset,Roof::MANIFEST_SHA);assert(m);
+    f.uv[0][0][0]=1.01f;assert(!Roof::Detail::meshes(asset,Roof::MANIFEST_SHA));f.uv[0][0][0]=0;
+    f.indices[0][0]=65535;assert(!Roof::Detail::meshes(asset,Roof::MANIFEST_SHA));f.indices[0][0]=0;
+    auto bad=asset;bad.buffer_sha256=DIGEST;assert(!Roof::Detail::meshes(bad,Roof::MANIFEST_SHA));
+    std::cout << "PASS synthetic roofline exact local frame, UV epsilon and malformed source rejection\n";
+}
+void checkActualRoof(const City& input,const Details::Source& details,const Fac::Geometry& facadeAsset,const Fac::Binding& facadeBinding,
+    const Ent::Geometry& entranceAsset,const Ent::Binding& entranceBinding,const Roof::Geometry& asset,const Roof::Binding& b,const Snapshot& frame)
+{
+    const Roof::ExpectedPins pins{Roof::MANIFEST_SHA,Roof::ENTRANCE_SHA,{Ent::MANIFEST_SHA,Ent::PRIOR_SHA,{Fac::MANIFEST_SHA,Fac::MASS_SHA,Fac::DETAILS_SHA,Fac::PROMENADE_SHA,Fac::STREET_SHA}}};
+    auto build=[&](const Roof::Binding& x,const Snapshot& f){return Roof::project(asset,input,details,facadeAsset,facadeBinding,entranceAsset,entranceBinding,x,pins,f);};
+    const auto packet=build(b,frame);assert(packet && Roof::matchesFrame(*packet,frame) && !packet->runtimeReady());
+    std::size_t nv=0,nt=0;
+    for (std::size_t i=0;i<3;++i)
+    {
+        const auto& p=asset.primitives[i];const auto& m=packet->meshes[i];nv+=m.positions.size();nt+=m.indices.size()/3;
+        assert(m.material_index==0 && m.alpha==Roof::AlphaMode::Opaque && m.double_sided && std::equal(m.indices.begin(),m.indices.end(),p.indices.begin()) && std::equal(m.uv.begin(),m.uv.end(),p.uv.begin()));
+        for (std::size_t j=0;j<m.positions.size();++j)
+        {
+            assert((m.positions[j]==RenderPosition{p.positions[j][0],-p.positions[j][2],p.positions[j][1]}));
+            assert((m.normals[j]==RenderPosition{p.normals[j][0],-p.normals[j][2],p.normals[j][1]}));
+        }
+    }
+    assert(nv==2265 && nt==1568 && packet->instances.size()==18);
+    for(std::size_t i=0;i<18;++i)
+    {
+        const auto& a=b.instances[i];const auto& q=packet->instances[i];
+        assert(q.id==a.instance_id && q.global_origin==a.origin && q.global_bounds==a.world_bounds && q.parent_instance_id==a.parent_instance_id &&
+            Roof::MODULE_IDS[q.module_index]==a.module_asset_id && q.fallback_roof_crown_component_id==a.fallback_roof_crown_component_id);
+        if(i%6) assert(packet->instances[i-1].global_bounds[3]==q.global_bounds[0]);
+    }
+    auto bad=b;bad.source_prior_entrance_binding_sha256=DIGEST;assert(!build(bad,frame));
+    std::vector<Roof::Placement> placements(b.instances.begin(),b.instances.end());bad=b;bad.instances=placements;
+    placements[0].preceding_bounds_seam=0;assert(!build(bad,frame));placements[0]=b.instances[0];
+    placements[1].preceding_bounds_seam=std::nullopt;assert(!build(bad,frame));placements[1]=b.instances[1];
+    placements[1].fallback_roof_crown_component_id="wrong";assert(!build(bad,frame));placements[1]=b.instances[1];
+    placements[0].origin[2]+=.01;assert(!build(bad,frame));
+    auto rebased=frame;rebased.origin.frame_sequence++;rebased.origin.origin_generation++;rebased.origin.render_origin={-6000,13000,200};
+    const auto next=build(b,rebased);assert(next && Roof::matchesFrame(*next,rebased) && !Roof::matchesFrame(*packet,rebased));
+    for(std::size_t i=0;i<3;++i) assert(packet->meshes[i].positions==next->meshes[i].positions && packet->meshes[i].uv==next->meshes[i].uv);
+    std::cout << "PASS exact roofline 2265v/1568tri, 18 translations, 15 source bounding seams, 3 original crown IDs; facade and entrance revalidated\n";
+}
 int main()
 {
     Controller controller;auto idx=grid();auto owner=controller.attach("test",idx.identity(),idx);assert(owner);
@@ -745,6 +827,7 @@ int main()
     checkSyntheticPedestrian(*frame);
     checkSyntheticFacade();
     checkSyntheticEntrance();
+    checkSyntheticRoof();
     std::array<Building,2> buildings{{building("B01","FORME-BUILDING-CENTRAL-B01-BLOCKOUT",
         "FORME-BUILDING-CENTRAL-B01-BLOCKOUT@T0403:B01",{3300,4400,3320,4420}),
         building("B02","FORME-BUILDING-CENTRAL-B02-BLOCKOUT","FORME-BUILDING-CENTRAL-B02-BLOCKOUT@T0403:B02",{3330,4400,3350,4420})}};
@@ -900,7 +983,7 @@ if args.city:
                             facade_accessor(prim['attributes'][name],5126,typename,fmt,vcounts[n])
                         facade_accessor(prim['indices'],5123,'SCALAR','H',3*tcounts[n]);n+=1
                 assert n==5
-                assignments.append('EntranceFixture entranceFixture;entranceFixture.read();Ent::Binding actualEnt{};')
+                assignments.append('EntranceFixture entranceFixture;entranceFixture.read('+('false' if args.roofline_dir else 'true')+');Ent::Binding actualEnt{};')
                 for name in ('schema_version','classification','world_id','tile_id','coordinate_system','source_asset_manifest_path','source_prior_facade_binding_path','source_scope','source_asset_manifest_sha256','source_prior_facade_binding_sha256','source_mass_sha256','source_details_sha256','source_promenades_sha256','source_street_sha256','terrain_sha256','scale','wall_plane_standoff_m','instance_count','expanded_vertex_count','expanded_triangle_count'):
                     assignments.append(f'actualEnt.{name}={cpp(entrance[name])};')
                 assignments.append('std::array<Ent::Placement,6> entPlacements{};std::array<std::vector<std::string_view>,6> entFallbacks;')
@@ -912,6 +995,39 @@ if args.city:
                     assignments.append(f'entFallbacks[{n}]={cpp(q["projected_fallback_component_ids"])};entPlacements[{n}].projected_fallback_component_ids=entFallbacks[{n}];')
                 assignments.append('actualEnt.instances=entPlacements;')
                 assignments.append('checkActualEntrance(generated,actualDetails,facadeFixture.geometry(),actualFac,entranceFixture.geometry(),actualEnt,*frame);')
+                if args.roofline_dir:
+                    ra=args.roofline_dir
+                    rm=(ra/'asset.manifest.json').read_bytes();rg=(ra/'urban_roofline.gltf').read_bytes();rb=(ra/'urban_roofline.bin').read_bytes();rq=args.roofline_binding.read_bytes()
+                    assert hashlib.sha256(rm).hexdigest()=='abf90fb9bfb143d636681f419a52e4dbae36c1f4d2d43a0c87c64e79d357fd4d'
+                    assert hashlib.sha256(rg).hexdigest()=='44a987f3713b7abf41f132e5549e9f349c5d4a3645f64a44cfb7c374b8a636ce'
+                    assert hashlib.sha256(rb).hexdigest()=='c274ce03c008e3496227f74b9785cb61620751f040ac1cdc12b837ef275b1506'
+                    assert hashlib.sha256(rq).hexdigest()=='8def8cf1ae09eba6d611078624b33549fad94292a809b9b8d699e63b812d5c25'
+                    manifest=json.loads(rm);model=json.loads(rg);fb=rb;roof=json.loads(rq)
+                    assert manifest['asset_id']=='FORME-ROOFLINE-POLYHAVEN-URBAN-SUBSET-01' and manifest['license']=='CC0-1.0'
+                    assert model['buffers']==[{'byteLength':len(fb),'uri':'urban_roofline.bin'}] and len(model['meshes'])==3
+                    vcounts=(1003,631,631);tcounts=(684,442,442)
+                    for n,mesh in enumerate(model['meshes']):
+                        assert len(mesh['primitives'])==1
+                        prim=mesh['primitives'][0];assert prim['material']==0 and model['materials'][0]['doubleSided'] and model['materials'][0].get('alphaMode','OPAQUE')=='OPAQUE'
+                        for name,typename,fmt in (('POSITION','VEC3','3f'),('NORMAL','VEC3','3f'),('TEXCOORD_0','VEC2','2f')):
+                            facade_accessor(prim['attributes'][name],5126,typename,fmt,vcounts[n])
+                        facade_accessor(prim['indices'],5123,'SCALAR','H',3*tcounts[n])
+                    assignments.append('RoofFixture roofFixture;roofFixture.read();Roof::Binding actualRoof{};')
+                    for name in ('schema_version','classification','world_id','tile_id','coordinate_system','source_asset_manifest_path','source_prior_facade_binding_path','source_prior_entrance_binding_path','source_scope','source_asset_manifest_sha256','source_prior_facade_binding_sha256','source_prior_entrance_binding_sha256','source_mass_sha256','source_details_sha256','terrain_sha256','scale','wall_plane_standoff_m','section_count','instance_count','expanded_vertex_count','expanded_triangle_count'):
+                        assignments.append(f'actualRoof.{name}={cpp(roof[name])};')
+                    assignments.append('std::array<Roof::Section,3> roofSections{};std::array<std::vector<std::string_view>,3> roofIds;std::array<Roof::Placement,18> roofPlacements{};')
+                    for n,q in enumerate(roof['sections']):
+                        for name in ('parent_key','parent_instance_id','fallback_mass_asset_id','fallback_roof_crown_component_id'):
+                            assignments.append(f'roofSections[{n}].{name}={cpp(q[name])};')
+                        assignments.append(f'roofSections[{n}].section_width={cpp(q["section_width_m"])};roofIds[{n}]={cpp(q["instance_ids"])};roofSections[{n}].instance_ids=roofIds[{n}];')
+                    for n,q in enumerate(roof['instances']):
+                        for name in ('instance_id','parent_instance_id','fallback_roof_crown_component_id','module_asset_id','anchor_face','quarter_turns_ccw'):
+                            assignments.append(f'roofPlacements[{n}].{name}={cpp(q[name])};')
+                        for name,field in (('origin','origin_m'),('world_bounds','world_bounds_m'),('building_mass_clearance','building_mass_clearance_m'),('original_details_clearance','original_details_clearance_m'),('prior_facade_entrance_clearance','prior_facade_entrance_clearance_m')):
+                            assignments.append(f'roofPlacements[{n}].{name}={cpp(q[field])};')
+                        if q['preceding_bounds_seam_m'] is not None: assignments.append(f'roofPlacements[{n}].preceding_bounds_seam={cpp(q["preceding_bounds_seam_m"])};')
+                    assignments.append('actualRoof.sections=roofSections;actualRoof.instances=roofPlacements;')
+                    assignments.append('checkActualRoof(generated,actualDetails,facadeFixture.geometry(),actualFac,entranceFixture.geometry(),actualEnt,roofFixture.geometry(),actualRoof,*frame);')
         if args.materials:
             raw_materials = args.materials.read_bytes()
             assert hashlib.sha256(raw_materials).hexdigest() == 'e5ba17660b307527c3fd9e1b1e3b19c18a580a43473073426451008ec39ca15b'
