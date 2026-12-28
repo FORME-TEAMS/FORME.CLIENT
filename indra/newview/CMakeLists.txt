@@ -518,6 +518,7 @@ set(viewer_SOURCE_FILES
     formeworldlicensedfacadesource.cpp
     formeworldlicensedfacadetexturedecode.cpp
     formeworldlicensedfacadeverifiedmaterial.cpp
+    formeworldt0403archive.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
     llmarketplacefunctions.cpp
@@ -1224,6 +1225,7 @@ set(viewer_HEADER_FILES
     formeworldlicensedfacade.h
     formeworldlicensedfacadesource.h
     formeworldlicensedfacadejson.h
+    formeworldt0403archive.h
     formeworldlicensedfacadetexturedecode.h
     formeworldlicensedfacadematerial.h
     formeworldlicensedfacademips.h
@@ -2553,6 +2555,7 @@ target_link_libraries(${VIEWER_BINARY_NAME}
         llcorehttp
         llcommon
         ll::openssl
+    ll::zlib-ng
         llmeshoptimizer
         lllogin
         llprimitive

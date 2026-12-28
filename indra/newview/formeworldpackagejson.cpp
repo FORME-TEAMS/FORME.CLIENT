@@ -5,6 +5,7 @@
 #include "formeworldroadjson.h"
 #include "formeworldcityjson.h"
 #include "formeworldlicensedfacadejson.h"
+#include "formeworldt0403archive.h"
 #include "formeworldpackageintegrity.h"
 #include <boost/json.hpp>
 #include <boost/json/basic_parser_impl.hpp>
@@ -1034,6 +1035,48 @@ std::optional<BindingDocument> decode(const Source::Bundle& source,const City::M
         }
         require(Fac::project(source.geometry(),mass.view(),details.view(),result.view(),PINS,frame).has_value());
         return std::optional<BindingDocument>{std::move(result)};
+    }
+    catch (const strict::Invalid&) {return std::nullopt;}
+    catch (const std::bad_alloc&) {return std::nullopt;}
+}
+}
+
+namespace ForMeWorldT0403Archive::Detail
+{
+std::optional<Index> decodeIndex(std::string_view manifest,std::string_view spatial,
+    std::span<const Source::Integrity::DeclaredFile> selected)
+{
+    namespace strict=ForMeWorldPackageJson;
+    if (selected.size()!=14 || selected[0].name!=SPATIAL || selected[0].sha256!=SPATIAL_SHA ||
+        selected[1].name!=MASS || selected[1].sha256!=Fac::MASS_SHA ||
+        selected[2].name!=DETAILS || selected[2].sha256!=Fac::DETAILS_SHA) return std::nullopt;
+    for (std::size_t i=0;i<Source::FILES.size();++i)
+        if (selected[3+i].name!=Source::FILES[i].path || selected[3+i].sha256!=Source::FILES[i].sha256) return std::nullopt;
+    try
+    {
+        const auto document=strict::parseStrict(manifest);
+        const auto m=strict::manifestFrom(document);
+        const auto s=strict::spatialFrom(strict::parseStrict(spatial));
+        if (m.package_id!="forme.world.t0403-source" || m.version!="0.1.0" || m.scope!="source-bootstrap" || m.world_id!=Fac::Mass::WORLD ||
+            m.package_files.size()!=48 || m.tiles.size()!=1 || s.tiles.size()!=1 || s.tiles[0].id!=Fac::Mass::TILE || s.tiles[0].bounds!=Fac::Mass::BOUNDS) return std::nullopt;
+        const auto& integrity=document.as_object().at("integrity").as_object();
+        if (strict::string(integrity.at("manifest_hash"))!="35b5876486633f2158a7036a4553ab03c1f3df90635a34f1a052dacbbdc44bd4") return std::nullopt;
+        const auto& hashes=strict::array(integrity.at("content_hashes"),51);if (hashes.size()!=51) return std::nullopt;
+        std::map<std::string,std::string> claims;
+        for (const auto& entry:hashes)
+        {
+            const auto& item=strict::object(entry,{"path","sha256"});
+            if (!claims.emplace(strict::string(item.at("path")),strict::string(item.at("sha256"))).second) return std::nullopt;
+        }
+        std::set<std::string_view> seen;
+        for (const auto& member:selected)
+        {
+            if (!seen.insert(member.name).second) return std::nullopt;
+            const auto it=claims.find(std::string(member.name));
+            if (it==claims.end() || it->second!=member.sha256 ||
+                (member.name!=SPATIAL && std::find(m.package_files.begin(),m.package_files.end(),member.name)==m.package_files.end())) return std::nullopt;
+        }
+        return Index::build(m,s);
     }
     catch (const strict::Invalid&) {return std::nullopt;}
     catch (const std::bad_alloc&) {return std::nullopt;}
