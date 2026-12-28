@@ -125,12 +125,16 @@ protected:
     static S32 sLastSpecialChatChannel;
 
 private:
+    bool canFocusForMeChatInput();
+    bool canUseForMeChatInput();
+    void releaseForMeChatInputFocus();
     void layoutForMeChat();
     void setForMeChatCollapsed(bool collapsed);
     bool mForMeChat = false;
     bool mForMeChatCollapsed = false;
     S32 mForMeChatUnread = 0;
     S32 mForMeInputHeight = 30;
+    std::string mForMeDialogsLabel;
 
     void onChatOptionsContextMenuItemClicked(const LLSD& userdata);
     bool onChatOptionsCheckContextMenuItem(const LLSD& userdata);

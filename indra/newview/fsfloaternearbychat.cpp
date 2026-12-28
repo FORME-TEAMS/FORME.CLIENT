@@ -153,6 +153,7 @@ bool FSFloaterNearbyChat::postBuild()
     {
         gSavedSettings.setBOOL("ChatHistoryTornOff", true);
         setAutoFocus(false);
+        mForMeDialogsLabel = getChild<LLButton>("forme_chat_dialogs")->getLabelUnselected();
     }
 
     mInputEditor = getChild<LLChatEntry>("chat_box");
@@ -417,6 +418,11 @@ void FSFloaterNearbyChat::addMessage(const LLChat& chat,bool archive,const LLSD 
 // virtual
 bool FSFloaterNearbyChat::focusFirstItem(bool prefer_text_fields, bool focus_flash)
 {
+    if (!canFocusForMeChatInput())
+    {
+        releaseForMeChatInputFocus();
+        return false;
+    }
     mInputEditor->setFocus(true);
     onTabInto();
     if (focus_flash)
@@ -509,6 +515,7 @@ void FSFloaterNearbyChat::setVisible(bool visible)
     {
         if (visible) removeScreenChat();
         LLFloater::setVisible(visible);
+        if (!visible) releaseForMeChatInputFocus();
         if (gConsole)
         {
             if (visible) gConsole->addSession(LLUUID::null);
@@ -616,56 +623,97 @@ void FSFloaterNearbyChat::setForMeChatCollapsed(bool collapsed)
     layoutForMeChat();
 }
 
+bool FSFloaterNearbyChat::canFocusForMeChatInput()
+{
+    if (!mForMeChat) return true;
+    if (gDisconnected || !gSavedSettings.getBOOL("FSNearbyChatbar") || !getParent() || !mInputEditor ||
+        !mInputEditor->isInVisibleChain() || !mInputEditor->isInEnabledChain())
+        return false;
+
+    // Input callbacks can run between a parent resize and the next draw.
+    const LLRect dock = gToolBarView ? gToolBarView->getBottomDockRect(getParent()) : LLRect();
+    const auto layout = ForMeHUD::nearbyChatChrome(getParent()->getRect().getWidth(), getParent()->getRect().getHeight(),
+        mForMeChatCollapsed, mForMeInputHeight, true, gSavedSettings.getBOOL("FSShowChatChannel"),
+        gSavedSettings.getBOOL("FSShowChatType"), mForMeChatUnread > 0, dock.mLeft, dock.mTop);
+    return layout.inputStack.visible;
+}
+
+bool FSFloaterNearbyChat::canUseForMeChatInput()
+{
+    if (!mForMeChat) return true;
+    if (!canFocusForMeChatInput() || mInputEditor->getReadOnly()) return false;
+    // A selector setting can change in either direction before draw.
+    // Do not send or edit while the visible controls disagree with the settings.
+    const LLView* channel = findChildView("ChatChannel");
+    const bool channel_visible = channel && channel->isInVisibleChain();
+    const bool type_visible = mChatTypeCombo && mChatTypeCombo->isInVisibleChain();
+    return channel_visible == gSavedSettings.getBOOL("FSShowChatChannel") &&
+           type_visible == gSavedSettings.getBOOL("FSShowChatType");
+}
+
+void FSFloaterNearbyChat::releaseForMeChatInputFocus()
+{
+    if (!mForMeChat || !mInputEditor || !gFocusMgr.childHasKeyboardFocus(mInputEditor)) return;
+    // Use the ordinary editor focus-loss path, even if a resize already made
+    // it read-only. Never release another editor's focus or change the draft.
+    mInputEditor->setFocus(false);
+    if (gFocusMgr.childHasKeyboardFocus(mInputEditor))
+        gFocusMgr.setKeyboardFocus(nullptr);
+}
+
 void FSFloaterNearbyChat::layoutForMeChat()
 {
     if (!mForMeChat || !getParent() || !mChatHistory || !mChatLayoutPanel) return;
+    const bool chatbar = gSavedSettings.getBOOL("FSNearbyChatbar");
     const bool show_channel = gSavedSettings.getBOOL("FSShowChatChannel");
     const bool show_type = gSavedSettings.getBOOL("FSShowChatType");
-    const S32 input_extra = mForMeInputHeight - 30;
-    const S32 tools_extra = show_channel || show_type ? 32 : 0;
     const LLRect dock = gToolBarView ? gToolBarView->getBottomDockRect(getParent()) : LLRect();
-    const auto layout = ForMeHUD::layout(getParent()->getRect().getWidth(), getParent()->getRect().getHeight(),
-        mForMeChatCollapsed, input_extra + tools_extra, dock.mLeft, dock.mTop);
-    const S32 width = layout.chatWidth, height = layout.chatHeight;
-    if (getRect().getWidth() != width || getRect().getHeight() != height)
-        LLFloater::reshape(width, height, false);
-    setOrigin(12, layout.chatBottom);
-    getChildView("forme_chat_input_stack")->setShape(LLRect(14, 56 + input_extra, width - 14, 12));
-    mChatLayoutPanel->reshape(width - 28, 44 + input_extra, false);
-    getChildView("forme_chat_input_stack")->setVisible(gSavedSettings.getBOOL("FSNearbyChatbar"));
-    getChildView("forme_chat_options")->setOrigin(width - 74, height - 38);
-    getChildView("forme_chat_dialogs")->setShape(LLRect(width - 190, height - 10, width - 78, height - 38));
-    auto* tools = getChildView("forme_chat_channel_tools");
-    tools->setShape(LLRect(16, 94 + input_extra, width - 16, 66 + input_extra));
-    tools->setVisible(tools_extra > 0 && gSavedSettings.getBOOL("FSNearbyChatbar"));
-    const S32 half = (width - 40) / 2;
-    mChatTypeCombo->setVisible(show_type);
-    mChatTypeCombo->setShape(LLRect(0, 26, show_channel ? half : width - 32, 2));
-    auto* channel = getChildView("ChatChannel");
-    channel->setVisible(show_channel);
-    channel->setShape(LLRect(show_type ? half + 8 : 0, 26, width - 32, 2));
-    getChildView("forme_chat_icon")->setOrigin(16, height - 35);
-    getChildView("forme_chat_title")->setShape(LLRect(48, height - 14, width - (mForMeChatCollapsed ? 238 : 198), height - 38));
-    getChildView("forme_chat_divider")->setShape(LLRect(16, height - 47, width - 16, height - 48));
+    const auto layout = ForMeHUD::nearbyChatChrome(getParent()->getRect().getWidth(), getParent()->getRect().getHeight(),
+        mForMeChatCollapsed, mForMeInputHeight, chatbar, show_channel, show_type,
+        mForMeChatUnread > 0, dock.mLeft, dock.mTop);
+    if (!layout.inputStack.visible || gDisconnected)
+        releaseForMeChatInputFocus();
+    if (getRect().getWidth() != layout.width || getRect().getHeight() != layout.height)
+        LLFloater::reshape(layout.width, layout.height, false);
+    setOrigin(layout.left, layout.bottom);
+
+    const auto apply = [](LLView* view, const ForMeHUD::WorkspaceChromeRect& rect, bool visible = true)
+    {
+        view->setVisible(rect.visible && visible);
+        view->setShape(LLRect(rect.left, rect.top, rect.right, rect.bottom));
+    };
+
+    apply(getChildView("forme_chat_input_stack"), layout.inputStack);
+    mChatLayoutPanel->reshape(layout.inputStack.right - layout.inputStack.left,
+                              layout.inputStack.top - layout.inputStack.bottom, false);
+    auto* dialogs = getChild<LLButton>("forme_chat_dialogs");
+    const std::string label = layout.compactHeader ? std::string() : mForMeDialogsLabel;
+    if (dialogs->getLabelUnselected() != label) dialogs->setLabel(label);
+    apply(dialogs, layout.dialogs);
+    apply(getChildView("forme_chat_options"), layout.options);
+    apply(getChildView("forme_chat_channel_tools"), layout.tools);
+    apply(mChatTypeCombo, layout.type);
+    apply(getChildView("ChatChannel"), layout.channel);
+    apply(getChildView("forme_chat_icon"), layout.icon);
+    apply(getChildView("forme_chat_title"), layout.title);
+    apply(getChildView("forme_chat_divider"), layout.divider);
     auto* toggle = getChild<LLButton>("forme_chat_toggle");
-    toggle->setOrigin(width - 42, height - 38);
+    apply(toggle, layout.toggle);
     toggle->setImageOverlay(mForMeChatCollapsed ? "Forme_HUD_Expand" : "Forme_HUD_Collapse");
     toggle->setToolTip(getString(mForMeChatCollapsed ? "forme_chat_expand" : "forme_chat_collapse"));
-    const LLRect history(16, height - 58, width - 16, llmin(66 + input_extra + tools_extra, height - 58));
-    mChatHistory->setShape(history);
-    mChatHistoryMuted->setShape(history);
     const bool muted = gSavedSettings.getBOOL("FSShowMutedChatHistory");
-    mChatHistory->setVisible(!mForMeChatCollapsed && !muted);
-    mChatHistoryMuted->setVisible(!mForMeChatCollapsed && muted);
+    apply(mChatHistory, layout.history, !muted);
+    apply(mChatHistoryMuted, layout.history, muted);
     mUnreadMessagesNotificationPanel->setVisible(false);
     auto* unread = getChild<LLTextBox>("forme_chat_unread");
-    unread->setOrigin(width - 232, height - 36);
-    unread->setVisible(mForMeChatCollapsed && mForMeChatUnread > 0);
+    apply(unread, layout.unread);
     unread->setText(mForMeChatUnread >= 999 ? "999+" : std::to_string(mForMeChatUnread));
-    mSendChatButton->setEnabled(!gDisconnected);
-    mInputEditor->setEnabled(!gDisconnected && gSavedSettings.getBOOL("FSNearbyChatbar"));
-    mSendChatButton->setOrigin(width - 64, 8);
-    mInputEditor->setShape(LLRect(44, 36 + input_extra, width - 70, 6));
+    // Preserve the editor instance and draft. Shrinking never sends chat or
+    // silently hides a configured channel/type while leaving Send available.
+    mSendChatButton->setEnabled(!gDisconnected && layout.inputStack.visible);
+    mInputEditor->setEnabled(!gDisconnected && layout.inputStack.visible);
+    apply(mSendChatButton, layout.send);
+    apply(mInputEditor, layout.input);
 }
 
 void FSFloaterNearbyChat::draw()
@@ -889,6 +937,7 @@ bool FSFloaterNearbyChat::getVisible()
 // virtual
 bool FSFloaterNearbyChat::handleKeyHere( KEY key, MASK mask )
 {
+    if (KEY_RETURN == key && !canUseForMeChatInput()) return true;
     bool handled = false;
 
     if (KEY_RETURN == key)
@@ -950,6 +999,7 @@ bool FSFloaterNearbyChat::handleKeyHere( KEY key, MASK mask )
 
 void FSFloaterNearbyChat::onChatBoxKeystroke()
 {
+    if (!canUseForMeChatInput()) return;
     S32 channel = 0;
     if (gSavedSettings.getBOOL("FSNearbyChatbar") &&
         gSavedSettings.getBOOL("FSShowChatChannel"))
@@ -969,6 +1019,12 @@ void FSFloaterNearbyChat::onChatBoxFocusLost()
 
 void FSFloaterNearbyChat::onChatBoxFocusReceived()
 {
+    if (!canFocusForMeChatInput())
+    {
+        releaseForMeChatInputFocus();
+        if (mInputEditor) mInputEditor->setEnabled(false);
+        return;
+    }
     mInputEditor->setEnabled(!gDisconnected && gSavedSettings.getBOOL("FSNearbyChatbar"));
 }
 
@@ -989,6 +1045,7 @@ void FSFloaterNearbyChat::reshapeChatLayoutPanel()
 
 void FSFloaterNearbyChat::sendChat( EChatType type )
 {
+    if (!canUseForMeChatInput()) return;
     if (mInputEditor)
     {
         LLWString text = mInputEditor->getConvertedText();
@@ -1078,6 +1135,7 @@ void FSFloaterNearbyChat::sendChat( EChatType type )
 
 void FSFloaterNearbyChat::onChatBoxCommit()
 {
+    if (!canUseForMeChatInput()) return;
     if (mInputEditor->getText().length() > 0)
     {
         EChatType type = CHAT_TYPE_NORMAL;
@@ -1185,6 +1243,7 @@ void FSFloaterNearbyChat::handleMinimized(bool minimized)
 
 void FSFloaterNearbyChat::onEmojiRecentPanelToggleBtnClicked()
 {
+    if (!canUseForMeChatInput()) return;
     bool show = mEmojiRecentPanel->getVisible() ? false : true;
     if (show)
     {
@@ -1219,6 +1278,7 @@ void FSFloaterNearbyChat::initEmojiRecentPanel()
 
 void FSFloaterNearbyChat::onRecentEmojiPicked(const LLSD& value)
 {
+    if (!canUseForMeChatInput()) return;
     LLSD::String str = value.asString();
     if (str.size())
     {
@@ -1233,6 +1293,7 @@ void FSFloaterNearbyChat::onRecentEmojiPicked(const LLSD& value)
 
 void FSFloaterNearbyChat::onEmojiPickerToggleBtnClicked()
 {
+    if (!canUseForMeChatInput()) return;
     if (!mEmojiPickerToggleBtn->getToggleState())
     {
         mInputEditor->hideEmojiHelper();
@@ -1249,6 +1310,7 @@ void FSFloaterNearbyChat::onEmojiPickerToggleBtnClicked()
 
 void FSFloaterNearbyChat::onEmojiPickerToggleBtnDown()
 {
+    if (!canUseForMeChatInput()) return;
     if (mEmojiHelperLastCallbackFrame == LLFrameTimer::getFrameCount())
     {
         // Helper gets closed by focus lost event on Down before before onEmojiPickerShowBtnDown

@@ -360,5 +360,90 @@ inline Layout layout(int width, int height, bool collapsed, int extraHeight, int
     return {chatWidth,
         std::min((collapsed ? 112 : 204) + std::clamp(extraHeight, 0, 112), std::max(0, height - bottom - 12)), bottom};
 }
+
+// Geometry of the real native Nearby Chat floater, not the HUD placeholder.
+// Keep channel/type selectors visible with the composer whenever configured.
+struct NearbyChatChrome
+{
+    int width = 0, height = 0, left = 0, bottom = 0;
+    bool supported = false, compactHeader = false;
+    WorkspaceChromeRect icon, title, dialogs, options, toggle, divider, unread;
+    WorkspaceChromeRect inputStack, input, send, tools, type, channel, history;
+};
+
+inline NearbyChatChrome nearbyChatChrome(int parentWidth, int parentHeight, bool collapsed,
+    int inputHeight, bool chatbar, bool showChannel, bool showType, bool hasUnread, int dockLeft, int dockTop)
+{
+    NearbyChatChrome out{};
+    const int w = std::max(0, parentWidth), h = std::max(0, parentHeight);
+    const int requested = std::clamp(inputHeight, 30, 110) - 30;
+    const bool configuredTools = showChannel || showType;
+    const int toolsExtra = configuredTools ? 32 : 0;
+    const auto base = layout(w, h, collapsed, requested + toolsExtra, dockLeft,
+                             std::min(dockTop, std::max(0, h - 12)));
+    out.width = base.chatWidth;
+    out.bottom = std::min(h, std::max(0, base.chatBottom));
+    out.height = std::min(base.chatHeight, h - out.bottom);
+    out.left = std::min(w, 12);
+    if (out.width < 240 || out.height < 112)
+        return out;
+
+    out.supported = true;
+    const int cw = out.width, ch = out.height;
+    const bool shortTools = configuredTools && ch < 144;
+    const int extra = std::min(requested, ch - (shortTools ? 112 : 112 + toolsExtra));
+    const auto rect = [](int l, int b, int r, int t)
+    {
+        return WorkspaceChromeRect{l, b, r, t, true};
+    };
+
+    // Preserve the usual header. A short width uses the existing Full Chat
+    // icon/tooltip in a small button, without changing its action.
+    out.compactHeader = cw < 340;
+    const int headShift = shortTools ? 6 : 0;
+    const int buttonBottom = ch - 38 + headShift;
+    out.toggle = rect(cw - 42, buttonBottom, cw - 14, buttonBottom + 28);
+    out.options = rect(cw - 74, buttonBottom, cw - 46, buttonBottom + 28);
+    if (out.compactHeader)
+    {
+        out.dialogs = rect(cw - 106, buttonBottom, cw - 78, buttonBottom + 28);
+        const int right = collapsed && hasUnread ? cw - 154 : cw - 114;
+        out.title = rect(16, ch - 38 + headShift, right, ch - 14 + headShift);
+        if (collapsed && hasUnread)
+            out.unread = rect(cw - 150, ch - 36 + headShift, cw - 110, ch - 16 + headShift);
+    }
+    else
+    {
+        out.icon = rect(16, ch - 35 + headShift, 38, ch - 13 + headShift);
+        out.dialogs = rect(cw - 190, buttonBottom, cw - 78, buttonBottom + 28);
+        out.title = rect(48, ch - 38 + headShift, cw - (collapsed ? 238 : 198), ch - 14 + headShift);
+        if (collapsed && hasUnread)
+            out.unread = rect(cw - 232, ch - 36 + headShift, cw - 192, ch - 16 + headShift);
+    }
+    const int dividerBottom = ch - (shortTools ? 36 : 48);
+    out.divider = rect(16, dividerBottom, cw - 16, dividerBottom + 1);
+
+    const int inputBottom = shortTools ? 2 : 12;
+    const int toolsBottom = shortTools ? 48 + extra : 66 + extra;
+    if (chatbar)
+    {
+        out.inputStack = rect(14, inputBottom, cw - 14, inputBottom + 44 + extra);
+        out.input = rect(44, 6, cw - 70, 36 + extra);
+        out.send = rect(cw - 64, 8, cw - 36, 36);
+        if (configuredTools)
+        {
+            out.tools = rect(16, toolsBottom, cw - 16, toolsBottom + 28);
+            const int half = (cw - 40) / 2;
+            if (showType) out.type = rect(0, 2, showChannel ? half : cw - 32, 26);
+            if (showChannel) out.channel = rect(showType ? half + 8 : 0, 2, cw - 32, 26);
+        }
+    }
+
+    const int historyBottom = shortTools ? toolsBottom + 32 : 66 + extra + toolsExtra;
+    const int historyTop = ch - (shortTools ? 42 : 58);
+    if (!collapsed && historyBottom < historyTop)
+        out.history = rect(16, historyBottom, cw - 16, historyTop);
+    return out;
+}
 }
 #endif
