@@ -501,6 +501,7 @@ set(viewer_SOURCE_FILES
     formeworldcitynative.cpp
     formeworldlicensedlampnative.cpp
     formeworldasphaltnative.cpp
+    formeworldpavementnative.cpp
     formeworldcitysource.cpp
     formeworldroadsource.cpp
     fsforme_fittingroom.cpp
@@ -1213,6 +1214,8 @@ set(viewer_HEADER_FILES
     formeworldasphaltmips.h
     formeworldpavementmips.h
     formeworldasphaltnative.h
+    formeworldpavementnative.h
+    formeworldpbrnativeimage.h
     formeworldterrainattributes.h
     formeworldterrainnative.h
     formeworldroadnative.h
@@ -2998,6 +3001,11 @@ if (LL_TESTS)
 
   LL_ADD_INTEGRATION_TEST(formeworldroadnative
     "formeworldroadnative.cpp;formeworldasphaltnative.cpp"
+    "llimage;llmath;llcommon"
+    )
+
+  LL_ADD_INTEGRATION_TEST(formeworldpavementnative
+    formeworldpavementnative.cpp
     "llimage;llmath;llcommon"
     )
 

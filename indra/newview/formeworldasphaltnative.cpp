@@ -2,13 +2,11 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "formeworldasphaltnative.h"
-#include <cstring>
-#include <type_traits>
+#include "formeworldpbrnativeimage.h"
 #include <utility>
 
 namespace ForMeWorldAsphaltNative
 {
-static_assert(std::is_same_v<U8,std::uint8_t>);
 namespace
 {
 bool roadShape(const Asphalt::Packet& road,const Snapshot& frame)
@@ -23,24 +21,8 @@ bool roadShape(const Asphalt::Packet& road,const Snapshot& frame)
         p.tangents.size()==count && p.indices.size()==6*p.section_count &&
         road.texture_uv.size()==count && Asphalt::matchesFrame(road,frame);
 }
-bool imageShape(const LLImageRaw* image,std::size_t side,S8 components)
-{
-    return image && !image->isBufferInvalid() && image->getWidth()==side && image->getHeight()==side &&
-        image->getComponents()==components && image->getDataSize()==static_cast<S32>(side*side*components);
-}
-LLPointer<LLImageRaw> copyImage(std::vector<std::uint8_t>& bytes,std::size_t side,S8 components)
-{
-    if (bytes.size()!=side*side*components) return {};
-    LLPointer<LLImageRaw> image=new LLImageRaw(static_cast<U16>(side),static_cast<U16>(side),components);
-    if (!image) return {};
-    {
-        LLImageDataLock lock(image.get());
-        if (!imageShape(image.get(),side,components) || !image->getData()) return {};
-        std::memcpy(image->getData(),bytes.data(),bytes.size());
-    }
-    std::vector<std::uint8_t>().swap(bytes);
-    return image;
-}
+using ForMeWorldPbrNativeImage::imageShape;
+using ForMeWorldPbrNativeImage::copyImage;
 }
 Stage::Stage(Stage&& other) noexcept : mBinding(std::move(other.mBinding)),mPins(std::move(other.mPins)),mLevels(std::move(other.mLevels))
 {
