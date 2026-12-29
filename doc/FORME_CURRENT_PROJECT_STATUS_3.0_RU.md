@@ -7,7 +7,7 @@
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
 | SERVER | `fix/no-control-plane-runtime` | `f70b2ac1922439981757e9b7d9ac5d13300abf86` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
-| OAR | `main` | `0e1498f9aefe0c860a73997df983bbb4baeca583` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
+| OAR | `main` | `9a437c70ed9d524d3117e4b05d01287f4d10fad2` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
 - Published factual starting inventories for CLIENT, SERVER and OAR.
@@ -160,3 +160,8 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - SERVER [f70b2ac](https://github.com/FORME-TEAMS/FORME.SERVER/commit/f70b2ac1922439981757e9b7d9ac5d13300abf86) published 14:15 MSK: attachment/inventory/asset/avatar service registration and tracked config profile dependencies; cumulative 31/1883 source, 6/161 projects, 4/98 config PARTIAL; 40 static checks plus two independent reviews. Actual activation, effective configuration, provider/data persistence and multi-client runtime unverified.
 - OAR remains at [0e1498f](https://github.com/FORME-TEAMS/FORME.OAR/commit/0e1498f9aefe0c860a73997df983bbb4baeca583), 0/3029 accepted. Source research cycle started 14:15 MSK.
 - No status promotion or implementation acceptance. Contracts remain DRAFT. Continue new canonical P0 discovery and contract evidence only.
+
+
+## OAR FID source-evidence checkpoint • 29.12.2026 14:15 MSK cycle
+- OAR [9a437c7](https://github.com/FORME-TEAMS/FORME.OAR/commit/9a437c70ed9d524d3117e4b05d01287f4d10fad2): inspected Queensland LiDAR coverage-index metadata, six municipal document labels and two GIS services in EPSG:28356; Pram Ramp point schema has no Z/M. Two independent source reviews. No local coverage/measurements, assets or geometry added; source-specific rights not established. 0/3029 accepted.
+- CLIENT and SERVER runtime, readiness and source evidence unchanged by this OAR-only registry checkpoint. Contracts remain DRAFT. No native build, package import, game or acceptance claims.
