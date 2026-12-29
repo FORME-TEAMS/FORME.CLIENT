@@ -6,8 +6,8 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `d26703c9550701d199b6a4937b71c48cb3cf09c2` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
-| OAR | `main` | `9a437c70ed9d524d3117e4b05d01287f4d10fad2` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `4a58dd9e333bf2ffeb16b495f4696200cea3e0bf` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| OAR | `main` | `b6ec149fac0010a41ed6622ef273d66150bee695` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
 - Published factual starting inventories for CLIENT, SERVER and OAR.
@@ -175,3 +175,9 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 ## SERVER P0 framework build graph checkpoint • 29.12.2026 14:40 MSK cycle
 - SERVER [d26703c](https://github.com/FORME-TEAMS/FORME.SERVER/commit/d26703c9550701d199b6a4937b71c48cb3cf09c2) published 14:44:39 MSK: eight framework/utility csproj metadata mappings, 24 declared direct references and three assembly metadata records. 62 bounded static checks and two independent reviews; cumulative 39/1883 source, 22/161 project, 4/98 config PARTIAL. No actual MSBuild, effective configuration, installation or runtime acceptance.
 - CLIENT and OAR runtime and readiness unchanged. Shared register only by this checkpoint. Contracts remain DRAFT. No status/readiness promotion.
+
+
+## SERVER P0 / OAR FID source-evidence checkpoint • 29.12.2026
+- OAR 14:45 cycle [b6ec149](https://github.com/FORME-TEAMS/FORME.OAR/commit/b6ec149fac0010a41ed6622ef273d66150bee695) published 14:49:56 MSK: six MSQ reference PSM identifiers, three historical water observation archive catalogues and local QPD/AHD datum rules, verified metadata only with two independent reviews. No raw CSV, acquired current AHD, local measurements, geometry or acceptance. 0/3029.
+- SERVER 14:50 cycle [4a58dd9](https://github.com/FORME-TEAMS/FORME.SERVER/commit/4a58dd9e333bf2ffeb16b495f4696200cea3e0bf) published 14:53:09 MSK: nine standalone qualification/diagnostic csproj declarations, 53 explicit Compile and four ProjectReference paths verified against catalogues; 112 bounded static assertions and two independent reviews. Cumulative 39/1883 source, 31/161 project, 4/98 config PARTIAL; no actual MSBuild, DLL/native loading, test execution or runtime acceptance.
+- CLIENT runtime and readiness unchanged. Shared register only by this checkpoint. Contracts remain DRAFT. No status/readiness promotion.
