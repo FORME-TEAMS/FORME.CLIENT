@@ -39,7 +39,7 @@ Every task must update the component status register and affected project invent
 
 
 ## Additional catalogues created in this pass
-- CLIENT: 7,828 XUI/XML resource paths, 2,641 setting declarations, 323 native floater source paths, 30 native menu source paths, 236 native UI source paths.
+- CLIENT: 7,828 XUI/XML resource paths, 2,641 setting declarations, 323 native floater source/header paths (285 UNKNOWN, 38 PARTIAL: 32 KEEP, 6 ADAPT), 30 native menu source paths, 236 native UI source paths.
 - SERVER: 1,883 C# source paths, 161 project files, 98 config/runtime resource paths, 37 migration-related paths.
 - OAR: 242 source-asset paths, 94 tool paths, 73 test paths.
 All catalogue rows begin UNKNOWN. This materially expands path-level inventory but does not yet complete symbol/reference/runtime classification.
@@ -193,3 +193,11 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## CLIENT P0 player safety checkpoint • 29.12.2026
 - [57c7843](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/57c78436b3e364dbb5cbc1abd8fbaa1aeb5f2b40): blocklist and abuse-report source/header rows changed UNKNOWN → PARTIAL/KEEP. Evidence: active CMake/registry/menu routes, server mute-list protocol and agent-scoped cache lifecycle, granular mute flags and limits, EN/RU XUI, abuse-category capability, screenshot evidence upload, capability and legacy report submission paths. Component C-019 added to component register. No runtime source/data changed. No build or moderation acceptance.
+
+
+## CLIENT P0 social identity and communication checkpoint • 29.12.2026
+- [c31f0a2](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/c31f0a2a50000d2dc1e61b4933ccb01a22d9fb78): 12 native floater source/header catalog rows advanced UNKNOWN → PARTIAL / KEEP after CMake, registry, route, XUI and consumer trace. Includes profile container and supporting profile texture, conversation history, IM session/session-tab foundations and tabbed notification well.
+- Added C-020 for profile, messaging, notifications and conversation history. Profile flow, AgentProfile capability and unsaved-change protection traced; active IM shell confirmed as FSFloaterIM/FSFloaterIMContainer (legacy `impanel` registration commented out); notification well conditionally selects tabbed or legacy implementation; notification storage preserves LLSD records/responders and legacy filename migration; conversation log filter/sort/history actions mapped.
+- Native floater inventory remains 323 total: 285 UNKNOWN, 38 PARTIAL (32 KEEP, 6 ADAPT). This is evidence classification, not implementation completion.
+- Native C++ UI readiness remains 34% (change 0 percentage points): no profile/chat/notification native C++ screen was implemented or wired in this tranche. Existing profile XUI is already FORME-styled, but still uses XUI. No runtime source, user data or settings changed/deleted. No compile, CI or game acceptance performed.
+- Open acceptance: server profile/friend-rights contract, IM delivery/reconnect/order, notification persistence privacy/retention, conversation history source/deletion policy, all entrypoints/locales and two-client runtime.
