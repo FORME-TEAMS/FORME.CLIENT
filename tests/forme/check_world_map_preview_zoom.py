@@ -64,7 +64,10 @@ persist=next(s for s in destructor.splitlines() if 'gSavedSettings.setF32("MiniM
 scale=net[net.index('void LLNetMap::setScale('):net.index('///////////////////////////////////////////////////////////////////////////////////',net.index('void LLNetMap::adjustPreviewScale('))]
 sync=net[net.index('    if (!mIndependentScale && mScale != sScale)'):net.index('    // </FS:Ansariel>: Synchronize netmap scale',net.index('    if (!mIndependentScale && mScale != sScale)'))]
 recreate=net[net.index('\nvoid LLNetMap::createObjectImage()'):net.index('void LLNetMap::createParcelImage()')]
-route=window[window.index('static bool canShowForMeMapPreview('):window.index('// Local renderer recordings only;')]
+region_context=window[window.index('enum class ForMeHudRegionState'):window.index('static const char* formeHudRegionStatus(')]
+location_policy=window[window.index('static bool canShowForMeMapLocation('):window.index('static bool canInvokeForMeMapAction(')]
+route=(window[window.index('static bool canShowForMeMapPreview('):window.index('static bool canInvokeForMeMapAction(')]
+       + window[window.index('static void refreshForMeMapPreview('):window.index('// Local renderer recordings only;')])
 for token in ('teleportVia','sendNamedRegionRequest','setBOOL','setF32'):
     assert token not in route
 for token in ('setScale(mIndependentScale ? mScale : sScale);','if (!mIndependentScale) sScale = scale;','if (!mIndependentScale) gSavedSettings.setF32("MiniMapScale", sScale);'):
@@ -105,6 +108,7 @@ struct Settings{
  void setBOOL(const char*,bool){++writes;}
 }gSavedSettings;
 struct Region{bool alive=true;std::string name="fixture";bool isAlive()const{return alive;}const std::string& getName()const{return name;}};
+using LLViewerRegion=Region;
 struct LLAgent{enum{TELEPORT_NONE=0};int travel=0,reads=0;bool first=true;Region region;
  bool isFirstLogin(){return first;}int getTeleportState(){return travel;}Region* getRegion(){++reads;return &region;}}gAgent;
 struct Image{int getWidth(){return 128;}};
@@ -213,7 +217,7 @@ int main(){
 fixture=fixture.replace('#include <string>','#include <string>\n#include <vector>')
 with tempfile.TemporaryDirectory() as d:
     cpp=Path(d)/'map.cpp';exe=Path(d)/'map'
-    cpp.write_text(fixture+'\nvoid LLNetMap::initialize(){'+constructor+'}\nvoid LLNetMap::persist(){'+persist+'}\nvoid LLNetMap::syncDraw(){'+sync+'}\n'+scale+recreate+route+scenarios)
+    cpp.write_text(fixture+'\nvoid LLNetMap::initialize(){'+constructor+'}\nvoid LLNetMap::persist(){'+persist+'}\nvoid LLNetMap::syncDraw(){'+sync+'}\n'+scale+recreate+region_context+location_policy+route+scenarios)
     subprocess.run(['c++','-std=c++20','-Wall','-Wextra','-Werror',str(cpp),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)
 
