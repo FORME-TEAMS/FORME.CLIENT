@@ -96,3 +96,18 @@ Source review found 9 entries in quick_preferences.xml and 108 keys in graphic_p
 Quick preferences currently include draw distance, particle cap, avatar physics LOD, volume LOD, max visible avatars, name-tag offset/mode and two debug display controls (LookAt Target, Color Under Cursor). The two Debug controls are developer diagnostics, not ordinary player settings. The remaining controls are legacy low-level tuning candidates; they must not automatically become the FORME player settings surface. In particular, max visible avatars concerns rendering real connected players and must not be interpreted as permission to add NPCs.
 
 The 108 graphic-preset members are renderer/profile inputs, not 108 user-facing options. Preserve the supported internal controls required by renderer profiles; expose only a small approved preset selector in normal UI. No quick preference or preset key has been deleted.
+
+
+## 10. C++ source-reference and XUI binding pass — 2026-12-29
+Six implementation files were inspected for explicit settings accessor calls: quickprefs.cpp (15 unique keys; 16 catalogue row matches), llfloaterpreference.cpp (118 unique keys; 165 row matches), llfloaterpreferencesgraphicsadvanced.cpp (7 unique keys; 8 row matches), llfloaterpreferenceviewadvanced.cpp (3 keys), llfloaterperformance.cpp (7 unique keys; 8 row matches), and llpresetsmanager.cpp (8 keys). The settings catalogue now contains separate columns for matches in each inspected source file. A missing match means only “not found in these six files”, never “unused in the entire client”.
+
+Created [Preferences UI Bindings catalogue](FORME_CLIENT_PREFERENCES_UI_BINDINGS_3.0.csv): 89 control bindings / 81 distinct setting keys across the English floater preferences, graphics, advanced, performance and quick-preferences XUI files. The catalogue records screen, widget type, setting key and label. It does not yet include every translated skin or every panel in the repository.
+
+### Architecture implications
+- The existing Performance Preferences page exposes a compact quality tier plus draw distance, shadows, transparent water and object detail. This is a useful interaction pattern to replace with a FORME-native quality profile, not a reason to keep the legacy UI.
+- The full Graphics panel exposes many renderer internals (reflection probes, shader levels, VRAM overrides, camera/DoF and low-level LOD). These should remain internal engine/profile controls unless explicitly approved for a small advanced diagnostics surface.
+- The Advanced panel exposes multi-viewer, grid selection, advanced/developer menus, WMI probing and background yield. These are not ordinary player settings; grid selection must be governed by the FORME deployment contract, while developer diagnostics belong in a developer-only build/configuration.
+- Quick Preferences source has environment preset and manual control paths. Player-facing manual environment selection is incompatible with server-authoritative world time/weather. Preserve engine implementation needed to render authoritative server environment, but retire player controls only after the new server environment contract and native UI replacement are accepted.
+- Quick Preferences also contains settings-inventory collection code that explicitly excludes the Marketplace listings folder. Preserve this protection and all FORME Shop / Marketplace infrastructure; do not clean it as part of UI retirement.
+
+No runtime C++ or XUI was modified in this pass. This is a source-reference inventory, not a complete whole-repository dead-code proof.
