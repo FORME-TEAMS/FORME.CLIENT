@@ -73,3 +73,10 @@ No pedestrian/NPC human entities, crowds or autonomous human agents are in produ
 - [Settings key catalog](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) (2,642 source entries across global, per-account, overlays, crash and text settings). Each entry is UNKNOWN pending reader/writer trace.
 
 Counts are from the Git tree snapshot and represent paths/keys, not active features. The settings file contains 2,304 global keys and 120 per-account keys; overlays overlap.
+
+
+## Quick preferences and graphics presets
+- [9 legacy quick preference entries](FORME_CLIENT_QUICK_PREFERENCES_CATALOG_3.0.csv), including 2 developer diagnostic controls.
+- [108 graphics preset member keys](FORME_CLIENT_GRAPHICS_PRESET_CATALOG_3.0.csv). These are internal renderer/profile inputs, not a public settings menu.
+- [2,641 settings declarations](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) now include XML declaration metadata and trace columns.
+All 117 quick/preset entries remain pending source/UI/runtime dependency trace. No runtime keys removed.
