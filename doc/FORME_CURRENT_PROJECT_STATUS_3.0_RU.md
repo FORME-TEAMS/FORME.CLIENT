@@ -59,3 +59,11 @@ All catalogue rows begin UNKNOWN. This materially expands path-level inventory b
 - OAR `main`: `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7`
 
 These are live branch heads read from GitHub after the cleanup commits. They prove publication only, not compilation, tests or runtime acceptance.
+
+
+## Inventory expansion — 2026-12-29
+Published evidence-oriented schema extensions to six path catalogues:
+- CLIENT settings: value type/default, owning subsystem, read/write references, UI binding, authority, shipped state, classification and evidence.
+- SERVER source/config/migration: runtime registration, consumers, deployment/override chain, DB impact, schema effect, migration risk and rollback.
+- OAR source assets/tools: source/licence/date, geographic accuracy, scale/resolution, object passport, inputs/outputs, dependencies and test evidence.
+All newly added trace fields intentionally start UNKNOWN. This is a more complete audit template, not completed source tracing. No code, settings, server config, DB migration or world asset was removed or altered in this phase.
