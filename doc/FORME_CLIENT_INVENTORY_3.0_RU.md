@@ -1,0 +1,65 @@
+# FORME.CLIENT — фактический инвентарь проекта 3.0
+**Ветка аудита:** `fix/forme-ui-visual-acceptance`  
+**Дата снимка:** 29.12.2026  
+**Источник:** Git tree текущей ветки + `doc/FORME_CLIENT_FULL_TECHNICAL_AUDIT_RU.md` и `doc/FORME_3D_ARCHITECTURE_AUDIT_RU.md`.  
+**Ограничение:** дерево показывает наличие файлов, а не активность функций. 27 624 записи — не 27 624 активных компонента; 7 828 XML — не 7 828 открываемых окон. Это inventory baseline, не построчный аудит каждого файла и не runtime acceptance.
+
+## 1. Структура репозитория
+- `indra/newview` — основной viewer/game client source (25 697 tree entries под каталогом).
+- `indra/llui` — UI framework и native FORME UI foundations.
+- `indra/llrender`, `indra/llimage`, `indra/llprimitive`, `indra/llmath`, `indra/llcharacter`, `indra/llappearance`, `indra/llaudio`, `indra/llinventory`, `indra/llmessage`, `indra/llfilesystem`, `indra/llcorehttp` — базовые runtime subsystems.
+- `protocol/` — versioned protocol schemas/fixtures.
+- `tests/` — client and FORME tests (132 tree entries at snapshot).
+- `scripts/` — build, validation, asset, packaging, testing and performance tools.
+- `doc/` — architecture, audits, UI concepts, execution plans and acceptance evidence.
+- UI resources: XUI/XML remains widely present across skins/localizations; 7 828 XML paths matched skin/XUI scope at snapshot. Must map actual registrations before retiring.
+
+## 2. Подтверждённые функциональные системы
+### Product systems to preserve
+- Login/auth/session and client startup lifecycle.
+- Avatar appearance, skeleton, animation, attachments, wearables, hair and fitting-room foundations.
+- Inventory, wardrobe, saved looks, inventory folder navigation and asset transfer/cache.
+- Friends, groups, chat, profiles, notifications, gestures and social interactions.
+- Camera, input, audio and core network/protocol support.
+- Creator/world/object/avatar editing foundations and resource upload/loading.
+- Permissions/ownership integrations required by world objects and creator tools.
+- FORME Shop and complete Marketplace infrastructure, listings, publishing, policies, client bridges and tests.
+- Existing renderer, OpenGL/GLSL, PBR, terrain, sky, water and material foundations pending renderer benchmark.
+- Environment/climate/wind/wetness/furniture support foundations pending end-to-end verification.
+
+### World-runtime foundations (not yet a complete runtime)
+- `formeworldcoordinates.h`: global double coordinates/local float conversion helpers; renderer lifecycle rebasing not confirmed.
+- `formeworldreplica.h`: replication still includes region/epoch/cursor expectations; replace contract only after compatibility design.
+- `formeworldpackageindex.h`: typed source-bootstrap metadata; audit states runtimeReady/integrityVerified false.
+- `formeworldpackagedirectory.*`: POSIX-only path implementation at audit time; Windows implementation required.
+- Package integrity helpers: supplied-file SHA-256 checks do not equal signed publisher trust, atomic install or runtime readiness.
+- Local predictive world streaming, collision prefetch, complete package activation/rollback and long seamless driving remain unverified/not implemented per audit.
+
+## 3. UI / settings inventory that agents must build
+Every screen, floater, panel, menu, context action, toolbar, setting, XML/XUI definition, native window, localization key and registration must be catalogued with:
+- path + symbol + user-visible label;
+- registration/opening route and feature owner;
+- settings/config keys read and written;
+- callbacks, network endpoints, data tables and asset dependencies;
+- usage evidence (static refs + runtime navigation);
+- KEEP / ADAPT / RETIRE / DEFER;
+- replacement, migration, tests and deletion commit.
+
+Do not infer that an XML file is active from its presence. Do not infer that an XML file is dead because its screen is being replaced.
+
+## 4. Explicit pedestrian/NPC distinction
+No pedestrian/NPC human entities, crowds or autonomous human agents are in product scope. However pedestrian-area infrastructure is not an NPC system: paths, promenades, sidewalks, pavement projection, walkable surfaces, pedestrian crossings and collision/navigation geometry are part of the real city and must be retained. Current tree includes `formeworldpedestrianpavement.h` and `formeworldpedestrianprojection.h`; inspect their consumers before any disposition. They are not grounds to add NPCs.
+
+## 5. Initial disposition
+- KEEP: all protected product systems listed above.
+- ADAPT: legacy Viewer UI to approved native C++ FORME UI; legacy region context to world context; graphics preferences to supported quality profiles; package/streaming/rendering paths to World Runtime.
+- RETIRE only after proof: duplicate legacy home/dashboard/destination/region travel UI; old land sale/auction/holdings UI already approved for removal; obsolete manual environment/time/weather controls; obsolete external integrations; duplicate/unused developer/debug panels; orphan XML/localizations/assets/registrations/tests.
+- DEFER: only explicitly deferred product systems from Feature Matrix. NPCs are OUT OF SCOPE, not deferred.
+
+## 6. Current known risks
+1. Legacy UI/XML still coexists with native C++ foundations; migration is incomplete.
+2. Viewer-derived renderer exists, but AAA world-scale capabilities are not proven by code presence.
+3. Region-oriented replication and request context remain.
+4. World package bootstrap is not runtime-ready; signed install/activation/rollback and Windows path implementation need completion.
+5. Presence of old panels/settings does not establish that they are safe to delete; trace consumers first.
+6. Marketplace, avatar editor, inventory, creator tools and resource loading are protected.
