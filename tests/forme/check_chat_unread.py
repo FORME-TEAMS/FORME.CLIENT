@@ -39,7 +39,7 @@ start = cpp.index("    if (mForMeChat && mForMeChatCollapsed && archive")
 end = cpp.index('    if (args["do_not_log"].asBoolean()', start)
 count = cpp[start:end]
 collapse = cpp[cpp.index("void FSFloaterNearbyChat::setForMeChatCollapsed("):
-               cpp.index("void FSFloaterNearbyChat::layoutForMeChat()")]
+               cpp.index("bool FSFloaterNearbyChat::canFocusForMeChatInput()")]
 clear = cpp[cpp.index("void FSFloaterNearbyChat::clearChatHistory()"):
             cpp.index("//static\nvoid FSFloaterNearbyChat::handleChatHistoryStyleChanged")]
 source = r"""
