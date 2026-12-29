@@ -138,3 +138,7 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - SERVER [6270c15](https://github.com/FORME-TEAMS/FORME.SERVER/commit/6270c15e60d3666d869a1914259785500c7e4cd1): EnvironmentModule/interface/Scene and existing config dependencies; cumulative 17/1883 source, 5/161 projects, 2/98 config PARTIAL; 17 static checks plus two independent reviews. Actual activation, storage and runtime unverified.
 - OAR remains at [0e1498f](https://github.com/FORME-TEAMS/FORME.OAR/commit/0e1498f9aefe0c860a73997df983bbb4baeca583), 0/3029 accepted.
 - No status promotion or implementation acceptance. Contracts remain DRAFT. Continue new canonical P0 discovery and contract evidence only.
+
+## CLIENT P0 folder-scoped inventory evidence — 2026-12-29
+- Previous About and camera tranches totalled 4/323 native floater source rows PARTIAL; pinned source HEAD `20680f038b792c66822bb9a9d699d6958b91ce12` adds 2/323 (6/323 cumulative), proposed PARTIAL / KEEP for protected C-006. Folder context action, generic bridge dispatch, folder-rooted panel/filter/title and active inventory selection traced; 35/35 bounded source assertions passed. Shared Marketplace dispatcher coupling preserved.
+- Full consumers, remaining routes/locales, native platform, data and Marketplace regression unverified. No runtime files changed or deleted, no data/settings changes, no native build or game acceptance. Native C++ UI estimate remains 34% (0 percentage points). Next: canonical P0, contracts remain DRAFT; no obsolete feature backlog or production integration resumed.
