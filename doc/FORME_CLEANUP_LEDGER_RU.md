@@ -105,3 +105,11 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Protected behavior includes IM/conference, profile, teleport offer, map, pay, friend add/remove, drag/drop, group chat/info/activate/favorite/leave/create/search/titles/invite, friend visibility/location/object-modification rights and explicit confirmation for modifying-object grants/revokes.
 - EN/RU XUI exists. Native FORME UI migration must preserve relationship permissions and server-backed action semantics, not just visual tabs. No data or runtime source was removed.
 - Static source/XUI evidence only. Full server contract, all entrypoints/locales, runtime, platform and multi-client acceptance remain open. No build was run.
+
+
+### CLIENT — player safety, blocklist and abuse reports (P0 evidence, 2026-12-29)
+- Disposition: KEEP / PARTIAL. The blocklist and report-abuse flow are core player safety/moderation capabilities, not obsolete administration. Preserve during cleanup and native UI migration.
+- Blocklist: active fs_blocklist registration and People-menu route; server-backed mute list, agent-scoped cache/fallback state, by-name legacy entries, resident/object types, self/Linden/limit/duplicate guards, granular text/particle/object-sound flags, reliable add/remove messages, observers, picker and profile actions. External mutes remain local-only.
+- Abuse report: active menu/avatar/object entrypoints; capability-based category retrieval and SendUserReport submission, optional screenshot upload, legacy UserReport fallback, required-field validation and copyright/IP warning gate.
+- Required native migration must preserve state machine and moderation semantics, not just recreate the visible list/form. No runtime or user data deletion approved.
+- Static source/XUI evidence only. Server protocol and category ownership, capability/upload lifecycle, backend acceptance, platform/localization and two-client runtime remain open. No build was run.
