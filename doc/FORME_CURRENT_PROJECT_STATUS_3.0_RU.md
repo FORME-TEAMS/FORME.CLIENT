@@ -6,7 +6,7 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `7c0e245b66853a98bbb5aef8c2986a56790dd9d0` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `f70b2ac1922439981757e9b7d9ac5d13300abf86` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `0e1498f9aefe0c860a73997df983bbb4baeca583` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
@@ -153,3 +153,10 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 ## CLIENT P0 inventory helper cluster — 2026-12-29
 - Previous tranches totalled 6/323 native floater source rows PARTIAL; pinned source HEAD `0872d097d90a88e20556f00cde4fc60650dc6a28` adds 8/323 (14/323 cumulative), proposed PARTIAL / KEEP for thumbnail and properties helpers and PARTIAL / ADAPT for inventory settings. Four registration mappings, menu/consumer declarations and existing EN XUI callback bindings traced; 100/100 bounded source assertions passed. Inventory settings ok_btn lookup versus inspected EN XML remains unresolved, not a demonstrated runtime error.
 - Protected inventory/creator/resource/Marketplace paths preserved. No runtime edits/deletion, data/settings changes, callback invocation, native build or game acceptance. Native C++ UI estimate remains 34% (0 percentage points). Next: canonical P0, contracts remain DRAFT; no obsolete feature backlog or production integration resumed.
+
+
+## P0 source-evidence checkpoint • 29.12.2026 14:10 MSK cycle
+- CLIENT [10593cd](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/10593cd10768057440a07a35549ff57ed0ede428) published 14:15 MSK: four inventory helper floaters, cumulative 14/323 native floater source rows PARTIAL; 100 bounded static checks plus two independent reviews. Unresolved ok_btn lookup is not runtime failure evidence. No native build or data/UI/visual acceptance. Native C++ UI estimate remains 34%.
+- SERVER [f70b2ac](https://github.com/FORME-TEAMS/FORME.SERVER/commit/f70b2ac1922439981757e9b7d9ac5d13300abf86) published 14:15 MSK: attachment/inventory/asset/avatar service registration and tracked config profile dependencies; cumulative 31/1883 source, 6/161 projects, 4/98 config PARTIAL; 40 static checks plus two independent reviews. Actual activation, effective configuration, provider/data persistence and multi-client runtime unverified.
+- OAR remains at [0e1498f](https://github.com/FORME-TEAMS/FORME.OAR/commit/0e1498f9aefe0c860a73997df983bbb4baeca583), 0/3029 accepted. Source research cycle started 14:15 MSK.
+- No status promotion or implementation acceptance. Contracts remain DRAFT. Continue new canonical P0 discovery and contract evidence only.
