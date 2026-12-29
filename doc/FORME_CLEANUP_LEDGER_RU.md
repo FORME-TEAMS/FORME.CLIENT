@@ -8,13 +8,13 @@
 KEEP: login/auth/session; native C++ FORME UI; avatar appearance/render/skeleton/animation; wearables/hair/attachments; inventory/wardrobe/fitting room/saved looks; friends/groups/chat/profile/notifications; camera/input/audio; creator/world editor tools; resource manager/cache; PBR/shader/material/texture infrastructure; water/sky/environment rendering до renderer benchmark; FORME Shop и вся Marketplace infrastructure; необходимые system/network/support settings.
 ADAPT: legacy region viewer/context/map; terrain/geometry pipeline; rendering backend; physics/vehicle; environment receive path; world package/asset loading; graphics preferences в минимальные supported quality profiles; утверждённые XML windows портировать в native C++ UI.
 RETIRE после proof: obsolete Viewer/Firestorm panels; duplicate home/dashboard/destination/region travel; ручное управление серверным временем/погодой; land sale/auction/holdings и parcel commerce ранее одобренные к удалению; obsolete external integrations; duplicate/unused preferences/debug screens; orphan XML/localization/assets/registrations/tests.
-DEFER: voice, complex NPC/animal ecosystems, agriculture/industrial simulation, broad civic simulation.
+DEFER: voice, agriculture/industrial simulation, broad civic simulation. Pedestrians/NPCs and autonomous human populations are OUT OF SCOPE, not deferred.
 
 ## SERVER whitelist
 KEEP: account/auth/session/presence/security/moderation; avatar/wearable/attachment; inventory/ownership/permissions; social/chat/groups/friends/profile/notifications; assets/cache/creator grants; WorldStore/stable IDs/revisions/write fences; persistence/recovery; physics foundations до backend decision; FORME Shop/Marketplace/money/ledger; backups/migrations/operations.
 ADAPT: Robust/Regions в temporary compatibility adapter; global coordinates; entity identity; spatial cells; authority handoff; interest management; vehicle physics; environment state; persistence across workers; region/parcel permissions в world/building/interior/object permissions.
 RETIRE после proof: user-facing region/parcel administration и adjacent-region teleport; approved land sale/auction/holdings endpoints; duplicate/dead modules/configs/jobs/routes; old environment endpoints после versioned contract и live tests.
-DEFER: large NPC population, animal ecosystem, farms, production chains, factories and advanced city utilities.
+DEFER: farms, production chains, factories and advanced city utilities. Pedestrians/NPCs, NPC traffic and autonomous human agents are OUT OF SCOPE; do not create server modules or schemas for them.
 
 ## OAR
 KEEP: source datasets, provenance, licenses, geospatial transforms, terrain generators, building/road/vegetation/water authoring, object passports, tests, package builder/validator.
