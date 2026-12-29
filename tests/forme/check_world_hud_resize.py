@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / 'indra/newview'
 source = (VIEW / 'llviewerwindow.cpp').read_text()
 start = source.index('static void layoutWorldPanels(')
-end = source.index('static bool canShowForMeMapPreview(', start)
+# Keep this fixture limited to the HUD layout function. Region admission
+# helpers live later in the same translation unit and have separate tests.
+end = source.index('enum class ForMeHudRegionState', start)
 actual = source[start:end]
 xml = ET.parse(VIEW / 'skins/default/xui/en/panel_forme_inworld_hud.xml').getroot()
 expected = {'forme_hud_action_panel', 'forme_hud_action_dock', 'forme_hud_navigation',
