@@ -185,3 +185,7 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## CLIENT P0 protected avatar controls checkpoint • 29.12.2026
 - [ba25da3](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/ba25da3b648f0f1b5d37d4ec76ef3d8993289129): traced two protected avatar UI components (full/mini compass and per-account avatar display exceptions), four native floater source/header rows changed UNKNOWN → PARTIAL/KEEP. Evidence includes active CMake entries, registrations, Viewer menu route, XUI callbacks, startup persistence initialization and LLVOAvatar render consumers. Seven locale resources exist for each compass layout; ten for the render-exception floater. No runtime code or user data changed. No build or game acceptance. Contracts remain DRAFT; continue canonical P0.
+
+
+## CLIENT P0 social contacts checkpoint • 29.12.2026
+- [56e04f7](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/56e04f722ef4932e1da3d9de1aa006e0bc17cf21): traced contacts/friends/groups UI, two native floater source/header rows changed UNKNOWN → PARTIAL/KEEP. Evidence: active CMake, registry and startup observer initialization, Viewer menu route, EN/RU tab resources, friend/group callbacks, contact sets and explicit rights confirmation path. No user data or runtime code changed. No build or game acceptance. Contracts remain DRAFT; continue canonical P0.
