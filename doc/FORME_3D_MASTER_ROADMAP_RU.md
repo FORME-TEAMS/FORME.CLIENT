@@ -261,3 +261,7 @@ The binding [FORME.3D Real-World Product & Simulation Specification 3.0](https:/
 
 ## Inventory and cleanup baseline 3.0
 See [CLIENT Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) and [cross-project priority cleanup plan](FORME_PROJECT_INVENTORY_AND_CLEANUP_3.0_RU.md). P0 is exhaustive inventory/dependency mapping; only then proceed to approved, tested P1 removal slices. Do not bulk-delete XML. Protected features and rollback rules are defined in the cleanup plan.
+
+
+## Binding project-state and login requirements (2026-12-29)
+Use [Component Status Register 3.0](FORME_COMPONENT_STATUS_REGISTER_3.0_RU.md) and [Current Project Status](FORME_CURRENT_PROJECT_STATUS_3.0_RU.md) for all agent handovers. CLIENT settings reduction follows [Minimal Player Settings Policy](FORME_CLIENT_MINIMAL_SETTINGS_POLICY_3.0_RU.md). Login follows [Last Safe Location & World Spawn Contract](FORME_LAST_SAFE_LOCATION_AND_WORLD_SPAWN_3.0_RU.md): server-resolved last safe global location first; configured world spawn if no valid saved position. Do not mark complete before multi-session and runtime tests.
