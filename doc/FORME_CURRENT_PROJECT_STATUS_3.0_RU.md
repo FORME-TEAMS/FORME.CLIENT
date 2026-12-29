@@ -201,3 +201,10 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - Native floater inventory remains 323 total: 285 UNKNOWN, 38 PARTIAL (32 KEEP, 6 ADAPT). This is evidence classification, not implementation completion.
 - Native C++ UI readiness remains 34% (change 0 percentage points): no profile/chat/notification native C++ screen was implemented or wired in this tranche. Existing profile XUI is already FORME-styled, but still uses XUI. No runtime source, user data or settings changed/deleted. No compile, CI or game acceptance performed.
 - Open acceptance: server profile/friend-rights contract, IM delivery/reconnect/order, notification persistence privacy/retention, conversation history source/deletion policy, all entrypoints/locales and two-client runtime.
+
+
+## CLIENT P0 active communication and group checkpoint • 29.12.2026
+- [d71f073](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/d71f073a37d243c9a70c773268665eebcdaf5480): five additional native floater source/header rows classified PARTIAL (four KEEP, one ADAPT). Active FSFloaterIM/Container and FSFloaterNearbyChat routes confirmed; legacy IM and nearby registrations commented out. Session observers, typing/unread, restore-open-IM, tab lifecycle, chat history/search/mentions/emoji and RLV restrictions traced. Active group floater and group-title role management traced; region-specific title assignment marked ADAPT for future world/building/interior context.
+- Native floater inventory: 323 total, 280 UNKNOWN, 43 PARTIAL (36 KEEP, 7 ADAPT). C-020 updated. This is classification, not implementation completion.
+- Native C++ UI readiness remains 34% (change 0 pp). No native C++ UI vertical slice wired, no runtime source/data/settings changed or deleted. No build, CI or game acceptance performed.
+- Open: server group/role contract, real restart/reconnect restore, offline delivery/order, multi-client behavior, locale parity and migration of group title location semantics.
