@@ -6,7 +6,7 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `9e925cefcb0227026f742152c14b6724abe6bdd5` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `d26703c9550701d199b6a4937b71c48cb3cf09c2` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `9a437c70ed9d524d3117e4b05d01287f4d10fad2` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
@@ -169,4 +169,9 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## SERVER P0 build graph checkpoint • 29.12.2026 14:30 MSK cycle
 - SERVER [9e925ce](https://github.com/FORME-TEAMS/FORME.SERVER/commit/9e925cefcb0227026f742152c14b6724abe6bdd5) published 14:33:04 MSK: eight physics csproj metadata mappings, 30 normalized declared direct references and five assembly metadata records. 73 bounded static checks and two independent reviews; cumulative 36/1883 source, 14/161 project, 4/98 config PARTIAL. No actual MSBuild, native library loading, effective configuration, physics algorithm or runtime acceptance.
+- CLIENT and OAR runtime and readiness unchanged. Shared register only by this checkpoint. Contracts remain DRAFT. No status/readiness promotion.
+
+
+## SERVER P0 framework build graph checkpoint • 29.12.2026 14:40 MSK cycle
+- SERVER [d26703c](https://github.com/FORME-TEAMS/FORME.SERVER/commit/d26703c9550701d199b6a4937b71c48cb3cf09c2) published 14:44:39 MSK: eight framework/utility csproj metadata mappings, 24 declared direct references and three assembly metadata records. 62 bounded static checks and two independent reviews; cumulative 39/1883 source, 22/161 project, 4/98 config PARTIAL. No actual MSBuild, effective configuration, installation or runtime acceptance.
 - CLIENT and OAR runtime and readiness unchanged. Shared register only by this checkpoint. Contracts remain DRAFT. No status/readiness promotion.
