@@ -88,3 +88,11 @@ The machine-readable catalogue now includes declared Comment, Persist, Type and 
 Declared type totals: Boolean 1,356; U32 162; S32 317; F32 384; String 328; Color4 42; Vector3 17; Vector3D 5; LLSD 21; Rect 4; Quaternion 1; Color3 4. Persist flag: 2,376 set to 1, 253 set to 0, 12 absent/unknown.
 
 This extraction reads declarations only. It does NOT identify C++ readers/writers, UI reachability, runtime activation, whether a feature is shipped, or whether a key is safe to retire. The earlier preliminary count of 2,304 global keys was one too high; the current source parse finds 2,303 in settings.xml. The catalogue has been corrected to 2,641 actual declarations and the accidental nested Value pseudo-key removed. No setting was deleted from runtime.
+
+
+## 9. Legacy quick preferences and graphics preset dependencies
+Source review found 9 entries in quick_preferences.xml and 108 keys in graphic_preset_controls.xml. New catalogues: [quick preferences](FORME_CLIENT_QUICK_PREFERENCES_CATALOG_3.0.csv) and [graphics preset members](FORME_CLIENT_GRAPHICS_PRESET_CATALOG_3.0.csv).
+
+Quick preferences currently include draw distance, particle cap, avatar physics LOD, volume LOD, max visible avatars, name-tag offset/mode and two debug display controls (LookAt Target, Color Under Cursor). The two Debug controls are developer diagnostics, not ordinary player settings. The remaining controls are legacy low-level tuning candidates; they must not automatically become the FORME player settings surface. In particular, max visible avatars concerns rendering real connected players and must not be interpreted as permission to add NPCs.
+
+The 108 graphic-preset members are renderer/profile inputs, not 108 user-facing options. Preserve the supported internal controls required by renderer profiles; expose only a small approved preset selector in normal UI. No quick preference or preset key has been deleted.
