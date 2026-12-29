@@ -28,7 +28,7 @@ Developer diagnostics may remain in a developer-only build/profile and must not 
 
 ## 4. Existing settings inventory evidence
 At snapshot:
-- `settings.xml`: 2,304 unique setting entries (26,683 lines).
+- `settings.xml`: 2,303 unique setting entries (26,683 lines; corrected source-key catalogue).
 - `settings_per_account.xml`: 120 unique entries (1,380 lines).
 - `settings_firestorm.xml`: 24; `settings_hybrid.xml`: 36; `settings_modern.xml`: 19; `settings_phoenix.xml`: 47; `settings_v3.xml`: 27. Overlay files overlap; counts are not additive unique totals.
 - `settings_files.xml`: file persistence definitions; not the same as user-visible preferences.
@@ -66,7 +66,7 @@ No setting may be deleted solely because no XUI label is found; C++ reads, XML i
 
 
 ## Machine-readable key catalogue
-The [complete source-key catalogue](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) contains 2,642 settings entries from nine settings files: 2,304 global, 120 per-account, 24 Firestorm, 36 Hybrid, 19 Modern, 47 Phoenix, 27 V3, 4 crash-behavior and 61 text entries. Overlay files overlap. All rows start UNKNOWN; classify them by source references before assigning RETIRE or deleting.
+The [complete source-key catalogue](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) contains 2,641 settings entries from nine settings files: 2,303 global, 120 per-account, 24 Firestorm, 36 Hybrid, 19 Modern, 47 Phoenix, 27 V3, 4 crash-behavior and 61 text entries. Overlay files overlap. All rows start UNKNOWN; classify them by source references before assigning RETIRE or deleting.
 
 
 ## 8. XML declaration extraction completed — 2026-12-29
