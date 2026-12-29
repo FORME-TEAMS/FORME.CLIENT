@@ -140,7 +140,7 @@ expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boo
                           boost,top,helper,runtime,standalone,city_standalone))
 expect_fail(lambda:wiring(common,viewer,boost+"\nfind_library(BOOST_JSON_LIBRARY NAMES boost_json)\n",
                           top,helper,runtime,standalone,city_standalone))
-expect_fail(lambda:wiring(common,viewer,boost,top,helper,runtime,standalone.replace('"-lcrypto"','"-lcrypto","-lboost_json"')))
+expect_fail(lambda:wiring(common,viewer,boost,top,helper,runtime,standalone.replace('"-lcrypto"','"-lcrypto","-lboost_json"'),city_standalone))
 expect_fail(lambda:wiring(common,viewer.replace("formeworldpackageintegrity.cpp;formeworldroadsource.cpp;formeworldroadnative.cpp",
                           "formeworldpackageintegrity.cpp;formeworldroadnative.cpp"),boost,top,helper,runtime,standalone,city_standalone))
 expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boost;ll::openssl",
