@@ -6,8 +6,8 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `31279f869f2a4817d93daabde1bcf3c3c2c06b54` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
-| OAR | `main` | `9898a1e944685b3c8b3942f5ddce69d9249be208` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `67809f0a143b907ce673279bc5b9befdecc40878` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| OAR | `main` | `0e1498f9aefe0c860a73997df983bbb4baeca583` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
 - Published factual starting inventories for CLIENT, SERVER and OAR.
@@ -120,3 +120,10 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 ## CLIENT P0 About floater evidence — 2026-12-29
 - Pinned source HEAD `2701eb68dfb4d6df3e595a9ec3383e2789c01215`: two of 323 [native floater source rows](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv) traced to interactive registration, English/Russian XUI and the user-triggered support-editor callback. 26/26 bounded source assertions passed; proposed PARTIAL / ADAPT only. Remaining opening route, consumers, external behavior and native runtime UNKNOWN; preserve support diagnostics and attribution.
 - No runtime files changed or deleted; no compile, clipboard, live network or game acceptance performed. Native C++ UI estimate remains 34% (0 percentage points). Cross-repository contracts remain DRAFT.
+
+
+## P0 / FID source-evidence checkpoint • 29.12.2026 13:48 MSK
+- CLIENT [fd3cfe1](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/fd3cfe1b6121b3636bc1831ec7f7edaf95bc7abc): two existing About floater source rows PARTIAL; 26 bounded static checks, two independent audits; actual open route and runtime acceptance unverified. UI estimate 34%, unchanged.
+- SERVER [67809f0](https://github.com/FORME-TEAMS/FORME.SERVER/commit/67809f0a143b907ce673279bc5b9befdecc40878): 4 source +1 project +2 config rows PARTIAL, cumulative 15/1883 +5/161 +2/98, 23 static conditions and two independent audits. No actual config, native compile, data or runtime acceptance.
+- OAR [0e1498f](https://github.com/FORME-TEAMS/FORME.OAR/commit/0e1498f9aefe0c860a73997df983bbb4baeca583): GC01 historic metadata with AHD/ellipsoidal LAS caveat; 4 existing CC0 material manifests (20 declared maps, 116 static checks, two independent audits). No new image bytes, field geometry or runtime. 0/3029 accepted.
+- Contracts DRAFT; source evidence does not raise readiness. Continue only canonical P0 and source research until the affected contract gates are approved, no obsolete backlog or parallel roadmap.
