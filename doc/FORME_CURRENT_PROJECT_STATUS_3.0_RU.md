@@ -71,3 +71,10 @@ All newly added trace fields intentionally start UNKNOWN. This is a more complet
 
 ## CLIENT settings metadata extraction — 2026-12-29
 Parsed 2,641 actual declarations across nine settings XML files and populated declaration metadata in the machine-readable catalogue. Corrected preliminary global count from 2,304 to 2,303 and removed one false nested XML Value key. This is declaration-level evidence only; reader/writer/UI/runtime classification remains open. No runtime setting or code was deleted.
+
+
+## Additional CLIENT inventory — 2026-12-29
+- 9 quick_preferences.xml entries catalogued; two are explicit debug display controls.
+- 108 graphic_preset_controls.xml renderer/profile keys catalogued.
+- The 2,641 settings declaration catalogue now includes declared XML metadata.
+- No runtime settings, renderer keys, UI controls or source code were removed. UI and reader/writer trace remains pending.
