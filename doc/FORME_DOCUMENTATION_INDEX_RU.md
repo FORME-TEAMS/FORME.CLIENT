@@ -23,9 +23,6 @@
 Additional CLIENT inventories: [Quick Preferences catalogue](FORME_CLIENT_QUICK_PREFERENCES_CATALOG_3.0.csv) and [Graphics Preset catalogue](FORME_CLIENT_GRAPHICS_PRESET_CATALOG_3.0.csv).
 
 
-Additional CLIENT source/UI trace: [All English preference panel bindings](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv) and [panel inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv).
-
-
 Latest CLIENT preference audit: [669 XUI bindings / 623 distinct keys across 21 screens](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv); [settings catalogue with six-file C++ accessor references](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv). Proposed KEEP/ADAPT/RETIRE decisions are recorded in [Cleanup Ledger](FORME_CLEANUP_LEDGER_RU.md), not yet applied to runtime.
 
 
