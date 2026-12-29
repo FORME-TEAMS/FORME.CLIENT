@@ -5,7 +5,7 @@
 ## Active repositories
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
-| CLIENT | `fix/forme-ui-visual-acceptance` | `7e214345e35d0bd36368ef2d46fc88160a03c860` | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
+| CLIENT | `fix/forme-ui-visual-acceptance` | live branch HEAD: see GitHub branch | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
 | SERVER | `fix/no-control-plane-runtime` | `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
@@ -43,3 +43,11 @@ Every task must update the component status register and affected project invent
 - SERVER: 1,883 C# source paths, 161 project files, 98 config/runtime resource paths, 37 migration-related paths.
 - OAR: 242 source-asset paths, 94 tool paths, 73 test paths.
 All catalogue rows begin UNKNOWN. This materially expands path-level inventory but does not yet complete symbol/reference/runtime classification.
+
+
+## Documentation consolidation — 2026-12-29
+- Added canonical documentation indexes in CLIENT, SERVER and OAR and made them mandatory entry points in all three AGENTS.md files.
+- Kept one global product roadmap (CLIENT), one SERVER implementation roadmap, and one OAR production roadmap.
+- Deleted superseded CLIENT execution plan, duplicate SERVER status page, archived OAR production/status documents, obsolete regional roadmap and superseded terrain draft.
+- Preserved technical contracts, test plans, source/licensing records, component inventories, cleanup decisions and historical audit evidence.
+- Final remaining documentation paths were re-scanned; no duplicate project roadmap/status documents remain among the identified candidates.
