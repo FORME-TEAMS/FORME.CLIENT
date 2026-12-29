@@ -117,7 +117,6 @@
 #include "llfilepicker.h"
 #include "llfirstuse.h"
 #include "llfloater.h"
-#include "llfloaterbuyland.h"
 #include "llfloatercamera.h"
 #include "llfloaterland.h"
 #include "llfloaterinspect.h"

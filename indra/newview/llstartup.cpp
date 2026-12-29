@@ -246,7 +246,6 @@
 #include "lfsimfeaturehandler.h"
 #include "fsgrouptitleregionmgr.h" // <FS:PP> Region-based group titles
 #include "lggcontactsets.h"
-#include "llfloatersearch.h"
 #include "llfloatersidepanelcontainer.h"
 #include "llfriendcard.h"
 #include "llnotificationmanager.h"
@@ -4885,24 +4884,11 @@ bool process_login_success_response(U32 &first_sim_size_x, U32 &first_sim_size_y
     Tea::setRegionCurrency(LLStringUtil::null);
     // </COLOSI opensim multi-currency support>
 
-// <FS:CR> Legacy search killswitch!
-    if (LLGridManager::getInstance()->isInOpenSim())
-    {
-        LLFloaterReg::add("search", "floater_fs_search.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterSearch>);
-    }
-    else
 #endif // OPENSIM
-    {
-        if (FSData::instance().enableLegacySearch())
-        {
-            LLFloaterReg::add("search", "floater_fs_search.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterSearch>);
-        }
-        else
-        {
-            LLFloaterReg::add("search", "floater_search.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterSearch>);
-        }
-    }
-// </FS:CR>
+
+    // The retired legacy search class is no longer available. Keep the
+    // existing FORME search implementation on every supported grid.
+    LLFloaterReg::add("search", "floater_fs_search.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterSearch>);
 
     // <FS:Techwolf Lupindo> fsdata support
     if (FSData::instance().isAgentFlag(gAgentID, FSData::NO_USE))

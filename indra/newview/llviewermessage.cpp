@@ -60,10 +60,8 @@
 #include "llcontrolavatar.h"
 #include "llfirstuse.h"
 #include "llfloaterbump.h"
-#include "llfloaterbuyland.h"
 #include "llfloaterland.h"
 #include "llfloaterregioninfo.h"
-#include "llfloaterlandholdings.h"
 #include "llfloaterpreference.h"
 #include "llfloatersidepanelcontainer.h"
 #include "llfloatersnapshot.h"
@@ -598,7 +596,9 @@ void process_places_reply(LLMessageSystem* msg, void** data)
     msg->getUUID("AgentData", "QueryID", query_id);
     if (query_id.isNull())
     {
-        LLFloaterLandHoldings::processPlacesReply(msg, data);
+        // The personal land-holdings window has been retired. Group replies
+        // still use this message and must continue to be dispatched below.
+        LL_DEBUGS("Messaging") << "Ignoring retired personal land holdings reply" << LL_ENDL;
     }
     else if(gAgent.isInGroup(query_id))
     {
@@ -8189,14 +8189,12 @@ void process_covenant_reply(LLMessageSystem* msg, void**)
     LLPanelEstateCovenant::updateEstateName(estate_name);
     LLPanelLandCovenant::updateEstateName(estate_name);
     LLPanelEstateInfo::updateEstateName(estate_name);
-    LLFloaterBuyLand::updateEstateName(estate_name);
 
     std::string owner_name =
         LLSLURL("agent", estate_owner_id, "inspect").getSLURLString();
     LLPanelEstateCovenant::updateEstateOwnerName(owner_name);
     LLPanelLandCovenant::updateEstateOwnerName(owner_name);
     LLPanelEstateInfo::updateEstateOwnerName(owner_name);
-    LLFloaterBuyLand::updateEstateOwnerName(owner_name);
 
     // <FS:Ansariel> Don't create places floater if we don't need it
     //LLPanelPlaceProfile* panel = LLFloaterSidePanelContainer::getPanel<LLPanelPlaceProfile>("places", "panel_place_profile");
@@ -8240,7 +8238,6 @@ void process_covenant_reply(LLMessageSystem* msg, void**)
 
     LLPanelEstateCovenant::updateLastModified(last_modified);
     LLPanelLandCovenant::updateLastModified(last_modified);
-    LLFloaterBuyLand::updateLastModified(last_modified);
 
     // load the actual covenant asset data
     const bool high_priority = true;
@@ -8270,7 +8267,6 @@ void process_covenant_reply(LLMessageSystem* msg, void**)
         }
         LLPanelEstateCovenant::updateCovenantText(covenant_text, covenant_id);
         LLPanelLandCovenant::updateCovenantText(covenant_text);
-        LLFloaterBuyLand::updateCovenantText(covenant_text, covenant_id);
         if (panel)
         {
             panel->updateCovenantText(covenant_text);
@@ -8349,13 +8345,11 @@ void onCovenantLoadComplete(const LLUUID& asset_uuid,
     {
         LLPanelEstateCovenant::updateCovenant(editorp.get(), asset_uuid);
         LLPanelLandCovenant::updateCovenant(editorp.get());
-        LLFloaterBuyLand::updateCovenant(editorp.get(), asset_uuid);
     }
     else
     {
         LLPanelEstateCovenant::updateCovenantText(covenant_text, asset_uuid);
         LLPanelLandCovenant::updateCovenantText(covenant_text);
-        LLFloaterBuyLand::updateCovenantText(covenant_text, asset_uuid);
     }
 
     if (LLPanelPlaceProfile* panel = LLFloaterSidePanelContainer::getPanel<LLPanelPlaceProfile>("places", "panel_place_profile"))

@@ -139,3 +139,9 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Both are XUI-backed LLFloaters with C++ behavior; they are not yet screens implemented through the approved standalone native C++ UI framework.
 - Risk: `saveFormeLookbook` opens `lookbook.xml` directly in `wb` mode. Add atomic temp-write, flush/close validation, replace and recovery before claiming durable metadata persistence. No existing data changed.
 - Evidence: [886b696](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/886b69638303949b453ec9d14c4dab4623d6afd4). Static source trace only; no build or runtime acceptance.
+
+### CLIENT: ссылки на уже удалённые окна — исправление сборочных зависимостей
+- В `llviewerfloaterreg`, `llviewermessage`, `llviewerwindow`, `llviewermenufile`, `llviewermenu`, `llstartup` и `llpanelplaces` оставались include или вызовы классов отсутствующих окон покупки/владения землёй, покупки валюты и старого поиска. Удалены остаточные ссылки; это исправление прежней очистки, а не новое удаление Marketplace.
+- `PlacesReply` с нулевым идентификатором больше не вызывает удалённый обработчик личного land holdings; групповой ответ по-прежнему направляется в `LLPanelGroupLandMoney`. Данные covenant продолжают передаваться существующим панелям и профилям; удалены только вызовы отсутствующего `LLFloaterBuyLand`.
+- Регистрация поиска на всех ветках компиляции использует существующий `FSFloaterSearch`; Ctrl-F в Places больше не зависит от удалённого `LLFloaterDirectory`. Сохранены file picker, Marketplace и инфраструктура инвентаря.
+- Проверки: `check_retired_floater_routes.py` (включая компиляцию вырезанного реального диспетчера с тестовыми зависимостями), `check_removed_features.py`, `check_inventory_workspace.py`; поиск отсутствующих прямых include floater в `indra/newview/*.cpp`. Полная сборка и runtime, включая разные сборочные конфигурации, не проверены.

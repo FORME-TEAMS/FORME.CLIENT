@@ -66,7 +66,6 @@
 #include "llappviewer.h"
 #include "lluploaddialog.h"
 #include "lltrans.h"
-#include "llfloaterbuycurrency.h"
 #include "llviewerassetupload.h"
 
 // linden libraries
