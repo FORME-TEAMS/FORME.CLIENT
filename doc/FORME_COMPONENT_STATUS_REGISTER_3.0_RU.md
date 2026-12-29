@@ -191,3 +191,13 @@ All proposed UI dispositions require full dependency trace and approved native C
 | English preference panel inventory | DONE (bounded to 21 English XUI files) | 21 panels and 669 control bindings / 623 distinct keys catalogued | Scan translated skins and native registration/callers |
 | Panel disposition proposal | DONE (proposal only) | KEEP/ADAPT/RETIRE rationale recorded for all 21 panels | Approve vertical slices and validate dependencies/replacements |
 | Physical preference UI retirement | NOT STARTED | No runtime UI files changed | Native C++ replacement, migrations, focused tests and regression before removal |
+
+
+## 17. Preference translation and registration audit
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| Translation screen coverage | DONE (all 12 locale folders, 21-screen scope) | 232 translated files; 20 missing locale/screen pairs | Review missing Danish/Spanish/Turkish screens and translation completeness |
+| Widget parity | IN PROGRESS | 15 screen/locale pairs compared by widget name IDs | Extend parity to all 21 screens and 12 locales; classify intentional differences |
+| Floater registration map | DONE (target preference/performance floaters) | Actual registrations read from llviewerfloaterreg.cpp | Trace all callers and runtime paths |
+| Advanced graphics stale registration | BLOCKER / INVESTIGATE | Registration commented out; multiple show/hide/find call sites remain | Resolve safely before deleting or replacing this path |
+| Runtime UI removal | NOT STARTED | No runtime files modified | Native C++ replacement and regression tests required |
