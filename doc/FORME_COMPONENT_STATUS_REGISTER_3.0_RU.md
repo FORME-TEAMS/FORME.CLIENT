@@ -24,9 +24,9 @@
 Каждый компонент получает стабильный ID. Не переиспользовать ID после удаления. Компоненты, найденные только по имени файла, получают UNKNOWN до проверки регистрации/consumer/runtime.
 
 ## 3. Текущие репозитории и ветки
-- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `7e214345e35d0bd36368ef2d46fc88160a03c860`.
-- SERVER: `FORME-TEAMS/FORME.SERVER`, `fix/no-control-plane-runtime`, snapshot HEAD `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8`.
-- OAR: `FORME-TEAMS/FORME.OAR`, `main`, snapshot HEAD `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959`.
+- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `41cc4341364263f9bef47ba133b3e7245e5f5be3`.
+- SERVER: `FORME-TEAMS/FORME.SERVER`, `fix/no-control-plane-runtime`, snapshot HEAD `abb6e73053693d1eb6c3f73c2c0780c1aaa90589`.
+- OAR: `FORME-TEAMS/FORME.OAR`, `main`, snapshot HEAD `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7`.
 
 Это снимки HEAD на момент инвентаризации, не утверждение о сборке/приёмке этих commit.
 
@@ -132,3 +132,12 @@ The owner must keep extending this register until each discovered component is c
 
 ## 10. Path-level catalogues
 CLIENT: [XUI/XML 7,828 paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv), [settings keys 2,642 entries](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv), [native floaters 323](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv), [native menus 30](FORME_CLIENT_NATIVE_MENU_CATALOG_3.0.csv), [native UI files 236](FORME_CLIENT_NATIVE_UI_CATALOG_3.0.csv). SERVER: [C# source 1,883](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_SOURCE_CATALOG_3.0.csv), [projects 161](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_PROJECT_CATALOG_3.0.csv), [config/runtime paths 98](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_CONFIG_CATALOG_3.0.csv), [migration paths 37](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_MIGRATION_CATALOG_3.0.csv). OAR: [source assets 242](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_SOURCE_ASSET_CATALOG_3.0.csv), [tools 94](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TOOL_CATALOG_3.0.csv), [tests 73](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TEST_CATALOG_3.0.csv). Catalogues are path inventories; UNKNOWN means active status/dependencies still need inspection.
+
+
+## 11. Documentation governance status — 2026-12-29
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| Cross-repository documentation indexes | DONE | CLIENT, SERVER and OAR each have a canonical index; all three AGENTS.md files point agents to it | Maintain links as files move |
+| Roadmap consolidation | DONE | One global product roadmap, one SERVER implementation roadmap and one OAR production roadmap retained | No parallel plans/status/backlogs |
+| Superseded documents | REMOVED | Six duplicate/obsolete roadmap and status documents physically deleted | Re-scan on future documentation changes |
+| Runtime implementation and acceptance | NOT CHANGED | Documentation-only work; no build/runtime claim | Continue only after Specification 3.0 and affected contract approval |
