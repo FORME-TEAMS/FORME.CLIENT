@@ -123,3 +123,11 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Conversation log: active registration with filtering, sorting, friends-first, blocked-history option and nearby-chat preview. Preserve history and privacy semantics.
 - Evidence: [c31f0a2](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/c31f0a2a50000d2dc1e61b4933ccb01a22d9fb78), C-020 added. Twelve native floater source/header rows are PARTIAL / KEEP. No runtime source, user data or settings deleted.
 - Static source/CMake/registration/XUI evidence only. Full server profile/friend-rights contract, IM delivery/reconnect/order, notification retention/privacy, conversation-history source/deletion policy, all entrypoints/locales and two-client runtime remain open. Native C++ UI screens not yet wired; build not run.
+
+
+### CLIENT — active IM, nearby chat and group management (P0, 2026-12-29)
+- Disposition: KEEP / PARTIAL for active FSFloaterIM, FSFloaterIMContainer, FSFloaterNearbyChat and FSFloaterGroup. Group-title floater is PARTIAL / ADAPT: retain group roles/titles/activation, migrate region-specific assignment to world/building/interior context before retiring region-first semantics.
+- Active IM registrations are fs_impanel/fs_im_container; legacy impanel/im_container are commented out. Preserve session model, P2P/group/conference/invite, message delivery, typing, unread, participant actions, snooze, search/history, emoji, session observer and open-session restore.
+- Nearby chat active route is fs_nearby_chat; preserve chat send/type, autocomplete, mentions, emoji, history/search, focus and RLV restrictions.
+- Group management active route fs_group keyed by stable group UUID; preserve membership/roles, panel lifecycle and actions. Group title UI also includes region-title assignment and must be adapted, not silently deleted.
+- Evidence: [d71f073](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/d71f073a37d243c9a70c773268665eebcdaf5480). No runtime source, user data or settings deleted. Static trace only; server contracts, reconnect/offline/multi-client and locale acceptance remain open. No build run.
