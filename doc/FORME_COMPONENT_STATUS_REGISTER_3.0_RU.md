@@ -24,7 +24,7 @@
 Каждый компонент получает стабильный ID. Не переиспользовать ID после удаления. Компоненты, найденные только по имени файла, получают UNKNOWN до проверки регистрации/consumer/runtime.
 
 ## 3. Текущие репозитории и ветки
-- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `816e3c3ab517190afbf865f1a23c2ad0c7ea2575`.
+- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `7e214345e35d0bd36368ef2d46fc88160a03c860`.
 - SERVER: `FORME-TEAMS/FORME.SERVER`, `fix/no-control-plane-runtime`, snapshot HEAD `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8`.
 - OAR: `FORME-TEAMS/FORME.OAR`, `main`, snapshot HEAD `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959`.
 
@@ -48,7 +48,7 @@
 | C-013 | World replication | ADAPT | Region/epoch/cursor replica contract exists | Versioned world/entity identity contract and seamless transition |
 | C-014 | World Package | PARTIAL | Typed bootstrap index, integrity helpers, package tooling | Signed manifests, cross-platform install/activation/rollback/runtime readiness |
 | C-015 | Local world streaming/LOD/collision prefetch | PLANNED | Foundations and legacy renderer only | Predictive streaming, HLOD and road/bridge/tunnel collision prefetch |
-| C-016 | Last-location restore | PLANNED | No complete FORME authoritative last-location contract evidenced in audited files | Implement against SERVER contract; fallback to configured world spawn |
+| C-016 | Last-location restore | PLANNED | Legacy `RLVaLoginLastLocation` key exists but is RLVa-specific; no complete FORME authoritative last-location contract evidenced | Implement against SERVER contract; fallback to configured world spawn |
 | C-017 | Minimal player settings | ADAPT | Large legacy settings surface remains | Whitelist small user-facing set; hide/remove obsolete UI only after tracing |
 | C-018 | Camera/input/audio | KEEP / PARTIAL | Existing viewer runtime | Preserve; verify essential user controls |
 
