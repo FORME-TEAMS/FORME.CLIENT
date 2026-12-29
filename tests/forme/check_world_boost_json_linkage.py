@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[2]
 OWNER="indra/llcommon/llsdjson.cpp"
-STANDALONE="tests/forme/check_world_package_json.py"
+STANDALONE_OWNERS={"tests/forme/check_world_package_json.py","tests/forme/check_world_city_json.py"}
 IMPLEMENTATION=re.compile(r'^\s*#\s*include\s*[<"]boost/json/src\.hpp[>"]',re.M)
 CPP_EXT={".cpp",".cc",".cxx",".c",".h",".hh",".hpp",".hxx",".inl",".ipp",".mm",".m"}
 CONSUMER=re.compile(r'boost\s*::\s*json|boost/json|boost_json',re.I)
@@ -34,7 +34,7 @@ def source_paths(root):
 
 def ownership(prod,standalone):
     assert prod==[OWNER],f"expected one production Boost.JSON implementation TU; observed {prod}"
-    assert standalone==[STANDALONE],f"standalone test must own its isolated implementation; observed {standalone}"
+    assert standalone==sorted(STANDALONE_OWNERS),f"each standalone executable must own exactly one isolated implementation; observed {standalone}"
 
 
 def llsd_map(node):
@@ -63,7 +63,7 @@ def block(text,head):
     return match.group(1).split()
 
 
-def wiring(common,viewer,boost,top,helper,runtime,standalone):
+def wiring(common,viewer,boost,top,helper,runtime,standalone,city_standalone):
     assert block(common,r'set\(\s*llcommon_SOURCE_FILES').count("llsdjson.cpp")==1
     assert re.search(r'add_library\s*\(\s*llcommon\s+\$\{llcommon_SOURCE_FILES\}\s*\)',common)
     assert "ll::boost" in block(common,r'target_link_libraries\(\s*llcommon')
@@ -86,11 +86,16 @@ def wiring(common,viewer,boost,top,helper,runtime,standalone):
     # implementation by adding a separate boost_json library in non-Conan.
     assert not re.search(r"boost_json|BOOST_JSON_LIBRARY",prebuilt)
     assert not IMPLEMENTATION.search(runtime) and "#include <boost/json.hpp>" in runtime
+    # Each Python test compiles a separate executable and therefore owns one
+    # isolated Boost.JSON implementation TU. They are never linked together.
     assert len(IMPLEMENTATION.findall(standalone))==1
-    # Standalone fixture is a different executable; it compiles own src.hpp
-    # and decoder/integrity sources, not llcommon or another Boost.JSON library.
+    assert len(IMPLEMENTATION.findall(city_standalone))==1
     assert 'str(VIEW/"formeworldpackagejson.cpp")' in standalone
     assert 'str(VIEW/"formeworldpackageintegrity.cpp"),"-lcrypto"' in standalone
+    assert "str(VIEW/'formeworldpackagejson.cpp')" in city_standalone
+    assert "str(VIEW/'formeworldpackageintegrity.cpp')" in city_standalone
+    assert "binary=work/'city_json'" in city_standalone and "str(binary)" in city_standalone
+    assert "llcommon" not in city_standalone and "boost_json" not in city_standalone
     assert not re.search(r'"-l(?:llcommon|boost_json)"',standalone)
 
 
@@ -125,20 +130,21 @@ boost=read("indra/cmake/Boost.cmake")
 top=read("indra/CMakeLists.txt")
 helper=read("indra/cmake/LLAddBuildTest.cmake")
 runtime=read("indra/newview/formeworldpackagejson.cpp")
-standalone=read(STANDALONE)
-wiring(common,viewer,boost,top,helper,runtime,standalone)
+standalone=read("tests/forme/check_world_package_json.py")
+city_standalone=read("tests/forme/check_world_city_json.py")
+wiring(common,viewer,boost,top,helper,runtime,standalone,city_standalone)
 # Negative controls isolated in memory, no source changes.
 expect_fail(lambda:ownership([],sorted(standalone_owners)))
 expect_fail(lambda:ownership([OWNER,"indra/newview/duplicate.cpp"],sorted(standalone_owners)))
 expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boost;ll::openssl","llimage;llmath;ll::boost;ll::openssl"),
-                          boost,top,helper,runtime,standalone))
+                          boost,top,helper,runtime,standalone,city_standalone))
 expect_fail(lambda:wiring(common,viewer,boost+"\nfind_library(BOOST_JSON_LIBRARY NAMES boost_json)\n",
-                          top,helper,runtime,standalone))
+                          top,helper,runtime,standalone,city_standalone))
 expect_fail(lambda:wiring(common,viewer,boost,top,helper,runtime,standalone.replace('"-lcrypto"','"-lcrypto","-lboost_json"')))
 expect_fail(lambda:wiring(common,viewer.replace("formeworldpackageintegrity.cpp;formeworldroadsource.cpp;formeworldroadnative.cpp",
-                          "formeworldpackageintegrity.cpp;formeworldroadnative.cpp"),boost,top,helper,runtime,standalone))
+                          "formeworldpackageintegrity.cpp;formeworldroadnative.cpp"),boost,top,helper,runtime,standalone,city_standalone))
 expect_fail(lambda:wiring(common,viewer.replace("llimage;llmath;llcommon;ll::boost;ll::openssl",
-                          "llmath;llcommon;ll::boost;ll::openssl"),boost,top,helper,runtime,standalone))
+                          "llmath;llcommon;ll::boost;ll::openssl"),boost,top,helper,runtime,standalone,city_standalone))
 scope="explicit source subset (not whole-checkout)" if args.explicit_source_export else "checkout/archive source tree"
 print(f"Boost.JSON source ownership/link wiring PASS: {scope}, {count} scanned source files, {len(consumers)} textual consumer files, pinned {version}, 7 negative controls.")
-print(f"Production owner: {OWNER}; standalone isolated owner: {STANDALONE}. Native link/build NOT tested.")
+print(f"Production owner: {OWNER}; standalone isolated owners: {sorted(STANDALONE_OWNERS)}. Native link/build NOT tested.")
