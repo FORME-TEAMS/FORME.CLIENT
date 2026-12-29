@@ -137,7 +137,7 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 
 
 ## P0 — source inventory reconciliation (2026-12-29)
-- Active branch snapshot: `fix/forme-ui-visual-acceptance`; HEAD at this audit checkpoint: `ba25da3b648f0f1b5d37d4ec76ef3d8993289129` (subsequent commits are listed in Git history).
+- Active branch snapshot: `fix/forme-ui-visual-acceptance`; Source/runtime snapshot HEAD: `7883bc8cd4b6214652c4e214a0f850188d5eee4e`; subsequent commits in this evidence cycle update only catalogues and documentation. (subsequent commits are listed in Git history).
 - Catalogue row counts verified from the checked-in machine-readable inventories: 7,828 XUI/XML resource paths (7,827 UNKNOWN, 1 PARTIAL); 323 native floater source/header paths (301 UNKNOWN, 22 PARTIAL: 16 KEEP, 6 ADAPT); 30 native menu source/header paths (all UNKNOWN); 236 native UI source/header paths (230 UNKNOWN, 6 PARTIAL/ADAPT); 2,641 settings declarations across nine settings XML files.
 - Preferences baseline: 21 English preference panels and 669 control bindings (623 distinct setting keys). This proves declarations and bindings only; it does not prove runtime reachability or complete C++ reader/writer ownership.
 - Settings count reconciliation: the global `settings.xml` catalogue contains 2,303 setting keys, not 2,304. The 2,304 figure was a preliminary overcount and is superseded by the corrected declaration catalogue and current project status. The complete nine-file catalogue remains 2,641 rows; overlay files are not additive unique keys.
