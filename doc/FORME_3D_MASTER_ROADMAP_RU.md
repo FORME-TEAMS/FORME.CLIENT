@@ -203,3 +203,18 @@ FORME.3D — самостоятельная многопользовательс
 - [Межрепозиторный контракт World Runtime](FORME_WORLD_RUNTIME_CROSS_REPO_CONTRACT_RU.md).
 
 Ни одна фаза Open World не считается завершённой, пока P0 блокеры из обоих аудитов не закрыты сборками и вертикальными runtime-проверками.
+
+
+## Обязательное расширение: реальная геометрия и visual acceptance
+
+Цель рендерера и runtime — воспроизводить реальные Brisbane и Gold Coast, а не только демонстрировать абстрактную поддержку графических технологий. Обязательные стандарты: [MASTER_PROMPT.md](../../MASTER_PROMPT.md), [REAL_WORLD_FIDELITY.md](../../REAL_WORLD_FIDELITY.md), [GEOMETRY_QUALITY.md](../../GEOMETRY_QUALITY.md), [MATERIAL_TEXTURE_QUALITY.md](../../MATERIAL_TEXTURE_QUALITY.md), [VISUAL_ACCEPTANCE.md](../../VISUAL_ACCEPTANCE.md).
+
+Добавить в клиентскую дорожную карту следующие gates:
+- **R0 Renderer Capability Matrix:** фактически подтверждённые GPU API, shader model, GI, reflections/RT, shadows, HDR, texture formats, virtual/streaming textures, geometry streaming, async upload, instancing, occlusion и memory budgets. Для каждой функции — hardware, scene, capture, benchmark; неподтверждённое помечать NOT VERIFIED.
+- **R1 Hero Asset Runtime:** загрузить из world package Story Bridge и Q1 Tower с полной геометрией/материалами; проверить реальные масштабы, силуэт, close-up детали и collision.
+- **R2 Texture/Geometry Streaming:** доказать mip/UDIM/mesh LOD/HLOD без видимой пикселизации, blur, pop-in или блокирующей загрузки на повторяемом маршруте.
+- **R3 Environment Fidelity:** дневной/ночной цикл, дождь, мокрые материалы, океан/река, береговой прибой, отражения и растительность; отделить server state от client rendering.
+- **R4 In-Client Acceptance:** matched source/client captures, 30 cm/1 m/10 m, пеший и автомобильный ракурс, aerial, day/night/rain, FPS/1% low/frame time/RAM/VRAM/hitch metrics.
+- **R5 District Scale-Out:** только после R1–R4 расширять карту на новые районы; не маскировать ограничения renderer низкодетализированными ассетами.
+
+Только статус ACCEPTED в VISUAL_ACCEPTANCE.md засчитывается как завершение. Blender, offline render, концепт и наличие шейдера сами по себе не подтверждают игровое качество.
