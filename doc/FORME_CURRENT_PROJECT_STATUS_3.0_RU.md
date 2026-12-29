@@ -106,3 +106,7 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - Identified a potentially stale registration: `prefs_graphics_advanced` registration is commented out in `llviewerfloaterreg.cpp`, but several callers in `llfloaterpreference.cpp` still show/hide/find the same floater key. This is now a dependency investigation blocker; do not delete the class/XML yet.
 - Confirmed `performance` is registered to `FSFloaterPerformance`; legacy `LLFloaterPerformance` registration is commented out. `quickprefs` and `phototools` both instantiate `FloaterQuickPrefs`.
 - No runtime C++, XML or settings were modified/deleted in this follow-up. No compilation or runtime acceptance claimed.
+
+
+## Native C++ UI readiness estimate — 2026-12-29
+**Estimated readiness: 34% (unchanged; change 0 percentage points).** This work package completed source/UI inventory, localization coverage and runtime registration tracing only. It did not implement new native C++ UI behavior or visual acceptance, so cleanup/audit progress is not counted as native UI implementation. Previous reported estimate: 34%.
