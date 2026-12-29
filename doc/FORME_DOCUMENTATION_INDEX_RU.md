@@ -30,3 +30,6 @@ Latest CLIENT preference audit: [669 XUI bindings / 623 distinct keys across 21 
 
 
 Preference cleanup evidence: [21-panel inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv), [all English UI bindings](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv), [panel disposition register](FORME_CLIENT_PREFERENCES_PANEL_DISPOSITION_3.0.csv).
+
+
+Additional preference audit evidence: [translation coverage](FORME_CLIENT_PREFERENCES_TRANSLATION_COVERAGE_3.0.csv), [widget parity sample](FORME_CLIENT_PREFERENCES_TRANSLATION_WIDGET_PARITY_SAMPLE_3.0.csv), [runtime registration matrix](FORME_CLIENT_PREFERENCES_RUNTIME_REGISTRATION_3.0.csv).
