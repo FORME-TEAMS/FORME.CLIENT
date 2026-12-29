@@ -27,6 +27,7 @@
 #include "llsdserialize.h"
 #include <sstream>
 #include <cstdio>
+#include <cerrno>
 
 #include "llinventorymodel.h"
 #include "llinventoryfunctions.h"
@@ -196,29 +197,59 @@ std::string formeLookbookMetadataPath()
     return formeLookbookDirectory() + gDirUtilp->getDirDelimiter() + "lookbook.xml";
 }
 
-LLSD loadFormeLookbook()
+bool readFormeLookbook(LLSD& entries)
 {
-    LLSD entries = LLSD::emptyArray();
-    const std::string contents = LLFile::getContents(formeLookbookMetadataPath());
-    if (contents.empty()) return entries;
+    entries = LLSD::emptyArray();
+    const std::string path = formeLookbookMetadataPath();
+    llstat info;
+    if (LLFile::stat(path, &info) != 0)
+    {
+        if (errno == ENOENT) return true;
+        LL_WARNS("ForMeLookbook") << "Cannot inspect lookbook metadata; refusing to overwrite it." << LL_ENDL;
+        return false;
+    }
+    const std::string contents = LLFile::getContents(path);
     std::istringstream input(contents);
     LLSD parsed;
-    if (LLSDSerialize::fromXML(parsed, input) > 0 && parsed.isArray()) return parsed;
-    LL_WARNS("ForMeLookbook") << "Could not parse lookbook metadata; preserving the existing file." << LL_ENDL;
+    if (!contents.empty() && LLSDSerialize::fromXML(parsed, input) > 0 && parsed.isArray())
+    {
+        entries = parsed;
+        return true;
+    }
+    LL_WARNS("ForMeLookbook") << "Cannot read lookbook metadata; refusing to overwrite it." << LL_ENDL;
+    return false;
+}
+
+LLSD loadFormeLookbook()
+{
+    LLSD entries;
+    readFormeLookbook(entries);
     return entries;
 }
 
 bool saveFormeLookbook(const LLSD& entries)
 {
-    if (LLFile::mkdir(formeLookbookDirectory()) != 0) return false;
+    // Never replace an unreadable or malformed existing catalogue.
+    LLSD existing;
+    if (!readFormeLookbook(existing) || LLFile::mkdir(formeLookbookDirectory()) != 0) return false;
     std::ostringstream output;
     if (LLSDSerialize::toPrettyXML(entries, output) <= 0) return false;
     const std::string serialized = output.str();
-    LLFILE* file = LLFile::fopen(formeLookbookMetadataPath(), "wb");
+    LLUUID temporary_id;
+    temporary_id.generate();
+    const std::string target = formeLookbookMetadataPath();
+    const std::string temporary = target + "." + temporary_id.asString() + ".tmp";
+    LLFILE* file = LLFile::fopen(temporary, "wb");
     if (!file) return false;
     const size_t written = fwrite(serialized.data(), 1, serialized.size(), file);
-    LLFile::close(file);
-    return written == serialized.size();
+    const bool flushed = fflush(file) == 0;
+    const bool closed = LLFile::close(file) == 0;
+    if (written != serialized.size() || !flushed || !closed || LLFile::rename(temporary, target) != 0)
+    {
+        LLFile::remove(temporary);
+        return false;
+    }
+    return true;
 }
 
 std::string fittingItemType(const LLViewerInventoryItem* item)
@@ -435,18 +466,34 @@ bool FSForMeFittingRoom::postBuild()
         const std::string selected_id = mSelectedLookbookId;
         const LLSD entries = loadFormeLookbook();
         LLSD updated = LLSD::emptyArray();
-        bool removed = false;
+        std::vector<std::string> files_to_remove;
         for (LLSD::array_const_iterator it = entries.beginArray(); it != entries.endArray(); ++it)
         {
             if ((*it)["id"].asString() == selected_id)
-            {
-                LLFile::remove((*it)["file"].asString());
-                removed = true;
-            }
+                files_to_remove.push_back((*it)["file"].asString());
             else updated.append(*it);
         }
-        if (removed && saveFormeLookbook(updated))
+        if (!files_to_remove.empty() && saveFormeLookbook(updated))
         {
+            bool photo_retained = false;
+            const std::string expected_path = formeLookbookDirectory() + gDirUtilp->getDirDelimiter() + selected_id + ".png";
+            for (const auto& path : files_to_remove)
+            {
+                bool referenced = false;
+                for (LLSD::array_const_iterator it = updated.beginArray(); it != updated.endArray(); ++it)
+                    if ((*it)["file"].asString() == path) { referenced = true; break; }
+                // Metadata is local user data, so never trust it to name an arbitrary file for deletion.
+                if (!LLUUID::validate(selected_id) || path != expected_path || referenced)
+                {
+                    photo_retained = true;
+                    LL_WARNS("ForMeLookbook") << "Retained photo with unrecognized or shared path: " << path << LL_ENDL;
+                }
+                else if (LLFile::remove(path) != 0)
+                {
+                    photo_retained = true;
+                    LL_WARNS("ForMeLookbook") << "Could not remove photo after updating catalogue: " << path << LL_ENDL;
+                }
+            }
             mSelectedLookbookId.clear();
             mLookbookPreviewTexture = nullptr;
             mLookbookPreviewMode = false;
@@ -459,7 +506,9 @@ bool FSForMeFittingRoom::postBuild()
             getChild<LLButton>("lookbook_compare_a")->setEnabled(false);
             getChild<LLButton>("lookbook_compare_b")->setEnabled(false);
             rebuildLookbook();
-            getChild<LLTextBox>("fitting_status")->setText(std::string("Фотография удалена из ForMe Lookbook."));
+            getChild<LLTextBox>("fitting_status")->setText(std::string(photo_retained
+                ? "Запись удалена из Lookbook; файл фотографии сохранён."
+                : "Фотография удалена из ForMe Lookbook."));
         }
         else getChild<LLTextBox>("fitting_status")->setText(std::string("Не удалось удалить фотографию или обновить каталог."));
     });

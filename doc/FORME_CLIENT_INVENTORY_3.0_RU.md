@@ -204,3 +204,22 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 - Lookbook metadata resides under the OS user app directory in `ForMeLookbook/lookbook.xml`. Malformed XML is logged and existing file is preserved; however save currently opens the target with `wb` directly, so a crash/short write can truncate metadata. Atomic temp-write/flush/replace and recovery validation are a follow-up hardening item. No file was written or modified during this audit.
 - Marketplace navigation/registration is present alongside the inventory screen; no Marketplace files, listings, data, settings or routes were modified. No runtime source or user data deleted.
 - Updated catalog: 327 native floater source/header rows (280 UNKNOWN, 47 PARTIAL: 40 KEEP, 7 ADAPT). Static trace only; full permissions/account-data/migration/runtime acceptance remains open. No build, CI or game run.
+
+
+### Lookbook persistence hardening (2026-12-29)
+- C-006 / KEEP / PARTIAL: metadata writes use a unique temporary file in the same directory, check write/flush/close and replace the target; unreadable, malformed or empty existing metadata blocks updates. Photo removal occurs only after catalogue replacement succeeds.
+- Synthetic local filesystem/serializer-stub regression covers missing, valid, failed replacement, corrupt and empty metadata; existing fitting room and compare checks passed. This does not demonstrate a viewer build or Windows/macOS runtime, power-loss durability, concurrency safety, backup recovery, or end-to-end file-deletion failure handling.
+
+- Deletion hardening: remove a photo file only when the metadata path exactly matches the generated UUID-based Lookbook path and no remaining entry references it; otherwise retain the file and notify the player. Static guard checks only; end-to-end filesystem/UI behavior requires runtime validation.
+
+### CLIENT P0: социальные контекстные меню (локальный аудит)
+
+| Компонент | Найденные подключения | Поведение и статус |
+|---|---|---|
+| `fsavatarsearchmenu` | `llfloateravatarpicker.cpp`, `fsfloatersearch.cpp`; одиночное и множественное меню | Профиль, IM/конференция, друзья, приглашения, блокировка, передача предметов и оплата. KEEP социальную семантику; перемещение ADAPT. |
+| `fsblocklistmenu` | `fspanelblocklist.cpp`; `menu_fs_block_list.xml` | Делегирует действия, проверки доступности и видимости панели блокировок. KEEP функции безопасности. |
+| `fscontactsfriendsmenu` | `fsfloatercontacts.cpp`; одиночное и множественное меню | Профиль, друзья, сообщения и история, контактные группы, действия перемещения. KEEP социальные функции; перемещение ADAPT. |
+| `fsnamelistavatarmenu` | `llpanelgrouproles.cpp`, `llpanelgroupgeneral.cpp`, `llfloaterland.cpp` | Общее меню списков участников и земельных списков. KEEP групповые и социальные действия; старые земельные и region-сценарии требуют отдельного анализа. |
+| `fschatoptionsmenu` | `fsfloaternearbychat.cpp`, `fsfloaterim.cpp`; `menu_fs_chat_options.xml`, `menu_forme_chat_actions.xml` | Настройки размера шрифта, уведомлений, открытие блокировок и зависимая от контекста видимость. ADAPT к минимальным настройкам, сохранив доступность и выбранные функции. |
+
+Все пять пар `.cpp` / `.h` включены в `indra/newview/CMakeLists.txt`; десять строк в [каталоге меню](FORME_CLIENT_NATIVE_MENU_CATALOG_3.0.csv) переведены в PARTIAL. Девять рассмотренных XUI-файлов имеют варианты `az,de,en,fr,it,ja,pl,pt,ru,zh`; наличие перевода не доказывает совпадение пунктов. Это ограниченная статическая трассировка: runtime, все входы, права, серверные контракты и полная проверка локализаций не подтверждены. Файлы и пользовательские данные не удалялись; все остальные UNKNOWN остаются без изменений.
