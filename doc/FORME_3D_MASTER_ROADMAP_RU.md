@@ -248,3 +248,12 @@ CLEANUP_LEDGER.md — disposition/removal evidence; ARCHITECTURE_DECISIONS.md �
 
 ### 15.11 Definition of Done
 Нельзя принимать систему по одному шейдеру, particle effect, offline render, математическому helper или скриншоту из DCC. Требуются: документированная физическая/географическая модель и источники; интеграция CLIENT/SERVER/OAR по контрактам; фактический запуск в клиенте; проверка нескольких клиентов; визуальные доказательства всех применимых сценариев; профилирование; отсутствие заметных швов/скачков на границах streaming/cells; корректные взаимодействия с материалами, аватарами, транспортом и геометрией; regression tests. Все приближения и ограничения фиксировать явно. Целевое качество не снижать.
+
+
+## 2026-12-29 — Specification 3.0 supersedes feature-level implementation plans
+
+The binding [FORME.3D Real-World Product & Simulation Specification 3.0](https://github.com/FORME-TEAMS/FORME.CLIENT/blob/fix/forme-ui-visual-acceptance/doc/FORME_REAL_WORLD_SPEC_3.0_RU.md), [Cross-Repository Contracts 3.0](https://github.com/FORME-TEAMS/FORME.CLIENT/blob/fix/forme-ui-visual-acceptance/doc/CROSS_REPO_CONTRACTS_3.0.md), [Feature Matrix](https://github.com/FORME-TEAMS/FORME.CLIENT/blob/fix/forme-ui-visual-acceptance/doc/FEATURE_MATRIX_3.0.md), [Acceptance Matrix](https://github.com/FORME-TEAMS/FORME.CLIENT/blob/fix/forme-ui-visual-acceptance/doc/ACCEPTANCE_MATRIX_3.0.md) and [Architecture Decisions](https://github.com/FORME-TEAMS/FORME.CLIENT/blob/fix/forme-ui-visual-acceptance/doc/ARCHITECTURE_DECISIONS_3.0.md) are now the normative product baseline.
+
+**Explicit product exclusion:** no pedestrians, NPCs, crowds, autonomous human agents, civilian AI/schedules/services or NPC traffic. Do not design or implement their entities, APIs, schemas, configs or content. The world population consists of real connected players. Autonomous animal agents are also excluded pending separate explicit approval.
+
+**Implementation stop gate:** do not start production feature implementation, destructive migrations or cross-repository integration until the complete specification is reviewed, all affected contracts are drafted and reviewed, architecture decisions and target hardware budgets are resolved, schema/golden-vector/compatibility tests pass, and the product owner explicitly approves and tags an immutable contract baseline. Until then, work is limited to inventory, specification, profiling, isolated experiments and non-committing tests. Existing feature phase order becomes executable only after this gate.
