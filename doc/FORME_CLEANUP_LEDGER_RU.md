@@ -32,3 +32,7 @@ RETIRE: не удалять исходники/tiles только из-за сл
 
 ## Completion gates
 Every discovered component has disposition and owner; no unexplained settings or UI entry points; no orphan registrations; supported builds and focused regressions pass; Marketplace/protected systems remain intact; clean startup enters FORME flow; no production DB/user data mutated without approved migration.
+
+
+## Additional protected simulation foundations — never classify as obsolete by appearance alone
+KEEP/ADAPT and verify end-to-end: Environment/Climate Engine (weather curves, wind fields, seasonal/solar cycles, rain/wetness, water/tides); avatar skeleton/IK/colliders/weight transfer; hair strand geometry and dynamic wind response; cloth topology/deformation and wind/body response; furniture support/compression state, seat/mattress zones and pillow load; world physics/contact/interaction. Existing helper classes are not proof of completed features, but they are protected foundations. Remove or replace only after tracing consumers and proving an accepted replacement. Required product behavior: seats compress under seated avatar load without avatar clipping through; hair and clothing react to wind/movement; climate is geographically plausible and synchronized; rain/wetness affects materials and vehicle grip; these are mandatory acceptance items, not optional polish.
