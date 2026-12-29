@@ -49,3 +49,18 @@ KEEP/ADAPT and verify end-to-end: Environment/Climate Engine (weather curves, wi
 | Marketplace settings collection protection | KEEP | FSSettingsCollector excludes Marketplace listings folder | Preserve FORME Shop/Marketplace integration and tests |
 
 The settings catalogue now contains 2,641 declarations, 89 XUI bindings across five English screens, and bounded C++ accessor references from six implementation files. These proposed dispositions do not authorize deletion until full repository reference tracing and native replacement acceptance.
+
+
+## Complete English preference-panel audit — 2026-12-29
+All 21 English preference XUI files were inspected. Machine-readable evidence:
+- [Per-panel inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv)
+- [All 669 control bindings](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv), covering 623 distinct setting keys.
+- [Proposed KEEP / ADAPT / RETIRE decisions for all 21 panels](FORME_CLIENT_PREFERENCES_PANEL_DISPOSITION_3.0.csv).
+
+Summary of proposed dispositions:
+- KEEP / ADAPT: alerts, backup, chat, controls, crash report consent, general/account essentials, movement/camera, privacy, sound.
+- ADAPT: graphics, advanced graphics, proxy/network configuration, view/camera advanced, UI/accessibility, setup/cache maintenance, uploads.
+- RETIRE from production player UI or replace: advanced developer/multi-viewer controls, legacy Firestorm-only panel (after feature-by-feature split), arbitrary multi-grid manager, legacy skin switcher.
+- Main preferences floater is replaced by the native FORME settings hub.
+
+These are proposals, not executed deletions. The inventory covers English XUI only; translated skins and source registration/consumers still require verification. The Marketplace and FORME Shop are protected. Backup/restore, privacy consent, crash reporting, creator upload functions and renderer foundations must not be discarded as incidental legacy UI.
