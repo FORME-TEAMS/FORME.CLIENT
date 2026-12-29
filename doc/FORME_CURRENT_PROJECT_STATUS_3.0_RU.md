@@ -67,3 +67,7 @@ Published evidence-oriented schema extensions to six path catalogues:
 - SERVER source/config/migration: runtime registration, consumers, deployment/override chain, DB impact, schema effect, migration risk and rollback.
 - OAR source assets/tools: source/licence/date, geographic accuracy, scale/resolution, object passport, inputs/outputs, dependencies and test evidence.
 All newly added trace fields intentionally start UNKNOWN. This is a more complete audit template, not completed source tracing. No code, settings, server config, DB migration or world asset was removed or altered in this phase.
+
+
+## CLIENT settings metadata extraction — 2026-12-29
+Parsed 2,641 actual declarations across nine settings XML files and populated declaration metadata in the machine-readable catalogue. Corrected preliminary global count from 2,304 to 2,303 and removed one false nested XML Value key. This is declaration-level evidence only; reader/writer/UI/runtime classification remains open. No runtime setting or code was deleted.
