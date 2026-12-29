@@ -64,3 +64,14 @@ Summary of proposed dispositions:
 - Main preferences floater is replaced by the native FORME settings hub.
 
 These are proposals, not executed deletions. The inventory covers English XUI only; translated skins and source registration/consumers still require verification. The Marketplace and FORME Shop are protected. Backup/restore, privacy consent, crash reporting, creator upload functions and renderer foundations must not be discarded as incidental legacy UI.
+
+
+## Translation coverage and runtime registration audit — 2026-12-29
+- Default XUI contains 21 English preference screens. Across 12 non-English locales there are 232 translated screen files; 20 expected locale/screen pairs are absent. Coverage by locale: az 21/21, da 10/21, de 21/21, es 20/21, fr 21/21, it 21/21, ja 21/21, pl 21/21, pt 21/21, ru 21/21, tr 13/21, zh 21/21.
+- Evidence: [translation coverage matrix](FORME_CLIENT_PREFERENCES_TRANSLATION_COVERAGE_3.0.csv).
+- A widget-ID comparison sample was performed for 5 screens in ru/de/zh. The localized files often intentionally omit renderer internals, but there are also new FORME UI IDs missing from older German/Chinese floater_preferences files (including FORME scale/font/navigation controls). Treat differences as REVIEW REQUIRED, not automatic defects or automatic removal. Evidence: [widget parity sample](FORME_CLIENT_PREFERENCES_TRANSLATION_WIDGET_PARITY_SAMPLE_3.0.csv).
+- [Runtime registration matrix](FORME_CLIENT_PREFERENCES_RUNTIME_REGISTRATION_3.0.csv) records active, commented-out and duplicate performance implementations.
+- Critical finding: registration of `prefs_graphics_advanced` is commented out in llviewerfloaterreg.cpp, while llfloaterpreference.cpp and llfloaterperformance.cpp still call show/hide/find for that key. The old class remains in source. This is a stale-registration/runtime-path risk; do not delete the class or XML until all call sites and runtime fallback behavior are resolved.
+- The active `performance` key is registered to FSFloaterPerformance using floater_fs_performance.xml. The legacy LLFloaterPerformance registration is commented out. QuickPrefs and PhotoTools are separate registrations sharing FloaterQuickPrefs implementation.
+
+No translation or runtime code was modified in this audit pass. No deletion authorized. Next vertical slice: resolve the graphics advanced stale-registration path, then implement the native settings shell and migrate one safe player-facing settings group with regression coverage.
