@@ -63,3 +63,13 @@ No pedestrian/NPC human entities, crowds or autonomous human agents are in produ
 4. World package bootstrap is not runtime-ready; signed install/activation/rollback and Windows path implementation need completion.
 5. Presence of old panels/settings does not establish that they are safe to delete; trace consumers first.
 6. Marketplace, avatar editor, inventory, creator tools and resource loading are protected.
+
+
+## Path-level catalogues 3.0
+- [All 7,828 skin/XUI XML paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv) — every row currently UNKNOWN until active screen/registration/consumer is traced; not a delete list.
+- [Native floater source paths](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv) (323 paths).
+- [Native menu source paths](FORME_CLIENT_NATIVE_MENU_CATALOG_3.0.csv) (30 paths).
+- [Native UI framework paths](FORME_CLIENT_NATIVE_UI_CATALOG_3.0.csv) (236 paths).
+- [Settings key catalog](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) (2,642 source entries across global, per-account, overlays, crash and text settings). Each entry is UNKNOWN pending reader/writer trace.
+
+Counts are from the Git tree snapshot and represent paths/keys, not active features. The settings file contains 2,304 global keys and 120 per-account keys; overlays overlap.
