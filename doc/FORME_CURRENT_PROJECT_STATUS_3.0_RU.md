@@ -208,3 +208,11 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - Native floater inventory: 323 total, 280 UNKNOWN, 43 PARTIAL (36 KEEP, 7 ADAPT). C-020 updated. This is classification, not implementation completion.
 - Native C++ UI readiness remains 34% (change 0 pp). No native C++ UI vertical slice wired, no runtime source/data/settings changed or deleted. No build, CI or game acceptance performed.
 - Open: server group/role contract, real restart/reconnect restore, offline delivery/order, multi-client behavior, locale parity and migration of group title location semantics.
+
+
+## CLIENT P0 FORME inventory and fitting-room checkpoint • 29.12.2026
+- [886b696](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/886b69638303949b453ec9d14c4dab4623d6afd4): four FORME inventory/fitting-room source/header entries added to catalog, all PARTIAL / KEEP. `forme_inventory` and `forme_fitting_room` are compiled and actively registered; EN/RU XUI layouts and their C++ action bindings traced. Inventory navigation/search/sort/favorites/apply/animation preview and avatar preview; fitting-room worn list, outfit save/wear/compare, lookbook metadata/favorites/filter/delete and capture; asynchronous wear request/session guard and recoverable Trash semantics traced.
+- Native floater inventory: 327 total, 280 UNKNOWN, 47 PARTIAL (40 KEEP, 7 ADAPT). C-006 updated. These are XUI-backed LLFloaters with C++ behavior, not accepted native C++ UI framework screens.
+- Lookbook metadata writes directly to `lookbook.xml` with `wb`; atomic replacement/recovery hardening remains required. No lookbook data was modified.
+- Native C++ UI readiness remains 34% (change 0 pp): no approved native framework screen was integrated in this tranche. No runtime source, user data or settings deleted/changed. No build, CI or game acceptance performed.
+- Marketplace infrastructure and navigation were left untouched. Open: full inventory permissions/account migration, asset fetch/transfer acceptance, native UI port, atomic lookbook persistence and end-to-end multi-client acceptance.
