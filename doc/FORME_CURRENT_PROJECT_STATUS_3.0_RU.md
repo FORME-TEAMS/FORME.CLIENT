@@ -87,3 +87,13 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - The C++ scan found settings accessor references in these files only; absence from the six files is not proof of global dead code.
 - Proposed UI dispositions: manual player environment controls -> retire after authoritative environment replacement; advanced renderer controls -> replace with quality profiles; developer controls -> developer-only. Preserve engine/rendering foundations, Marketplace and FORME Shop.
 - No runtime source, XML, settings or Marketplace files were deleted. No build/test/runtime acceptance claimed.
+
+
+## Full English preference audit — 2026-12-29
+- Audited all 21 default English preference XUI files.
+- Published a per-panel inventory and a 669-row control binding catalogue covering 623 distinct setting keys.
+- Published proposed panel-level KEEP / ADAPT / RETIRE dispositions for all 21 panels.
+- Inspected six related C++ source files and added bounded source accessor references to the settings catalogue.
+- Found legacy player environment preset controls; retire player-side overrides only after server-authoritative environment delivery and native UI replacement.
+- Found explicit Marketplace exclusion in the generic QuickPrefs settings collector; Marketplace and FORME Shop remain protected.
+- No runtime UI, settings or C++ code deleted; no build or runtime acceptance claimed.
