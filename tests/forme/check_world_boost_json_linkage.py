@@ -74,8 +74,9 @@ def wiring(common,viewer,boost,top,helper,runtime,standalone,city_standalone):
     test=re.search(r'LL_ADD_INTEGRATION_TEST\(\s*formeworldroadjson\s+"([^"]+)"\s+"([^"]+)"\s*\)',viewer)
     assert test and set(test.group(1).split(";"))=={"formeworldpackagejson.cpp","formeworldpackageintegrity.cpp","formeworldroadsource.cpp","formeworldroadnative.cpp"}
     assert {"llimage","llmath","llcommon","ll::boost","ll::openssl"}<=set(test.group(2).split(";"))
-    native_test=re.search(r'LL_ADD_INTEGRATION_TEST\(\s*formeworldroadnative\s+formeworldroadnative.cpp\s+"([^"]+)"\s*\)',viewer)
-    assert native_test and set(native_test.group(1).split(";"))=={"llimage","llmath","llcommon"}
+    native_test=re.search(r'LL_ADD_INTEGRATION_TEST\(\s*formeworldroadnative\s+"([^"]+)"\s+"([^"]+)"\s*\)',viewer)
+    assert native_test and set(native_test.group(1).split(";"))=={"formeworldroadnative.cpp","formeworldasphaltnative.cpp"}
+    assert set(native_test.group(2).split(";"))=={"llimage","llmath","llcommon"}
     assert "add_executable(INTEGRATION_TEST_${testname} ${source_files})" in helper
     assert "target_link_libraries(INTEGRATION_TEST_${testname} ${libraries})" in helper
     assert "${additional_source_files}" in helper
