@@ -90,3 +90,11 @@ No translation or runtime code was modified in this audit pass. No deletion auth
 - Required replacement: wire the native login surface to the existing auth/session callbacks and prove credentials, keyboard/text input, focus, rendering, resize, accessibility, errors and login-to-world flow before switching the production entry point. Preserve the existing authentication/session implementation.
 
 These are bounded source traces, not a completed repository-wide dependency audit. They do not authorize bulk deletion or close P0. All other unknown catalog entries remain UNKNOWN until individually traced.
+
+
+### CLIENT — protected avatar controls (P0 evidence, 2026-12-29)
+- Disposition: KEEP / PARTIAL. The full/mini avatar compass and per-account avatar display exceptions are protected avatar/social/runtime functionality; do not retire as obsolete Viewer surface.
+- Compass evidence: CMake includes both source/header, active registry keys avatar_align/avatar_align_mini, Viewer menu dispatch and XUI callbacks for compass rotation and nearest-avatar facing. Agent rotation sends an update and synchronizes avatar body transforms. Seven language resources per layout; RU compass files absent, English fallback currently used.
+- Avatar render exception evidence: active fs_avatar_render_settings registration and Viewer menu route; startup initializes FSAvatarRenderPersistence; account-scoped XML stores UUID → visual render mode; LLVOAvatar reads and applies these values in render paths. EN/RU UI and add/context menu actions inspected.
+- Native FORME UI migration must preserve rotation/face-nearest behavior, per-account exception list, avatar picker, Always/Never/Normal modes and persistence migration. No source or data deletion is approved by this trace.
+- Evidence is source/XUI-only. Runtime persistence, all consumers, platform behavior, translation parity and native visual acceptance remain open. No build was run.
