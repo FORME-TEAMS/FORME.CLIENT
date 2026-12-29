@@ -39,7 +39,7 @@ Every task must update the component status register and affected project invent
 
 
 ## Additional catalogues created in this pass
-- CLIENT: 7,828 XUI/XML resource paths, 2,642 setting-key entries, 323 native floater source paths, 30 native menu source paths, 236 native UI source paths.
+- CLIENT: 7,828 XUI/XML resource paths, 2,641 setting declarations, 323 native floater source paths, 30 native menu source paths, 236 native UI source paths.
 - SERVER: 1,883 C# source paths, 161 project files, 98 config/runtime resource paths, 37 migration-related paths.
 - OAR: 242 source-asset paths, 94 tool paths, 73 test paths.
 All catalogue rows begin UNKNOWN. This materially expands path-level inventory but does not yet complete symbol/reference/runtime classification.
@@ -78,3 +78,12 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - 108 graphic_preset_controls.xml renderer/profile keys catalogued.
 - The 2,641 settings declaration catalogue now includes declared XML metadata.
 - No runtime settings, renderer keys, UI controls or source code were removed. UI and reader/writer trace remains pending.
+
+
+## CLIENT preference UI and source-reference audit — 2026-12-29
+- Corrected the settings declaration count to 2,641.
+- Added [89 preference UI binding entries / 81 distinct keys](FORME_CLIENT_PREFERENCES_UI_BINDINGS_3.0.csv) across five English XUI files.
+- Added six bounded C++ source-file reference columns to the settings catalogue: quickprefs.cpp, llfloaterpreference.cpp, llfloaterpreferencesgraphicsadvanced.cpp, llfloaterpreferenceviewadvanced.cpp, llfloaterperformance.cpp and llpresetsmanager.cpp.
+- The C++ scan found settings accessor references in these files only; absence from the six files is not proof of global dead code.
+- Proposed UI dispositions: manual player environment controls -> retire after authoritative environment replacement; advanced renderer controls -> replace with quality profiles; developer controls -> developer-only. Preserve engine/rendering foundations, Marketplace and FORME Shop.
+- No runtime source, XML, settings or Marketplace files were deleted. No build/test/runtime acceptance claimed.
