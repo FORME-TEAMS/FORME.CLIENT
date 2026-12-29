@@ -94,3 +94,10 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 - 669 control bindings / 623 distinct keys in [complete bindings catalogue](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv).
 - Proposed panel-level dispositions in [preference panel disposition register](FORME_CLIENT_PREFERENCES_PANEL_DISPOSITION_3.0.csv).
 - Translation variants, runtime registration, and complete C++ reader/writer trace remain open. No runtime files deleted.
+
+
+## Translation and runtime registration evidence
+- [Coverage matrix](FORME_CLIENT_PREFERENCES_TRANSLATION_COVERAGE_3.0.csv): 21 English screens; 232 translated copies across 12 locales; 20 locale/screen combinations missing (concentrated in Danish, Spanish and Turkish).
+- [Widget parity sample](FORME_CLIENT_PREFERENCES_TRANSLATION_WIDGET_PARITY_SAMPLE_3.0.csv): selected Russian, German and Chinese screens; localized widget IDs are not necessarily one-to-one with English controls.
+- [Runtime registration matrix](FORME_CLIENT_PREFERENCES_RUNTIME_REGISTRATION_3.0.csv): actual floater keys, classes, XUI and registration status.
+- Important unresolved path: `prefs_graphics_advanced` registration is commented out while several C++ call sites remain.
