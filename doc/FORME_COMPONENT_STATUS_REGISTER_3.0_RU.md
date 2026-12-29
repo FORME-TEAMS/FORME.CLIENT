@@ -38,7 +38,7 @@
 | C-003 | Legacy XUI/UI catalog | ADAPT | 7,828 skin/XUI XML paths in tree; XML remains widely used; [About floater source trace](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/fd3cfe1b6121b3636bc1831ec7f7edaf95bc7abc) two native rows PARTIAL / proposed ADAPT | Exhaustive window/menu/registration/callback catalog; About launch route and runtime UNKNOWN; replace by approved vertical slices |
 | C-004 | Settings definitions | UNKNOWN | 2,304 entries in settings.xml; 120 per-account; overlay files also present | Parse all settings sources, classify and trace readers/writers/UI/runtime use |
 | C-005 | Avatar appearance/editor | KEEP / PARTIAL | Avatar, skeleton, wearables, attachments, animation foundations | Feature-by-feature runtime acceptance; editor design protected |
-| C-006 | Inventory/wardrobe/fitting room | KEEP / PARTIAL | `fsformeinventory.*`, `fsforme_fittingroom.*`, inventory/asset foundations | Full UI/data regression and new native UI migration |
+| C-006 | Inventory/wardrobe/fitting room | KEEP / PARTIAL | `fsformeinventory.*`, `fsforme_fittingroom.*`, inventory/asset foundations; [folder-scoped inventory dependency trace](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/7532f90ee589883aab3f8d66f76ac5494e4aeecf), 35 static checks and two audits | Preserve shared inventory/Marketplace dispatcher; full UI/data regression and new native UI migration |
 | C-007 | Social/chat/friends/groups/profile | KEEP / PARTIAL | Existing viewer and FORME integration | Verify end-to-end flows and migrate UI |
 | C-008 | FORME Shop/Marketplace | KEEP / PARTIAL | Listings, policies, client bridges and tests | Preserve; separate marketplace acceptance, no cleanup collateral |
 | C-009 | Creator/world/object/avatar editors | KEEP / PARTIAL | Existing editors and upload/resource paths | Audit each editor; retain |
@@ -68,7 +68,7 @@ Counts describe tree files, not active windows or actual user-visible controls.
 | S-002 | ForMe.World Core | PARTIAL | Core, ServiceHost, Installer and modules | Runtime integration and end-to-end acceptance |
 | S-003 | Accounts/authentication | KEEP / PARTIAL | Account and login/session foundations | Live login, security and recovery acceptance |
 | S-004 | Login authority/recovery | PARTIAL | DB-backed login state, epochs, root authority and recovery | Bind resolved destination and last-location state into login flow |
-| S-005 | Avatar/appearance/wearables | KEEP / PARTIAL | Framework and region modules | Full data persistence and multi-client acceptance |
+| S-005 | Avatar/appearance/wearables | KEEP / PARTIAL | Framework and region modules; [AvatarFactory registration and passive appearance dependency trace](https://github.com/FORME-TEAMS/FORME.SERVER/commit/7c0e245b66853a98bbb5aef8c2986a56790dd9d0), 15 static checks and two audits | Effective config, lifecycle, full data persistence and multi-client acceptance unverified |
 | S-006 | Inventory/ownership/permissions | KEEP / PARTIAL | MySQL/SQLite/Null providers, modules and checks | Preserve data, regression and migration audit |
 | S-007 | Social/chat/groups/friends | KEEP / PARTIAL | Modules and connectors exist | Runtime route and two-client acceptance |
 | S-008 | Creator grants/assets/uploads | KEEP / PARTIAL | Asset, transaction and creator platform foundations | End-to-end upload/delivery/permission checks |
@@ -79,7 +79,7 @@ Counts describe tree files, not active windows or actual user-visible controls.
 | S-013 | Region/cell authority handoff | PLANNED / PARTIAL | Region transfer and leases exist | Seamless world-cell authority handoff and vehicle continuity |
 | S-014 | Interest management/replication | PLANNED | Region-centric replication foundations | Versioned world/entity snapshots/deltas and relevance |
 | S-015 | Last safe location persistence | PLANNED | Existing login authority does not include global saved location fields | Add authoritative persisted position and login resolution |
-| S-016 | Config/API/module cleanup | UNKNOWN | 98 config-like files, 161 csproj and 1,883 C# paths in tree; [11 source and 4 project rows mapped statically](https://github.com/FORME-TEAMS/FORME.SERVER/commit/31279f869f2a4817d93daabde1bcf3c3c2c06b54) | [Environment P0 tranche](https://github.com/FORME-TEAMS/FORME.SERVER/commit/6270c15e60d3666d869a1914259785500c7e4cd1) brings total PARTIAL to 17/1883 source, 5/161 projects and 2/98 tracked config resources. Map remaining activation, consumers, effective configuration, DB impact and commands before RETIRE |
+| S-016 | Config/API/module cleanup | UNKNOWN | 98 config-like files, 161 csproj and 1,883 C# paths in tree; [11 source and 4 project rows mapped statically](https://github.com/FORME-TEAMS/FORME.SERVER/commit/31279f869f2a4817d93daabde1bcf3c3c2c06b54) | [AvatarFactory P0 tranche](https://github.com/FORME-TEAMS/FORME.SERVER/commit/7c0e245b66853a98bbb5aef8c2986a56790dd9d0) brings total PARTIAL to 20/1883 source, 5/161 projects and 2/98 tracked config resources. Map remaining activation, consumers, effective configuration, DB impact and commands before RETIRE |
 
 ### SERVER tree measurements (snapshot)
 - 4,766 tree entries.
