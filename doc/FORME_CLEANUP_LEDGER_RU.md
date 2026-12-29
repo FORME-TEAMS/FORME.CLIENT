@@ -36,3 +36,16 @@ Every discovered component has disposition and owner; no unexplained settings or
 
 ## Additional protected simulation foundations — never classify as obsolete by appearance alone
 KEEP/ADAPT and verify end-to-end: Environment/Climate Engine (weather curves, wind fields, seasonal/solar cycles, rain/wetness, water/tides); avatar skeleton/IK/colliders/weight transfer; hair strand geometry and dynamic wind response; cloth topology/deformation and wind/body response; furniture support/compression state, seat/mattress zones and pillow load; world physics/contact/interaction. Existing helper classes are not proof of completed features, but they are protected foundations. Remove or replace only after tracing consumers and proving an accepted replacement. Required product behavior: seats compress under seated avatar load without avatar clipping through; hair and clothing react to wind/movement; climate is geographically plausible and synchronized; rain/wetness affects materials and vehicle grip; these are mandatory acceptance items, not optional polish.
+
+
+## CLIENT preferences — evidence-based disposition proposal (2026-12-29)
+| Surface | Proposed disposition | Evidence | Gate before removal |
+|---|---|---|---|
+| Legacy Quick Preferences player-facing editor | RETIRE UI / ADAPT backend | quickprefs.cpp handles sky, water, day-cycle presets and user-defined controls | Server-authoritative environment contract, replacement UI, references and regression tests |
+| Legacy environment preset selectors | RETIRE player control / KEEP renderer receive path | QuickPrefs callbacks explicitly select sky/water/day-cycle presets | Prove client receives and renders authoritative environment state without local override |
+| Graphics preference pages | ADAPT | 68 control bindings in graphics1 panel and five in Performance Preferences | Implement tested quality profiles with internal safe defaults and fallback |
+| Advanced preference panel | RETIRE from player UI / KEEP developer diagnostics separately | Exposes multi-viewer, grid selection, advanced/developer menus and platform VRAM probing | Separate production/developer build paths; verify grid/auth deployment contract |
+| Debug LookAt / Color Under Cursor | DEVELOPER ONLY | Two quick preference diagnostics | Ensure unavailable in production UI, retain developer diagnostic path if needed |
+| Marketplace settings collection protection | KEEP | FSSettingsCollector excludes Marketplace listings folder | Preserve FORME Shop/Marketplace integration and tests |
+
+The settings catalogue now contains 2,641 declarations, 89 XUI bindings across five English screens, and bounded C++ accessor references from six implementation files. These proposed dispositions do not authorize deletion until full repository reference tracing and native replacement acceptance.
