@@ -1,0 +1,34 @@
+# FORME.3D — CLEANUP LEDGER & PRODUCT WHITELIST
+**Дата:** 29.12.2026. Этот документ — реестр решений, а не утверждение, что исходники уже удалены.
+
+## Правила
+Никакого слепого удаления XML/config или каталогов. Для каждой находки фиксировать пути/symbols, runtime registration, references, consumers, replacement, data impact, tests и commit SHA. Статусы KEEP / ADAPT / RETIRE / DEFER. Удалять целые vertical slices. Сохранять миграцию/rollback пользовательских данных. Marketplace, avatar, social, inventory, creator permissions, asset/resource loading и account/session foundations защищены.
+
+## CLIENT whitelist
+KEEP: login/auth/session; native C++ FORME UI; avatar appearance/render/skeleton/animation; wearables/hair/attachments; inventory/wardrobe/fitting room/saved looks; friends/groups/chat/profile/notifications; camera/input/audio; creator/world editor tools; resource manager/cache; PBR/shader/material/texture infrastructure; water/sky/environment rendering до renderer benchmark; FORME Shop и вся Marketplace infrastructure; необходимые system/network/support settings.
+ADAPT: legacy region viewer/context/map; terrain/geometry pipeline; rendering backend; physics/vehicle; environment receive path; world package/asset loading; graphics preferences в минимальные supported quality profiles; утверждённые XML windows портировать в native C++ UI.
+RETIRE после proof: obsolete Viewer/Firestorm panels; duplicate home/dashboard/destination/region travel; ручное управление серверным временем/погодой; land sale/auction/holdings и parcel commerce ранее одобренные к удалению; obsolete external integrations; duplicate/unused preferences/debug screens; orphan XML/localization/assets/registrations/tests.
+DEFER: voice, complex NPC/animal ecosystems, agriculture/industrial simulation, broad civic simulation.
+
+## SERVER whitelist
+KEEP: account/auth/session/presence/security/moderation; avatar/wearable/attachment; inventory/ownership/permissions; social/chat/groups/friends/profile/notifications; assets/cache/creator grants; WorldStore/stable IDs/revisions/write fences; persistence/recovery; physics foundations до backend decision; FORME Shop/Marketplace/money/ledger; backups/migrations/operations.
+ADAPT: Robust/Regions в temporary compatibility adapter; global coordinates; entity identity; spatial cells; authority handoff; interest management; vehicle physics; environment state; persistence across workers; region/parcel permissions в world/building/interior/object permissions.
+RETIRE после proof: user-facing region/parcel administration и adjacent-region teleport; approved land sale/auction/holdings endpoints; duplicate/dead modules/configs/jobs/routes; old environment endpoints после versioned contract и live tests.
+DEFER: large NPC population, animal ecosystem, farms, production chains, factories and advanced city utilities.
+
+## OAR
+KEEP: source datasets, provenance, licenses, geospatial transforms, terrain generators, building/road/vegetation/water authoring, object passports, tests, package builder/validator.
+ADAPT: 1024m planning grid — только authoring/production tiles; OAR — compatibility import/export; world index/manifests — signed/versioned World Package.
+RETIRE: не удалять исходники/tiles только из-за слова region; legacy region-first packaging выводить после acceptance нового package pipeline.
+
+## Initial cleanup work packages
+1. CLN-C-001: enumerate all client menus, floaters, panels, XML definitions, native C++ windows, settings and runtime registrations; map to whitelist.
+2. CLN-C-002: enumerate settings XML and classify player-facing, graphics/runtime, developer-only, obsolete, duplicate; trace reads/writes before removal.
+3. CLN-S-003: enumerate server modules, endpoints, console commands, config keys, DB schemas/tables, jobs and runtime registrations; classify.
+4. CLN-C-004: remove obsolete client UI vertical slices and orphaned resources after focused tests.
+5. CLN-S-005: retire obsolete server endpoints/modules/config only after dependency and data migration proof.
+6. CLN-X-006: cross-repo orphan scan for dead registrations, stale localization, unreferenced assets, obsolete docs and duplicate settings.
+7. CLN-A-007: clean install/login/world entry smoke; account/avatar/inventory/chat/marketplace regression; rollback verification.
+
+## Completion gates
+Every discovered component has disposition and owner; no unexplained settings or UI entry points; no orphan registrations; supported builds and focused regressions pass; Marketplace/protected systems remain intact; clean startup enters FORME flow; no production DB/user data mutated without approved migration.
