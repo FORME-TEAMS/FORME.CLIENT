@@ -98,3 +98,10 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Avatar render exception evidence: active fs_avatar_render_settings registration and Viewer menu route; startup initializes FSAvatarRenderPersistence; account-scoped XML stores UUID → visual render mode; LLVOAvatar reads and applies these values in render paths. EN/RU UI and add/context menu actions inspected.
 - Native FORME UI migration must preserve rotation/face-nearest behavior, per-account exception list, avatar picker, Always/Never/Normal modes and persistence migration. No source or data deletion is approved by this trace.
 - Evidence is source/XUI-only. Runtime persistence, all consumers, platform behavior, translation parity and native visual acceptance remain open. No build was run.
+
+
+### CLIENT — contacts/friends/groups social surface (P0 evidence, 2026-12-29)
+- Disposition: KEEP / PARTIAL. The contacts floater is actively registered and opened from the Viewer menu; startup eagerly creates it to attach to LLAvatarTracker. It contains Friends, Groups and Contact Sets tabs and connects avatar tracker, group actions, contact-set and avatar-name callbacks.
+- Protected behavior includes IM/conference, profile, teleport offer, map, pay, friend add/remove, drag/drop, group chat/info/activate/favorite/leave/create/search/titles/invite, friend visibility/location/object-modification rights and explicit confirmation for modifying-object grants/revokes.
+- EN/RU XUI exists. Native FORME UI migration must preserve relationship permissions and server-backed action semantics, not just visual tabs. No data or runtime source was removed.
+- Static source/XUI evidence only. Full server contract, all entrypoints/locales, runtime, platform and multi-client acceptance remain open. No build was run.
