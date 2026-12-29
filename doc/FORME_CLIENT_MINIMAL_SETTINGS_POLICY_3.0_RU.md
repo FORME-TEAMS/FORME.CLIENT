@@ -1,0 +1,65 @@
+# FORME.CLIENT — MINIMAL PLAYER SETTINGS POLICY 3.0
+**Status:** ADAPT / implementation planned after settings dependency inventory.  
+**Binding decision:** the shipped player-facing settings surface must be minimal. This is not permission to delete engine/runtime settings or config keys without tracing consumers.
+
+## 1. Product principle
+FORME.3D is a game client, not a general-purpose legacy viewer. A player should not be exposed to hundreds of technical toggles. The interface offers a small, understandable set of controls; internal engine settings remain managed by safe defaults, server policy, platform capability and automatic quality selection.
+
+## 2. Player-visible settings whitelist
+1. Account & security: account actions, password/session security, logout.
+2. Graphics: one recommended Auto mode plus a small supported quality preset selector; optional resolution/display mode only where platform needs it.
+3. Audio: master, effects, voice only if voice is shipped.
+4. Controls: key bindings and mouse sensitivity; restore defaults.
+5. Accessibility: UI scale, subtitles/text scale and essential accessibility options.
+6. Notifications & privacy: player-visible notification and privacy controls.
+7. Language: client language if multiple translations are shipped.
+
+The final list is a whitelist, not a requirement to expose every item in every release. Remove categories with no shipped user-facing feature.
+
+## 3. Not exposed as ordinary player settings
+- Manual world time, weather, wind, climate, tides and environment simulation; server/world authoritative.
+- Region/parcel/server administration, simulator selection, grid management and legacy travel controls.
+- Debug consoles, network packet controls, HTTP/CAPS diagnostics, internal cache/database switches, developer toggles.
+- Duplicate graphics toggles that conflict with supported quality profiles; unsupported renderer options.
+- Legacy viewer/Firestorm feature preferences that are outside the FORME product whitelist.
+- Internal protocol, asset pipeline, streaming, physics and package settings.
+
+Developer diagnostics may remain in a developer-only build/profile and must not leak into the normal player settings UI.
+
+## 4. Existing settings inventory evidence
+At snapshot:
+- `settings.xml`: 2,304 unique setting entries (26,683 lines).
+- `settings_per_account.xml`: 120 unique entries (1,380 lines).
+- `settings_firestorm.xml`: 24; `settings_hybrid.xml`: 36; `settings_modern.xml`: 19; `settings_phoenix.xml`: 47; `settings_v3.xml`: 27. Overlay files overlap; counts are not additive unique totals.
+- `settings_files.xml`: file persistence definitions; not the same as user-visible preferences.
+- `quick_preferences.xml`, `graphic_preset_controls.xml`, `settings_crash_behavior.xml`, `settings_text.xml` and other app_settings files need separate classification.
+- Tree contains 7,828 skin/XUI XML paths. This count includes different resource types/skins/localizations and is not the count of active settings panels.
+
+## 5. Required classification for every setting
+For every key record: source file, key, type, default, persistence scope, owning subsystem, read references, write references, UI control/floater, server/client authority, platform restrictions, whether shipped, disposition KEEP/ADAPT/RETIRE/DEFER/UNKNOWN, replacement and tests.
+Classify into:
+- PLAYER_VISIBLE_KEEP
+- INTERNAL_RUNTIME_KEEP
+- DEVELOPER_ONLY
+- LEGACY_RETIRE_CANDIDATE
+- DUPLICATE_OVERLAY
+- UNKNOWN_REQUIRES_TRACE
+
+No setting may be deleted solely because no XUI label is found; C++ reads, XML indirection, scripts, command line, per-account persistence and platform code must be traced.
+
+## 6. Migration order
+1. Build a machine-readable inventory of all settings files and keys.
+2. Extract C++/script readers and writers and map each key to owning subsystem.
+3. Map settings to XUI/native UI controls and localization.
+4. Approve minimal player-visible whitelist.
+5. Replace the settings window with native C++ FORME UI.
+6. Retire only unused UI controls and dead keys in coherent vertical slices.
+7. Run startup, login, graphics, audio, controls, account, privacy and crash/recovery regression on supported platforms.
+
+## 7. Acceptance
+- Normal player can access all required settings from one compact native C++ panel.
+- No obsolete region/grid/weather/debug/admin options in normal UI.
+- Graphics choices are supported on the actual device; Auto selects a safe profile.
+- Settings survive restart where expected and remain account-scoped where appropriate.
+- No setting removal breaks startup, rendering, input, audio, avatar, inventory, social, login or recovery.
+- No hidden required setting becomes inaccessible to support/developers in diagnostic builds.
