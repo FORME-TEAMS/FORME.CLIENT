@@ -1,6 +1,6 @@
 # FORME.CLIENT — инструкции агентам
 
-Перед работой читать [MASTER_PROMPT.md](MASTER_PROMPT.md), [REAL_WORLD_FIDELITY.md](REAL_WORLD_FIDELITY.md), [GEOMETRY_QUALITY.md](GEOMETRY_QUALITY.md), [MATERIAL_TEXTURE_QUALITY.md](MATERIAL_TEXTURE_QUALITY.md), [VISUAL_ACCEPTANCE.md](VISUAL_ACCEPTANCE.md), [главную дорожную карту](doc/FORME_3D_MASTER_ROADMAP_RU.md) и [план клиента](doc/FORME_CLIENT_EXECUTION_PLAN_RU.md).
+Перед работой читать [MASTER_PROMPT.md](MASTER_PROMPT.md), [REAL_WORLD_FIDELITY.md](REAL_WORLD_FIDELITY.md), [GEOMETRY_QUALITY.md](GEOMETRY_QUALITY.md), [MATERIAL_TEXTURE_QUALITY.md](MATERIAL_TEXTURE_QUALITY.md), [VISUAL_ACCEPTANCE.md](VISUAL_ACCEPTANCE.md), [главную дорожную карту](doc/FORME_3D_MASTER_ROADMAP_RU.md) и [единый индекс документации](doc/FORME_DOCUMENTATION_INDEX_RU.md) и [главная дорожная карта](doc/FORME_3D_MASTER_ROADMAP_RU.md).
 
 FORME.CLIENT отвечает за реальное отображение мира: геометрию, PBR, материалы, динамическое освещение, GI, отражения, тени, океан/реку, погоду, растительность, LOD/HLOD, texture/geometry streaming, бесшовность, 4K HDR и производительность. Проверять не только наличие API/шейдера, но и фактическую работу в игровом runtime на согласованном оборудовании.
 
