@@ -189,3 +189,7 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## CLIENT P0 social contacts checkpoint • 29.12.2026
 - [56e04f7](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/56e04f722ef4932e1da3d9de1aa006e0bc17cf21): traced contacts/friends/groups UI, two native floater source/header rows changed UNKNOWN → PARTIAL/KEEP. Evidence: active CMake, registry and startup observer initialization, Viewer menu route, EN/RU tab resources, friend/group callbacks, contact sets and explicit rights confirmation path. No user data or runtime code changed. No build or game acceptance. Contracts remain DRAFT; continue canonical P0.
+
+
+## CLIENT P0 player safety checkpoint • 29.12.2026
+- [57c7843](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/57c78436b3e364dbb5cbc1abd8fbaa1aeb5f2b40): blocklist and abuse-report source/header rows changed UNKNOWN → PARTIAL/KEEP. Evidence: active CMake/registry/menu routes, server mute-list protocol and agent-scoped cache lifecycle, granular mute flags and limits, EN/RU XUI, abuse-category capability, screenshot evidence upload, capability and legacy report submission paths. Component C-019 added to component register. No runtime source/data changed. No build or moderation acceptance.
