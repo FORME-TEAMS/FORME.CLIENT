@@ -5,9 +5,9 @@
 ## Active repositories
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
-| CLIENT | `fix/forme-ui-visual-acceptance` | live branch HEAD: see GitHub branch | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
-| OAR | `main` | `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
+| CLIENT | `fix/forme-ui-visual-acceptance` | `41cc4341364263f9bef47ba133b3e7245e5f5be3` | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `abb6e73053693d1eb6c3f73c2c0780c1aaa90589` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| OAR | `main` | `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
 - Published factual starting inventories for CLIENT, SERVER and OAR.
@@ -51,3 +51,11 @@ All catalogue rows begin UNKNOWN. This materially expands path-level inventory b
 - Deleted superseded CLIENT execution plan, duplicate SERVER status page, archived OAR production/status documents, obsolete regional roadmap and superseded terrain draft.
 - Preserved technical contracts, test plans, source/licensing records, component inventories, cleanup decisions and historical audit evidence.
 - Final remaining documentation paths were re-scanned; no duplicate project roadmap/status documents remain among the identified candidates.
+
+
+## Verified branch snapshot after documentation consolidation
+- CLIENT `fix/forme-ui-visual-acceptance`: `41cc4341364263f9bef47ba133b3e7245e5f5be3`
+- SERVER `fix/no-control-plane-runtime`: `abb6e73053693d1eb6c3f73c2c0780c1aaa90589`
+- OAR `main`: `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7`
+
+These are live branch heads read from GitHub after the cleanup commits. They prove publication only, not compilation, tests or runtime acceptance.
