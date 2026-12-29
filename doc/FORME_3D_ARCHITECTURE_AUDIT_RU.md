@@ -92,3 +92,8 @@ Current OpenGL viewer renderer and physics stack have not been proven capable of
 
 ## 7. Audit limitation
 This audit is based on repository tree, selected architecture/spec/status/roadmap files and identified source modules. It is not a full symbol-by-symbol dependency graph or clean build. The next phase must expand it into executable dependency scans and compile/runtime baselines before source deletion.
+
+
+## Обновление 29.12.2026 — Roadmap v2 supersedes this audit's planning order
+
+The binding target is now [FORME.3D Master Product & Engineering Roadmap v2](FORME_3D_MASTER_ROADMAP_RU.md). The first delivery priority is Product Freeze and Clean Product Surface (PHASE 0/1), before new gameplay feature expansion. The existing audit remains a snapshot of repository facts and risks, not the current execution order. Cleanup decisions and protected systems are tracked in [FORME_CLEANUP_LEDGER_RU.md](FORME_CLEANUP_LEDGER_RU.md). The legacy viewer, XML panels, settings, Robust/Regions and database objects must be classified before removal; no blanket deletion. A clean FORME World Client Runtime and regionless World Runtime are target architecture decisions, with renderer/physics replacement gated by benchmark and live acceptance.
