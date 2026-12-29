@@ -27,3 +27,6 @@ Additional CLIENT source/UI trace: [All English preference panel bindings](FORME
 
 
 Latest CLIENT preference audit: [669 XUI bindings / 623 distinct keys across 21 screens](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv); [settings catalogue with six-file C++ accessor references](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv). Proposed KEEP/ADAPT/RETIRE decisions are recorded in [Cleanup Ledger](FORME_CLEANUP_LEDGER_RU.md), not yet applied to runtime.
+
+
+Preference cleanup evidence: [21-panel inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv), [all English UI bindings](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv), [panel disposition register](FORME_CLIENT_PREFERENCES_PANEL_DISPOSITION_3.0.csv).
