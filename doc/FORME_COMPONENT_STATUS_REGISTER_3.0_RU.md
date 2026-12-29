@@ -161,3 +161,12 @@ This block expands evidence capture only. It does not satisfy the exhaustive rea
 |---|---|---|---|
 | Settings XML declaration metadata | DONE | 2,641 declarations across nine files parsed; key/type/default/comment/persist metadata populated in settings catalogue | Verify source readers/writers, UI bindings, runtime/shipped status and classify KEEP/ADAPT/RETIRE |
 | Settings retirement decision | NOT APPROVED | No deletion decision based on declaration metadata alone | Complete source-level reference trace and contract gate |
+
+
+## 14. Legacy quick preferences / graphics preset discovery
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| Quick Preferences declaration inventory | DONE | 9 entries catalogued; 2 explicitly marked developer diagnostics | Trace control creation, UI entry point and setting readers/writers |
+| Graphics preset membership inventory | DONE | 108 renderer/profile keys catalogued | Trace preset application, defaults, supported renderer paths and profile migration |
+| Player-facing settings redesign | PLANNED | Minimal whitelist policy approved | Native C++ UI implementation after dependency trace and contract approval |
+No legacy preference or graphics key was deleted. Renderer preset internals remain protected until a replacement profile system is proven.
