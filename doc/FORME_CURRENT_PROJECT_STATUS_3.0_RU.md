@@ -82,7 +82,7 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## CLIENT preference UI and source-reference audit — 2026-12-29
 - Corrected the settings declaration count to 2,641.
-- Added [89 preference UI binding entries / 81 distinct keys](FORME_CLIENT_PREFERENCES_UI_BINDINGS_3.0.csv) across five English XUI files.
+- Added [669 preference UI bindings / 623 distinct keys](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv) across all 21 English preference XUI files.
 - Added six bounded C++ source-file reference columns to the settings catalogue: quickprefs.cpp, llfloaterpreference.cpp, llfloaterpreferencesgraphicsadvanced.cpp, llfloaterpreferenceviewadvanced.cpp, llfloaterperformance.cpp and llpresetsmanager.cpp.
 - The C++ scan found settings accessor references in these files only; absence from the six files is not proof of global dead code.
 - Proposed UI dispositions: manual player environment controls -> retire after authoritative environment replacement; advanced renderer controls -> replace with quality profiles; developer controls -> developer-only. Preserve engine/rendering foundations, Marketplace and FORME Shop.
@@ -97,3 +97,12 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 - Found legacy player environment preset controls; retire player-side overrides only after server-authoritative environment delivery and native UI replacement.
 - Found explicit Marketplace exclusion in the generic QuickPrefs settings collector; Marketplace and FORME Shop remain protected.
 - No runtime UI, settings or C++ code deleted; no build or runtime acceptance claimed.
+
+
+## Translation and runtime registration follow-up — 2026-12-29
+- Audited coverage across 12 non-English locales: 232 translated files out of 252 possible; 20 locale/screen pairs are missing, mainly Danish (10 missing), Turkish (8 missing) and Spanish (1 missing). English baseline contains all 21 screens.
+- Compared widget-name IDs on five representative screens in Russian, German and Chinese. Several differences need review; localized files may intentionally omit features, so mismatches are not automatically defects.
+- Added [translation coverage](FORME_CLIENT_PREFERENCES_TRANSLATION_COVERAGE_3.0.csv), [widget parity sample](FORME_CLIENT_PREFERENCES_TRANSLATION_WIDGET_PARITY_SAMPLE_3.0.csv), and [runtime registration matrix](FORME_CLIENT_PREFERENCES_RUNTIME_REGISTRATION_3.0.csv).
+- Identified a potentially stale registration: `prefs_graphics_advanced` registration is commented out in `llviewerfloaterreg.cpp`, but several callers in `llfloaterpreference.cpp` still show/hide/find the same floater key. This is now a dependency investigation blocker; do not delete the class/XML yet.
+- Confirmed `performance` is registered to `FSFloaterPerformance`; legacy `LLFloaterPerformance` registration is commented out. `quickprefs` and `phototools` both instantiate `FloaterQuickPrefs`.
+- No runtime C++, XML or settings were modified/deleted in this follow-up. No compilation or runtime acceptance claimed.
