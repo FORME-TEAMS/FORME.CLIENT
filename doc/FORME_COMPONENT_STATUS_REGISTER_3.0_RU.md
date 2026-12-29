@@ -1,0 +1,130 @@
+# FORME.3D — COMPONENT STATUS REGISTER 3.0
+**Дата снимка:** 29.12.2026  
+**Назначение:** единый живой реестр того, что уже существует, что действительно принято, что сейчас делается и что предстоит. Обязателен для Planner/Worker/Auditor и любых разработчиков/агентов.
+
+## 1. Статусы — единый словарь
+| Status | Meaning | Evidence required |
+|---|---|---|
+| DONE | Реализация завершена в согласованном объёме | Код/ресурс + review + все задачи DoD |
+| VERIFIED | DONE и подтверждено сборкой, тестами и реальным runtime | Commit SHA, build/test/runtime evidence |
+| IN_PROGRESS | Есть активная реализация | Owner, branch, current task, next step |
+| PARTIAL | Реализована только часть требований | Explicit completed/missing scope |
+| PLANNED | Только план/спецификация, production code ещё нет | Roadmap item |
+| ADAPT | Существующая реализация сохраняется, но требует переработки | Exact replacement plan |
+| RETIRE | Утверждено к удалению, но ещё не удалено | Dependency proof + deletion manifest |
+| BLOCKED | Нельзя продолжить из-за конкретной зависимости | Blocker, owner, unblock condition |
+| UNKNOWN | Данных недостаточно | Required investigation |
+| OUT_OF_SCOPE | Запрещено продуктовым решением | Explicit exclusion |
+
+**DONE не равно VERIFIED.** Наличие класса, заглушки, схемы, каталога, генератора, unit test или успешного статического сканирования не доказывает runtime-функцию. Агент обязан выбрать PARTIAL/UNKNOWN, если evidence недостаточно.
+
+## 2. Обязательная карточка каждого компонента
+`component_id, product_area, repo, branch, path/symbol, status, purpose, shipped_scope, completed_scope, remaining_scope, dependencies, owner, verification_commands, build_evidence, runtime_evidence, data_migration, rollback, last_verified_commit, updated_at, next_action`.
+
+Каждый компонент получает стабильный ID. Не переиспользовать ID после удаления. Компоненты, найденные только по имени файла, получают UNKNOWN до проверки регистрации/consumer/runtime.
+
+## 3. Текущие репозитории и ветки
+- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `816e3c3ab517190afbf865f1a23c2ad0c7ea2575`.
+- SERVER: `FORME-TEAMS/FORME.SERVER`, `fix/no-control-plane-runtime`, snapshot HEAD `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8`.
+- OAR: `FORME-TEAMS/FORME.OAR`, `main`, snapshot HEAD `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959`.
+
+Это снимки HEAD на момент инвентаризации, не утверждение о сборке/приёмке этих commit.
+
+## 4. CLIENT component register
+| ID | Component | Status | What exists / completed | Remaining / next |
+|---|---|---|---|---|
+| C-001 | Login/auth/session UI bridge | PARTIAL | Native C++ `formeui_login.*`; existing auth flow retained | Wire screen into production login lifecycle, visual/runtime acceptance |
+| C-002 | Native C++ UI framework | PARTIAL | `indra/llui/formeui_*`, build integration foundations | Full screen coverage, focus/accessibility/localization, regression |
+| C-003 | Legacy XUI/UI catalog | ADAPT | 7,828 skin/XUI XML paths in tree; XML remains widely used | Exhaustive window/menu/registration/callback catalog; replace by vertical slices |
+| C-004 | Settings definitions | UNKNOWN | 2,304 entries in settings.xml; 120 per-account; overlay files also present | Parse all settings sources, classify and trace readers/writers/UI/runtime use |
+| C-005 | Avatar appearance/editor | KEEP / PARTIAL | Avatar, skeleton, wearables, attachments, animation foundations | Feature-by-feature runtime acceptance; editor design protected |
+| C-006 | Inventory/wardrobe/fitting room | KEEP / PARTIAL | `fsformeinventory.*`, `fsforme_fittingroom.*`, inventory/asset foundations | Full UI/data regression and new native UI migration |
+| C-007 | Social/chat/friends/groups/profile | KEEP / PARTIAL | Existing viewer and FORME integration | Verify end-to-end flows and migrate UI |
+| C-008 | FORME Shop/Marketplace | KEEP / PARTIAL | Listings, policies, client bridges and tests | Preserve; separate marketplace acceptance, no cleanup collateral |
+| C-009 | Creator/world/object/avatar editors | KEEP / PARTIAL | Existing editors and upload/resource paths | Audit each editor; retain |
+| C-010 | Renderer/PBR/terrain/sky/water | ADAPT | OpenGL/GLSL and rendering foundations | Benchmark actual target, world-scale integration and quality acceptance |
+| C-011 | Environment/climate receiver | ADAPT | Existing environment, wind, wetness and rendering helpers | Verify authoritative input and material/physics response |
+| C-012 | World coordinates/rebasing | PARTIAL | `formeworldcoordinates.h` helper | Hook real camera/renderer/physics lifecycle |
+| C-013 | World replication | ADAPT | Region/epoch/cursor replica contract exists | Versioned world/entity identity contract and seamless transition |
+| C-014 | World Package | PARTIAL | Typed bootstrap index, integrity helpers, package tooling | Signed manifests, cross-platform install/activation/rollback/runtime readiness |
+| C-015 | Local world streaming/LOD/collision prefetch | PLANNED | Foundations and legacy renderer only | Predictive streaming, HLOD and road/bridge/tunnel collision prefetch |
+| C-016 | Last-location restore | PLANNED | No complete FORME authoritative last-location contract evidenced in audited files | Implement against SERVER contract; fallback to configured world spawn |
+| C-017 | Minimal player settings | ADAPT | Large legacy settings surface remains | Whitelist small user-facing set; hide/remove obsolete UI only after tracing |
+| C-018 | Camera/input/audio | KEEP / PARTIAL | Existing viewer runtime | Preserve; verify essential user controls |
+
+### CLIENT tree measurements (snapshot)
+- 27,626 tree entries.
+- 25,697 entries under `indra/newview` in the previous inventory snapshot; tree count changes slightly as commits land.
+- 7,828 XML paths under skins/XUI; 8,833 XML files total.
+- 2,304 unique setting keys in `settings.xml`; 120 in `settings_per_account.xml`.
+- Additional settings overlays: Firestorm 24, Hybrid 36, Modern 19, Phoenix 47, V3 27; these are separate/overlapping layers, do not sum them as unique settings.
+- 1,734 C++/header files under newview; 236 C++/header files under llui; 333 floater-named source/header paths.
+Counts describe tree files, not active windows or actual user-visible controls.
+
+## 5. SERVER component register
+| ID | Component | Status | What exists / completed | Remaining / next |
+|---|---|---|---|---|
+| S-001 | Robust/Regions runtime | ADAPT | Runtime and deployment paths remain | Keep operational while staged World Runtime migration proceeds |
+| S-002 | ForMe.World Core | PARTIAL | Core, ServiceHost, Installer and modules | Runtime integration and end-to-end acceptance |
+| S-003 | Accounts/authentication | KEEP / PARTIAL | Account and login/session foundations | Live login, security and recovery acceptance |
+| S-004 | Login authority/recovery | PARTIAL | DB-backed login state, epochs, root authority and recovery | Bind resolved destination and last-location state into login flow |
+| S-005 | Avatar/appearance/wearables | KEEP / PARTIAL | Framework and region modules | Full data persistence and multi-client acceptance |
+| S-006 | Inventory/ownership/permissions | KEEP / PARTIAL | MySQL/SQLite/Null providers, modules and checks | Preserve data, regression and migration audit |
+| S-007 | Social/chat/groups/friends | KEEP / PARTIAL | Modules and connectors exist | Runtime route and two-client acceptance |
+| S-008 | Creator grants/assets/uploads | KEEP / PARTIAL | Asset, transaction and creator platform foundations | End-to-end upload/delivery/permission checks |
+| S-009 | WorldStore/entity journal | PARTIAL | InnoDB world journal, region/entity/change tables and fences | Global identity/cell-independent persistence and recovery |
+| S-010 | Physics/furniture/interaction | PARTIAL | Physics kernel, contact, support and constraints foundations | Backend qualification, live furniture/avatar/vehicle acceptance |
+| S-011 | Environment/weather/wind | PARTIAL | Day-cycle, weather curve, wind and water geometry helpers | Versioned world environment state and multi-client acceptance |
+| S-012 | FORME Shop/Marketplace/money | KEEP / PARTIAL | Money/ledger/listings/migrations/modules | Preserve; financial/data regression |
+| S-013 | Region/cell authority handoff | PLANNED / PARTIAL | Region transfer and leases exist | Seamless world-cell authority handoff and vehicle continuity |
+| S-014 | Interest management/replication | PLANNED | Region-centric replication foundations | Versioned world/entity snapshots/deltas and relevance |
+| S-015 | Last safe location persistence | PLANNED | Existing login authority does not include global saved location fields | Add authoritative persisted position and login resolution |
+| S-016 | Config/API/module cleanup | UNKNOWN | 98 config-like files, 161 csproj and 1,883 C# paths in tree | Map runtime activation, consumers, DB impact and commands before RETIRE |
+
+### SERVER tree measurements (snapshot)
+- 4,766 tree entries.
+- 1,883 C# files, 161 project files, 98 config-like files, 37 migration-related paths, 312 paths with test naming, 34 CAPS paths.
+- Source, generated bin distribution and third-party files must be distinguished. File counts are not counts of active modules.
+
+## 6. OAR component register
+| ID | Component | Status | What exists / completed | Remaining / next |
+|---|---|---|---|---|
+| A-001 | World specification/coordinate model | PARTIAL | Global metre coordinates, world manifest and spatial index | Final geodetic alignment and cross-runtime golden vectors |
+| A-002 | Terrain pipeline | PARTIAL | Terrain generator, manifests and pilot blockouts | Production DEM/tiles, materials, seams, collision and runtime |
+| A-003 | Roads/transport | PARTIAL | Planning GeoJSON/corridors and source work | Production roads, lane graph, bridges, tunnels, collision and traffic rules for player vehicles |
+| A-004 | Buildings/interiors | PARTIAL | Source supplements, indexed pilot assets and interiors folders | Production-grade complete models/interiors, textures, collision and optimization |
+| A-005 | Hydrology/ocean/beach | PARTIAL | River/waterbody drafts, lake manifest and coastal source | Real coastline/bathymetry, ocean/river meshes, waves, foam, tides, wet sand |
+| A-006 | Vegetation | PARTIAL | Placement generators/manifests and source asset structure | Actual production tree/plant models, 8K materials, LOD and wind response |
+| A-007 | Provenance/licensing | PARTIAL | Source/licence documentation and manifests | Complete passport for every delivered asset |
+| A-008 | World Package/OAR compatibility | PARTIAL | Builder/installer/verifier and tests; bootstrap package | Production runtime package, client install, signed release and accepted OAR import/export |
+| A-009 | Brisbane/Gold Coast production world | IN_PROGRESS | Planning and pilot assets exist | Complete 1:1 city/coast production and client/server acceptance |
+
+### OAR tree measurements (snapshot)
+- 729 tree entries: 76 docs, 242 source-assets, 50 world, 94 tools, 73 tests.
+- 106 JSON, 8 GeoJSON, 23 OBJ files. OBJ presence does not imply complete or runtime-ready models.
+- Preserve all source geography, provenance, licences, assets, generators, tests and packaging tools.
+
+## 7. Cross-project dependency map
+`OAR World Manifest/Package → CLIENT package verifier/installer/resource resolver → CLIENT renderer/physics/streaming → SERVER world identity/authority/interest/physics → persistent WorldStore`.
+`CLIENT login → SERVER account/session/auth → SERVER last-safe-location resolver → saved global position OR configured world spawn → world/tile availability → CLIENT spawn acknowledgement`.
+`CLIENT avatar/inventory/social/creator → SERVER permissions/data/assets → persistent storage`.
+`CLIENT Shop/Marketplace → SERVER listings/money/ledger → persistent marketplace data`.
+
+## 8. Required progress reporting
+Every agent response and every project status document must show:
+1. Done and verified (with evidence).
+2. Done but not verified (with explicit reason).
+3. In progress (commit/path).
+4. Remaining roadmap items in priority order.
+5. Blockers and dependencies.
+6. Status changes since previous report.
+7. Overall estimated readiness percentage and basis, separately for product, runtime, content and tests where useful.
+
+Never inflate percentages because documentation or scaffolding was added. Never mark an entire subsystem VERIFIED because a unit test passed.
+
+## 9. Inventory completeness gate
+This register is a verified starting catalogue, not yet exhaustive at individual file/symbol level. Remaining P0 work:
+- CLIENT: every XUI panel/floater/menu/toolbar/setting/localization, all settings readers/writers, all native window registrations and startup navigation.
+- SERVER: every assembly/plugin registration/route/CAPS/console command/config key/table/migration/job/data provider.
+- OAR: every source asset, manifest, generator, external dataset and licence/passport.
+The owner must keep extending this register until each discovered component is classified. No destructive deletion while a critical component is UNKNOWN.
