@@ -337,3 +337,8 @@ FORME.CLIENT должен стать нативным игровым клиен�
 - подключить tile streaming, LOD/HLOD, collision prefetch и memory budget к реальному renderer;
 - выполнить long-drive + two-client acceptance.
 Текущие typed metadata validators и standalone tests не закрывают эти пункты.
+
+
+## Mandatory real-world fidelity execution requirements
+
+Use the new repository-root standards: MASTER_PROMPT.md, REAL_WORLD_FIDELITY.md, GEOMETRY_QUALITY.md, MATERIAL_TEXTURE_QUALITY.md and VISUAL_ACCEPTANCE.md. The renderer work must prove actual in-client fidelity, not API presence. Add the R0–R5 gates from the master roadmap to the execution backlog, including renderer capability matrix, Story Bridge/Q1 hero assets, texture/geometry streaming, environment fidelity, matched source/client captures and district scale-out only after pilot acceptance. Only ACCEPTED counts complete; record FPS, 1% low, frame time, RAM/VRAM, hitching, target hardware, package/build SHA and evidence paths.
