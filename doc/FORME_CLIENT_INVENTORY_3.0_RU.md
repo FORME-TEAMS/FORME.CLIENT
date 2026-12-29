@@ -87,3 +87,10 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 - [Per-screen preferences inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv): 21 screens, file size, binding counts, labels and callback names.
 - Settings catalogue now includes reference matches in six C++ implementation files: quickprefs, main preferences, advanced graphics, advanced view, performance and presets manager.
 - These are bounded source scans. Missing match is not proof of dead code. Full-repository reference tracing and translated skin inventory remain outstanding.
+
+
+## Full English preference panel audit
+- 21 English preference XUI files catalogued in [panel inventory](FORME_CLIENT_PREFERENCES_PANEL_INVENTORY_3.0.csv).
+- 669 control bindings / 623 distinct keys in [complete bindings catalogue](FORME_CLIENT_PREFERENCES_ALL_BINDINGS_3.0.csv).
+- Proposed panel-level dispositions in [preference panel disposition register](FORME_CLIENT_PREFERENCES_PANEL_DISPOSITION_3.0.csv).
+- Translation variants, runtime registration, and complete C++ reader/writer trace remain open. No runtime files deleted.
