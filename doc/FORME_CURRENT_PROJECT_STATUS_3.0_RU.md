@@ -36,3 +36,10 @@
 8. **Readiness estimate** — product/runtime/content/tests separately, with basis and delta. Estimates are not acceptance evidence.
 
 Every task must update the component status register and affected project inventory in the same functional work package. The task is not complete until status, evidence, remaining work and commit are updated.
+
+
+## Additional catalogues created in this pass
+- CLIENT: 7,828 XUI/XML resource paths, 2,642 setting-key entries, 323 native floater source paths, 30 native menu source paths, 236 native UI source paths.
+- SERVER: 1,883 C# source paths, 161 project files, 98 config/runtime resource paths, 37 migration-related paths.
+- OAR: 242 source-asset paths, 94 tool paths, 73 test paths.
+All catalogue rows begin UNKNOWN. This materially expands path-level inventory but does not yet complete symbol/reference/runtime classification.
