@@ -21,3 +21,6 @@
 
 
 Additional CLIENT inventories: [Quick Preferences catalogue](FORME_CLIENT_QUICK_PREFERENCES_CATALOG_3.0.csv) and [Graphics Preset catalogue](FORME_CLIENT_GRAPHICS_PRESET_CATALOG_3.0.csv).
+
+
+Additional CLIENT source/UI trace: [Preferences UI Bindings catalogue](FORME_CLIENT_PREFERENCES_UI_BINDINGS_3.0.csv).
