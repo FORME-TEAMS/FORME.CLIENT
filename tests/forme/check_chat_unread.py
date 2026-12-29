@@ -16,7 +16,12 @@ xui = ET.parse(NEWVIEW / "skins/default/xui/en/floater_fs_nearby_chat.xml")
 assert xui.find(".//text[@name='forme_chat_unread']") is not None
 assert xui.find(".//button[@name='forme_chat_toggle']") is not None
 assert 'mForMeChat = findChild<LLButton>("forme_chat_toggle") != nullptr;' in cpp
-assert 'unread->setVisible(mForMeChatCollapsed && mForMeChatUnread > 0);' in cpp
+# Unread visibility is now part of the shared HUD layout model, not a
+# direct widget visibility toggle. Keep the badge bound to that layout and
+# verify the unread count is supplied to the layout calculation.
+assert 'mForMeChatUnread > 0, dock.mLeft, dock.mTop' in cpp
+assert 'apply(unread, layout.unread);' in cpp
+assert 'unread->setText(mForMeChatUnread >= 999 ? "999+" : std::to_string(mForMeChatUnread));' in cpp
 load = cpp[cpp.index("void FSFloaterNearbyChat::loadHistory()"):cpp.index("FSFloaterNearbyChat* FSFloaterNearbyChat::findInstance()")]
 assert "chat.mChatStyle = CHAT_STYLE_HISTORY;" in load
 assert "addMessage(chat, true, do_not_log);" in load
