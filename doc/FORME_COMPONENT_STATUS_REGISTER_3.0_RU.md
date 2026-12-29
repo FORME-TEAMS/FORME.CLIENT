@@ -154,3 +154,10 @@ CLIENT: [XUI/XML 7,828 paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv), [setti
 | OAR tool catalogue | IN_PROGRESS | Added inputs/outputs/dependencies/determinism/tests/consumer/safe-removal fields | No tool was removed |
 
 This block expands evidence capture only. It does not satisfy the exhaustive reader/writer/module/asset trace and does not authorize implementation against DRAFT contracts or destructive cleanup.
+
+
+## 13. CLIENT settings declaration extraction
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| Settings XML declaration metadata | DONE | 2,641 declarations across nine files parsed; key/type/default/comment/persist metadata populated in settings catalogue | Verify source readers/writers, UI bindings, runtime/shipped status and classify KEEP/ADAPT/RETIRE |
+| Settings retirement decision | NOT APPROVED | No deletion decision based on declaration metadata alone | Complete source-level reference trace and contract gate |
