@@ -113,3 +113,13 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Abuse report: active menu/avatar/object entrypoints; capability-based category retrieval and SendUserReport submission, optional screenshot upload, legacy UserReport fallback, required-field validation and copyright/IP warning gate.
 - Required native migration must preserve state machine and moderation semantics, not just recreate the visible list/form. No runtime or user data deletion approved.
 - Static source/XUI evidence only. Server protocol and category ownership, capability/upload lifecycle, backend acceptance, platform/localization and two-client runtime remain open. No build was run.
+
+
+### CLIENT — профили, сообщения, уведомления и история диалогов (P0, 2026-12-29)
+- Disposition: KEEP / PARTIAL. Profile, IM, notification and conversation-history systems are core social capabilities. Do not remove as obsolete UI.
+- Profile: registered profile/profile_details route; profile panels and AgentProfile capability; profile image/name, biography, picks/places, groups/contact sets, friend actions, permissions and unsaved-change protection. Existing profile XUI already carries FORME styling; preserve that approved direction. Profile texture controls remain supporting infrastructure.
+- IM: active visible implementation is FSFloaterIM/FSFloaterIMContainer. Legacy LLFloaterIMSession registration is commented out, but shared session/model code remains compiled and consumed. Preserve message transport, typing state, unread updates, participant actions, history search and emoji.
+- Notifications: conditional tabbed notification well and legacy well option. Preserve system/transaction/group invite/group notice classification, screen-channel callbacks, read/unread state, responder actions, persistent LLSD storage and legacy filename migration.
+- Conversation log: active registration with filtering, sorting, friends-first, blocked-history option and nearby-chat preview. Preserve history and privacy semantics.
+- Evidence: [c31f0a2](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/c31f0a2a50000d2dc1e61b4933ccb01a22d9fb78), C-020 added. Twelve native floater source/header rows are PARTIAL / KEEP. No runtime source, user data or settings deleted.
+- Static source/CMake/registration/XUI evidence only. Full server profile/friend-rights contract, IM delivery/reconnect/order, notification retention/privacy, conversation-history source/deletion policy, all entrypoints/locales and two-client runtime remain open. Native C++ UI screens not yet wired; build not run.
