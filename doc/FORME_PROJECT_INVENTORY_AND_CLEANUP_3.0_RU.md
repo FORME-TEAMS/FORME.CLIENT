@@ -108,3 +108,9 @@ No candidate advances based on assumptions. "Found in tree" is not equivalent to
 
 ## 9. Current baseline limitations
 This plan uses the current branch trees and existing subsystem audits. It is not yet a full per-window/per-setting/per-module/per-route/per-table catalog. P0 inventory must complete those exhaustive maps before deletion begins. OAR status is a snapshot and needs fresh artifact/CI verification before production progress claims.
+
+
+## 10. Additional binding requirements accepted 2026-12-29
+- Every component must use the shared status register and report completed, verified, in progress, remaining, blocked, evidence and commit SHA. See [Component Status Register](FORME_COMPONENT_STATUS_REGISTER_3.0_RU.md).
+- CLIENT settings must be reduced to the [Minimal Player Settings Policy](FORME_CLIENT_MINIMAL_SETTINGS_POLICY_3.0_RU.md). The 2,642-key catalogue is available at [settings key catalogue](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv); no key is removed until reader/writer/owner/runtime tracing is complete.
+- Login must resolve to the last authoritative safe world location, or the owner-configured world spawn when no valid saved position exists. See [Last Safe Location & World Spawn Contract](FORME_LAST_SAFE_LOCATION_AND_WORLD_SPAWN_3.0_RU.md). This is PLANNED, not implemented.
