@@ -64,7 +64,7 @@ Auth/account/session/presence/security/moderation; avatar/wearable/attachments; 
 Robust/Regions как временный compatibility adapter; global coordinates/entity identity; dynamic cells; authority handoff; interest management; vehicle physics; environment state; persistence across workers; region/parcel permissions в world/building/interior/object permissions.
 
 ### DEFER
-Voice, complex NPC/animal ecosystems, agriculture/industrial production, broad civic simulation and unapproved secondary systems.
+Voice, agriculture/industrial production, broad civic simulation and unapproved secondary systems. Pedestrians/NPCs and autonomous human populations are explicitly excluded, not deferred.
 
 ### Не считать автоматически мусором
 Engine settings, shader parameters, input mappings, graphics quality controls, cache limits, network timeouts, database configuration, telemetry/recovery options. Классифицировать как player-facing, operator-facing, developer-only или obsolete. Удалять только obsolete/unsupported/duplicate после анализа реального runtime usage.
