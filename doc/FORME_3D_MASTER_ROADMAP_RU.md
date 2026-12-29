@@ -257,3 +257,7 @@ The binding [FORME.3D Real-World Product & Simulation Specification 3.0](https:/
 **Explicit product exclusion:** no pedestrians, NPCs, crowds, autonomous human agents, civilian AI/schedules/services or NPC traffic. Do not design or implement their entities, APIs, schemas, configs or content. The world population consists of real connected players. Autonomous animal agents are also excluded pending separate explicit approval.
 
 **Implementation stop gate:** do not start production feature implementation, destructive migrations or cross-repository integration until the complete specification is reviewed, all affected contracts are drafted and reviewed, architecture decisions and target hardware budgets are resolved, schema/golden-vector/compatibility tests pass, and the product owner explicitly approves and tags an immutable contract baseline. Until then, work is limited to inventory, specification, profiling, isolated experiments and non-committing tests. Existing feature phase order becomes executable only after this gate.
+
+
+## Inventory and cleanup baseline 3.0
+See [CLIENT Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) and [cross-project priority cleanup plan](FORME_PROJECT_INVENTORY_AND_CLEANUP_3.0_RU.md). P0 is exhaustive inventory/dependency mapping; only then proceed to approved, tested P1 removal slices. Do not bulk-delete XML. Protected features and rollback rules are defined in the cleanup plan.
