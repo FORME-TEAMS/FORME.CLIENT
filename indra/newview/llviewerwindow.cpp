@@ -2433,9 +2433,11 @@ static bool canShowForMeMapLocation()
 
 static bool canShowForMeMapPreview(LLPanel* page)
 {
+    // Reject unavailable UI/world-map states before querying the agent region.
+    // This keeps hidden/disabled previews from touching region state.
     return page && page->isInVisibleChain() && page->getRect().getWidth() >= 460 &&
-        formeHudRegionContext(canShowForMeMapLocation()).region &&
-        LLWorld::instanceExists() && LLWorld::getInstance()->getAllowMinimap();
+        LLWorld::instanceExists() && LLWorld::getInstance()->getAllowMinimap() &&
+        formeHudRegionContext(canShowForMeMapLocation()).region;
 }
 
 static bool canInvokeForMeMapAction(LLUICtrl* ctrl, LLPanel* page, const std::string& action)
