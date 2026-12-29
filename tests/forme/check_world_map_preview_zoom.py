@@ -26,13 +26,27 @@ for block,name in ((preview,'forme_local_map'),(mini,'forme_hud_minimap_live')):
 assert window.count('params.independent_scale = true;') == 2
 assert updater.count('LLUICtrlFactory::create<LLNetMap>') == 1
 assert updater.index('refreshForMeMapPreview(page);') < updater.index('auto& search = formeRegionSearch();')
-for token in ('hud->isInVisibleChain()', 'approved.wide', '!gDisconnected',
-              '(!drawer || !drawer->getVisible())', 'STATE_STARTED', 'TELEPORT_NONE',
-              'RlvActions::canShowLocation()', 'RLV_BHVR_SHOWMINIMAP', 'RLV_BHVR_SHOWWORLDMAP',
-              'getAllowMinimap()', 'LLViewerCamera::getInstance()', 'gMenuHolder'):
-    assert mini.index(token)<mini.index('const auto* current = allowed ? gAgent.getRegion() : nullptr;')
-assert 'const bool ready = current && current->isAlive() && !current->getName().empty();' in mini
-assert 'const bool ready = allowed && region && !region->getName().empty();' in updater
+# Region admission is centralized so the HUD strip, preview and minimap
+# share one ordered connection/teleport/location-privacy decision.
+context=window.split('static ForMeHudRegionContext formeHudRegionContext(',1)[1].split(
+    'static const char* formeHudRegionStatus(',1)[0]
+context_tokens = (
+    'if (!show_location)', 'if (gDisconnected)',
+    'LLStartUp::getStartupState() != STATE_STARTED',
+    'gAgent.getTeleportState() != LLAgent::TELEPORT_NONE',
+    'auto* region = gAgent.getRegion()',
+    'if (region && !region->isAlive())',
+    'if (!region || region->getName().empty())',
+    'ForMeHudRegionState::Ready, region')
+for earlier, later in zip(context_tokens, context_tokens[1:]):
+    assert context.index(earlier) < context.index(later), (earlier, later)
+assert 'formeHudRegionContext(canShowForMeMapLocation()).region' in mini
+for token in ('hud->isInVisibleChain()', 'approved.wide',
+              '(!drawer || !drawer->getVisible())',
+              'LLWorld::instanceExists()', 'getAllowMinimap()',
+              'LLViewerCamera::getInstance()', 'gMenuHolder'):
+    assert token in mini
+assert 'const bool ready = hud->isInVisibleChain() && approved.wide' in mini
 
 xml=ET.parse(VIEW/'skins/default/xui/en/panel_forme_inworld_hud.xml').getroot()
 cover=xml.find(".//panel[@name='forme_map_cover']")
