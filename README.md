@@ -41,3 +41,8 @@
 ## Лицензирование
 
 Условия использования исходников находятся в [LICENSE](LICENSE) и [лицензии исходного кода](doc/LICENSE-source.txt). Исходные уведомления об авторских правах, лицензиях зависимостей и вкладах авторов сохранены. Закрытый доступ к репозиторию не заменяет эти условия и не означает исключительного авторства всего включённого кода.
+
+
+## Mandatory world quality standards
+
+All client work must follow [MASTER_PROMPT.md](MASTER_PROMPT.md), [REAL_WORLD_FIDELITY.md](REAL_WORLD_FIDELITY.md), [GEOMETRY_QUALITY.md](GEOMETRY_QUALITY.md), [MATERIAL_TEXTURE_QUALITY.md](MATERIAL_TEXTURE_QUALITY.md) and [VISUAL_ACCEPTANCE.md](VISUAL_ACCEPTANCE.md). See the [FORME.3D master roadmap](doc/FORME_3D_MASTER_ROADMAP_RU.md) and [client execution plan](doc/FORME_CLIENT_EXECUTION_PLAN_RU.md).
