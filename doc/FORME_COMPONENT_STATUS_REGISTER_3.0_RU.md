@@ -183,3 +183,11 @@ No legacy preference or graphics key was deleted. Renderer preset internals rema
 | Marketplace protection in QuickPrefs inventory | KEEP | FSSettingsCollector excludes Marketplace listings from generic settings collection | Preserve Marketplace/FORME Shop paths and regression coverage |
 
 All proposed UI dispositions require full dependency trace and approved native C++ replacement before physical removal.
+
+
+## 16. Complete English preference panel audit
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| English preference panel inventory | DONE (bounded to 21 English XUI files) | 21 panels and 669 control bindings / 623 distinct keys catalogued | Scan translated skins and native registration/callers |
+| Panel disposition proposal | DONE (proposal only) | KEEP/ADAPT/RETIRE rationale recorded for all 21 panels | Approve vertical slices and validate dependencies/replacements |
+| Physical preference UI retirement | NOT STARTED | No runtime UI files changed | Native C++ replacement, migrations, focused tests and regression before removal |
