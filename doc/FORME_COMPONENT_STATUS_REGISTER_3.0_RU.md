@@ -24,7 +24,7 @@
 Каждый компонент получает стабильный ID. Не переиспользовать ID после удаления. Компоненты, найденные только по имени файла, получают UNKNOWN до проверки регистрации/consumer/runtime.
 
 ## 3. Текущие репозитории и ветки
-- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, snapshot HEAD `ba25da3b648f0f1b5d37d4ec76ef3d8993289129`.
+- CLIENT: `FORME-TEAMS/FORME.CLIENT`, `fix/forme-ui-visual-acceptance`, source/runtime snapshot HEAD `7883bc8cd4b6214652c4e214a0f850188d5eee4e`; subsequent commits in this evidence cycle update only catalogs and documentation.
 - SERVER: `FORME-TEAMS/FORME.SERVER`, `fix/no-control-plane-runtime`, snapshot HEAD `abb6e73053693d1eb6c3f73c2c0780c1aaa90589`.
 - OAR: `FORME-TEAMS/FORME.OAR`, `main`, snapshot HEAD `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7`.
 
@@ -56,7 +56,7 @@
 - 27,626 tree entries.
 - 25,697 entries under `indra/newview` in the previous inventory snapshot; tree count changes slightly as commits land.
 - 7,828 XML paths under skins/XUI; 8,833 XML files total.
-- 2,304 unique setting keys in `settings.xml`; 120 in `settings_per_account.xml`.
+- 2,303 unique setting keys in `settings.xml`; 120 in `settings_per_account.xml`.
 - Additional settings overlays: Firestorm 24, Hybrid 36, Modern 19, Phoenix 47, V3 27; these are separate/overlapping layers, do not sum them as unique settings.
 - 1,734 C++/header files under newview; 236 C++/header files under llui; 333 floater-named source/header paths.
 Counts describe tree files, not active windows or actual user-visible controls.
