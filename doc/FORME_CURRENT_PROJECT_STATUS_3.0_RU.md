@@ -6,8 +6,8 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `abb6e73053693d1eb6c3f73c2c0780c1aaa90589` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
-| OAR | `main` | `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `31279f869f2a4817d93daabde1bcf3c3c2c06b54` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| OAR | `main` | `9898a1e944685b3c8b3942f5ddce69d9249be208` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
 - Published factual starting inventories for CLIENT, SERVER and OAR.
@@ -110,3 +110,9 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 
 ## Native C++ UI readiness estimate — 2026-12-29
 **Estimated readiness: 34% (unchanged; change 0 percentage points).** This work package completed source/UI inventory, localization coverage and runtime registration tracing only. It did not implement new native C++ UI behavior or visual acceptance, so cleanup/audit progress is not counted as native UI implementation. Previous reported estimate: 34%.
+
+
+## P0 / FID source-evidence checkpoint • 29.12.2026 13:40 MSK
+- SERVER [31279f8](https://github.com/FORME-TEAMS/FORME.SERVER/commit/31279f869f2a4817d93daabde1bcf3c3c2c06b54): 11/1883 existing C# source rows, 4/161 existing projects mapped to actual startup/plug-in source; two independent static reviews, no native compile, runtime, configuration or database verification. Remaining P0 dependency inventory.
+- OAR [9898a1e](https://github.com/FORME-TEAMS/FORME.OAR/commit/9898a1e944685b3c8b3942f5ddce69d9249be208): FID-01a Brisbane 2019 catalogue metadata; FID-02c seven source segments/two stops, 61 pinned static assertions and two independent audits; reference-only, no geometry change, 0/3029 accepted. Local independent XY/Z/width/access and contract review remain blockers.
+- CLIENT application/runtime unchanged by the shared register update. Cross-repository contracts remain DRAFT. No product readiness increase is claimed from this documentation-only checkpoint.
