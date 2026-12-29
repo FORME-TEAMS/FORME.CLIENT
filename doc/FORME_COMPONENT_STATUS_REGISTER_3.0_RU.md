@@ -175,7 +175,7 @@ No legacy preference or graphics key was deleted. Renderer preset internals rema
 ## 15. Preference UI and C++ source-reference audit
 | Component | Status | Evidence | Remaining |
 |---|---|---|---|
-| Preference XUI bindings | DONE (bounded scope) | 89 bindings / 81 distinct keys catalogued across five English XUI files | Audit all translated skins and all preference panels |
+| Preference XUI bindings | DONE (bounded scope) | 669 bindings / 623 distinct keys catalogued across all 21 English preference XUI screens | Audit all translated skins and all preference panels |
 | C++ accessor scan | DONE (bounded scope) | Six source files scanned; catalogue populated with exact file-level matches | Whole-repository search for all readers/writers, indirect access and registration |
 | Quick Preferences | ADAPT / RETIRE PLAYER UI (proposed) | Existing code handles manual sky/water/day-cycle presets and a dynamic user control editor | Replace with server-authoritative environment UI and minimal player controls; preserve renderer and asset foundations |
 | Advanced Graphics UI | ADAPT | 68 control bindings in graphics1 XUI; internal renderer tuning exposed | Replace with small quality-profile selector and protected internal diagnostics |
