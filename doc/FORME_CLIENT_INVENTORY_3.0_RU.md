@@ -80,3 +80,9 @@ Counts are from the Git tree snapshot and represent paths/keys, not active featu
 - [108 graphics preset member keys](FORME_CLIENT_GRAPHICS_PRESET_CATALOG_3.0.csv). These are internal renderer/profile inputs, not a public settings menu.
 - [2,641 settings declarations](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) now include XML declaration metadata and trace columns.
 All 117 quick/preset entries remain pending source/UI/runtime dependency trace. No runtime keys removed.
+
+
+## Preferences implementation linkage
+- [Preferences UI bindings](FORME_CLIENT_PREFERENCES_UI_BINDINGS_3.0.csv): 89 bindings across five English XUI screens, 81 distinct setting keys.
+- Settings catalogue now includes reference matches in six C++ implementation files: quickprefs, main preferences, advanced graphics, advanced view, performance and presets manager.
+- These are bounded source scans. Missing match is not proof of dead code. Full-repository reference tracing and translated skin inventory remain outstanding.
