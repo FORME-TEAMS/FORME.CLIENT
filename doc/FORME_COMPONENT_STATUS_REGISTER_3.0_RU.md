@@ -89,15 +89,15 @@ Counts describe tree files, not active windows or actual user-visible controls.
 ## 6. OAR component register
 | ID | Component | Status | What exists / completed | Remaining / next |
 |---|---|---|---|---|
-| A-001 | World specification/coordinate model | PARTIAL | Global metre coordinates, world manifest and spatial index | Final geodetic alignment and cross-runtime golden vectors |
-| A-002 | Terrain pipeline | PARTIAL | Terrain generator, manifests and pilot blockouts | Production DEM/tiles, materials, seams, collision and runtime |
+| A-001 | World specification/coordinate model | PARTIAL | Global metre coordinates, world manifest and spatial index. [25 survey marks and float32 round-trip checks](https://github.com/FORME-TEAMS/FORME.OAR/blob/f4671c2f621b95fc4ca7bdcbc44b3513ba122080/seq/fidelity/evidence/marks.csv) | Independent geodetic alignment and cross-runtime golden vectors including tile boundaries |
+| A-002 | Terrain pipeline | PARTIAL | Terrain generator, manifests and pilot blockouts. [DEM5 extent and CRS checks](https://github.com/FORME-TEAMS/FORME.OAR/blob/f4671c2f621b95fc4ca7bdcbc44b3513ba122080/seq/fidelity/evidence/audit.json) | Verify capture dates, vertical datum and ground levels. Production DEM/tiles, materials, seams, collision and runtime |
 | A-003 | Roads/transport | PARTIAL | Planning GeoJSON/corridors and source work | Production roads, lane graph, bridges, tunnels, collision and traffic rules for player vehicles |
 | A-004 | Buildings/interiors | PARTIAL | Source supplements, indexed pilot assets and interiors folders | Production-grade complete models/interiors, textures, collision and optimization |
 | A-005 | Hydrology/ocean/beach | PARTIAL | River/waterbody drafts, lake manifest and coastal source | Real coastline/bathymetry, ocean/river meshes, waves, foam, tides, wet sand |
 | A-006 | Vegetation | PARTIAL | Placement generators/manifests and source asset structure | Actual production tree/plant models, 8K materials, LOD and wind response |
-| A-007 | Provenance/licensing | PARTIAL | Source/licence documentation and manifests | Complete passport for every delivered asset |
+| A-007 | Provenance/licensing | PARTIAL | Source/licence documentation and manifests. [13 local datasets checked against SHA-256](https://github.com/FORME-TEAMS/FORME.OAR/blob/f4671c2f621b95fc4ca7bdcbc44b3513ba122080/seq/fidelity/evidence/sources.csv) | Confirm redistribution rights and complete passport for every delivered asset |
 | A-008 | World Package/OAR compatibility | PARTIAL | Builder/installer/verifier and tests; bootstrap package | Production runtime package, client install, signed release and accepted OAR import/export |
-| A-009 | Brisbane/Gold Coast production world | IN_PROGRESS | Planning and pilot assets exist | Complete 1:1 city/coast production and client/server acceptance |
+| A-009 | Brisbane/Gold Coast production world | IN_PROGRESS | [FID-01](https://github.com/FORME-TEAMS/FORME.OAR/blob/f4671c2f621b95fc4ca7bdcbc44b3513ba122080/seq/fidelity/evidence/tiles.csv) covers 10 clipped pilot areas (2.91 km²). [Control coverage](https://github.com/FORME-TEAMS/FORME.OAR/blob/f4671c2f621b95fc4ca7bdcbc44b3513ba122080/seq/fidelity/evidence/gaps.png). 52 local seq tests passed | Field acceptance BLOCKED pending independent XY/Z checks. Complete 1:1 city/coast production and client/server acceptance |
 
 ### OAR tree measurements (snapshot)
 - 729 tree entries: 76 docs, 242 source-assets, 50 world, 94 tools, 73 tests.
