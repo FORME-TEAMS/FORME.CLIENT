@@ -342,3 +342,9 @@ FORME.CLIENT должен стать нативным игровым клиен�
 ## Mandatory real-world fidelity execution requirements
 
 Use the new repository-root standards: MASTER_PROMPT.md, REAL_WORLD_FIDELITY.md, GEOMETRY_QUALITY.md, MATERIAL_TEXTURE_QUALITY.md and VISUAL_ACCEPTANCE.md. The renderer work must prove actual in-client fidelity, not API presence. Add the R0–R5 gates from the master roadmap to the execution backlog, including renderer capability matrix, Story Bridge/Q1 hero assets, texture/geometry streaming, environment fidelity, matched source/client captures and district scale-out only after pilot acceptance. Only ACCEPTED counts complete; record FPS, 1% low, frame time, RAM/VRAM, hitching, target hardware, package/build SHA and evidence paths.
+
+## 2026-12-29 — Clean client reset and execution order
+
+The binding product roadmap is [FORME.3D Master Product & Engineering Roadmap v2](FORME_3D_MASTER_ROADMAP_RU.md). The first implementation priority is PHASE 0/1: inventory every menu, floater, XML definition, native C++ panel, setting, runtime registration, callback, localization, asset and build rule; classify KEEP/ADAPT/RETIRE/DEFER using [CLEANUP LEDGER](FORME_CLEANUP_LEDGER_RU.md). Do not add new product features until clean product shell and cleanup acceptance gates are met.
+
+Do not indiscriminately delete XML, settings or renderer internals. Retain protected avatar/social/inventory/creator/resource systems, FORME Shop/Marketplace, and graphics/water/sky foundations pending renderer feasibility decision. Remove obsolete UI vertical slices only after dependency scans and focused build/regression. Evaluate a clean FORME World Client Runtime target separately from legacy viewer; migrate proven domain systems through adapters. Native C++ UI remains mandatory.
