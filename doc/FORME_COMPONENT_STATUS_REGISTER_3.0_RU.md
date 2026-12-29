@@ -131,7 +131,7 @@ The owner must keep extending this register until each discovered component is c
 
 
 ## 10. Path-level catalogues
-CLIENT: [XUI/XML 7,828 paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv), [settings keys 2,642 entries](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv), [native floaters 323](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv), [native menus 30](FORME_CLIENT_NATIVE_MENU_CATALOG_3.0.csv), [native UI files 236](FORME_CLIENT_NATIVE_UI_CATALOG_3.0.csv). SERVER: [C# source 1,883](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_SOURCE_CATALOG_3.0.csv), [projects 161](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_PROJECT_CATALOG_3.0.csv), [config/runtime paths 98](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_CONFIG_CATALOG_3.0.csv), [migration paths 37](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_MIGRATION_CATALOG_3.0.csv). OAR: [source assets 242](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_SOURCE_ASSET_CATALOG_3.0.csv), [tools 94](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TOOL_CATALOG_3.0.csv), [tests 73](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TEST_CATALOG_3.0.csv). Catalogues are path inventories; UNKNOWN means active status/dependencies still need inspection.
+CLIENT: [XUI/XML 7,828 paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv), [settings declarations 2,641 entries](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv), [native floaters 323](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv), [native menus 30](FORME_CLIENT_NATIVE_MENU_CATALOG_3.0.csv), [native UI files 236](FORME_CLIENT_NATIVE_UI_CATALOG_3.0.csv). SERVER: [C# source 1,883](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_SOURCE_CATALOG_3.0.csv), [projects 161](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_PROJECT_CATALOG_3.0.csv), [config/runtime paths 98](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_CONFIG_CATALOG_3.0.csv), [migration paths 37](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/doc/FORME_SERVER_MIGRATION_CATALOG_3.0.csv). OAR: [source assets 242](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_SOURCE_ASSET_CATALOG_3.0.csv), [tools 94](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TOOL_CATALOG_3.0.csv), [tests 73](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/docs/FORME_OAR_TEST_CATALOG_3.0.csv). Catalogues are path inventories; UNKNOWN means active status/dependencies still need inspection.
 
 
 ## 11. Documentation governance status — 2026-12-29
@@ -170,3 +170,16 @@ This block expands evidence capture only. It does not satisfy the exhaustive rea
 | Graphics preset membership inventory | DONE | 108 renderer/profile keys catalogued | Trace preset application, defaults, supported renderer paths and profile migration |
 | Player-facing settings redesign | PLANNED | Minimal whitelist policy approved | Native C++ UI implementation after dependency trace and contract approval |
 No legacy preference or graphics key was deleted. Renderer preset internals remain protected until a replacement profile system is proven.
+
+
+## 15. Preference UI and C++ source-reference audit
+| Component | Status | Evidence | Remaining |
+|---|---|---|---|
+| Preference XUI bindings | DONE (bounded scope) | 89 bindings / 81 distinct keys catalogued across five English XUI files | Audit all translated skins and all preference panels |
+| C++ accessor scan | DONE (bounded scope) | Six source files scanned; catalogue populated with exact file-level matches | Whole-repository search for all readers/writers, indirect access and registration |
+| Quick Preferences | ADAPT / RETIRE PLAYER UI (proposed) | Existing code handles manual sky/water/day-cycle presets and a dynamic user control editor | Replace with server-authoritative environment UI and minimal player controls; preserve renderer and asset foundations |
+| Advanced Graphics UI | ADAPT | 68 control bindings in graphics1 XUI; internal renderer tuning exposed | Replace with small quality-profile selector and protected internal diagnostics |
+| Advanced settings UI | RETIRE FROM PLAYER UI (proposed) | Exposes multi-viewer, grid selection, advanced/developer menus and low-level runtime controls | Move developer diagnostics to developer-only configuration; preserve necessary platform support |
+| Marketplace protection in QuickPrefs inventory | KEEP | FSSettingsCollector excludes Marketplace listings from generic settings collection | Preserve Marketplace/FORME Shop paths and regression coverage |
+
+All proposed UI dispositions require full dependency trace and approved native C++ replacement before physical removal.
