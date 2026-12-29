@@ -75,3 +75,18 @@ These are proposals, not executed deletions. The inventory covers English XUI on
 - The active `performance` key is registered to FSFloaterPerformance using floater_fs_performance.xml. The legacy LLFloaterPerformance registration is commented out. QuickPrefs and PhotoTools are separate registrations sharing FloaterQuickPrefs implementation.
 
 No translation or runtime code was modified in this audit pass. No deletion authorized. Next vertical slice: resolve the graphics advanced stale-registration path, then implement the native settings shell and migrate one safe player-facing settings group with regression coverage.
+
+
+## P0 evidence updates — 2026-12-29
+
+### CLIENT — advanced graphics floater
+- Disposition: ADAPT; do not restore the legacy advanced-toggle window as the permanent player settings surface.
+- Evidence: registry entry is commented out in llviewerfloaterreg.cpp:494; source/header CMake entries are commented out in indra/newview/CMakeLists.txt:386,1316; the English XUI resource remains; LLFloaterReg::getInstance only builds registered names, so retained show/find calls return null and hide is a no-op. Callers remain in preferences/performance code.
+- Required replacement: the approved native settings hub exposes a small supported graphics quality profile. Keep internal renderer settings, capability checks and developer diagnostics separately. Do not delete the XML/class/keys until replacement, references, translations and regression are complete.
+
+### CLIENT — native login UI
+- Disposition: ADAPT; native FORMEUI login foundations are not yet the active login surface.
+- Evidence: llui CMake compiles formeui_core.cpp and formeui_login.cpp, but llstartup.cpp:3187 still opens FSPanelLogin from login_show(); no FORMEUI login invocation was found in the inspected startup/viewer-window path.
+- Required replacement: wire the native login surface to the existing auth/session callbacks and prove credentials, keyboard/text input, focus, rendering, resize, accessibility, errors and login-to-world flow before switching the production entry point. Preserve the existing authentication/session implementation.
+
+These are bounded source traces, not a completed repository-wide dependency audit. They do not authorize bulk deletion or close P0. All other unknown catalog entries remain UNKNOWN until individually traced.
