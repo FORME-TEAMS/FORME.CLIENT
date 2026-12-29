@@ -42,7 +42,6 @@
 #include "llagent.h"
 #include "llavataractions.h"
 #include "llcallbacklist.h"
-#include "llbuycurrencyhtml.h"
 #include "llfloaterreg.h"
 #include "llfolderview.h"
 #include "llinventorybridge.h"

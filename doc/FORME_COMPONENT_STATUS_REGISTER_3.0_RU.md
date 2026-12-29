@@ -215,3 +215,6 @@ C-006 / C-020 и creator/resource foundations остаются PARTIAL / KEEP-AD
 
 ### Исправление остаточных ссылок удалённых окон
 C-020 / social и creator/resource paths: PARTIAL. Устранены отсутствующие floater includes и недоступные вызовы после предшествующей очистки; маршрутизация группового `PlacesReply`, существующий поиск и covenant-потребители сохранены. Целевые синтетические проверки пройдены; полноценная сборка, runtime и поиск других категорий отсутствующих заголовков остаются открыты.
+
+### Upload/import и среда после удаления legacy UI
+Creator/resource upload: PARTIAL, статически проверены пути недостатка средств с сохранением раннего выхода и уведомления. Environment UI/build dependency: BLOCKED — `llfloaterland.cpp` и два включённых в CMake редактора ссылаются на отсутствующие base headers; runtime renderer и server-authoritative environment не доказаны этой проверкой. Требуется dependency repair и native build.

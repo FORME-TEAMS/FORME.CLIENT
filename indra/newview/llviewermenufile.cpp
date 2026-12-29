@@ -35,7 +35,6 @@
 #include "llagentcamera.h"
 #include "llfilepicker.h"
 #include "llfloaterreg.h"
-#include "llbuycurrencyhtml.h"
 #include "llfloatermap.h"
 #include "llfloatermodelpreview.h"
 #include "llmaterialeditor.h"
@@ -1414,7 +1413,9 @@ void upload_done_callback(
 
                 if(!(can_afford_transaction(expected_upload_cost)))
                 {
-                    LLBuyCurrencyHTML::openCurrencyFloater( "", expected_upload_cost );
+                    LLSD args;
+                    args["COST"] = expected_upload_cost;
+                    LLNotificationsUtil::add("ErrorCannotAffordUpload", args);
                     is_balance_sufficient = false;
                 }
                 else if(region)
@@ -1550,7 +1551,9 @@ void upload_new_resource(
             if (balance < uploadInfo->getExpectedUploadCost())
             {
                 // insufficient funds, bail on this upload
-                LLBuyCurrencyHTML::openCurrencyFloater("", uploadInfo->getExpectedUploadCost());
+                LLSD args;
+                args["COST"] = uploadInfo->getExpectedUploadCost();
+                LLNotificationsUtil::add("ErrorCannotAffordUpload", args);
                 return;
             }
         }

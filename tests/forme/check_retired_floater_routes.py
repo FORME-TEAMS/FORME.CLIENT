@@ -8,7 +8,7 @@ import tempfile
 root = Path(__file__).resolve().parents[2]
 newview = root / 'indra/newview'
 retired = ('llfloaterbuycurrency', 'llfloaterbuyland', 'llfloaterdirectory',
-           'llfloaterlandholdings', 'llfloatersellland', 'llfloatersearch')
+           'llfloaterlandholdings', 'llfloatersellland', 'llfloatersearch', 'llbuycurrencyhtml')
 for path in newview.glob('*'):
     if path.suffix not in ('.h', '.cpp'):
         continue
@@ -27,6 +27,17 @@ assert 'setHandlerFunc("PlacesReply", process_places_reply)' in startup
 places = (newview / 'llpanelplaces.cpp').read_text(encoding='utf-8')
 assert 'getParentByType<LLFloaterDirectory>' not in places
 assert 'FSCommon::isFilterEditorKeyCombo(key, mask)' in places
+upload = (newview / 'llviewermenufile.cpp').read_text(encoding='utf-8')
+importer = (newview / 'fsfloaterimport.cpp').read_text(encoding='utf-8')
+profile = (newview / 'llpanelplaceprofile.cpp').read_text(encoding='utf-8')
+assert upload.count('LLNotificationsUtil::add("ErrorCannotAffordUpload", args)') == 2
+assert 'args["COST"] = expected_upload_cost;' in upload
+assert 'args["COST"] = uploadInfo->getExpectedUploadCost();' in upload
+assert 'LLNotificationsUtil::add("ErrorCannotAffordUpload", args)' in importer
+assert 'args["COST"] = static_cast<S32>(expected_upload_cost);' in importer
+assert 'LLBuyCurrencyHTML::' not in upload + importer + profile
+assert 'startBuyLand(' not in profile
+assert 'ErrorCannotAffordUpload' in (newview / 'skins/default/xui/en/notifications.xml').read_text(encoding='utf-8')
 start = message.index('void process_places_reply(')
 end = message.index('\nvoid send_sound_trigger(', start)
 fixture = r'''
@@ -54,4 +65,4 @@ with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp) / 'routes'
     subprocess.run(['c++', '-std=c++17', '-Wall', '-Wextra', str(cpp), '-o', str(exe)], check=True)
     subprocess.run([str(exe)], check=True)
-print('PASS: retired includes, search registration, covenant consumers, PlacesReply routing')
+print('PASS: retired includes, upload funds checks, search, covenant and PlacesReply routing')

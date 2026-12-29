@@ -33,7 +33,6 @@
 #include "llagent.h"
 #include "llagentbenefits.h"
 #include "llappviewer.h"
-#include "llbuycurrencyhtml.h"
 #include "llcallbacklist.h"
 #include "llcheckboxctrl.h"
 #include "lldatapacker.h"
@@ -526,9 +525,9 @@ void FSFloaterImport::onClickBtnImport()
             U32 expected_upload_cost = mTexturesTotal * (U32)LLAgentBenefitsMgr::current().getTextureUploadCost();
             if(!(can_afford_transaction(expected_upload_cost)))
             {
-                LLStringUtil::format_map_t args;
-                args["AMOUNT"] = llformat("%d", expected_upload_cost);
-                LLBuyCurrencyHTML::openCurrencyFloater(LLTrans::getString("UploadingCosts", args), expected_upload_cost);
+                LLSD args;
+                args["COST"] = static_cast<S32>(expected_upload_cost);
+                LLNotificationsUtil::add("ErrorCannotAffordUpload", args);
 
                 // re-enable the controls
                 getChild<LLButton>("import_btn")->setEnabled(true);

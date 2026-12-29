@@ -232,3 +232,8 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 ## CLIENT: исправление оставшихся ссылок удалённых окон
 - Убраны ссылки на отсутствующие заголовки и классы старой покупки/владения землёй, покупки валюты и старого поиска. Сохранены групповой `PlacesReply`, существующий FS-поиск, covenant-панели и функциональность Marketplace.
 - Прошли проверки `check_retired_floater_routes.py`, `check_removed_features.py`, `check_inventory_workspace.py`; ограниченный скан не нашёл отсутствующих прямых floater includes в `indra/newview/*.cpp`. Полная сборка/платформенный runtime не проводились; 34% готовности собственного UI, без изменения.
+
+## CLIENT: upload и блокер сборки окружения
+- Исправлены остаточные ссылки на удалённое окно покупки валюты: недостаток средств при загрузке или импорте сообщает стоимость и останавливает действие; старый обработчик покупки участка больше не вызывает отсутствующий API. Реальные платежи/серверный upload не проверены.
+- Проверено: `check_retired_floater_routes.py`, `check_removed_features.py`, `check_inventory_workspace.py` — PASS. Проверки путей upload статические; целевой PlacesReply тест компилирует извлечённую функцию с заглушками.
+- BLOCKED: отсутствуют `llpanelenvironment.h` и `llfloatereditenvironmentbase.h`, при том что на них ссылаются активные source/CMake. Полная сборка не выполнялась. Готовность собственного UI 34%, без изменения.
