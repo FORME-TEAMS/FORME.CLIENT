@@ -72,7 +72,7 @@ No pedestrian/NPC human entities, crowds or autonomous human agents are in produ
 - [Native UI framework paths](FORME_CLIENT_NATIVE_UI_CATALOG_3.0.csv) (236 paths).
 - [Settings key catalog](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) (2,642 source entries across global, per-account, overlays, crash and text settings). Each entry is UNKNOWN pending reader/writer trace.
 
-Counts are from the Git tree snapshot and represent paths/keys, not active features. The settings file contains 2,304 global keys and 120 per-account keys; overlays overlap.
+Counts are from the Git tree snapshot and represent paths/keys, not active features. The settings catalogue contains 2,303 global keys and 120 per-account keys; overlays overlap. The preliminary 2,304 global count was corrected by the nine-file declaration parse recorded in the minimal-settings policy.
 
 
 ## Quick preferences and graphics presets
@@ -134,3 +134,12 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 - Registry behavior was traced in `indra/llui/llfloaterreg.cpp`: `add()` populates `sBuildMap/sGroupMap` (57-69); `findInstance()` depends on `sGroupMap` (158-178); `getInstance()` builds only when an `sBuildMap` entry exists (182-210); `showInstance()` returns the result of `getInstance()` (309-326). Therefore current callers cannot create/find this floater; show/find returns null and hide is a no-op. This is a confirmed stale registration/caller mismatch, not merely a potential risk.
 - Product disposition: `ADAPT`. Do not restore this legacy advanced-toggle surface as the permanent player settings design. Replace the supported player path with the approved small graphics quality profile in the native settings surface; keep renderer controls and internal runtime settings. No XML, setting key, C++ implementation or user data was deleted or changed in this audit.
 - Scope limitation: this is one confirmed floater trace only. It does not complete the 2,641-setting reader/writer trace, all 21 preference panels, translated XUI variants or the full native floater registration inventory. Component C-004 remains `UNKNOWN` overall; no cleanup gate is passed by this bounded trace.
+
+
+## P0 — source inventory reconciliation (2026-12-29)
+- Active branch snapshot: `fix/forme-ui-visual-acceptance`; HEAD at this audit checkpoint: `9f68e539646d2b92373cae6b6f1078cbc7ad357d` (subsequent commits are listed in Git history).
+- Catalogue row counts verified from the checked-in machine-readable inventories: 7,828 XUI/XML resource paths (all UNKNOWN); 323 native floater source/header paths (309 UNKNOWN, 14 PARTIAL); 30 native menu source/header paths (all UNKNOWN); 236 native UI source/header paths (all UNKNOWN); 2,641 settings declarations across nine settings XML files.
+- Preferences baseline: 21 English preference panels and 669 control bindings (623 distinct setting keys). This proves declarations and bindings only; it does not prove runtime reachability or complete C++ reader/writer ownership.
+- Settings count reconciliation: the global `settings.xml` catalogue contains 2,303 setting keys, not 2,304. The 2,304 figure was a preliminary overcount and is superseded by the corrected declaration catalogue and current project status. The complete nine-file catalogue remains 2,641 rows; overlay files are not additive unique keys.
+- One registration trace is now confirmed: `prefs_graphics_advanced` has a commented-out registration but live show/find/hide callers. The registry implementation confirms that unregistered names cannot be instantiated; details are recorded in the runtime-registration CSV and the trace above.
+- P0 exit is NOT met: most path catalogues remain UNKNOWN; translated XUI coverage, complete floater/menu routes, settings reader/writer references, and native UI runtime registration are incomplete. No broad deletion is authorized. Next work remains evidence-led P0 tracing, then approved P1 vertical slices only.
