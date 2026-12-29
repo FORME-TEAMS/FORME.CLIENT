@@ -131,3 +131,11 @@ These are bounded source traces, not a completed repository-wide dependency audi
 - Nearby chat active route is fs_nearby_chat; preserve chat send/type, autocomplete, mentions, emoji, history/search, focus and RLV restrictions.
 - Group management active route fs_group keyed by stable group UUID; preserve membership/roles, panel lifecycle and actions. Group title UI also includes region-title assignment and must be adapted, not silently deleted.
 - Evidence: [d71f073](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/d71f073a37d243c9a70c773268665eebcdaf5480). No runtime source, user data or settings deleted. Static trace only; server contracts, reconnect/offline/multi-client and locale acceptance remain open. No build run.
+
+
+### CLIENT — FORME inventory and fitting room (P0, 2026-12-29)
+- Disposition: PARTIAL / KEEP for FSForMeInventoryBrowser and FSForMeFittingRoom source/header. Active floater registrations `forme_inventory` / `forme_fitting_room`, CMake inclusion and EN/RU XUI resources verified. Preserve inventory IDs, shared dispatcher/Marketplace integration, permissions, saved outfit links, lookbook metadata, async session guard and recoverable Trash behavior.
+- Inventory screen supports search/category/sort/page/favorite/folder navigation, item apply and direct animation preview; fitting room supports worn items, outfit save/wear/compare, lookbook metadata/favorites/filter/delete and photo capture.
+- Both are XUI-backed LLFloaters with C++ behavior; they are not yet screens implemented through the approved standalone native C++ UI framework.
+- Risk: `saveFormeLookbook` opens `lookbook.xml` directly in `wb` mode. Add atomic temp-write, flush/close validation, replace and recovery before claiming durable metadata persistence. No existing data changed.
+- Evidence: [886b696](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/886b69638303949b453ec9d14c4dab4623d6afd4). Static source trace only; no build or runtime acceptance.
