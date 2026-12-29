@@ -65,7 +65,7 @@ scale=net[net.index('void LLNetMap::setScale('):net.index('/////////////////////
 sync=net[net.index('    if (!mIndependentScale && mScale != sScale)'):net.index('    // </FS:Ansariel>: Synchronize netmap scale',net.index('    if (!mIndependentScale && mScale != sScale)'))]
 recreate=net[net.index('\nvoid LLNetMap::createObjectImage()'):net.index('void LLNetMap::createParcelImage()')]
 region_context=window[window.index('enum class ForMeHudRegionState'):window.index('static const char* formeHudRegionStatus(')]
-location_policy=window[window.index('static bool canShowForMeMapLocation('):window.index('static bool canInvokeForMeMapAction(')]
+location_policy=window[window.index('static bool canShowForMeMapLocation('):window.index('static bool canShowForMeMapPreview(')]
 route=(window[window.index('static bool canShowForMeMapPreview('):window.index('static bool canInvokeForMeMapAction(')]
        + window[window.index('static void refreshForMeMapPreview('):window.index('// Local renderer recordings only;')])
 for token in ('teleportVia','sendNamedRegionRequest','setBOOL','setF32'):
