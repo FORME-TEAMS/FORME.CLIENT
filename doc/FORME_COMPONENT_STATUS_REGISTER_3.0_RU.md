@@ -141,3 +141,16 @@ CLIENT: [XUI/XML 7,828 paths](FORME_CLIENT_XUI_RESOURCE_CATALOG_3.0.csv), [setti
 | Roadmap consolidation | DONE | One global product roadmap, one SERVER implementation roadmap and one OAR production roadmap retained | No parallel plans/status/backlogs |
 | Superseded documents | REMOVED | Six duplicate/obsolete roadmap and status documents physically deleted | Re-scan on future documentation changes |
 | Runtime implementation and acceptance | NOT CHANGED | Documentation-only work; no build/runtime claim | Continue only after Specification 3.0 and affected contract approval |
+
+
+## 12. Evidence-led inventory expansion — 2026-12-29
+| Inventory surface | Status | Change | What is still NOT proven |
+|---|---|---|---|
+| CLIENT settings catalogue | IN_PROGRESS | Added columns for type/default/owner/readers/writers/UI binding/authority/shipped state/classification/evidence/next action | Values remain UNKNOWN until source-level tracing; no settings were deleted |
+| SERVER C# source catalogue | IN_PROGRESS | Added runtime registration, consumers, DB impact, contracts, replacement, tests, rollback and evidence fields | No module was declared active or dead from path names |
+| SERVER config catalogue | IN_PROGRESS | Added consumer, override chain, environment, deployment, secret and DB impact fields | No configuration key or file was removed |
+| SERVER migration catalogue | IN_PROGRESS | Added schema impact, data risk, order, rollback, backup and runtime consumer fields | No production migration was run or changed |
+| OAR source asset catalogue | IN_PROGRESS | Added source/licence/date/accuracy/scale/resolution/quality/consumer/passport fields | No asset is accepted as production-quality without evidence |
+| OAR tool catalogue | IN_PROGRESS | Added inputs/outputs/dependencies/determinism/tests/consumer/safe-removal fields | No tool was removed |
+
+This block expands evidence capture only. It does not satisfy the exhaustive reader/writer/module/asset trace and does not authorize implementation against DRAFT contracts or destructive cleanup.
