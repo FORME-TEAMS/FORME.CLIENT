@@ -50,7 +50,7 @@
 | C-015 | Local world streaming/LOD/collision prefetch | PLANNED | Foundations and legacy renderer only | Predictive streaming, HLOD and road/bridge/tunnel collision prefetch |
 | C-016 | Last-location restore | PLANNED | Legacy `RLVaLoginLastLocation` key exists but is RLVa-specific; no complete FORME authoritative last-location contract evidenced | Implement against SERVER contract; fallback to configured world spawn |
 | C-017 | Minimal player settings | ADAPT | Large legacy settings surface remains | Whitelist small user-facing set; hide/remove obsolete UI only after tracing |
-| C-018 | Camera/input/audio | KEEP / PARTIAL | Existing viewer runtime | Preserve; verify essential user controls |
+| C-018 | Camera/input/audio | KEEP / PARTIAL | Existing viewer runtime; [camera and movement dependency trace](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/cd39db67ddd7fe5d79997a7373ef4cc07632e308), 41 static checks and two audits | Preserve; full routes/platform consumers and native input/audio/visual acceptance unverified |
 
 ### CLIENT tree measurements (snapshot)
 - 27,626 tree entries.
@@ -74,12 +74,12 @@ Counts describe tree files, not active windows or actual user-visible controls.
 | S-008 | Creator grants/assets/uploads | KEEP / PARTIAL | Asset, transaction and creator platform foundations | End-to-end upload/delivery/permission checks |
 | S-009 | WorldStore/entity journal | PARTIAL | InnoDB world journal, region/entity/change tables and fences | Global identity/cell-independent persistence and recovery |
 | S-010 | Physics/furniture/interaction | PARTIAL | Physics kernel, contact, support and constraints foundations | Backend qualification, live furniture/avatar/vehicle acceptance |
-| S-011 | Environment/weather/wind | PARTIAL | Day-cycle, weather curve, wind and water geometry helpers | Versioned world environment state and multi-client acceptance |
+| S-011 | Environment/weather/wind | PARTIAL | Day-cycle, weather curve, wind and water geometry helpers; [static EnvironmentModule and interface registration trace](https://github.com/FORME-TEAMS/FORME.SERVER/commit/6270c15e60d3666d869a1914259785500c7e4cd1), no runtime | Versioned world environment state, effective activation and multi-client acceptance unverified |
 | S-012 | FORME Shop/Marketplace/money | KEEP / PARTIAL | Money/ledger/listings/migrations/modules | Preserve; financial/data regression |
 | S-013 | Region/cell authority handoff | PLANNED / PARTIAL | Region transfer and leases exist | Seamless world-cell authority handoff and vehicle continuity |
 | S-014 | Interest management/replication | PLANNED | Region-centric replication foundations | Versioned world/entity snapshots/deltas and relevance |
 | S-015 | Last safe location persistence | PLANNED | Existing login authority does not include global saved location fields | Add authoritative persisted position and login resolution |
-| S-016 | Config/API/module cleanup | UNKNOWN | 98 config-like files, 161 csproj and 1,883 C# paths in tree; [11 source and 4 project rows mapped statically](https://github.com/FORME-TEAMS/FORME.SERVER/commit/31279f869f2a4817d93daabde1bcf3c3c2c06b54) | [Terrain P0 tranche](https://github.com/FORME-TEAMS/FORME.SERVER/commit/67809f0a143b907ce673279bc5b9befdecc40878) brings total PARTIAL to 15/1883 source, 5/161 projects and 2/98 tracked config resources. Map remaining activation, consumers, effective configuration, DB impact and commands before RETIRE |
+| S-016 | Config/API/module cleanup | UNKNOWN | 98 config-like files, 161 csproj and 1,883 C# paths in tree; [11 source and 4 project rows mapped statically](https://github.com/FORME-TEAMS/FORME.SERVER/commit/31279f869f2a4817d93daabde1bcf3c3c2c06b54) | [Environment P0 tranche](https://github.com/FORME-TEAMS/FORME.SERVER/commit/6270c15e60d3666d869a1914259785500c7e4cd1) brings total PARTIAL to 17/1883 source, 5/161 projects and 2/98 tracked config resources. Map remaining activation, consumers, effective configuration, DB impact and commands before RETIRE |
 
 ### SERVER tree measurements (snapshot)
 - 4,766 tree entries.

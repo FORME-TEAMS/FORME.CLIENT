@@ -6,7 +6,7 @@
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
 | CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
-| SERVER | `fix/no-control-plane-runtime` | `67809f0a143b907ce673279bc5b9befdecc40878` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
+| SERVER | `fix/no-control-plane-runtime` | `6270c15e60d3666d869a1914259785500c7e4cd1` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `0e1498f9aefe0c860a73997df983bbb4baeca583` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
 ## Completed in this inventory pass
@@ -131,3 +131,10 @@ Parsed 2,641 actual declarations across nine settings XML files and populated de
 ## CLIENT P0 camera floater evidence — 2026-12-29
 - Previous About evidence: 2/323 native floater source rows PARTIAL; current pinned source HEAD `ef90d13a72340f83708826fdd38a32909b69c2e9` adds 2/323 (4/323 cumulative), proposed PARTIAL / KEEP for protected C-018. Three registration keys mapped to camera class, Camera Controls menu dispatch traced, movement and reset bindings mapped to XUI and existing callbacks; 41/41 bounded source assertions passed.
 - Full consumers, remaining routes/locales, platform and runtime acceptance unverified. No runtime files changed or deleted, no native build or game acceptance. Native C++ UI estimate remains 34% (0 percentage points). Next: continue canonical P0, contracts remain DRAFT.
+
+
+## P0 source-evidence checkpoint • 29.12.2026
+- CLIENT [cd39db6](https://github.com/FORME-TEAMS/FORME.CLIENT/commit/cd39db67ddd7fe5d79997a7373ef4cc07632e308): camera and movement dependencies, cumulative 4/323 native floater source rows PARTIAL; 41 bounded static checks plus two independent reviews. No native build or visual acceptance. Native C++ UI estimate remains 34%.
+- SERVER [6270c15](https://github.com/FORME-TEAMS/FORME.SERVER/commit/6270c15e60d3666d869a1914259785500c7e4cd1): EnvironmentModule/interface/Scene and existing config dependencies; cumulative 17/1883 source, 5/161 projects, 2/98 config PARTIAL; 17 static checks plus two independent reviews. Actual activation, storage and runtime unverified.
+- OAR remains at [0e1498f](https://github.com/FORME-TEAMS/FORME.OAR/commit/0e1498f9aefe0c860a73997df983bbb4baeca583), 0/3029 accepted.
+- No status promotion or implementation acceptance. Contracts remain DRAFT. Continue new canonical P0 discovery and contract evidence only.
