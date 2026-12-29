@@ -101,3 +101,9 @@ All 117 quick/preset entries remain pending source/UI/runtime dependency trace. 
 - [Widget parity sample](FORME_CLIENT_PREFERENCES_TRANSLATION_WIDGET_PARITY_SAMPLE_3.0.csv): selected Russian, German and Chinese screens; localized widget IDs are not necessarily one-to-one with English controls.
 - [Runtime registration matrix](FORME_CLIENT_PREFERENCES_RUNTIME_REGISTRATION_3.0.csv): actual floater keys, classes, XUI and registration status.
 - Important unresolved path: `prefs_graphics_advanced` registration is commented out while several C++ call sites remain.
+
+## About floater dependency evidence (P0)
+- Base Git HEAD `2701eb68dfb4d6df3e595a9ec3383e2789c01215`: two rows in [native floater catalogue](FORME_CLIENT_NATIVE_FLOATER_CATALOG_3.0.csv) advance from UNKNOWN to PARTIAL / proposed ADAPT. CMakeLists.txt:308,1159 lists both files; llviewerfloaterreg.cpp:357-365 invokes registration except in noninteractive mode; llfloaterabout.cpp:435-438 registers `sl_about` with `floater_about.xml`.
+- llfloaterabout.cpp:125-138,310-316 binds the user-triggered `copy_btn` to the support editor copy callback; English XUI contains support_editor and copy_btn (46,53); Russian localized XUI contains copy_btn (8). Existing support diagnostics, attribution and update/API dependencies are preserved without invocation or modification.
+- Opening-route evidence remains UNKNOWN: no literal `sl_about` in the inspected English menu_viewer.xml/menu_login.xml and llviewermenu.cpp; indirect routes, other translations, full consumers, external behavior and actual platform usage are unverified. No dead-code inference or deletion authorized.
+- 26/26 bounded source assertions passed; no compilation, clipboard operation, live network calls, runtime or visual acceptance. No runtime edits; readiness unchanged.
