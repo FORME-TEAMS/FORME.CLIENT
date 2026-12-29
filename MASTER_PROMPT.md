@@ -180,3 +180,7 @@ This repository is governed by the [FORME.3D Real-World Product & Simulation Spe
 
 ## Project inventory and cleanup baseline 3.0
 The factual subsystem inventory is [FORME.CLIENT Inventory 3.0](doc/FORME_CLIENT_INVENTORY_3.0_RU.md). The binding first-priority cleanup register is [FORME Project Inventory & Priority Cleanup Plan 3.0](doc/FORME_PROJECT_INVENTORY_AND_CLEANUP_3.0_RU.md). Agents must use these as the starting baseline, update evidence/status when new facts are found, and complete exhaustive UI/settings/XML/registration/dependency inventory before deleting. No bulk XML removal. Protect Marketplace/FORME Shop, avatar editor, inventory, fitting room, social, creator tools, resource loading and world/physics foundations. Sidewalks/prom enades are world infrastructure, not NPCs.
+
+
+## Component status and agent handover (mandatory)
+Use `doc/FORME_COMPONENT_STATUS_REGISTER_3.0_RU.md` and `doc/FORME_CURRENT_PROJECT_STATUS_3.0_RU.md`. Every component has a stable ID and status. Every agent report must state what is DONE, what is VERIFIED with evidence, what is IN_PROGRESS, what remains, what is BLOCKED/UNKNOWN, next action, commit SHA and readiness estimate. Update the register in the same functional work package. Minimal settings follow `doc/FORME_CLIENT_MINIMAL_SETTINGS_POLICY_3.0_RU.md`; last-location restore follows `doc/FORME_LAST_SAFE_LOCATION_AND_WORLD_SPAWN_3.0_RU.md`.
