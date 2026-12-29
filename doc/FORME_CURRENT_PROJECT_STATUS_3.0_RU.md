@@ -5,7 +5,7 @@
 ## Active repositories
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
-| CLIENT | `fix/forme-ui-visual-acceptance` | `816e3c3ab517190afbf865f1a23c2ad0c7ea2575` | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
+| CLIENT | `fix/forme-ui-visual-acceptance` | `7e214345e35d0bd36368ef2d46fc88160a03c860` | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
 | SERVER | `fix/no-control-plane-runtime` | `decfd5df7c5ea8e0943d7dcd5244b60352d9ddd8` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `b7cf579f8025d8bd0f40fd2a2a9c83fb281d1959` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
