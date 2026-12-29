@@ -206,3 +206,6 @@ All proposed UI dispositions require full dependency trace and approved native C
 
 ### P0: зависимости социальных контекстных меню
 C-020 и защищённые социальные/модерационные функции: PARTIAL / KEEP-ADAPT. Десять source/header строк `fsavatarsearchmenu`, `fsblocklistmenu`, `fscontactsfriendsmenu`, `fsnamelistavatarmenu`, `fschatoptionsmenu` связаны с CMake, потребителями и XUI в [инвентаре](FORME_CLIENT_INVENTORY_3.0_RU.md). Требуются проверки runtime, прав, полной локализации и переноса в минимальный FORME UI; проверка исходников не означает ACCEPTED.
+
+### P0: зависимости меню гардероба и объектов
+C-006 (инвентарь/примерочная) и C-020 (социальные функции): PARTIAL / KEEP-ADAPT. Общий `LLListContextMenu`, галерея инвентаря, крепление предметов, поиск объектов и радар рассмотрены в [инвентаре](FORME_CLIENT_INVENTORY_3.0_RU.md); необходима проверка runtime, прав и замены UI перед удалением.
