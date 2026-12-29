@@ -5,7 +5,7 @@
 ## Active repositories
 | Project | Branch | HEAD snapshot | Status document |
 |---|---|---|---|
-| CLIENT | `fix/forme-ui-visual-acceptance` | `41cc4341364263f9bef47ba133b3e7245e5f5be3` | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
+| CLIENT | `fix/forme-ui-visual-acceptance` | live HEAD (branch ref) | [Inventory](FORME_CLIENT_INVENTORY_3.0_RU.md) |
 | SERVER | `fix/no-control-plane-runtime` | `abb6e73053693d1eb6c3f73c2c0780c1aaa90589` | [Inventory](https://github.com/FORME-TEAMS/FORME.SERVER/blob/fix/no-control-plane-runtime/FORME_SERVER_INVENTORY_3.0_RU.md) |
 | OAR | `main` | `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7` | [Inventory](https://github.com/FORME-TEAMS/FORME.OAR/blob/main/FORME_OAR_INVENTORY_3.0_RU.md) |
 
@@ -54,7 +54,7 @@ All catalogue rows begin UNKNOWN. This materially expands path-level inventory b
 
 
 ## Verified branch snapshot after documentation consolidation
-- CLIENT `fix/forme-ui-visual-acceptance`: `41cc4341364263f9bef47ba133b3e7245e5f5be3`
+- CLIENT `fix/forme-ui-visual-acceptance`: live HEAD; resolve branch ref at execution time
 - SERVER `fix/no-control-plane-runtime`: `abb6e73053693d1eb6c3f73c2c0780c1aaa90589`
 - OAR `main`: `812f8f01f284a6d36c3ebf0cfe391f523f4a40a7`
 
