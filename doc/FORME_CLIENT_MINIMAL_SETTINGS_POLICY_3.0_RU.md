@@ -67,3 +67,24 @@ No setting may be deleted solely because no XUI label is found; C++ reads, XML i
 
 ## Machine-readable key catalogue
 The [complete source-key catalogue](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) contains 2,642 settings entries from nine settings files: 2,304 global, 120 per-account, 24 Firestorm, 36 Hybrid, 19 Modern, 47 Phoenix, 27 V3, 4 crash-behavior and 61 text entries. Overlay files overlap. All rows start UNKNOWN; classify them by source references before assigning RETIRE or deleting.
+
+
+## 8. XML declaration extraction completed — 2026-12-29
+The machine-readable catalogue now includes declared Comment, Persist, Type and Value metadata extracted from the nine settings XML files. Exact extracted counts:
+
+| Source | Declared keys |
+|---|---:|
+| settings.xml | 2,303 |
+| settings_per_account.xml | 120 |
+| settings_firestorm.xml | 24 |
+| settings_hybrid.xml | 36 |
+| settings_modern.xml | 19 |
+| settings_phoenix.xml | 47 |
+| settings_v3.xml | 27 |
+| settings_crash_behavior.xml | 4 |
+| settings_text.xml | 61 |
+| **Total declarations** | **2,641** |
+
+Declared type totals: Boolean 1,356; U32 162; S32 317; F32 384; String 328; Color4 42; Vector3 17; Vector3D 5; LLSD 21; Rect 4; Quaternion 1; Color3 4. Persist flag: 2,376 set to 1, 253 set to 0, 12 absent/unknown.
+
+This extraction reads declarations only. It does NOT identify C++ readers/writers, UI reachability, runtime activation, whether a feature is shipped, or whether a key is safe to retire. The earlier preliminary count of 2,304 global keys was one too high; the current source parse finds 2,303 in settings.xml. The catalogue has been corrected to 2,641 actual declarations and the accidental nested Value pseudo-key removed. No setting was deleted from runtime.
