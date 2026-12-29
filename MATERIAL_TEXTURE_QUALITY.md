@@ -18,3 +18,7 @@ Create applicable Base Color, Normal, Roughness, Metallic, Ambient Occlusion, He
 At close range surfaces retain readable microstructure: concrete pores/cracks, asphalt aggregate, sand grains, glass imperfections, brushed metal and paint wear. Avoid visible tiling, stretched UVs, blurry mip selection, compression blocks, seams and incorrect scale. Verify at 30 cm, 1 m, 10 m and driving distance under daylight, night and wet conditions. Streaming must select adequate mip/UDIM pages before visible; no sudden low-resolution fallback.
 
 Acceptance: source and all maps, dimensions/bit depth/color space, license/provenance, physical scale, texel-density report, UV/tiling test, client close-ups, wet/dry/night response, streaming/mip test and performance footprint. A material preview or enlarged image alone is not acceptance.
+
+
+## Garments and dynamic wet/dry state
+For clothing, footwear, hair and wearable materials, define material-specific water absorption, saturation, runoff, drying response, wet/dry roughness and color response, wetness masks, dirt/salt/sand accumulation and cleaning behavior where applicable. Wetness must evolve over time and depend on rain exposure, immersion, splashes, shelter, sun, temperature, humidity and wind. Different fabrics and layered garments must not all darken/dry identically. Wet cloth affects drape/secondary motion within safe simulation limits. Validate rain soak, swimming/ocean saltwater, dripping/runoff and gradual indoor/outdoor drying in the actual client.
