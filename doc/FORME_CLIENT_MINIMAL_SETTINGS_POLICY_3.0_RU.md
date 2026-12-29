@@ -63,3 +63,7 @@ No setting may be deleted solely because no XUI label is found; C++ reads, XML i
 - Settings survive restart where expected and remain account-scoped where appropriate.
 - No setting removal breaks startup, rendering, input, audio, avatar, inventory, social, login or recovery.
 - No hidden required setting becomes inaccessible to support/developers in diagnostic builds.
+
+
+## Machine-readable key catalogue
+The [complete source-key catalogue](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv) contains 2,642 settings entries from nine settings files: 2,304 global, 120 per-account, 24 Firestorm, 36 Hybrid, 19 Modern, 47 Phoenix, 27 V3, 4 crash-behavior and 61 text entries. Overlay files overlap. All rows start UNKNOWN; classify them by source references before assigning RETIRE or deleting.
