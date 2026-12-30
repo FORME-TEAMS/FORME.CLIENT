@@ -111,3 +111,30 @@ Created [Complete English Preferences UI Bindings catalogue](FORME_CLIENT_PREFER
 - Quick Preferences also contains settings-inventory collection code that explicitly excludes the Marketplace listings folder. Preserve this protection and all FORME Shop / Marketplace infrastructure; do not clean it as part of UI retirement.
 
 No runtime C++ or XUI was modified in this pass. This is a source-reference inventory, not a complete whole-repository dead-code proof.
+
+### Перекрытие имён ключей настроек (C-004)
+
+Снимок `6a00ec741bb5248cbdd0746ea0027909e52ee15b`, [каталог настроек](FORME_CLIENT_SETTINGS_KEY_CATALOG_3.0.csv), blob `76ca523c8e132da6e4ef74918c4ef5d513e9a8de`.
+
+Сравнение точных имён с учётом регистра, без анализа значений настроек.
+
+| Источник | Деклараций | Совпадений имён с global |
+|---|---:|---:|
+| Global | 2 303 | — |
+| Per-account | 120 | 0 |
+| Firestorm | 24 | 24 |
+| Hybrid | 36 | 34 |
+| Modern | 19 | 19 |
+| Phoenix | 47 | 47 |
+| V3 | 27 | 26 |
+| Crash/recovery | 4 | 0 |
+| Text | 61 | 58 |
+
+- 153 декларации пяти overlays содержат 71 уникальное имя: 68 присутствуют в global, 3 отсутствуют в global. 27 имён встречаются в нескольких overlay-файлах.
+- Global и overlays вместе содержат 2 306 уникальных имён.
+- Во всех девяти файлах: 2 641 декларация, 2 433 уникальных имени, 105 имён повторяются между файлами; 208 записей сверх числа уникальных имён. Внутри одного файла повторов пары «файл, имя» нет.
+- Per-account и crash/recovery не пересекаются по именам с остальными файлами. Из 61 text-ключа 58 совпадают с global; 21 одновременно присутствует в global и overlays, 3 отсутствуют в обеих группах.
+
+Совпадение имени не доказывает дублирование поведения, одинаковость значений, порядок загрузки, приоритет, отсутствие потребителей или допустимость удаления. Для каждого кандидата необходима отдельная проверка области действия, чтения, записи, UI и сохранения данных. RETIRE не назначается. C-004 остаётся UNKNOWN; процент готовности не повышается.
+
+65/65 ограниченных документальных проверок PASS. Исходные XML, значения настроек, код, сборка и runtime не исследовались.
