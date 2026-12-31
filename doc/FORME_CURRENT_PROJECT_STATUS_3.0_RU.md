@@ -619,3 +619,18 @@ CLIENT `8be518ec920b6fbbd60ac5cf71ea3f52dcb33c6e`: native catalogue 251/327 PART
 - Confirmed the audited `render_ui_2d`, viewer mouse/key/Unicode and resize handlers do not instantiate/draw/dispatch/resize a FORMEUI manager.
 - Updated component register C-001 and C-002. Both remain PARTIAL. No build, test, platform or runtime acceptance is claimed.
 - No runtime code, XML, settings, Marketplace, avatar/social/inventory/creator/resource files were changed or deleted.
+
+
+## Priority correction — exhaustive P0 inventory remains active (2026-12-31)
+
+**The CLIENT inventory is NOT complete.** The native UI runtime audit recorded a real gap in C-001/C-002; it did not close Phase 0/Phase 1 inventory and does not authorize implementation to jump ahead.
+
+Immediate next work is exhaustive inventory/dependency mapping, not NUI coding and not broad deletion:
+1. Reconcile all 7,828 XUI/XML resource paths and locale coverage; classify every remaining UNKNOWN with exact entry point, parent/child menu, callback, registration, consumer and localization references.
+2. Finish all native floater/menu/UI entrypoints and source/header/runtime registration traces; do not treat catalog presence as runtime activation.
+3. Finish the settings/preferences inventory: all 2,641 declarations, every panel/control binding, C++ readers/writers, defaults, persistence/account scope, owner and runtime consumers. Resolve the known metadata mismatch in the settings catalogue before making deletion decisions.
+4. Trace all callbacks, commands, shortcuts, menu routes, build/CMake/packaging rules, tests, assets and localization orphans.
+5. Map each UI flow to client symbols, network/API/protocol calls, server dependencies, user data and permissions; mark KEEP/ADAPT/RETIRE/DEFER/UNKNOWN with evidence and rollback.
+6. Close protected-surface checks for avatar editor, social, inventory/wardrobe/fitting room, creator tools, resource loading, FORME Shop and all Marketplace infrastructure.
+
+NUI-01…NUI-05 are **PLANNED / gated** until P0 inventory is demonstrably complete and the product-owner-approved P1 sequence begins. The audit document remains useful evidence, but no runtime implementation or legacy deletion follows from it by itself. No build/runtime acceptance is claimed.
