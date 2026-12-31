@@ -769,3 +769,20 @@ C-004 остаётся UNKNOWN; исторический этап извлече
 Снимок `ac09ce31105e06541e6587d91bafa3905a5fbb35`. В опубликованном каталоге XUI `32325a31d6d0aab2308b952c570707ccf8a41f23` уточнена ровно одна уже PARTIAL строка `indra/newview/skins/default/xui/en/menu_gallery_inventory.xml`: disposition UNKNOWN → KEEP / ADAPT по прямому решению Inventory L231 и ранее опубликованной трассировке L285. Сохранить инвентарь, права и пользовательские данные; проверить поведение до переноса. Это промежуточное составное решение, не разрешение на удаление и не доказательство завершённой миграции.
 
 21/21 ограниченных документальных проверок PASS. Покрытие XUI 118/7828 PARTIAL (1,51%) неизменно; среди PARTIAL 116 disposition UNKNOWN, 1 ADAPT, 1 KEEP / ADAPT; 7710 status UNKNOWN. C-006 сохраняет KEEP/PARTIAL, DRAFT сохраняется. Исходные XML, значения настроек, код, сборка и runtime не исследовались; новых изменений игровой функциональности нет.
+
+
+### P0: статическая проверка runtime-подключения native FORMEUI (2026-12-31)
+
+Источник: [Native UI Runtime Integration Audit](FORME_CLIENT_NATIVE_UI_RUNTIME_INTEGRATION_AUDIT_3.0_RU.md).
+
+Проверены production entry points и текущие реализации:
+- `indra/llui/CMakeLists.txt`: `formeui_core.cpp` и `formeui_login.cpp` входят в `llui`.
+- `formeui_core.h/.cpp`: есть UI tree, layout, focus, hit testing, text editing и LLRender renderer.
+- `formeui_login.h/.cpp`: есть экран входа и обработчики ввода/указателя.
+- `llstartup.cpp::login_show()`: production login по-прежнему вызывает `FSPanelLogin::show()`.
+- `llviewerdisplay.cpp::render_ui_2d()`: в проверенном 2D overlay pass нет вызова FORMEUI renderer.
+- `llviewerwindow.cpp/.h`: в проверенных mouse/key/Unicode/resize handlers нет диспетчеризации в FORMEUI manager.
+
+Вывод: нативная система — PARTIAL foundation, а не работающий production UI. C-001 и C-002 остаются PARTIAL. Необходимы lifecycle owner, render/input/resize/DPI bridge, auth/session parity, accessibility/localization и runtime regression. Сборка, тесты и запуск клиента в этом аудите не выполнялись.
+
+Изменений runtime-кода, XML, настроек и удалений не было. Marketplace/FORME Shop, avatar editor, social, inventory, creator tools и resource loading не затронуты.
