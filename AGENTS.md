@@ -23,3 +23,7 @@ Before any work, read [Component Status Register 3.0](doc/FORME_COMPONENT_STATUS
 
 ## Canonical documentation policy
 Start from `doc/FORME_DOCUMENTATION_INDEX_RU.md`. The only top-level product roadmap is `doc/FORME_3D_MASTER_ROADMAP_RU.md`; use the linked component register, current status, inventory and cleanup ledger. Do not follow superseded execution plans or create competing task lists. Historical audit reports and technical specifications are not roadmaps. Update the canonical register and inventory in every functional work package.
+
+
+## Native C++ UI integration gate
+Before changing the native FORMEUI runtime, read [Native UI Runtime Integration Audit](doc/FORME_CLIENT_NATIVE_UI_RUNTIME_INTEGRATION_AUDIT_3.0_RU.md). The compiled foundation is not a production UI: login still routes through FSPanelLogin and viewer render/input/resize integration remains unproven. Follow NUI-01…NUI-05 in order. Do not switch production login or delete legacy UI until auth/session parity and supported-platform runtime acceptance are demonstrated. Update C-001/C-002 and the current status in the same functional work package.
