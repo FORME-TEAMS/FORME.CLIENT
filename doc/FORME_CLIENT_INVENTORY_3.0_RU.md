@@ -963,3 +963,8 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 ### CLIENT P0: сохранение общего реестра окон (01.01.2027, 22:10 МСК)
 
 По опубликованным метаданным native floater catalogue строки 319–320 (`llviewerfloaterreg.cpp/.h`): объявление и определение `LLViewerFloaterReg::registerFloaters`, CMake и связь заголовка; строки 96, 276, 325 и 327 фиксируют регистрации защищённых creator bulk upload, appearance/inventory и FORME inventory/fitting room в общем реестре. Cleanup Ledger L5, L8, L138–139 подтверждает необходимость сохранения этих подсистем. Две существующие PARTIAL строки получают промежуточный KEEP общей инфраструктуры; это не решение сохранять все отдельные legacy-регистрации и не доказательство фактического запуска. Native floater: PARTIAL 251/327, classified 141/251 (56,18%; KEEP 126, ADAPT 15), disposition UNKNOWN 110, status UNKNOWN 76. Полное множество регистраций и потребителей, ресурсы, жизненный цикл, разрешения и нативная миграция остаются UNKNOWN. P0/DRAFT и остальные статусы не изменены; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: обратные ссылки общего меню на защищённые окна (01.01.2027, 22:40 МСК)
+
+В строке 26 native menu catalogue (`llviewermenu.cpp`) зафиксированы три ранее опубликованных семейства статических маршрутов из native floater catalogue: Blocklist (L18–19), Object Inspect (L174–175), Abuse Reporter (L254), с указанными там ссылками на строки исходника. Это сверка существующей документации, а не новый просмотр исходников, проверка поведения или полный граф menu consumers. Menu PARTIAL 30/30 и все disposition/status, собственные проценты CLIENT, P0/DRAFT остаются неизменными. Сборка, запуск и физическое удаление не выполнялись.
