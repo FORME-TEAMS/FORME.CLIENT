@@ -1018,3 +1018,8 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 ### CLIENT P0: взаимная ссылка окна контактов и контекстного меню друзей (02.01.2027, 01:20 МСК)
 
 Строка 20 native floater catalogue (`fsfloatercontacts.cpp`) и строка 10 native menu catalogue (`fscontactsfriendsmenu.cpp`) дополнены взаимными ссылками на опубликованное описание конкретного потребителя одиночного/множественного контекстного меню в CLIENT Inventory L221. Это сверка существующей защищённой зависимости, не новый просмотр исходников и не проверка фактического открытия/вызова, всех потребителей/локалей, разрешений или данных. Счётчики native floater/menu/XUI, disposition/status и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: точные опубликованные потребители авторских, аватарных и attachment-меню (02.01.2027, 01:40 МСК)
+
+Строки native menu catalogue L2, L4 и L24 дополнены перекрёстными ссылками на CLIENT Inventory L234, L219 и L232: `fsareasearch.cpp` подключает меню поиска объектов; `llfloateravatarpicker.cpp` и `fsfloatersearch.cpp` названы потребителями avatar-search menu; `llinventorypanel.cpp` вызывает `attachObjects`. Статическое описание этих связей было опубликовано раньше, новый исходный просмотр не проводился. Это не решение о сохранении каждой legacy-команды, переносе, работе menus, разрешениях, всех потребителях или данных. Счётчики native menu/floater/XUI, disposition/status и P0/DRAFT неизменны; сборка, запуск и физическое удаление не выполнялись.
