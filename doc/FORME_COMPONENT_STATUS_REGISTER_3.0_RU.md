@@ -902,3 +902,8 @@ A-003/A-007 — PARTIAL, A-009 — IN_PROGRESS, MAT-DETAIL — PARTIAL/BLOCKED. 
 ### Сверка опубликованной инвентаризации SERVER (02.01.2027, 00:30 МСК)
 
 В `FORME.SERVER/fix/no-control-plane-runtime` опубликован `7556381a2339fdb441334fe09bee567143ebd7db`: 14 ранее PARTIAL/UNKNOWN строк отдельных тестовых Program.cs получили промежуточный KEEP по опубликованным явным Compile-включениям в существующие PARTIAL/KEEP проекты с отключёнными default Compile items. Это основание сохранять тестовые исходники до проверки/замены, не доказательство эффективного MSBuild membership или выполнения тестов. Source PARTIAL 1883/1883, status UNKNOWN 0; classified 870/1883 (46,20%; KEEP 853, ADAPT 15, RETIRE 2), disposition UNKNOWN 1013. Проекты 161/161, конфигурации 108/108, миграции 50/50 PARTIAL. Фактическая сборка, стенды, runtime, БД и результаты тестов UNKNOWN. Собственный учёт CLIENT, статусы компонентов, DRAFT контрактов и P0 gate неизменны; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: статическое описание общего ресурса текстового редактора (02.01.2027, 00:40 МСК)
+
+Строка 169 native UI catalogue (`lltexteditor.cpp`) получает PARTIAL по опубликованному CLIENT Inventory L321: литеральный маршрут `menu_text_editor.xml` L2474 и исходный blob, совпадающий с метаданными текущего Git tree. Disposition UNKNOWN неизменна. Native UI PARTIAL 131/236 (55,51%), status UNKNOWN 105; KEEP 6, ADAPT 6, PARTIAL/UNKNOWN 119. Это не новый просмотр исходника, доказательство CMake membership, работы редактора, полного графа потребителей/локалей или решение об удалении. Счётчики XUI и native floater, статусы компонентов и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
