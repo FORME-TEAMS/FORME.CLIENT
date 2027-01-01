@@ -978,3 +978,8 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 ### CLIENT P0: связь контейнера внешности с ресурсами wearable (01.01.2027, 23:10 МСК)
 
 Строка 276 native floater catalogue (`llfloatersidepanelcontainer.cpp`) дополнена перекрёстной ссылкой на опубликованные XUI-аудиты CLIENT Inventory L369/L458: wrapper `sidepanel_appearance` → `panel_edit_wearable` и 17 учтённых EN панелей. Связи подтверждены ранее зафиксированными литералами class/filename/name, lookup и injector с исходными snapshot/blob, а не новым чтением исходников. Это не доказательство фактического редактирования внешности, всех потребителей/локалей, разрешений или сохранения данных. Собственные счётчики native floater/XUI, disposition/status и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: связь окон доставки ресурсов с опубликованным XUI-аудитом (01.01.2027, 23:30 МСК)
+
+Четыре существующие PARTIAL/KEEP строки native floater catalogue L34, L96, L160 и L200 (Import, Bulk Upload, Image Preview, Model Preview) дополнены обратными ссылками на CLIENT Inventory L436, где ранее описаны EN ресурсы и исходные blob; для Bulk Upload добавлен отсутствовавший в строке каталога source blob. Это сверка существующих доказательств, не повторная проверка исходников, разрешений, форматов, фактической загрузки/предпросмотра или исполнения. Число учтённых native floater/XUI, disposition/status и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
