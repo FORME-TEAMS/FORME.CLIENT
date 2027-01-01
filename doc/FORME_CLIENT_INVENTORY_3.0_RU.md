@@ -1013,3 +1013,8 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 ### CLIENT P0: статическое описание общего ресурса текстового редактора (02.01.2027, 00:40 МСК)
 
 Строка 169 native UI catalogue (`lltexteditor.cpp`) получает PARTIAL по опубликованному CLIENT Inventory L321: литеральный маршрут `menu_text_editor.xml` L2474 и исходный blob, совпадающий с метаданными текущего Git tree. Disposition UNKNOWN неизменна. Native UI PARTIAL 131/236 (55,51%), status UNKNOWN 105; KEEP 6, ADAPT 6, PARTIAL/UNKNOWN 119. Это не новый просмотр исходника, доказательство CMake membership, работы редактора, полного графа потребителей/локалей или решение об удалении. Счётчики XUI и native floater, статусы компонентов и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: взаимная ссылка окна контактов и контекстного меню друзей (02.01.2027, 01:20 МСК)
+
+Строка 20 native floater catalogue (`fsfloatercontacts.cpp`) и строка 10 native menu catalogue (`fscontactsfriendsmenu.cpp`) дополнены взаимными ссылками на опубликованное описание конкретного потребителя одиночного/множественного контекстного меню в CLIENT Inventory L221. Это сверка существующей защищённой зависимости, не новый просмотр исходников и не проверка фактического открытия/вызова, всех потребителей/локалей, разрешений или данных. Счётчики native floater/menu/XUI, disposition/status и P0/DRAFT не изменены; сборка, запуск и физическое удаление не выполнялись.
