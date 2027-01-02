@@ -1273,3 +1273,25 @@ Declared checks не заменяют полный startup dependency map, по�
 | `llwearabletype.cpp` `1ec8732a2bca478390f7614ba7254fe6edf45468`; `llwearabletype.h` `b36fb0af4cbe15b1cb9f31ef37704044cd537812` | L27/L49 | PARTIAL / UNKNOWN |
 
 Manifest L54–70: target `llappearance`, ten declared links (`llcharacter`, `llinventory`, `llimage`, `llrender`, `llfilesystem`, `llmath`, `llxml`, `llmessage`, `llcorehttp`, `llcommon`). L72–87: conditional `BUILD_HEADLESS` declares `llappearanceheadless` with same file list, nine declared links (без `llrender` в этом списке). Effective build graph, actual headless mode, call/consumer graph, реализации 34 source/header files, ресурсные форматы, permission/data parity, runtime editor/wardrobe/avatar rendering не подтверждены. Не открывались входные данные персонажей, configure/build, выполнение тестов, CI, изменение кода и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
+
+## CLIENT P0: статический инвентарь библиотеки filesystem (02.01.2027)
+
+Срез `11a5ffc6a70b33502657044c8213c681b84b4040`. Дерево `indra/llfilesystem` (`402d9b78e41bb1a895c098a3a1884dde7b1b050b`) содержит 20 непосредственных blobs и одну директорию `tests` (`289d48f753ae31d10c85a59b393ebebb2541b980`) с двумя blobs без вложенных директорий; 22/22 файлов этого каталога. Все 20 непосредственных файлов имеют literal manifest entries, включая условные platform lists; две test files подтверждены по tree metadata, manifest содержит связанные названия тестов/source entries, но их effective registration не установлена. Для всех evidence PARTIAL / disposition UNKNOWN; C-006/C-009 KEEP / PARTIAL прежние. PATH prefix всех строк таблицы `indra/llfilesystem/`, L означает строку `CMakeLists.txt`. Это не доступ к файловой системе/данным пользователя, не тест хранения или ресурсного кэша.
+
+| Literal файл/пара и blob | Manifest L / evidence boundary | Evidence |
+|---|---|---|
+| `CMakeLists.txt` `9f24f75eabc2116e50e2674983543ceb1e44aeb1` | L17; L50–74 target/conditional tests | PARTIAL / UNKNOWN |
+| `lldir.cpp` `942a3c6cf397ec01b810ac01ae67490fd85c9c05`; `lldir.h` `f1f84727a140a37e1b215199b603b7ebb4601802` | L9/L18 | PARTIAL / UNKNOWN |
+| `lldir_linux.cpp` `c1fce8c9e20b7fa046b51e9d22bb496f5e322d3a`; `lldir_linux.h` `6a719cc3155aef5056d8d8a7777a14b8da5be4ab` | L34/L35 conditional LINUX | PARTIAL / UNKNOWN |
+| `lldir_mac.cpp` `62c1c692b2452ed00fa250d3db5489f961095522`; `lldir_mac.h` `28a4aa944b4ddcf88ad84c0e6bda04cdc3feb584` | L29/L30 conditional DARWIN | PARTIAL / UNKNOWN |
+| `lldir_utils_objc.mm` `35513d564795f3cf45241a2dbdf37baf7f2e07f8`; `lldir_utils_objc.h` `1d9cb34e1901c06e0f1ac7ef72a1807cd705fb10` | L27/L28 conditional DARWIN | PARTIAL / UNKNOWN |
+| `lldir_win32.cpp` `5180d0ab008cd1b44d06fcd7eb8945ac4f9d0583`; `lldir_win32.h` `0e95b3a274fc86250adaa492863443ba45d88bfe` | L46/L47 conditional WINDOWS | PARTIAL / UNKNOWN |
+| `lldirguard.h` `c6ce13efb4967b545af94aa6dc445d3f1c5ab17f` | L19 | PARTIAL / UNKNOWN |
+| `lldiriterator.cpp` `e8c37389d2ae6f9423cd72aa7e858980c33fc822`; `lldiriterator.h` `31d8349b7f6c6d34cb94d54b5ff40cdec8c1b011` | L10/L20 | PARTIAL / UNKNOWN |
+| `lldiskcache.cpp` `2e4e31eff536ce6e2d9c24f65dbe828f070d3e40`; `lldiskcache.h` `e288dfbc8232c0b9c46d8dcd061d096d99ae852f` | L12/L22 | PARTIAL / UNKNOWN |
+| `llfilesystem.cpp` `302ad8b2217e4fd2c658270aa7e378ddfb92833f`; `llfilesystem.h` `10649b6920900d72698c7fa80c874c721fbfc249` | L13/L23 | PARTIAL / UNKNOWN |
+| `lllfsthread.cpp` `6a882f64a85325bca6c409baebe9d740b08d751f`; `lllfsthread.h` `c0ed1931bbe274c4b904f9c0251ed4e5a0b13eab` | L11/L21 | PARTIAL / UNKNOWN |
+| `tests/lldir_test.cpp` `13db6fad801de63857ce124813c9a08284a0512a` | tests tree; manifest L73 names `lldir` integration test, actual file mapping/registration UNKNOWN | PARTIAL / UNKNOWN |
+| `tests/lldiriterator_test.cpp` `dc573b55559996575a57974fda65ff551b241a45` | tests tree; manifest L63–67 names `lldiriterator.cpp` unit source, actual file mapping/registration UNKNOWN | PARTIAL / UNKNOWN |
+
+Manifest L26–48 declares separate DARWIN/LINUX/WINDOWS file lists; L37–42 declares conditional LINUX INSTALL compile definition `APP_RO_DATA_DIR` from `APP_SHARE_DIR`. L50–57 declares target `llfilesystem` with `llcommon` link. L60–74 declares conditional LL_TESTS unit/integration references. Effective platform lists, actual directories, storage/retention, resource access and permission model, consumer graph, implementations of these files and runtime acceptance remain UNKNOWN. No local paths, private files, caches, data or logs were opened. Configure/build, test execution, CI, code modification and physical deletion were not performed. P0 gate and native floater/UI/XUI/settings counters unchanged.
