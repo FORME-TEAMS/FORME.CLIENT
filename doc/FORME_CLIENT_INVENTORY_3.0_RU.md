@@ -1178,3 +1178,16 @@ Declared checks не заменяют полный startup dependency map, по�
 | `tests/forme/group_paging_test.cpp` `3f5e1cbe18818d567c0bdb5ae51a4330708d70ef` | L2–4: прямой include helper, `<cassert>` и `<iostream>`; L8–16: 9 вызовов assert в исходнике, включая три условия ограничения размера в первом, последовательность страниц 50/50/23 при total 123, достижение total, отсутствие progress, нулевой received, переполнение и unknown total; L17: строка результата, не доказательство запуска | PARTIAL / UNKNOWN |
 
 Инвентаризированы 2/2 выбранных файлов и 9 деклараций assert, но ни одна проверка не исполнялась. Реальные callers, сборочная регистрация, источник total/progress, согласованность с серверным контрактом, handling сетевых ошибок/разрешений и runtime не проверены. Не изменять значения/логику helpers на основе только fixture. P0 gate и собственные native floater/UI/XUI/settings счётчики прежние; нет изменений кода, сборок, запусков, тестов, CI или удалений.
+
+## CLIENT P0: статическая инвентаризация зависимости meshoptimizer (02.01.2027)
+
+Срез `44e541eec616b3512a22cbce1204ab81f5f973e3`: дерево `indra/llmeshoptimizer` (`97b584694ffa01b9aaa8855b51ec1daa6ad50bd7`) содержит ровно три непосредственных файла. Дополнительно учтён явно подключённый CMake adapter — 4/4 выбранных файлов. Evidence PARTIAL, disposition UNKNOWN; C-010 ADAPT и C-015 PLANNED сохраняются, это не доказательство LOD/HLOD или производительности.
+
+| Файл и blob | Статически видимая зависимость | Evidence |
+|---|---|---|
+| `indra/llmeshoptimizer/CMakeLists.txt` `dfac44c296bdfb787df000e39ed1fa52818daa19` | L3–9: project/include Meshoptimizer, LLCommon, LLMath; L11–23: один `.cpp`, один `.h` и сам manifest в списках; L25–31: target `llmeshoptimizer` и три declared link targets `llcommon`, `llmath`, `ll::meshoptimizer`; L33: комментарий Add tests, регистрации теста в этом файле нет | PARTIAL / UNKNOWN |
+| `indra/llmeshoptimizer/llmeshoptimizer.cpp` `76d51fdad0e270f0f0925170b5f8e26fd4729323` | Точный blob в дереве и literal source filename в manifest L11–13; содержимое реализации не проверялось | PARTIAL / UNKNOWN |
+| `indra/llmeshoptimizer/llmeshoptimizer.h` `59a2f86b4c6785b29b32fdfc158740dd97b66f49` | Точный blob в дереве, literal header filename и HEADER_FILE_ONLY в manifest L15–21; содержимое API не проверялось | PARTIAL / UNKNOWN |
+| `indra/cmake/Meshoptimizer.cmake` `af1c51f032a9a1b7910b0db64a253512f4db31dd` | L3–10: Linking/Prebuilt, include guard, imported INTERFACE target и вызовы `use_system_binary`/`use_prebuilt_binary`; L12–20: required поиск двух названий library под ARCH_PREBUILT_DIRS_RELEASE с NO_DEFAULT_PATH, declared link/include locations | PARTIAL / UNKNOWN |
+
+Не подтверждены фактический выбор system/prebuilt, ABI/версия/лицензия найденного бинарника, include path, consumer call graph, root integration, тестовая регистрация вне этого файла, runtime mesh quality/FPS и применимость к Brisbane/Gold Coast HLOD. Никакого configure/build/скачивания зависимостей, кода, тестов, CI, активации или удаления не выполнялось. P0 gate и native floater/UI/XUI/settings счётчики прежние.
