@@ -1206,3 +1206,21 @@ Declared checks не заменяют полный startup dependency map, по�
 | `indra/cmake/PNG.cmake` `1792552fe6d44e7e27df2600b7d2c251e2c6f32d` | L10–16: Prebuilt, include guard, imported INTERFACE `ll::libpng`, system/prebuilt declarations; L18–25: required lookup `libpng16.lib`/`libpng16.a` в ARCH_PREBUILT_DIRS_RELEASE с NO_DEFAULT_PATH, declared link/include locations | PARTIAL / UNKNOWN |
 
 Не подтверждены effective USE_KDU, фактическое разрешение system/prebuilt adapters, binary version/ABI/license, full configure/consumer graph, другие codecs, декодирование и загрузка реальных FORME текстур, качество или FPS. Код, бинарники и входные ассеты не изменялись, сборка/configure, загрузка зависимостей, запуск, тесты, CI и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
+
+## CLIENT P0: статические зависимости загрузки моделей Collada (02.01.2027)
+
+Срез `b4d50025092d24079cdc821b113d2520fe07c9ea`. Выбраны шесть literal source/header members из дерева `indra/llprimitive` (`da475f8594388715c3a485031e58d7e6b5e13d76`) и три связанные CMake manifests, 9/9 выбранных файлов (не весь каталог). C-009 KEEP / PARTIAL на уровне защищённого editor/resource component; evidence PARTIAL, disposition UNKNOWN для всех девяти до полного consumer trace. Содержимое шести C++ файлов не проверялось; инвентаризация метаданных не вводит новые форматы и не доказывает импорт в runtime.
+
+| Файл и blob | Статически видимая зависимость | Evidence |
+|---|---|---|
+| `indra/llprimitive/CMakeLists.txt` `05ea05825dc8b1e3047e18a045a0595e298755cd` | L5–12: includes LLPrimitive/ColladaDom и другие declared dependencies; L15,L21–22,L34,L42–43: шесть выбранных literal members; L58–71: target llprimitive и links включая ll::colladadom; L73–99: conditional physics links и LL_TESTS registration для других literal source files, без запуска | PARTIAL / UNKNOWN |
+| `indra/llprimitive/lldaeloader.cpp` `9b8ce58cbdc9f51fca57bf52f30d069ef189f8da` | Точный blob в дереве, literal source L15 | PARTIAL / UNKNOWN |
+| `indra/llprimitive/lldaeloader.h` `bb76cc8c24acad025d88582f72ea53cbd410a9a6` | Точный blob в дереве, literal header L34 | PARTIAL / UNKNOWN |
+| `indra/llprimitive/llmodel.cpp` `a34f1a1db78fbcf345b47814a1f225f3b2655fcf` | Точный blob в дереве, literal source L21 | PARTIAL / UNKNOWN |
+| `indra/llprimitive/llmodel.h` `56eb0ef715c42e6a3357be21222c218b4dcba82b` | Точный blob в дереве, literal header L42 | PARTIAL / UNKNOWN |
+| `indra/llprimitive/llmodelloader.cpp` `77a3a122ad8c01907d6ffb8011f8f864f0105091` | Точный blob в дереве, literal source L22 | PARTIAL / UNKNOWN |
+| `indra/llprimitive/llmodelloader.h` `6af4ac3e156e302e195ed56cac6c409fa87bc12b` | Точный blob в дереве, literal header L43 | PARTIAL / UNKNOWN |
+| `indra/cmake/ColladaDom.cmake` `3999e61045daadc16b77aa127a41ad3c388ad166` | L2–15: Prebuilt include и conditional USESYSTEMLIBS include-path declarations для DOM 1.4/system или prebuilt | PARTIAL / UNKNOWN |
+| `indra/cmake/LLPrimitive.cmake` `d3dc5f981ca1a995914fae8cead9b62d64ce9cc8` | L4–25: Prebuilt/Linking/Boost, три imported INTERFACE targets и declarations для Collada/Minizip/LibXML2; L27–58: required library lookups с NO_DEFAULT_PATH, условный Windows link Bcrypt.lib, declared colladadom link к ll::boost/ll::libxml/ll::minizip-ng | PARTIAL / UNKNOWN |
+
+Не подтверждены effective system/prebuilt/Conan resolution, версии/ABI/licence binaries, полная root/consumer integration, input validation, импорт разрешённых FORME моделей и работа редактора. Не производилось configure/build, загрузки библиотек, открытия входных моделей, выполнения тестов или CI, изменения кода/ресурсов или физического удаления. Native floater/UI/XUI/settings счётчики и P0 gate прежние.
