@@ -1043,3 +1043,15 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `check_world_package_crossrepo.py` | `8325d7aad4719db6330a37e7429b4275c27265dd` | L4,15–32,43–53,137–153,158–175,208: pinned historical OAR source-bootstrap fixture (`6d5e78657d36da6334739153afdb8c84b7e5cb9b`, 15 input blobs), POSIX Linux/macOS, typed frame with runtimeReady=false; Windows explicitly unsupported. |
 
 Исторические fixture T0306/T0102 не служат приёмкой Brisbane/Gold Coast и не возобновляются. Наличие тестовых файлов не подтверждает их актуальную регистрацию/исполнение, совместимый production manifest, подпись, безопасный install/update/rollback или игровой runtime. C-014 PARTIAL, WPK-003 DRAFT (contract L9/L24/L27), ADR-009 требует отдельного доказательства; существующие тестовые файлы не удаляются. Счётчики native floater/UI/XUI/settings не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь двух тестовых файлов CPU terrain (02.01.2027)
+
+На `2147c66e18e620d7635bf80ad796a165ea137b0b` в дереве `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` обнаружены ровно два существующих `test_terrain_*.cpp` (2/2 непосредственных файлов этого точного семейства, PARTIAL / disposition UNKNOWN). SHA исходников совпадают с деревом, исполнение не проводилось.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `test_terrain_stream.cpp` | `14e340a06f8e5e2c389189394d70b115cfc4428f` | L4,12–45,60–79,89–105,109–145: синтетическая source-bootstrap сетка из четырёх tiles, сгенерированные RAW; fixture проверяет resident pins, frame binding, бюджеты, стыки, rebase/eviction и отказы; явно `runtimeReady()==false` (L78). |
+| `test_terrain_surface.cpp` | `14d876bfb13f8fc4dcbefde6635c2652b2b24343` | L4,13–48,54–91,94–117: CPU surface sampling на синтетической source-bootstrap сетке, треугольники/нормали/границы/owner-digest-frame guards. L116–143: ветка с двумя внешними RAW-файлами старого coastal v011, не выполнялась и не относится к приёмке текущего мира. |
+
+Это инвентаризация тестовых исходников, не проверка действующей регистрации в CI/бинарнике и не доказательство FPS, GPU streaming, HLOD, реальных коллизий, runtime handoff или точности текущих Brisbane/Gold Coast пакетов. Историческая география не возобновляется, тестовые файлы не удаляются. C-015 PLANNED, C-010 ADAPT, GEO-001/WPK-003/PHY-005/PER-013 DRAFT (contract L7/L9/L11/L19/L24/L27), статус компонентов и P0 gate неизменны. Native floater/UI/XUI/settings счётчики не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.

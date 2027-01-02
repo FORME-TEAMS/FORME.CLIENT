@@ -1079,3 +1079,8 @@ OAR main [aa6f955b043c6273fc8005928bff7c89af0070a0](https://github.com/FORME-TEA
 ### CLIENT P0: учёт существующих тестов World Package (02.01.2027)
 
 C-014: в [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-существующих-проверок-world-package-02012027) добавлена статическая сверка пяти существующих `check_world_package_*.py` на `73880a3a97a387f5d18c23bd1274cd7de123ae95` (5/5 файлов группы, PARTIAL / disposition UNKNOWN), включая явно исторический POSIX source-bootstrap crossrepo fixture с 15 pinned OAR blobs и false runtimeReady. Текущая реальная география, актуальная регистрация/исполнение тестов, Windows reader, production install/update/rollback и клиентская приёмка не подтверждены. C-014 PARTIAL/WPK-003 DRAFT unchanged, счётчики native/XUI/settings без изменений. Ничего не компилировалось, не запускалось и не удалялось.
+
+
+### CLIENT P0: учёт тестовых файлов CPU terrain (02.01.2027)
+
+В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-двух-тестовых-файлов-cpu-terrain-02012027) на `2147c66e18e620d7635bf80ad796a165ea137b0b` статически учтены два существующих `test_terrain_*.cpp` (2/2 файлов точной группы, PARTIAL / disposition UNKNOWN): synthetic CPU resident-stream/LOD/seams и surface sampling, а также отмечена историческая ветка с двумя внешними RAW. Ничего не выполнялось и исторический мир не возобновлялся. C-015 PLANNED, C-010 ADAPT и DRAFT gate неизменны; актуальная регистрация/исполнение, GPU/runtime/actual collision/production geography не доказаны. Native UI/floater/XUI/settings счётчики прежние; сборок, запусков, тестов или удалений не было.
