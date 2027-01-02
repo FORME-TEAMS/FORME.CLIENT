@@ -1118,3 +1118,15 @@ Declared checks не заменяют полный startup dependency map, по�
 | `check_lookbook_compare_slots.py` | `e16b9f661480fc59c6c015f8c7f11c58c403a9a0` | L4,L10,L24–38,L92–118,L122–127: declared extraction пяти comparison-state methods из того же файла, assertions зависимости rebuild/assign и синтетическая C++20 проверка slot readiness/reconcile; не реальный viewer/photo/GL/file loading. |
 
 Целевой исходник, файлы пользователя и реальные фотографии не просматривались; tests/fixtures не исполнялись. Инвентарь не доказывает актуальную CI registration, фактическую durability, concurrency/backup/recovery, permissions, native UI port или runtime acceptance. Существующий protected C-006 KEEP/PARTIAL и прежняя evidence L209–213 сохранены, новая проверка не заявляется. P0/DRAFT unchanged; native floater/UI/XUI/settings счётчики прежние. Сборки, тесты, запуск, CI и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь двух проверок сохранения исходных доказательств (02.01.2027)
+
+На `e0aa253c3186b3480ece853b328a9f97c9a9a723` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` учтены два выбранных существующих файла проверок source provenance/integrity (2/2 выбранной пары, PARTIAL / disposition UNKNOWN; не все validation tests). SHA исходников совпадают с деревом. Тестовые исходники прочитаны, не исполнялись.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `test_ci_validation.py` | `01bec5952578c3fea738d8e22dba7568fb437b5f` | L14–16,L19–45,L48–75: пять declared unittest methods проверки notice/encoding в `scripts/forme_check_license.py` и один временный local Git range fixture; 6 методов всего. Не проверка всех фактических лицензий/действующей CI регистрации, целевой script не читался/не исполнялся. |
+| `check_html_reference_assets.py` | `ed6db45793ca2ca0f3718a4fa36edef7d7e88cd0` | L2–5,L14–34,L38–72,L75–88: exact 12 expected Git blob hashes для первоначальных reference WebP из `doc/ui-concepts/source-artwork`, declared effective Git attributes check (source archive без .git пропускает эту часть). Сохранение исторических reference bytes не подтверждает права, runtime использование или визуальную приёмку. |
+
+Никакие artwork bytes или целевой license-check script не просматривались, Git fixture, CI и другие checks не выполнялись; исторические UI-концепты не возобновляются и не считаются игровым контентом. Наличие тестовых исходников не подтверждает права, авторство или применимость всех лицензий, фактическое наличие/целостность reference assets, current test registration, build или runtime. Статусы компонентов и P0/DRAFT unchanged, native floater/UI/XUI/settings счётчики прежние. Сборки, тесты, запуск, CI и физическое удаление не выполнялись.
