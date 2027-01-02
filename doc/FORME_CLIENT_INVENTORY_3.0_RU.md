@@ -1191,3 +1191,18 @@ Declared checks не заменяют полный startup dependency map, по�
 | `indra/cmake/Meshoptimizer.cmake` `af1c51f032a9a1b7910b0db64a253512f4db31dd` | L3–10: Linking/Prebuilt, include guard, imported INTERFACE target и вызовы `use_system_binary`/`use_prebuilt_binary`; L12–20: required поиск двух названий library под ARCH_PREBUILT_DIRS_RELEASE с NO_DEFAULT_PATH, declared link/include locations | PARTIAL / UNKNOWN |
 
 Не подтверждены фактический выбор system/prebuilt, ABI/версия/лицензия найденного бинарника, include path, consumer call graph, root integration, тестовая регистрация вне этого файла, runtime mesh quality/FPS и применимость к Brisbane/Gold Coast HLOD. Никакого configure/build/скачивания зависимостей, кода, тестов, CI, активации или удаления не выполнялось. P0 gate и native floater/UI/XUI/settings счётчики прежние.
+
+## CLIENT P0: статические зависимости OpenJPEG и PNG (02.01.2027)
+
+Срез `586352dd6976e4133d436218a45f4b60acd76442`. Дерево `indra/llimagej2coj` (`a7fdaaa79e9d2b1ec65697a06977c983369cb26b`) содержит 3/3 непосредственных файла; дополнительно учтены три явно связанные CMake manifests, итого 6/6 выбранных. Это инвентаризация деклараций ресурсов, не доказательство декодирования, texture streaming или формата World Package. Evidence PARTIAL / disposition UNKNOWN для шести файлов; C-010 ADAPT, C-015 PLANNED и C-009 KEEP / PARTIAL прежние.
+
+| Файл и blob | Статически видимая зависимость | Evidence |
+|---|---|---|
+| `indra/llimagej2coj/CMakeLists.txt` `15ebcb82be7ebac22fbed8c0e95f55b6fcde9692` | L6–11,L32: declarations внутри `if (NOT USE_KDU)`, включaет LLCommon, LLImage, OpenJPEG; L13–25: literal source/header и target `llimagej2coj`; L26–30: declared link targets `llcommon`, `llimage`, `ll::openjpeg` | PARTIAL / UNKNOWN |
+| `indra/llimagej2coj/llimagej2coj.cpp` `28f1f2052b80c05f52e8557914aa61ee8899decd` | Точный blob в дереве и literal source filename из manifest L13–15; реализация не проверялась | PARTIAL / UNKNOWN |
+| `indra/llimagej2coj/llimagej2coj.h` `da495973023fed8ac2113fe6cf23b42023ddd2bd` | Точный blob в дереве и literal header filename из manifest L17–21; API не проверялся | PARTIAL / UNKNOWN |
+| `indra/cmake/OpenJPEG.cmake` `95e71fd78e81520317f1bc26600e5cedb9075c85` | L2–10: include guard, Prebuilt/Linking, imported INTERFACE target и system/prebuilt declarations; L12–22: required lookup `openjp2`/`.lib`/`.a`/`.so` в ARCH_PREBUILT_DIRS_RELEASE с NO_DEFAULT_PATH и declared link/include locations | PARTIAL / UNKNOWN |
+| `indra/cmake/LLImage.cmake` `8e0b44dfe491e3c93669ea9dccd62807dc272a99` | L3–4: `include(JPEG)` закомментирован, `include(PNG)` активен в исходнике. Это не отсутствие JPEG во всём проекте | PARTIAL / UNKNOWN |
+| `indra/cmake/PNG.cmake` `1792552fe6d44e7e27df2600b7d2c251e2c6f32d` | L10–16: Prebuilt, include guard, imported INTERFACE `ll::libpng`, system/prebuilt declarations; L18–25: required lookup `libpng16.lib`/`libpng16.a` в ARCH_PREBUILT_DIRS_RELEASE с NO_DEFAULT_PATH, declared link/include locations | PARTIAL / UNKNOWN |
+
+Не подтверждены effective USE_KDU, фактическое разрешение system/prebuilt adapters, binary version/ABI/license, full configure/consumer graph, другие codecs, декодирование и загрузка реальных FORME текстур, качество или FPS. Код, бинарники и входные ассеты не изменялись, сборка/configure, загрузка зависимостей, запуск, тесты, CI и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
