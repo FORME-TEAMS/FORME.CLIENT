@@ -1094,3 +1094,15 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `test_packaging_branding.py` | `aa3e00a8f8b027b46455a7795514cb7d1a7321ca` | L26,32–48: один declared standalone AST/execution test именования `ViewerManifest` из `indra/newview/viewer_manifest.py`; packaging dependencies не загружаются по замыслу этого теста, реальный installer не создаётся. |
 
 Установлены только источники тестов и явно названные зависимости, без чтения/изменения целевого manifest или verifier. Наличие файлов и declared test methods не подтверждает текущую CI registration, действующую release identity, code signing/notarization, native macOS/Windows package/build/startup или login/render acceptance. NUI-04 требует отдельного supported-platform runtime evidence; C-001/C-002 PARTIAL, DRAFT/P0 gate unchanged. Счётчики native floater/UI/XUI/settings не изменились; сборки, тесты, запуск, CI и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь двух тестовых файлов viewer metadata (02.01.2027)
+
+На `202264c0c7f2cf49e8a145267abdaf1a5768c533` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` учтены два существующих файла проверок viewer metadata (2/2 выбранной связанной пары, PARTIAL / disposition UNKNOWN). SHA исходников совпадают с деревом. Тестовые файлы прочитаны, не исполнялись; указанные ими целевые исходники не просматривались.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `check_viewer_data.py` | `e6d7ad8651039eaca51f72e195a6e043515b633c` | L5–10,11–17: declared text assertions по `indra/newview/fsdata.cpp`, `llappviewer.cpp`, `fsdata.h`: отсутствие определённых legacy vendor/cache literals, настройки redirect/timeout/retry, completion flags и вызов metadata validation. Не доказательство фактического сетевого запроса или отсутствия всех login dependencies. |
+| `viewer_data_test.cpp` | `40add0fb043c8183dbf1fef2de15a08c04d9ea6c` | L3,9–22: standalone fixture для `formeviewerdata.h` с version/label/news validation и download URL filtering; тестовые значения, не реальная доступность endpoint или проверка download. |
+
+Declared checks не заменяют полный startup dependency map, подтверждение доверенной конфигурации, effective network transport, server metadata contract, identity/locale, clean install или auth/session/runtime parity. Никаких HTTP/endpoint действий не выполнялось, URL policy и runtime не менялись. C-001 PARTIAL, C-002 PARTIAL, NUI-01–04 PLANNED и DRAFT/P0 gate unchanged; native floater/UI/XUI/settings счётчики прежние. Сборки, тесты, запуск, CI и физическое удаление не выполнялись.

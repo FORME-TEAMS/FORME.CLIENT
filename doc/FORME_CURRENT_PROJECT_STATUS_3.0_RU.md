@@ -1103,3 +1103,8 @@ SERVER `d8a5cc76a1a606bf8f8e67cc9687c48b0e6d27fe`, [inventory](https://github.co
 ### CLIENT P0: учёт источников проверок дистрибутива (02.01.2027)
 
 В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-трёх-файлов-проверок-дистрибутива-приложения-02012027) на `60fff7d4847c88e975c92e574c6b246614b003c8` статически учтены три файла desktop app packaging tests, семь declared unittest methods, 0 запущено. Доказаны references from test sources only, не реально собранный универсальный .app/installer, signing, notarization, actual CI registration или supported-platform runtime acceptance. C-001/C-002 PARTIAL, NUI-04 остаётся непроверенным, DRAFT/P0 gate unchanged. Счётчики собственных native UI/floater/XUI/settings прежние; нет изменений кода, сборок, тестов или удалений.
+
+
+### CLIENT P0: учёт источников проверок viewer metadata (02.01.2027)
+
+В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-двух-тестовых-файлов-viewer-metadata-02012027) на `202264c0c7f2cf49e8a145267abdaf1a5768c533` статически учтены два файла viewer metadata checks (2/2 выбранной пары, PARTIAL / disposition UNKNOWN): declared source assertions и standalone validation fixture. Целевые fsdata/llappviewer/helper исходники не просматривались, checks/HTTP не исполнялись, startup dependencies и transport/auth/runtime parity не подтверждены. C-001/C-002 PARTIAL, NUI-01–04 PLANNED, P0/DRAFT unchanged; native floater/UI/XUI/settings счётчики прежние. Нет изменений кода, сборок, запусков, тестов или удалений.
