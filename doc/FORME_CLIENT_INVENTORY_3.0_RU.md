@@ -1295,3 +1295,20 @@ Manifest L54–70: target `llappearance`, ten declared links (`llcharacter`, `ll
 | `tests/lldiriterator_test.cpp` `dc573b55559996575a57974fda65ff551b241a45` | tests tree; manifest L63–67 names `lldiriterator.cpp` unit source, actual file mapping/registration UNKNOWN | PARTIAL / UNKNOWN |
 
 Manifest L26–48 declares separate DARWIN/LINUX/WINDOWS file lists; L37–42 declares conditional LINUX INSTALL compile definition `APP_RO_DATA_DIR` from `APP_SHARE_DIR`. L50–57 declares target `llfilesystem` with `llcommon` link. L60–74 declares conditional LL_TESTS unit/integration references. Effective platform lists, actual directories, storage/retention, resource access and permission model, consumer graph, implementations of these files and runtime acceptance remain UNKNOWN. No local paths, private files, caches, data or logs were opened. Configure/build, test execution, CI, code modification and physical deletion were not performed. P0 gate and native floater/UI/XUI/settings counters unchanged.
+
+## CLIENT P0: статический инвентарь базовых inventory data files (02.01.2027)
+
+Срез `596aeb805f3d89cb7d7ab090608cd2981ebe5b49`, дерево `indra/llinventory` (`5d5f2dc24f244f401f87ec938888e82eee177521`): выбран отдельный блок category/folder/item/type/notecard literal source/header metadata, 14/14 выбранных файлов (6 cpp/h pairs, 1 header, 1 manifest), НЕ весь mixed-purpose каталог. Настройки, земельные или торговые функции, permissions и transaction implementation из этого среза исключены. PATH prefix всех строк таблицы `indra/llinventory/`, L означает строку `CMakeLists.txt`. C-006 KEEP / PARTIAL на уровне защищённого компонента; evidence PARTIAL / disposition UNKNOWN для всех 14 до полного consumer trace. Содержимое исходников/данные инвентаря не проверялись.
+
+| Literal файл/пара и blob | Manifest L | Evidence |
+|---|---|---|
+| `CMakeLists.txt` `b2108ffe015e7642cef828fd18a8709ac24ef8aa` | L31; L57–74 target/dependency and conditional test references | PARTIAL / UNKNOWN |
+| `llcategory.cpp` `26b3ee76c28d1de4ac5fe90048712e6efc348a04`; `llcategory.h` `a68ebaf721fb76671181c00d2a6bab0832e72856` | L10/L33 | PARTIAL / UNKNOWN |
+| `llfoldertype.cpp` `1be616f5fe1acd51de1b6d2cf7d68db9d5ed681b`; `llfoldertype.h` `e55c41eee9f85a04e55b5d226ccc6749fead872f` | L12/L35 | PARTIAL / UNKNOWN |
+| `llinventory.cpp` `3642f29553780acd6ae20c992c790b11164951a9`; `llinventory.h` `181c46226c543ea442e3c4c737701aeb263a0c14` | L13/L36 | PARTIAL / UNKNOWN |
+| `llinventorydefines.cpp` `e05e89f549e026af3cf115f1c581975f37fd7a0f`; `llinventorydefines.h` `8e7bd87ac4332cefac3736990cd9e173145534dc` | L14/L37 | PARTIAL / UNKNOWN |
+| `llinventorytype.cpp` `8fa8983d3c418f17346ede78072061e4a8cf556f`; `llinventorytype.h` `c90f8aa1077b3dd7b824c5398768934eac3c647c` | L16/L39 | PARTIAL / UNKNOWN |
+| `llinvtranslationbrdg.h` `fbd887030a4f66223568f731730f16ab6d2087a5` | L40 | PARTIAL / UNKNOWN |
+| `llnotecard.cpp` `d73e9c8966f6c802495f7cbcb3f23e5aadbbcae9`; `llnotecard.h` `764157692d4357377831e07d2367fd0a9c2ddd75` | L18/L42 | PARTIAL / UNKNOWN |
+
+Manifest L57–62 declares target `llinventory` and links `llcommon`, `llmath`, `llmessage`, `llxml`. L65–70 declares conditional LL_TESTS empty unit source list, comment `no real unit tests yet!`; L73–74 names `inventorymisc` integration test and four declared test libs (`llinventory`, `llmath`, `llcorehttp`, `llfilesystem`). This does not establish absence of other tests in project or effective registration. Implementations of 13 members, actual callers/data/permission migration, source of IDs, persistence, runtime inventory behaviour and test execution remain UNKNOWN. No local or player inventory data opened; no configure/build, validation execution, CI, code modification or physical deletion performed. P0 gate and native floater/UI/XUI/settings counters unchanged.
