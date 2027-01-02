@@ -1067,3 +1067,17 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `world_replica_test.cpp` | `64607ce31314bbd18edb79d64b65549954456b8b` | L2,8–13,14–25,26–32: синтетический Replica с region/epoch/cursor, проверка точности revision, повторных/задержанных страниц, gaps, invalidations, removal/reset и bounded input; не authority handoff в игре. |
 
 Тесты на имеющихся region-oriented helpers не доказывают утверждённые global runtime IDs, regionless transition, фактическое состояние SERVER, retry/transport integration, клиентский runtime или надёжность авторитета. Тестовые файлы не удаляются, код/протокол не меняются, исполнение не проводилось. C-013 ADAPT, ENT-002/NET-004 DRAFT (contract L8/L10/L24/L27), P0 gate неизменен. Native floater/UI/XUI/settings счётчики не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь существующих файлов регрессии мебели RWS-007 (02.01.2027)
+
+На `a75e2f0c9dab0a40e74b431d0fd24d3f81798fb8` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` учтены существующий standalone runner и три явно названных им исходника (4/4 файлов этой группы, PARTIAL / disposition UNKNOWN; не все physics tests). SHA файлов сверены с деревом. Cleanup Plan L78/L90 сохраняет physics/furniture и зависимости mattress/pillow; это не решение о сохранении каждой реализации и не новый функционал.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `run_furniture_regression.py` | `11e9eba95b031f4087f07041a08bb57e0af5c2da` | L14,17–37,39–64: три конкретно названных тестовых файла, optional expected-commit/checkout checks, standalone компиляция C++20 и запуск во временном каталоге, не полная сборка CLIENT. |
+| `world_physics_test.cpp` | `e08b4eb15db374620259214b5e27273d53db9a9d` | L2,9–17,23–37: fixture проверки profile/preset validation и seat list/limits, не симулятор физики. |
+| `furniture_preview_test.cpp` | `0b70164ddc78c727221d2eeea5817a3272dff28c` | L2,12–27,32–42,58–71: локальные preview fixture проверки bounded compression, uniform/zoned surface и mattress cases; не реальный renderer/аватар. |
+| `furniture_snapshot_test.cpp` | `bbf5306292beb42a42cca781d86d0b4ce2a4c205` | L2,14–37,41–73,80–99: fixture проверки replace/snapshot, transitions, mattress/pillow and seat mapping; не сетевой authoritative state. |
+
+Наличие runner и declared test list не доказывает текущую регистрацию/исполнение, collision, avatar mass/pose, multi-occupant physics, authoritative snapshot exchange или visual acceptance. ACC-010 требует реальных CLIENT/SERVER evidence. C-009 KEEP/PARTIAL, C-010 ADAPT, PHY-005 DRAFT, P0 gate неизменны. Тестовые файлы не удаляются, код не меняется. Native floater/UI/XUI/settings счётчики прежние; компиляция, тесты, запуск и физическое удаление не выполнялись.
