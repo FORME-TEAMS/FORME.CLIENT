@@ -971,3 +971,8 @@ SERVER `d8a5cc76a1a606bf8f8e67cc9687c48b0e6d27fe`, [inventory](https://github.co
 ### CLIENT P0: учёт источников проверок viewer metadata (02.01.2027)
 
 В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-двух-тестовых-файлов-viewer-metadata-02012027) на `202264c0c7f2cf49e8a145267abdaf1a5768c533` статически учтены два файла viewer metadata checks (2/2 выбранной пары, PARTIAL / disposition UNKNOWN): declared source assertions и standalone validation fixture. Целевые fsdata/llappviewer/helper исходники не просматривались, checks/HTTP не исполнялись, startup dependencies и transport/auth/runtime parity не подтверждены. C-001/C-002 PARTIAL, NUI-01–04 PLANNED, P0/DRAFT unchanged; native floater/UI/XUI/settings счётчики прежние. Нет изменений кода, сборок, запусков, тестов или удалений.
+
+
+### CLIENT P0: учёт источников проверок lookbook (02.01.2027)
+
+В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-двух-тестовых-файлов-lookbook-02012027) на `283ba6831fcd931b51a75ba9e411d4d525af6698` прежняя documented lookbook evidence дополнена двумя существующими test-source filenames и SHA (2/2 файлов точной `check_lookbook_*.py` группы, PARTIAL / disposition UNKNOWN): persistence/serializer-filesystem fixture и comparison-state fixture. Новой регрессии не запускалось, целевой исходник/пользовательские фото не просматривались; actual runtime/registration, permissions, durability, concurrency и native UI acceptance unverified. C-006 KEEP/PARTIAL, P0/DRAFT unchanged; прочие native floater/UI/XUI/settings счётчики прежние. Нет изменений кода, сборок, запусков, тестов или удалений.

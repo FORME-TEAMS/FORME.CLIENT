@@ -1106,3 +1106,15 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `viewer_data_test.cpp` | `40add0fb043c8183dbf1fef2de15a08c04d9ea6c` | L3,9–22: standalone fixture для `formeviewerdata.h` с version/label/news validation и download URL filtering; тестовые значения, не реальная доступность endpoint или проверка download. |
 
 Declared checks не заменяют полный startup dependency map, подтверждение доверенной конфигурации, effective network transport, server metadata contract, identity/locale, clean install или auth/session/runtime parity. Никаких HTTP/endpoint действий не выполнялось, URL policy и runtime не менялись. C-001 PARTIAL, C-002 PARTIAL, NUI-01–04 PLANNED и DRAFT/P0 gate unchanged; native floater/UI/XUI/settings счётчики прежние. Сборки, тесты, запуск, CI и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь двух тестовых файлов lookbook (02.01.2027)
+
+На `283ba6831fcd931b51a75ba9e411d4d525af6698` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` обнаружены ровно два `check_lookbook_*.py` (2/2 непосредственных файлов точной группы, PARTIAL / disposition UNKNOWN). SHA исходников совпадают с деревом. Уточняется file-level inventory к прежнему разделу Lookbook persistence hardening (L209–213), не новый результат старой регрессии.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `check_lookbook_persistence.py` | `7e0e718ac961884ed43a4dea972e6fa459e8d29c` | L2,8–16,31–45,53–66,69–74: declared extraction из `indra/newview/fsforme_fittingroom.cpp`, source assertions для порядка save/remove и guards; C++17 filesystem/serializer-stub fixture для missing/valid/failed replace/corrupt/empty metadata во временном каталоге. |
+| `check_lookbook_compare_slots.py` | `e16b9f661480fc59c6c015f8c7f11c58c403a9a0` | L4,L10,L24–38,L92–118,L122–127: declared extraction пяти comparison-state methods из того же файла, assertions зависимости rebuild/assign и синтетическая C++20 проверка slot readiness/reconcile; не реальный viewer/photo/GL/file loading. |
+
+Целевой исходник, файлы пользователя и реальные фотографии не просматривались; tests/fixtures не исполнялись. Инвентарь не доказывает актуальную CI registration, фактическую durability, concurrency/backup/recovery, permissions, native UI port или runtime acceptance. Существующий protected C-006 KEEP/PARTIAL и прежняя evidence L209–213 сохранены, новая проверка не заявляется. P0/DRAFT unchanged; native floater/UI/XUI/settings счётчики прежние. Сборки, тесты, запуск, CI и физическое удаление не выполнялись.
