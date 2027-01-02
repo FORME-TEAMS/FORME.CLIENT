@@ -1055,3 +1055,15 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `test_terrain_surface.cpp` | `14d876bfb13f8fc4dcbefde6635c2652b2b24343` | L4,13–48,54–91,94–117: CPU surface sampling на синтетической source-bootstrap сетке, треугольники/нормали/границы/owner-digest-frame guards. L116–143: ветка с двумя внешними RAW-файлами старого coastal v011, не выполнялась и не относится к приёмке текущего мира. |
 
 Это инвентаризация тестовых исходников, не проверка действующей регистрации в CI/бинарнике и не доказательство FPS, GPU streaming, HLOD, реальных коллизий, runtime handoff или точности текущих Brisbane/Gold Coast пакетов. Историческая география не возобновляется, тестовые файлы не удаляются. C-015 PLANNED, C-010 ADAPT, GEO-001/WPK-003/PHY-005/PER-013 DRAFT (contract L7/L9/L11/L19/L24/L27), статус компонентов и P0 gate неизменны. Native floater/UI/XUI/settings счётчики не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь двух тестовых файлов world context/replica (02.01.2027)
+
+На `c2e5fea89dc20026ac0b04181b0401c560e41676` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` статически учтены два существующих файла контекста и репликации (2/2 выбранной связанной пары, PARTIAL / disposition UNKNOWN; не все world tests).
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `world_context_test.cpp` | `345c110698c5ffcae90ced97b5d2a64d9a7a9139` | L2,8–24,25–30: синтетические bindings и tokens для region/session/capability, сценарии A-B-A, invalidation/rebind, отбрасывание устаревшего projection; `fixture.invalid`, не фактический сетевой обмен. |
+| `world_replica_test.cpp` | `64607ce31314bbd18edb79d64b65549954456b8b` | L2,8–13,14–25,26–32: синтетический Replica с region/epoch/cursor, проверка точности revision, повторных/задержанных страниц, gaps, invalidations, removal/reset и bounded input; не authority handoff в игре. |
+
+Тесты на имеющихся region-oriented helpers не доказывают утверждённые global runtime IDs, regionless transition, фактическое состояние SERVER, retry/transport integration, клиентский runtime или надёжность авторитета. Тестовые файлы не удаляются, код/протокол не меняются, исполнение не проводилось. C-013 ADAPT, ENT-002/NET-004 DRAFT (contract L8/L10/L24/L27), P0 gate неизменен. Native floater/UI/XUI/settings счётчики не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.
