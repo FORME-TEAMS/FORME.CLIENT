@@ -1167,3 +1167,14 @@ Declared checks не заменяют полный startup dependency map, по�
 | `scripts/content_tools/skel_tool.py` `604d2b7db960d24a313063e0d126d3ebafbce83c` | L5,L29–31: skeleton tool и lxml; L453–465,L468–492: входные skeleton/LAD, original/reference/alias files; L460,L493–495: явная опция удаления суставов и соответствующий вызов, не выполнялись и не разрешены; L493–519: режимы validate/fix/compare/list/slider info и условный output; наличие и актуальность default файлов не проверялись | PARTIAL / UNKNOWN |
 
 Три utility CLI (`anim_tool`, `dae_tool`, `skel_tool`) имеют условные пути записи выходного файла; `arche_tool` в показанном CLI сравнивает/выводит данные. Это описание границ существующего исходного кода, не разрешение на изменение/удаление ресурсов. Не проверены реальные потребители, package inclusion, версии зависимостей, доступность default inputs, формат/совместимость FORME, лицензии входных материалов и runtime/editor acceptance. Ни один скрипт не выполнялся, никакие данные персонажей/ресурсы не открывались, не менялись; сборки, тесты, CI и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики остаются прежними.
+
+## CLIENT P0: статический инвентарь group paging helper и fixture (02.01.2027)
+
+Срез `528e2f96e2a471965ac00464a5375c3f4cc260b0`, два выбранных существующих файла. Это локальная логика расчёта страниц, не проверка пользовательской панели, сетевого обмена или групповых разрешений. C-007 KEEP / PARTIAL на уровне защищённого компонента; для двух файлов evidence PARTIAL, disposition UNKNOWN до полной сверки потребителей.
+
+| Файл и blob | Статически видимые зависимости и границы | Evidence |
+|---|---|---|
+| `indra/newview/formegrouppaging.h` `3681b331ef47322717f183ce8a5015f2ad9ed3c4` | L4–5: `<cstdint>`, `<limits>`; L8–11: `boundedPageSize` ограничивает запрос 0 или >1000 значением 1000; L12–18: `Page` хранит next/complete, `advancePage` проверяет переполнение до сложения и завершение по progress/received/total | PARTIAL / UNKNOWN |
+| `tests/forme/group_paging_test.cpp` `3f5e1cbe18818d567c0bdb5ae51a4330708d70ef` | L2–4: прямой include helper, `<cassert>` и `<iostream>`; L8–16: 9 вызовов assert в исходнике, включая три условия ограничения размера в первом, последовательность страниц 50/50/23 при total 123, достижение total, отсутствие progress, нулевой received, переполнение и unknown total; L17: строка результата, не доказательство запуска | PARTIAL / UNKNOWN |
+
+Инвентаризированы 2/2 выбранных файлов и 9 деклараций assert, но ни одна проверка не исполнялась. Реальные callers, сборочная регистрация, источник total/progress, согласованность с серверным контрактом, handling сетевых ошибок/разрешений и runtime не проверены. Не изменять значения/логику helpers на основе только fixture. P0 gate и собственные native floater/UI/XUI/settings счётчики прежние; нет изменений кода, сборок, запусков, тестов, CI или удалений.
