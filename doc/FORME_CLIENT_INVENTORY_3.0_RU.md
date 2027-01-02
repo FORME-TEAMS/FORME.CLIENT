@@ -1224,3 +1224,24 @@ Declared checks не заменяют полный startup dependency map, по�
 | `indra/cmake/LLPrimitive.cmake` `d3dc5f981ca1a995914fae8cead9b62d64ce9cc8` | L4–25: Prebuilt/Linking/Boost, три imported INTERFACE targets и declarations для Collada/Minizip/LibXML2; L27–58: required library lookups с NO_DEFAULT_PATH, условный Windows link Bcrypt.lib, declared colladadom link к ll::boost/ll::libxml/ll::minizip-ng | PARTIAL / UNKNOWN |
 
 Не подтверждены effective system/prebuilt/Conan resolution, версии/ABI/licence binaries, полная root/consumer integration, input validation, импорт разрешённых FORME моделей и работа редактора. Не производилось configure/build, загрузки библиотек, открытия входных моделей, выполнения тестов или CI, изменения кода/ресурсов или физического удаления. Native floater/UI/XUI/settings счётчики и P0 gate прежние.
+
+## CLIENT P0: статические зависимости геометрических границ и spatial tree (02.01.2027)
+
+Срез `8b0022e46591800918774843a6f622c1aaedd97a`, дерево `indra/llmath` (`26d3f4073eee812b3eb34fdfbfa40b49664e1971`): выборка одного manifest, пяти пар source/header и одного дополнительного header, 12/12 выбранных файлов (не весь каталог). C-010 ADAPT, C-015 PLANNED. Это existing local geometry foundation, не доказательство World spatial cells, streaming/HLOD/collision runtime. Evidence PARTIAL / disposition UNKNOWN для всех 12.
+
+| Файл и blob | Статически видимая зависимость | Evidence |
+|---|---|---|
+| `indra/llmath/CMakeLists.txt` `8ea201c9dcb4e50aa0f6054f6522a159fecb5c45` | L12–13,L22,L27,L31,L51–52,L65,L77–78,L84: exact literal members выборки; L103–108: target llmath и declared links; L111–138: LL_TESTS conditional, unit list содержит `llbboxlocal.cpp` L115, integration call `llbbox` L130 | PARTIAL / UNKNOWN |
+| `indra/llmath/llbbox.cpp` `fa1253e4213335e5a81c237dca55486d4f443a13` | Literal source L12; implementation not inspected | PARTIAL / UNKNOWN |
+| `indra/llmath/llbbox.h` `3a4e09a59893958c4a4d291e6ffa57edc212eef9` | Literal header L51; L30–37: includes v3math/llquaternion и class LLBBox | PARTIAL / UNKNOWN |
+| `indra/llmath/llbboxlocal.cpp` `cbb7a1b4818908e9b01bccdfe45be75b6c2dbff1` | Literal source L13; implementation not inspected | PARTIAL / UNKNOWN |
+| `indra/llmath/llbboxlocal.h` `f743bc0ee414998f6f72eacf195844f8ef3c3c38` | Literal header L52; L30–34: include v3math, LLMatrix4 forward declaration, LLBBoxLocal | PARTIAL / UNKNOWN |
+| `indra/llmath/lloctree.cpp` `1d87ca797f7770b7fa2e3b1ab89ef4dc69db706f` | Literal source L22; implementation not inspected | PARTIAL / UNKNOWN |
+| `indra/llmath/lloctree.h` `18ca1f69aeb907f8c2054038aa94bed41a268e4b` | Literal header L65; L30–35: lltreenode/v3math/llvector4a/ndoctreelog includes; L63–89: declared listener/traveler/node types | PARTIAL / UNKNOWN |
+| `indra/llmath/llsphere.cpp` `5f4876445518fedb3bdc347c0f5f21840583b248` | Literal source L27; implementation not inspected | PARTIAL / UNKNOWN |
+| `indra/llmath/llsphere.h` `cb923dcd3ca8ce792fa9c10066d565f859ab22c1` | Literal header L77; L32–37: stdtypes/v3math/iostream/vector includes, LLSphere | PARTIAL / UNKNOWN |
+| `indra/llmath/lltreenode.h` `e3d30206b79259520e291cf3eacdadda966a1d52` | Literal header L78; L29–34: stdtypes/xform/llpointer/llrefcount/vector; L41–86: declared listener/node/traveler types | PARTIAL / UNKNOWN |
+| `indra/llmath/llvolumeoctree.cpp` `141317ee8dfd8f118d5198b02eec9f3221e0df95` | Literal source L31; implementation not inspected | PARTIAL / UNKNOWN |
+| `indra/llmath/llvolumeoctree.h` `b6b7e22517f60b69e176d663e036d73363955e16` | Literal header L84; L30–35: linden_common/llmemory/lloctree/llvolume/llvector4a; L37–196: declared triangle/listener/traveler/volume tree types | PARTIAL / UNKNOWN |
+
+Подтверждена только направленная цепочка include `llvolumeoctree.h` → `lloctree.h` → `lltreenode.h` и две условные test registration references для выбранной группы. Caller graph, алгоритмическая корректность, platform/runtime tests, memory/FPS, глобальные координаты и реальный streaming не подтверждены. Содержимое пяти C++ implementation files не проверялось; configure/build, выполнение тестов, CI, изменения кода и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
