@@ -1028,3 +1028,18 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 ### CLIENT P0: три опубликованных связи общего окна авторских инструментов (02.01.2027, 02:10 МСК)
 
 Строка 292 native floater catalogue (`llfloatertools.cpp`) дополнена обратными ссылками на ранее учтённые связи с тремя защищёнными окнами: Build Options (L92), Object Weights (L214), Open Object (L216), включая указанные в строках места открытия, обновления видимого окна и отметки существующего окна на обновление. Это уточнение графа со стороны общего host, не повторное описание XUI ресурсов, не новый просмотр исходников и не проверка фактического действия, метрик, разрешений или всех потребителей. Счётчики native floater/XUI, disposition/status и P0/DRAFT неизменны; сборка, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь существующих проверок World Package (02.01.2027)
+
+По дереву `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` на `73880a3a97a387f5d18c23bd1274cd7de123ae95` учтены ровно пять `check_world_package_*.py` (5/5 существующих файлов этой группы, PARTIAL, disposition UNKNOWN до полной сверки зависимостей). Дерево содержит 120 непосредственных blob и два поддерева; это не полный рекурсивный инвентарь тестов. Исходники прочитаны, не запускались.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `check_world_package_directory.py` | `5e3a79217b2d1899c7eff86e85ee109b5b8fe1e4` | L4,14,24–45,50–72: POSIX supplied directory FD, synthetic fixtures, отдельная C++20 компиляция; не installer/runtime. |
+| `check_world_package_index.py` | `6bf54cf870037f842c35a1a3ad110b35d74ceb33` | L4,13,22–40,96–112: metadata/index fixture с false runtimeReady/integrityVerified; без package IO. |
+| `check_world_package_integrity.py` | `dae7c09782097e4ea15033eca74de0bd79ef6ab9` | L12,28–38,67–81,85–90: supplied-file checks и metadata pointer matching, отдельный C++20 + libcrypto fixture; не подпись издателя/активация/rollback. |
+| `check_world_package_json.py` | `a0f9951161bc2a7ab5f55a301a7499295330ed82` | L13–14,38–39,60–91,95–103: synthetic decoder, false runtimeReady/integrityVerified, Boost.JSON и libcrypto; не принятый world package. |
+| `check_world_package_crossrepo.py` | `8325d7aad4719db6330a37e7429b4275c27265dd` | L4,15–32,43–53,137–153,158–175,208: pinned historical OAR source-bootstrap fixture (`6d5e78657d36da6334739153afdb8c84b7e5cb9b`, 15 input blobs), POSIX Linux/macOS, typed frame with runtimeReady=false; Windows explicitly unsupported. |
+
+Исторические fixture T0306/T0102 не служат приёмкой Brisbane/Gold Coast и не возобновляются. Наличие тестовых файлов не подтверждает их актуальную регистрацию/исполнение, совместимый production manifest, подпись, безопасный install/update/rollback или игровой runtime. C-014 PARTIAL, WPK-003 DRAFT (contract L9/L24/L27), ADR-009 требует отдельного доказательства; существующие тестовые файлы не удаляются. Счётчики native floater/UI/XUI/settings не изменились; сборки, тесты, запуск и физическое удаление не выполнялись.

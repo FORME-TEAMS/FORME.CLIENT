@@ -46,7 +46,7 @@
 | C-011 | Environment/climate receiver | ADAPT | Existing environment, wind, wetness and rendering helpers | Verify authoritative input and material/physics response |
 | C-012 | World coordinates/rebasing | PARTIAL | `formeworldcoordinates.h` helper | Hook real camera/renderer/physics lifecycle |
 | C-013 | World replication | ADAPT | Region/epoch/cursor replica contract exists | Versioned world/entity identity contract and seamless transition |
-| C-014 | World Package | PARTIAL | Typed bootstrap index, integrity helpers, package tooling | Signed manifests, cross-platform install/activation/rollback/runtime readiness |
+| C-014 | World Package | PARTIAL | Typed bootstrap index, integrity helpers, package tooling; [inventory of five existing bootstrap test scripts](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-существующих-проверок-world-package-02012027), static source evidence only, historical fixture not executed | Signed manifests, cross-platform install/activation/rollback/runtime readiness; current contract test registration, execution and Brisbane/Gold Coast acceptance unverified |
 | C-015 | Local world streaming/LOD/collision prefetch | PLANNED | Foundations and legacy renderer only | Predictive streaming, HLOD and road/bridge/tunnel collision prefetch |
 | C-016 | Last-location restore | PLANNED | Legacy `RLVaLoginLastLocation` key exists but is RLVa-specific; no complete FORME authoritative last-location contract evidenced | Implement against SERVER contract; fallback to configured world spawn |
 | C-017 | Minimal player settings | ADAPT | Large legacy settings surface remains | Whitelist small user-facing set; hide/remove obsolete UI only after tracing |
