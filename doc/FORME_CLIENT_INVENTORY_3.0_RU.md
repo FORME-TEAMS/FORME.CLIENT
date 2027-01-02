@@ -1139,3 +1139,17 @@ Declared checks не заменяют полный startup dependency map, по�
 В CLIENT `protocol/README.md` blob `e86ead9a7808cf7d4e10f63e60f8f237adee32c8` L17 и SERVER README blob `9997b0a72ec2149776758e9eaaf4da16ade37974` L17 описывается существующий v1 fixture для 20 typed components как вывод C# serializer. Это опубликованное описание, не новая проверка serializer или подтверждение каждой записи fixture. В отличие от прежней сверки трёх схем, добавлено только новое доказательство идентичности отдельного fixture по Git-метаданным; JSON bytes не читались/не декодировались, schema validation не выполнялась.
 
 Совпадение Git blob SHA не утверждает активность v1 runtime, consumer compatibility, production entity identity, поддерживаемые physics/components, approval DRAFT 3.0 или переход на бесшовный мир. Полная регистрация/исполнение contract tests, source of truth и actual CLIENT/SERVER runtime acceptance UNKNOWN. C-013 ADAPT, ENT-002/NET-004/PHY-005 DRAFT, P0 gate unchanged; native floater/UI/XUI/settings счётчики прежние. Схемы, fixture и код не изменены; сборки, тесты, запуск, CI и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь четырёх утилит отчётности frame profile (02.01.2027)
+
+На `a93538dd19923e46cfae0524d97f67d7d7781046` в pinned `scripts/perf` `6fec07ee411c135e29ee85fb2f8ed4fd6e8cf17b` учтены три существующих offline frame-profile report utilities и их явно импортируемый общий helper (4/4 файлов выбранной группы, PARTIAL / disposition UNKNOWN; 4 из 5 непосредственных blob каталога, пятый файл не исследован и не классифицирован). SHA исходников совпадают с деревом. Утилиты и локальные пользовательские журналы не открывались исполнением.
+
+| Путь под `scripts/perf/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `profile_cmp.py` | `9dbfa3145b48b94a3f2da69c044e9486e249eb5c` | L15,L20–30,L33–50,L81–97: сравнение двух имеющихся JSON profile files и context/shader data; CLI default для тестового профиля использует `latest_file(logsdir(), ...)`. Не измеряет производительность. |
+| `profile_csv.py` | `7a6b2b338e1bf24f47e5883f30669f4f6f711e93` | L14,L17–36,L38–54: преобразование существующего JSON в CSV, поля time/binds/samples/triangles, totals/unused; тот же default helper. Не формирует новый runtime sample. |
+| `profile_pretty.py` | `405b14b3733afd04922b9a4b0b748f3f20498e6e` | L14,L17–22,L24–34: вывод форматированного существующего JSON, тот же default helper. Не измерение FPS/VRAM. |
+| `logsdir.py` | `5ab45a28b61400d10c8510d48e650f6afcc0ef25` | L22–37,L39–46: helper строит каталоги журналов для Darwin/Linux/Windows с фиксированным legacy basename `SecondLife`, выбирает файл по времени изменения. Текущий FORME log path и действующие потребители UNKNOWN. |
+
+Конкретный открытый вопрос перед использованием отчётности: все три утилиты с default path зависят от логики legacy basename общего helper; это может не соответствовать фактическому FORME пути. Никаких локальных журналов/путей пользователя не открывалось; наличие ошибок в реальном runtime не доказано. Сохранять disposition UNKNOWN до сверки exact path/consumers и privacy/retention; не менять basename или логирование по предположению. C-010 ADAPT, PER-013 DRAFT (contract L19/L24/L27), actual target hardware, FPS/frame time/RAM/VRAM/streaming benchmark не подтверждены. P0 gate и native floater/UI/XUI/settings счётчики прежние. Код не изменён; сборки, тесты, запуск, CI и физическое удаление не выполнялись.

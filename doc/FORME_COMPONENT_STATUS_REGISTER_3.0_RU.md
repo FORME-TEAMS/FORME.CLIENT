@@ -990,3 +990,8 @@ SERVER `dbde476d21734a32f53f294e5f06162409a948b2` ([inventory L1950](https://git
 ### CLIENT P0: учёт идентичности существующего protocol fixture v1 (02.01.2027)
 
 В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-статическая-сверка-существующего-protocol-fixture-v1-02012027) добавлена статическая сверка `protocol/fixtures/components-v1.json`: CLIENT `b90517740ceff58190eecd0f1e95ce9eb2b5d25a` и SERVER `cd20ebb7dd4c676de5ee2493fcd47195f3c85a38` имеют по одному файлу в этом каталоге с одинаковым Git blob `bbdd1a20ad953838a6b14cb717f8608630cd5aa9` (1/1 каждого каталога, PARTIAL / disposition UNKNOWN). README L17 документирует назначение fixture; JSON bytes, serializer, schema/consumer compatibility и actual runtime не проверялись. Это не approval новых 3.0 contracts. C-013 ADAPT, ENT-002/NET-004/PHY-005 DRAFT, P0 gate и свои native UI/floater/XUI/settings счётчики unchanged. Нет изменений кода/схем, сборок, запусков, тестов или удалений.
+
+
+### CLIENT P0: учёт источников отчётности frame profile (02.01.2027)
+
+В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-четырёх-утилит-отчётности-frame-profile-02012027) на `a93538dd19923e46cfae0524d97f67d7d7781046` учтены три offline JSON/profile-report utilities и их общий helper (4/4 выбранной группы, PARTIAL / disposition UNKNOWN). Helper имеет legacy `SecondLife` basename в default log path, actual FORME path/consumers UNKNOWN; это найденный риск совместимости, не измеренный сбой. Логи пользователя и утилиты не открывались исполнением, actual target hardware/runtime performance не проверены. C-010 ADAPT/PER-013 DRAFT, P0 gate и собственные native floater/UI/XUI/settings счётчики unchanged. Нет изменений кода, сборок, запусков, тестов или удалений.
