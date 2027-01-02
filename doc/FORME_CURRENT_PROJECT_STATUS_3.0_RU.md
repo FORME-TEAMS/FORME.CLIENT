@@ -1098,3 +1098,8 @@ SERVER `d8a5cc76a1a606bf8f8e67cc9687c48b0e6d27fe`, [inventory](https://github.co
 ### CLIENT P0: учёт файлов регрессии мебели RWS-007 (02.01.2027)
 
 В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-существующих-файлов-регрессии-мебели-rws-007-02012027) на `a75e2f0c9dab0a40e74b431d0fd24d3f81798fb8` статически учтены существующий standalone runner и три прямо названных им C++ fixtures (4/4 файлов группы, PARTIAL / disposition UNKNOWN): profile/seat validation, furniture preview и snapshot transitions. C-009 KEEP/PARTIAL, C-010 ADAPT/PHY-005 DRAFT unchanged; ACC-010, actual registration/execution, physical/visual/runtime acceptance не доказаны. Счётчики native UI/floater/XUI/settings прежние, сборок, запусков, тестов или удалений не было.
+
+
+### CLIENT P0: учёт источников проверок дистрибутива (02.01.2027)
+
+В [CLIENT inventory](FORME_CLIENT_INVENTORY_3.0_RU.md#client-p0-инвентарь-трёх-файлов-проверок-дистрибутива-приложения-02012027) на `60fff7d4847c88e975c92e574c6b246614b003c8` статически учтены три файла desktop app packaging tests, семь declared unittest methods, 0 запущено. Доказаны references from test sources only, не реально собранный универсальный .app/installer, signing, notarization, actual CI registration или supported-platform runtime acceptance. C-001/C-002 PARTIAL, NUI-04 остаётся непроверенным, DRAFT/P0 gate unchanged. Счётчики собственных native UI/floater/XUI/settings прежние; нет изменений кода, сборок, тестов или удалений.

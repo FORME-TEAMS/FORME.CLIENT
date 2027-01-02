@@ -1081,3 +1081,16 @@ Native UI framework inventory: 104/236 PARTIAL (44,07%); 6 ADAPT, 98 disposition
 | `furniture_snapshot_test.cpp` | `bbf5306292beb42a42cca781d86d0b4ce2a4c205` | L2,14–37,41–73,80–99: fixture проверки replace/snapshot, transitions, mattress/pillow and seat mapping; не сетевой authoritative state. |
 
 Наличие runner и declared test list не доказывает текущую регистрацию/исполнение, collision, avatar mass/pose, multi-occupant physics, authoritative snapshot exchange или visual acceptance. ACC-010 требует реальных CLIENT/SERVER evidence. C-009 KEEP/PARTIAL, C-010 ADAPT, PHY-005 DRAFT, P0 gate неизменны. Тестовые файлы не удаляются, код не меняется. Native floater/UI/XUI/settings счётчики прежние; компиляция, тесты, запуск и физическое удаление не выполнялись.
+
+
+### CLIENT P0: инвентарь трёх файлов проверок дистрибутива приложения (02.01.2027)
+
+На `60fff7d4847c88e975c92e574c6b246614b003c8` в pinned `tests/forme` `2216ba19cb70d13efc257e8cb64ee264dcdd6b5a` учтены три выбранных файла standalone desktop packaging tests (3/3 выбранной группы, PARTIAL / disposition UNKNOWN; не все build/packaging tests). SHA исходников совпадают с деревом. Это дистрибутив приложения, не World Package. Семь явно объявленных unittest methods (1+5+1), ни один не исполнялся.
+
+| Путь под `tests/forme/` | Blob SHA | Статически установленные границы |
+|---|---|---|
+| `test_mac_manifest.py` | `94bf0dfc0e825f73cd865a275f61e7852d2dc3bc` | L7,12–15,16–40: один текстовый тест optional macOS packaging guards в `indra/newview/viewer_manifest.py`; ничего не устанавливает, не проверяет реально собранный .app. |
+| `test_universal_bundle.py` | `d843b4682119e465f30ebed61c126a80f5b6d2b3` | L10–28,30–40,42–90: пять declared tests для `scripts/forme_client.py::verify_universal_app` на временном fixture и mocked `file`/`lipo` outputs; не нативный Mach-O или фактический universal bundle. |
+| `test_packaging_branding.py` | `aa3e00a8f8b027b46455a7795514cb7d1a7321ca` | L26,32–48: один declared standalone AST/execution test именования `ViewerManifest` из `indra/newview/viewer_manifest.py`; packaging dependencies не загружаются по замыслу этого теста, реальный installer не создаётся. |
+
+Установлены только источники тестов и явно названные зависимости, без чтения/изменения целевого manifest или verifier. Наличие файлов и declared test methods не подтверждает текущую CI registration, действующую release identity, code signing/notarization, native macOS/Windows package/build/startup или login/render acceptance. NUI-04 требует отдельного supported-platform runtime evidence; C-001/C-002 PARTIAL, DRAFT/P0 gate unchanged. Счётчики native floater/UI/XUI/settings не изменились; сборки, тесты, запуск, CI и физическое удаление не выполнялись.
