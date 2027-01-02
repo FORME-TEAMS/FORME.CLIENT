@@ -1245,3 +1245,31 @@ Declared checks не заменяют полный startup dependency map, по�
 | `indra/llmath/llvolumeoctree.h` `b6b7e22517f60b69e176d663e036d73363955e16` | Literal header L84; L30–35: linden_common/llmemory/lloctree/llvolume/llvector4a; L37–196: declared triangle/listener/traveler/volume tree types | PARTIAL / UNKNOWN |
 
 Подтверждена только направленная цепочка include `llvolumeoctree.h` → `lloctree.h` → `lltreenode.h` и две условные test registration references для выбранной группы. Caller graph, алгоритмическая корректность, platform/runtime tests, memory/FPS, глобальные координаты и реальный streaming не подтверждены. Содержимое пяти C++ implementation files не проверялось; configure/build, выполнение тестов, CI, изменения кода и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
+
+## CLIENT P0: статический инвентарь библиотеки avatar appearance (02.01.2027)
+
+Срез `e170ad30fda04dd254c76bbf14fa0e5a5c13db15`. Дерево `indra/llappearance` (`efabad672aaa2f99dcdd371c715626ff627a7fe9`) содержит 35 непосредственных blobs и ни одного подкаталога: 16 `.cpp`, 18 `.h`, один `CMakeLists.txt`. Все 35 имеют буквальные записи в manifest; PATH prefix всех строк таблицы `indra/llappearance/`, L означает строку `CMakeLists.txt`. Это статическая инвентаризация уже существующей библиотеки, не аудит native UI и не проверка данных персонажа. C-005/C-006 KEEP / PARTIAL на уровне защищённых компонентов; для всех 35 evidence PARTIAL / disposition UNKNOWN до полной сверки consumers.
+
+| Literal файл/пара и blob | Manifest L | Evidence |
+|---|---|---|
+| `CMakeLists.txt` `6744c8d8a440cc922aa64ce305167cbdfebe537a` | L33; L54–87: library declarations и links | PARTIAL / UNKNOWN |
+| `llavatarappearance.cpp` `012703cd4229854ff263aa33c0293214e72accb4`; `llavatarappearance.h` `463c79ffc2549818ded2aa517032c741e86ae571` | L13/L35 | PARTIAL / UNKNOWN |
+| `llavatarappearancedefines.cpp` `47798844bcefb39dcf577c7361fec5745d445404`; `llavatarappearancedefines.h` `50a72a45a5a542c3a31642c400744c802c803edd` | L29/L51 | PARTIAL / UNKNOWN |
+| `llavatarjoint.cpp` `2aa6cb63e178a7f2e383496b8f643170dddca1ed`; `llavatarjoint.h` `13f025fd5f2ecc8fcf8699c396ba2526b2533eeb` | L14/L36 | PARTIAL / UNKNOWN |
+| `llavatarjointmesh.cpp` `69a9023994624eac5263d80e8e198e216c278da2`; `llavatarjointmesh.h` `33f50fce00cbe1a8d5df5bc946f6a289e6615325` | L15/L37 | PARTIAL / UNKNOWN |
+| `lldriverparam.cpp` `2c21b9ee4b17b463d07f21257e813368836cbbf8`; `lldriverparam.h` `7b0061cb0d042267cf8c74567135d25fb5d5a48f` | L16/L38 | PARTIAL / UNKNOWN |
+| `lljointdata.h` `2fc26198eeab78e38b275b38de46824507fe6cf9` | L17 (в SOURCE_FILES list, не доказательство отдельной компиляции) | PARTIAL / UNKNOWN |
+| `lljointpickname.h` `93c827ac21124d317385bd13319bc9074c4cd828` | L39 | PARTIAL / UNKNOWN |
+| `lllocaltextureobject.cpp` `f743f7b51714ce0a011a09ceb7b66daf1f4f6aa1`; `lllocaltextureobject.h` `a1b1178dee0b512841e302473ac492543f5ff32a` | L18/L40 | PARTIAL / UNKNOWN |
+| `llpolymesh.cpp` `aa00fc3c5fd32d1afac751ca47091f94691078ac`; `llpolymesh.h` `5f8b4eab02673344701a94d6f241803837939e51` | L20/L42 | PARTIAL / UNKNOWN |
+| `llpolymorph.cpp` `3207b8880f544ed4260627b5663da37e4446d03f`; `llpolymorph.h` `8c76689f2cdbabd52f5eefda4745cec9948b2b74` | L21/L43 | PARTIAL / UNKNOWN |
+| `llpolyskeletaldistortion.cpp` `d6e4aa7a25d16f587575f76ccbb6eff337821cfc`; `llpolyskeletaldistortion.h` `3a4a062e5e6a8c9065614a4ab8514c1b42d96758` | L19/L41 | PARTIAL / UNKNOWN |
+| `lltexglobalcolor.cpp` `418c58f048bb50fa2c1e760e5f372d8f3d0c8a92`; `lltexglobalcolor.h` `96f776adf047b3afae77b104cfff5e1c68cf7d2a` | L22/L44 | PARTIAL / UNKNOWN |
+| `lltexlayer.cpp` `c00aa737e64350586f72281c4b3b202ba956ca87`; `lltexlayer.h` `98a32aa91969ad0af4b4baa7c9d66a4d40fe2aa4` | L23/L45 | PARTIAL / UNKNOWN |
+| `lltexlayerparams.cpp` `8f64881a818ddd524a635af8eddd915c25e2f75e`; `lltexlayerparams.h` `bb7fd25d10bdfd9f6425b51893b6fc7c6dbde57e` | L24/L46 | PARTIAL / UNKNOWN |
+| `llviewervisualparam.cpp` `ae6d9f3f854e6a24d90057a69eb9e5e58a7cc613`; `llviewervisualparam.h` `b79983df8eb422971d0ddff33750b56ab989a8bb` | L28/L50 | PARTIAL / UNKNOWN |
+| `llwearable.cpp` `3d13eda21df93697865de760521b25ccdd35db13`; `llwearable.h` `3e8035a20a304c35ad3df7192dd4d3e983ec7527` | L25/L47 | PARTIAL / UNKNOWN |
+| `llwearabledata.cpp` `1aca01ae3c2d051b1bcb7b4552c26d81713cefc9`; `llwearabledata.h` `eaafcc5e71884ffa18ddabd71f8a6de4b1ac33b3` | L26/L48 | PARTIAL / UNKNOWN |
+| `llwearabletype.cpp` `1ec8732a2bca478390f7614ba7254fe6edf45468`; `llwearabletype.h` `b36fb0af4cbe15b1cb9f31ef37704044cd537812` | L27/L49 | PARTIAL / UNKNOWN |
+
+Manifest L54–70: target `llappearance`, ten declared links (`llcharacter`, `llinventory`, `llimage`, `llrender`, `llfilesystem`, `llmath`, `llxml`, `llmessage`, `llcorehttp`, `llcommon`). L72–87: conditional `BUILD_HEADLESS` declares `llappearanceheadless` with same file list, nine declared links (без `llrender` в этом списке). Effective build graph, actual headless mode, call/consumer graph, реализации 34 source/header files, ресурсные форматы, permission/data parity, runtime editor/wardrobe/avatar rendering не подтверждены. Не открывались входные данные персонажей, configure/build, выполнение тестов, CI, изменение кода и физическое удаление не выполнялись. P0 gate и native floater/UI/XUI/settings счётчики прежние.
